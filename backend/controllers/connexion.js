@@ -2,92 +2,34 @@ const db = require('../db');
 const crypto = require('crypto');
 const authenticator = require('authenticator');
 const jwt = require('jsonwebtoken');
-const jwtFunctions = require('../jwt');
 const logger = require('../winstonLogger');
-const moment = require('moment');
 const fonctionsMetiers = require('../helpers/fonctionsMetiers');
 const fonctionsLDAP = require('../helpers/fonctionsLDAP');
 const fonctionsAuthentification = require('../helpers/fonctionsAuthentification');
 const fonctionsMail = require('../helpers/fonctionsMail');
+const sessions = require('../helpers/sessions');
 const { erreurMotDePasse, genererMotDePasseProvisoire } = require('../helpers/motsDePasse');
-
-const jwtExpirySeconds = parseInt(process.env.JWT_EXPIRATION);
-const jwtRefreshExpirySeconds = parseInt(process.env.JWT_REFRESH_EXPIRATION);
 
 const ECHEC_IDENTIFIANTS = {auth: false, message:"Mauvaise combinaison user/pwd"};
 
-// Jetons d'accès et de renouvellement d'une session. « jwtid » aléatoire : deux sessions ouvertes dans la même seconde
-// ont des jetons différents (avant : jetons identiques, la révocation de l'une révoquait l'autre)
-const signerJetons = (contenu) => {
-    const tokenValidUntil = moment(new Date()).add(jwtExpirySeconds, 'seconds');
-    const token = jwt.sign(contenu, process.env.JWT_TOKEN, {
-        expiresIn: jwtExpirySeconds,
-        jwtid: crypto.randomUUID(),
-    });
-    const refreshTokenValidUntil = moment(new Date()).add(jwtRefreshExpirySeconds, 'seconds');
-    const refreshToken = jwt.sign(contenu, process.env.JWT_REFRESH, {
-        expiresIn: jwtRefreshExpirySeconds,
-        jwtid: crypto.randomUUID(),
-    });
-    return {token, tokenValidUntil, refreshToken, refreshTokenValidUntil};
-}
-exports.signerJetons = signerJetons;
-
-const enregistrerSession = async (idPersonne, jetons) => {
-    await db.query(`
-        INSERT INTO
-            JWT_SESSIONS
-        SET
-            idPersonne = :idPersonne,
-            createdDateTime = CURRENT_TIMESTAMP,
-            jwtToken = :jwtToken,
-            jwtRefreshToken = :jwtRefreshToken,
-            tokenValidity = :tokenValidity,
-            refreshValidity = :refreshValidity
-    `,
-    {
-        idPersonne: idPersonne,
-        jwtToken: jetons.token,
-        jwtRefreshToken: jetons.refreshToken,
-        tokenValidity: moment(jetons.tokenValidUntil).format('YYYY-MM-DD HH:mm:ss'),
-        refreshValidity: moment(jetons.refreshTokenValidUntil).format('YYYY-MM-DD HH:mm:ss'),
-    });
-}
-exports.enregistrerSession = enregistrerSession;
-
 // Ouvre la session d'un utilisateur dont l'authentification est terminée, s'il a le droit de connexion
+// (helpers/sessions.js : jetons non stockés en base, jeton d'accès minimal, droits relus au renouvellement)
 const ouvrirSession = async (req, res, identifiant, idPersonne, nouvelUtilisateur = false) => {
-    const results = await db.query(
-        'SELECT * FROM VIEW_HABILITATIONS WHERE idPersonne = :idPersonne AND connexion_connexion = 1;',
-        {
-            idPersonne : idPersonne,
-        }
-    );
-    if(results.length != 1)
+    const ligne = await sessions.lireHabilitations(idPersonne);
+    if(ligne === null)
     {
         logger.warn('Connexion de l\'utilisateur rejetée car droits insuffisants', {idPersonne: idPersonne});
         return res.json({auth: false, message:"Droits insuffisants"});
     }
 
-    const selectedUser = results[0];
-    delete selectedUser.motDePasse;
-    delete selectedUser.mfaSecret;
-
-    const disclaimerAccept = nouvelUtilisateur ? false : (selectedUser.disclaimerAccept == null ? 'false' : true);
-
-    const jetons = signerJetons(selectedUser);
-    req.session.utilisateur = selectedUser;
-    logger.info('Connexion en succès de ' + identifiant, {idPersonne: selectedUser.idPersonne});
-    await enregistrerSession(selectedUser.idPersonne, jetons);
-    await fonctionsMetiers.updateLastConnexion(selectedUser.idPersonne);
-    return res.json({
-        auth: true,
-        disclaimerAccept: disclaimerAccept,
-        token: jetons.token,
-        tokenValidUntil: jetons.tokenValidUntil,
-        refreshToken: jetons.refreshToken,
-        habilitations: selectedUser,
-    });
+    const reponse = await sessions.ouvrirSession(
+        ligne,
+        sessions.clientDeLaRequete(req),
+        nouvelUtilisateur ? {disclaimerAccept: false} : {},
+    );
+    logger.info('Connexion en succès de ' + identifiant, {idPersonne: ligne.idPersonne, identifiant: ligne.identifiant});
+    await fonctionsMetiers.updateLastConnexion(ligne.idPersonne);
+    return res.json(reponse);
 }
 
 // Mise à jour des profils depuis l'annuaire ; un échec n'empêche pas la connexion (profils déjà enregistrés conservés)
@@ -445,104 +387,24 @@ exports.pwdReinitAdmin = async (req, res)=>{
     }
 }
 
+// Renouvellement des jetons : droits relus en base, ancien jeton de renouvellement remplacé (helpers/sessions.js).
+// Avant : contenu de l'ancien jeton recopié (droits retirés pris en compte après 90 jours) et ancien jeton toujours valable.
 exports.refreshToken = async (req, res)=>{
     try {
         const token = req.body.refreshToken;
-        const expiredToken = req.body.expiredToken;
-        if(!token){
-            logger.http('Connexion sans token');
-            res.status(401);
-            res.json({auth: false, message: "We need a token, please send it next time !"});
-        }
-        else
+        if(!token || typeof token !== 'string')
         {
-            const tokenBlackListeCheck = await jwtFunctions.tokenNotInBlacklist(token);
-
-            if(tokenBlackListeCheck)
-            {
-                jwt.verify(token, process.env.JWT_REFRESH, async (err, decoded) => {
-                    if(err){
-                        logger.http('Connexion avec un mauvais token');
-                        res.status(401);
-                        res.json({auth: false, message: "You failed to authenticate with your rubish token"});
-                    }
-                    else
-                    {
-                        const tokenInDb = await db.query(`
-                            SELECT
-                                *
-                            FROM
-                                JWT_SESSIONS
-                            WHERE
-                                jwtRefreshToken = :jwtRefreshToken
-                        `,
-                        {
-                            jwtRefreshToken: token,
-                        });
-
-                        if(tokenInDb.length > 0)
-                        {
-                            let personne = await db.query(`
-                                SELECT
-                                    *
-                                FROM
-                                    VIEW_HABILITATIONS
-                                WHERE
-                                    idPersonne = :idPersonne
-                            `,
-                            {
-                                idPersonne: tokenInDb[0].idPersonne,
-                            });
-                            let disclaimerAccept = personne[0].disclaimerAccept == null ? 'false' : true;
-                            
-                            const oldTokenContent = jwt.decode(token);
-                            delete oldTokenContent.iat;
-                            delete oldTokenContent.exp;
-                            delete oldTokenContent.jti;
-
-                            const jetons = signerJetons(oldTokenContent);
-                            const tokenValidUntil = jetons.tokenValidUntil;
-                            const newToken = jetons.token;
-                            const refreshTokenValidUntil = jetons.refreshTokenValidUntil;
-                            const refreshToken = jetons.refreshToken;
-                            req.session.utilisateur = oldTokenContent;
-                            const sessionInDB = await db.query(`
-                                INSERT INTO
-                                    JWT_SESSIONS
-                                SET
-                                    idPersonne = :idPersonne,
-                                    createdDateTime = CURRENT_TIMESTAMP,
-                                    jwtToken = :jwtToken,
-                                    jwtRefreshToken = :jwtRefreshToken,
-                                    tokenValidity = :tokenValidity,
-                                    refreshValidity = :refreshValidity
-                            `,
-                            {
-                                idPersonne: tokenInDb[0].idPersonne,
-                                jwtToken: newToken,
-                                jwtRefreshToken: refreshToken,
-                                tokenValidity: moment(tokenValidUntil).format('YYYY-MM-DD HH:mm:ss'),
-                                refreshValidity: moment(refreshTokenValidUntil).format('YYYY-MM-DD HH:mm:ss'),
-                            });
-                            await fonctionsMetiers.updateLastConnexion(tokenInDb[0].idPersonne);
-                            res.json({auth: true, disclaimerAccept: disclaimerAccept, token: newToken, tokenValidUntil: tokenValidUntil, refreshToken: refreshToken, habilitations: oldTokenContent});
-                        }
-                        else
-                        {
-                            logger.http('Demande de renouvellement de token rejetée car le refreshToken n\'est pas trouvé en DB');
-                            res.status(401);
-                            res.json({auth: false, message: "Your token is unknown"});
-                        }
-                    }
-                });
-            }
-            else
-            {
-                logger.http('Connexion avec un ancien refreshtoken déjà révoqué');
-                res.status(401);
-                res.json({auth: false, message: "You failed to authenticate with your token"});
-            }
+            logger.http('Renouvellement sans token');
+            return res.status(401).json({auth: false, message: "We need a token, please send it next time !"});
         }
+
+        const reponse = await sessions.renouvelerSession(token, sessions.clientDeLaRequete(req));
+        if(reponse === null)
+        {
+            return res.status(401).json({auth: false, message: "You failed to authenticate with your token"});
+        }
+        await fonctionsMetiers.updateLastConnexion(reponse.habilitations.idPersonne);
+        res.json(reponse);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
@@ -669,27 +531,35 @@ exports.acceptCGU = async (req, res) => {
     }
 }
 
-// Sessions de l'appelant uniquement, sans les jetons (avant : sessions de l'idPersonne de la requête, jetons d'accès
-// et de renouvellement compris : tout utilisateur connecté pouvait prendre la session d'un administrateur)
+// Connexions actives de l'appelant (une ligne par connexion : la dernière session de chaque famille), sans jetons
 exports.getCurrentSessionsOneUser = async (req, res) => {
     try {
         const result = await db.query(
             `SELECT
-                idSession,
-                idPersonne,
-                createdDateTime,
-                tokenValidity,
-                refreshValidity,
-                jwtToken = :jetonCourant as sessionCourante
+                s.idSession,
+                s.idPersonne,
+                s.dateConnexion,
+                s.createdDateTime,
+                s.tokenValidity,
+                s.refreshValidity,
+                s.navigateur,
+                s.adresseIp,
+                (s.idDelegant IS NOT NULL) as delegation,
+                (s.idSessionOrigine = (SELECT c.idSessionOrigine FROM JWT_SESSIONS c WHERE c.idSession = :idSession)) as sessionCourante
             FROM
-                JWT_SESSIONS
+                JWT_SESSIONS s
             WHERE
-                idPersonne = :idPersonne
+                s.idPersonne = :idPersonne
+                AND s.idSession = (
+                    SELECT MAX(f.idSession)
+                    FROM JWT_SESSIONS f
+                    WHERE f.idSessionOrigine = s.idSessionOrigine AND f.idSessionSuivante IS NULL
+                )
             ORDER BY
-                createdDateTime DESC
+                s.dateConnexion DESC
         `,{
             idPersonne : req.verifyJWTandProfile.idPersonne,
-            jetonCourant : req.headers["x-access-token"],
+            idSession : req.idSession,
         });
         res.send(result);
     } catch (error) {
@@ -698,24 +568,45 @@ exports.getCurrentSessionsOneUser = async (req, res) => {
     }
 }
 
+// Déconnexion : le jeton d'accès présenté doit être authentique (il peut être expiré) ; toute sa connexion est fermée.
+// Avant : suppression de la ligne dont le jeton était égal à la valeur envoyée.
 exports.dropSession = async (req, res) => {
     try {
-        logger.info('Déconnexion');
-        const deleteQuery = await db.query(
-            'DELETE FROM JWT_SESSIONS WHERE jwtToken = :jwtToken',
+        const jeton = req.body.jwtToken;
+        if(typeof jeton !== 'string' || jeton === '')
         {
-            jwtToken : req.body.jwtToken || null,
-        });
+            return res.sendStatus(400);
+        }
+        let contenu;
+        try {
+            contenu = jwt.verify(jeton, process.env.JWT_TOKEN, {ignoreExpiration: true});
+        } catch {
+            logger.http('Déconnexion avec un jeton invalide');
+            return res.sendStatus(401);
+        }
+
+        const sessionsTrouvees = Number.isInteger(contenu.sid)
+            ? await db.query(
+                'SELECT * FROM JWT_SESSIONS WHERE idSession = :idSession AND idPersonne = :idPersonne',
+                {
+                    idSession: contenu.sid,
+                    idPersonne: contenu.idPersonne,
+                })
+            : [];
+        for(const session of sessionsTrouvees)
+        {
+            await sessions.revoquerSession(session);
+        }
+        logger.info('Déconnexion', {idPersonne: contenu.idPersonne, identifiant: contenu.identifiant});
 
         res.sendStatus(200);
-
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
 }
 
-// Révocation d'une session de l'appelant uniquement (avant : n'importe quelle session, par son numéro)
+// Fermeture d'une des connexions actives de l'appelant (toutes les sessions de la connexion)
 exports.blackListSession = async (req, res) => {
     try {
         const sessionToBlacklist = await db.query(
@@ -729,93 +620,49 @@ exports.blackListSession = async (req, res) => {
             return res.sendStatus(404);
         }
 
-        await db.query(
-            `INSERT INTO JWT_SESSIONS_BLACKLIST SET 
-                blockedDateTime = CURRENT_TIMESTAMP,
-                jwtToken = :token
-            ;`,
-        {
-            token        : sessionToBlacklist[0].jwtToken,
-        });
-
-        await db.query(
-            `INSERT INTO JWT_SESSIONS_BLACKLIST SET 
-                blockedDateTime = CURRENT_TIMESTAMP,
-                jwtToken = :refreshtoken
-            ;`,
-        {
-            refreshtoken : sessionToBlacklist[0].jwtRefreshToken,
-        });
-
-        await db.query(
-            'DELETE FROM JWT_SESSIONS WHERE idSession = :idSession',
-        {
-            idSession : sessionToBlacklist[0].idSession,
-        });
+        await sessions.revoquerSession(sessionToBlacklist[0]);
 
         res.sendStatus(201);
-
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
 }
 
+// Connexion d'un administrateur (droit delegation) au compte d'un autre utilisateur. La session garde l'administrateur :
+// ses droits sont revérifiés à chaque renouvellement, et sa déconnexion forcée ferme aussi la délégation.
 exports.delegate = async (req, res, next)=>{
     try {
-        let targetUser = await db.query(
-            'SELECT * FROM VIEW_HABILITATIONS WHERE idPersonne = :idPersonne AND connexion_connexion = 1;',
-            {
-                idPersonne : req.body.idPersonne,
-            }
-        );
-
-        if(targetUser.length == 1)
+        if(req.verifyJWTandProfile.tokenDelegationActive)
         {
-            //L'utilisateur a bien ses droits, on le connecte
-            logger.debug("DELEGATION - L'utilisateur a bien ses droits, on le connecte");
-            selectedUser = targetUser[0];
-            delete selectedUser.motDePasse;
-            delete selectedUser.mfaSecret;
-            selectedUser.tokenDelegationActive = true;
-            selectedUser.tokenDelegationInitialIdPersonne = req.verifyJWTandProfile.idPersonne;
-            selectedUser.tokenDelegationInitialIdentifiant = req.verifyJWTandProfile.identifiant;
-
-            const jetons = signerJetons(selectedUser);
-            const tokenValidUntil = jetons.tokenValidUntil;
-            const token = jetons.token;
-            const refreshTokenValidUntil = jetons.refreshTokenValidUntil;
-            const refreshToken = jetons.refreshToken;
-            req.session.utilisateur = selectedUser;
-            logger.info('DELEGATION - Connexion en succès de '+req.verifyJWTandProfile.identifiant+' au compte de ' + selectedUser.identifiant, {idPersonne: selectedUser.idPersonne, identifiant: selectedUser.identifiant});
-            const sessionInDB = await db.query(`
-                INSERT INTO
-                    JWT_SESSIONS
-                SET
-                    idPersonne = :idPersonne,
-                    createdDateTime = CURRENT_TIMESTAMP,
-                    jwtToken = :jwtToken,
-                    jwtRefreshToken = :jwtRefreshToken,
-                    tokenValidity = :tokenValidity,
-                    refreshValidity = :refreshValidity
-            `,
-            {
-                idPersonne: selectedUser.idPersonne,
-                jwtToken: token,
-                jwtRefreshToken: refreshToken,
-                tokenValidity: moment(tokenValidUntil).format('YYYY-MM-DD HH:mm:ss'),
-                refreshValidity: moment(refreshTokenValidUntil).format('YYYY-MM-DD HH:mm:ss'),
-            });
-            await fonctionsMetiers.updateLastConnexion(selectedUser.idPersonne);
-            res.json({auth: true, disclaimerAccept: true, token: token, tokenValidUntil: tokenValidUntil, refreshToken: refreshToken, habilitations: selectedUser});
+            logger.warn('DELEGATION - Refusée depuis une session déjà déléguée');
+            return res.sendStatus(403);
         }
-        else
+
+        const ligne = await sessions.lireHabilitations(req.body.idPersonne);
+        if(ligne === null)
         {
-            //L'utilisateur existe mais n'a pas de droits
-            logger.debug("DELEGATION - L'utilisateur existe mais n'a pas de droits");
-            logger.warn('DELEGATION - Connexion de l\'utilisateur rejetée car droits insuffisants', {idPersonne: selectedUser.idPersonne});
+            logger.warn('DELEGATION - Connexion de l\'utilisateur rejetée car droits insuffisants', {idPersonne: req.body.idPersonne});
             return res.json({auth: false, message:"Droits insuffisants"});
         }
+
+        const delegant = {
+            idPersonne: req.verifyJWTandProfile.idPersonne,
+            identifiant: req.verifyJWTandProfile.identifiant,
+        };
+        const reponse = await sessions.ouvrirSession(ligne, sessions.clientDeLaRequete(req), {
+            delegant: delegant,
+            disclaimerAccept: true,
+        });
+        logger.info('DELEGATION - Connexion en succès de ' + delegant.identifiant + ' au compte de ' + ligne.identifiant, {
+            idPersonne: ligne.idPersonne,
+            identifiant: ligne.identifiant,
+            tokenDelegationActive: true,
+            tokenDelegationInitialIdPersonne: delegant.idPersonne,
+            tokenDelegationInitialIdentifiant: delegant.identifiant,
+        });
+        await fonctionsMetiers.updateLastConnexion(ligne.idPersonne);
+        res.json(reponse);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);

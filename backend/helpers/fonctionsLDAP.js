@@ -1,6 +1,7 @@
 const db = require('../db');
 const ldap = require('ldapjs');
 const logger = require('../winstonLogger');
+const sessions = require('./sessions');
 
 // Échappement d'une valeur insérée dans un DN (RFC 4514) : , + " \ < > ; = NUL, # ou espace en tête, espace en fin
 const echapperValeurDN = (valeur) => {
@@ -329,6 +330,7 @@ const updateAllUsersFromAD = async () => {
     }
 }
 
+// Utilisateurs sans droit de connexion : leurs sessions sont fermées
 const killTokensForNoProfils = async () => {
     try {
         const utilisateursToBeKilled = await db.query(`
@@ -342,41 +344,7 @@ const killTokensForNoProfils = async () => {
         `);
         for(const user of utilisateursToBeKilled)
         {
-            const sessionToBlacklist = await db.query(
-                'SELECT * FROM JWT_SESSIONS WHERE idPersonne = :idPersonne',
-            {
-                idPersonne : user.idPersonne,
-            });
-    
-            for(const toBlackList of sessionToBlacklist)
-            {
-                let insertRequest = await db.query(
-                    `INSERT INTO JWT_SESSIONS_BLACKLIST SET 
-                        blockedDateTime = CURRENT_TIMESTAMP,
-                        jwtToken = :token
-                    ;`,
-                {
-                    token        : toBlackList.jwtToken,
-                });
-            }
-            
-            for(const toBlackList of sessionToBlacklist)
-            {
-                insertRequest = await db.query(
-                    `INSERT INTO JWT_SESSIONS_BLACKLIST SET 
-                        blockedDateTime = CURRENT_TIMESTAMP,
-                        jwtToken = :refreshtoken
-                    ;`,
-                {
-                    refreshtoken : toBlackList.jwtRefreshToken,
-                });
-            }
-    
-            const deleteFromCurrentList = await db.query(
-                'DELETE FROM JWT_SESSIONS WHERE idPersonne = :idPersonne',
-            {
-                idPersonne : user.idPersonne,
-            });
+            await sessions.revoquerSessionsUtilisateur(user.idPersonne);
         }
     } catch (error) {
         logger.error(error)

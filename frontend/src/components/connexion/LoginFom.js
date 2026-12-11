@@ -93,7 +93,15 @@ const LoginForm = ({ hasLabel }) => {
     } catch (e) {
       if(recaptchaRef.current){recaptchaRef.current.reset();}
       setReCaptchaToken("");
-      setErreurDeConnexion(true);
+      if(e.response && e.response.status === 429)
+      {
+        // Limitation de débit : trop de tentatives échouées depuis cette adresse
+        setMessageServeur((e.response.data && e.response.data.message) || 'Trop de tentatives, veuillez réessayer plus tard');
+      }
+      else
+      {
+        setErreurDeConnexion(true);
+      }
       setIsLoading(false);
       console.log(e);
     }

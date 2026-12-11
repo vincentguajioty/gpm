@@ -1,0 +1,50 @@
+import { toast } from 'react-toastify';
+import HabilitationService from 'services/habilitationsService';
+
+// Intercepteur des réponses réussies de Axios et AxiosUpload : notification « Enregistré ! » sur un 201
+export const gererSucces = (response) => {
+    if (response.status === 201) {
+        toast.success("Enregistré !");
+    }
+    return response;
+};
+
+// Intercepteur des erreurs de Axios et AxiosUpload : notification adaptée, déconnexion sur un 401.
+// L'erreur est toujours transmise à l'appelant.
+export const gererErreur = (error) => {
+    // Pas de réponse du serveur (réseau coupé, serveur arrêté, CORS) : error.response est absent
+    // (avant : exception sur error.response.status)
+    if (!error.response) {
+        toast.error("Le serveur est injoignable, veuillez réessayer.");
+        return Promise.reject(error);
+    }
+    switch (error.response.status) {
+        case 401:
+            HabilitationService.disconnect();
+            break;
+
+        case 403:
+            toast.warning("Vous n'êtes pas habilité à effectuer cette action.");
+            break;
+
+        case 413:
+            toast.error("Le fichier est trop volumineux.");
+            break;
+
+        case 415:
+            toast.error("Ce type de fichier n'est pas accepté.");
+            break;
+
+        case 429:
+            // Le formulaire de connexion affiche lui-même le message
+            if (!error.config || error.config.url !== 'login') {
+                toast.warning((error.response.data && error.response.data.message) || "Trop de tentatives, veuillez réessayer plus tard");
+            }
+            break;
+
+        default:
+            toast.error("Une erreur est survenue ("+error+")");
+            break;
+    }
+    return Promise.reject(error);
+};

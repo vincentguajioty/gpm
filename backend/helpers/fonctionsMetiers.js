@@ -1,5 +1,6 @@
 const db = require('../db');
 const logger = require('../winstonLogger');
+const sessions = require('./sessions');
 const fonctionsLDAP = require('./fonctionsLDAP');
 const fonctionsMail = require('./fonctionsMail');
 const moment = require('moment');
@@ -43,45 +44,11 @@ const majLdapAllUsers = async () => {
     }
 }
 
+// Ferme toutes les sessions d'un utilisateur (et les délégations qu'il a ouvertes) : ses jetons sont refusés dès la
+// requête suivante (helpers/sessions.js ; avant : jetons recopiés dans la liste noire)
 const deconnecterUtilisateur = async (idPersonne) => {
     try {
-        const revoquerRefreshToken = await db.query(`
-            INSERT INTO
-                JWT_SESSIONS_BLACKLIST (blockedDateTime, jwtToken)
-            SELECT
-                CURRENT_TIMESTAMP as blockedDateTime,
-                jwtRefreshToken as jwtToken
-            FROM
-                JWT_SESSIONS
-            WHERE
-                idPersonne = :idPersonne
-        `,{
-            idPersonne: idPersonne
-        });
-
-        const revoquerToken = await db.query(`
-            INSERT INTO
-                JWT_SESSIONS_BLACKLIST (blockedDateTime, jwtToken)
-            SELECT
-                CURRENT_TIMESTAMP as blockedDateTime,
-                jwtToken
-            FROM
-                JWT_SESSIONS
-            WHERE
-                idPersonne = :idPersonne
-        `,{
-            idPersonne: idPersonne
-        });
-
-        const supprimerListeActive = await db.query(`
-            DELETE FROM
-                JWT_SESSIONS
-            WHERE
-                idPersonne = :idPersonne
-        `,{
-            idPersonne: idPersonne
-        });
-
+        await sessions.revoquerSessionsUtilisateur(idPersonne);
     } catch (error) {
         logger.error(error);
     }
@@ -113,29 +80,7 @@ const deconnecterProfil = async (idProfil) => {
 
 const deconnecterToutLeMonde = async () => {
     try {
-        const revoquerRefreshToken = await db.query(`
-            INSERT INTO
-                JWT_SESSIONS_BLACKLIST (blockedDateTime, jwtToken)
-            SELECT
-                CURRENT_TIMESTAMP as blockedDateTime,
-                jwtRefreshToken as jwtToken
-            FROM
-                JWT_SESSIONS
-        `);
-
-        const revoquerToken = await db.query(`
-            INSERT INTO
-                JWT_SESSIONS_BLACKLIST (blockedDateTime, jwtToken)
-            SELECT
-                CURRENT_TIMESTAMP as blockedDateTime,
-                jwtToken
-            FROM
-                JWT_SESSIONS
-        `);
-
-        const supprimerListeActive = await db.query(`
-            TRUNCATE JWT_SESSIONS
-        `);
+        await sessions.revoquerToutesLesSessions();
     } catch (error) {
         logger.error(error);
     }

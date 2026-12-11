@@ -1,6 +1,7 @@
 const express = require('express');
 const loggerMiddleware = require('./helpers/loggerMiddleware');
 const jwtFunctions = require('./jwt');
+const rateLimiter = require('./helpers/rateLimiter');
 const middlewaresFunctions = require('./helpers/middlewares');
 const router = express.Router();
 const fonctionsMetiers = require('./helpers/fonctionsMetiers');
@@ -45,10 +46,10 @@ const selectForListsCtrl = require('./controllers/selectForLists')
 const calendrierCtrl = require('./controllers/calendrier');
 
 //authentification
-router.post('/login',                        loggerMiddleware.httpLogger(),                                                                                                    connexionCtrl.login);
+router.post('/login',                        rateLimiter.limiterConnexion(), loggerMiddleware.httpLogger(),                                                                                                    connexionCtrl.login);
 // '/mfaNeeded' supprimée (phase 1) : le code MFA est demandé par /login, une fois le mot de passe validé
-router.post('/pwdReinitRequest',             loggerMiddleware.httpLogger(), fonctionsMetiers.checkPwdReinitEnable(),                                                           connexionCtrl.pwdReinitRequest);
-router.post('/pwdReinitValidate',            loggerMiddleware.httpLogger(),                                                                                                    connexionCtrl.pwdReinitValidate);
+router.post('/pwdReinitRequest',             rateLimiter.limiterCompte(), loggerMiddleware.httpLogger(), fonctionsMetiers.checkPwdReinitEnable(),                                                           connexionCtrl.pwdReinitRequest);
+router.post('/pwdReinitValidate',            rateLimiter.limiterCompte(), loggerMiddleware.httpLogger(),                                                                                                    connexionCtrl.pwdReinitValidate);
 router.post('/refreshToken',                 loggerMiddleware.httpLogger(),                                                                                                    connexionCtrl.refreshToken);
 router.post('/dropSession',                  loggerMiddleware.httpLogger(),                                                                                                    connexionCtrl.dropSession);
 router.get('/getConfig',                     loggerMiddleware.httpLogger(),                                                                                                    connexionCtrl.getConfig);
@@ -189,10 +190,10 @@ router.post('/lots/autoAffect',          loggerMiddleware.httpLogger(), jwtFunct
 router.post('/lots/affectationTier',     loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['alertesBenevolesLots_affectationTier']),                                             loggerMiddleware.modificationLogger(),   lotsCtrl.affectationTier);
 router.post('/lots/udpateStatut',        loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['connexion_connexion']),                       middlewaresFunctions.alerteLotOwned(), loggerMiddleware.modificationLogger(),   lotsCtrl.udpateStatut);
 //OPERATIONNEL - Alertes bénévoles - PUBLIC
-router.post('/lots/createAlerte',     middlewaresFunctions.checkFunctionnalityBenevolesEnabled(), loggerMiddleware.httpLogger(),       lotsCtrl.createAlerte);
+router.post('/lots/createAlerte',     rateLimiter.limiterPublic(), middlewaresFunctions.checkFunctionnalityBenevolesEnabled(), loggerMiddleware.httpLogger(),       lotsCtrl.createAlerte);
 //OPERTAIONNEL - Consommation - PUBLIC
 router.post('/consommations/getOneConso',     middlewaresFunctions.checkFunctionnalityBenevolesEnabled(), loggerMiddleware.httpLogger(),       lotsConsommationsCtrl.getOneConso);
-router.post('/consommations/createConso',     middlewaresFunctions.checkFunctionnalityBenevolesEnabled(), loggerMiddleware.httpLogger(),       lotsConsommationsCtrl.createConso);
+router.post('/consommations/createConso',     rateLimiter.limiterPublic(), middlewaresFunctions.checkFunctionnalityBenevolesEnabled(), loggerMiddleware.httpLogger(),       lotsConsommationsCtrl.createConso);
 //OPERTAIONNEL - Consommation - AUTHENTICATED
 router.get('/consommations/getAllConso',                   middlewaresFunctions.checkFunctionnalityBenevolesEnabled(), loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['consommationLots_lecture']),      lotsConsommationsCtrl.getAllConso);
 router.post('/consommations/decompterActionDefaut',        middlewaresFunctions.checkFunctionnalityBenevolesEnabled(), loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['consommationLots_affectation']),  lotsConsommationsCtrl.decompterActionDefaut);
@@ -341,7 +342,7 @@ router.post('/vehicules/autoAffect',          loggerMiddleware.httpLogger(), jwt
 router.post('/vehicules/affectationTier',     loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['alertesBenevolesVehicules_affectationTier']),                                             loggerMiddleware.modificationLogger(),   vehiculesCtrl.affectationTier);
 router.post('/vehicules/udpateStatut',        loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['connexion_connexion']),                       middlewaresFunctions.alerteVehiculeOwned(), loggerMiddleware.modificationLogger(),   vehiculesCtrl.udpateStatut);
 //Alertes bénévoles - PUBLIC
-router.post('/vehicules/createAlerte',     middlewaresFunctions.checkFunctionnalityBenevolesEnabled(), loggerMiddleware.httpLogger(),       vehiculesCtrl.createAlerte);
+router.post('/vehicules/createAlerte',     rateLimiter.limiterPublic(), middlewaresFunctions.checkFunctionnalityBenevolesEnabled(), loggerMiddleware.httpLogger(),       vehiculesCtrl.createAlerte);
 //Stocks de consommables
 router.get('/vehicules/getAllVehiculesStock',   loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['vehicules_lecture']),                                             vehiculesCtrl.getAllVehiculesStock);
 router.post('/vehicules/getOneVehiculesStock',  loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['vehicules_lecture']),                                             vehiculesCtrl.getOneVehiculesStock);
@@ -377,8 +378,8 @@ router.post('/tenues/addCautions',    loggerMiddleware.httpLogger(), jwtFunction
 router.post('/tenues/updateCautions', loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['cautions_modification']), loggerMiddleware.modificationLogger(), tenuesCtrl.updateCautions);
 router.post('/tenues/deleteCautions', loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['cautions_suppression']),  loggerMiddleware.suppressionLogger(),  tenuesCtrl.deleteCautions);
 //Tenues - ZONE PUBLIQUE
-router.post('/tenuesPublic/requestAuthentification',     middlewaresFunctions.checkFunctionnalityBenevolesEnabled(),                                    loggerMiddleware.httpLogger(),       tenuesPublicCtrl.requestAuthentification);
-router.post('/tenuesPublic/authenticateWithCode',        middlewaresFunctions.checkFunctionnalityBenevolesEnabled(),                                    loggerMiddleware.httpLogger(),       tenuesPublicCtrl.authenticateWithCode);
+router.post('/tenuesPublic/requestAuthentification',     rateLimiter.limiterCompte(), middlewaresFunctions.checkFunctionnalityBenevolesEnabled(),                                    loggerMiddleware.httpLogger(),       tenuesPublicCtrl.requestAuthentification);
+router.post('/tenuesPublic/authenticateWithCode',        rateLimiter.limiterCodePublic(), middlewaresFunctions.checkFunctionnalityBenevolesEnabled(),                                    loggerMiddleware.httpLogger(),       tenuesPublicCtrl.authenticateWithCode);
 router.post('/tenuesPublic/getTenuesDetailsPublic',      middlewaresFunctions.checkFunctionnalityBenevolesEnabled(), jwtFunctions.decryptPublicToken(), loggerMiddleware.httpLogger(),       tenuesPublicCtrl.getTenuesDetailsPublic);
 router.post('/tenuesPublic/seDeconnecterTenuesPublic',   middlewaresFunctions.checkFunctionnalityBenevolesEnabled(), jwtFunctions.decryptPublicToken(), loggerMiddleware.httpLogger(),       tenuesPublicCtrl.seDeconnecterTenuesPublic);
 router.post('/tenuesPublic/demandeRemplacement',         middlewaresFunctions.checkFunctionnalityBenevolesEnabled(), jwtFunctions.decryptPublicToken(), loggerMiddleware.httpLogger(),       tenuesPublicCtrl.demandeRemplacement);
@@ -428,7 +429,7 @@ router.post('/vhf/addVhfStock',            loggerMiddleware.httpLogger(), jwtFun
 router.post('/vhf/updateVhfStock',         loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['vhf_equipement_modification']),  loggerMiddleware.modificationLogger(), vhfCtrl.updateVhfStock);
 router.post('/vhf/deleteVhfStock',         loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['vhf_equipement_suppression',]) , loggerMiddleware.suppressionLogger(),  vhfCtrl.deleteVhfStock);
 //VHF - Alertes bénévoles - PUBLIC
-router.post('/vhf/createAlerte',     middlewaresFunctions.checkFunctionnalityBenevolesEnabled(), loggerMiddleware.httpLogger(),       vhfCtrl.createAlerte);
+router.post('/vhf/createAlerte',     rateLimiter.limiterPublic(), middlewaresFunctions.checkFunctionnalityBenevolesEnabled(), loggerMiddleware.httpLogger(),       vhfCtrl.createAlerte);
 //VHF - Alertes bénévoles
 router.post('/vhf/getVHFAlertes',       loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['alertesBenevolesVHF_lecture']),                                                                                              vhfCtrl.getVHFAlertes);
 router.post('/vhf/autoAffect',          loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['alertesBenevolesVHF_affectation']),                                                 loggerMiddleware.modificationLogger(),   vhfCtrl.autoAffect);

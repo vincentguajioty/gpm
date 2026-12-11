@@ -1,67 +1,17 @@
 import axios from 'axios';
-import { toast } from 'react-toastify';
-import moment from 'moment';
-import HabilitationService from 'services/habilitationsService';
+import { ajouterJeton } from 'helpers/renouvellementJeton';
+import { gererSucces, gererErreur } from 'helpers/intercepteursAxios';
 
 const instance = axios.create({
     withCredentials: true,
     baseURL: window.__ENV__.APP_BACKEND_URL,
 });
 
-/// Request interceptor to add useful headers
-const manageTokenBeforeRequest = async (config) => {
-    if(HabilitationService.token)
-    {
-        if(moment(HabilitationService.tokenValidUntil).subtract(1, 'second') <= moment(new Date()))
-        {
-            const response = await axios.post(window.__ENV__.APP_BACKEND_URL+'/refreshToken', {
-                expiredToken: HabilitationService.token,
-                refreshToken: HabilitationService.refreshToken,
-            });
-
-            if(response.data.auth === true) {
-                HabilitationService.setToken(response.data.token);
-                HabilitationService.setTokenValidUntil(response.data.tokenValidUntil);
-                HabilitationService.setRefreshToken(response.data.refreshToken);
-                HabilitationService.setHabilitations(response.data.habilitations);
-                
-                config.headers['x-access-token'] = response.data.token;
-            }
-        }
-        else
-        {
-            config.headers['x-access-token'] = HabilitationService.token;
-        }
-    }
+// Jeton d'accès ajouté et renouvelé si besoin (un seul renouvellement à la fois par onglet), messages d'erreur communs
+instance.interceptors.request.use(async (config) => {
     config.headers['Content-Type'] = 'multipart/form-data';
-    return config;
-}
-instance.interceptors.request.use(manageTokenBeforeRequest);
-
-// Request interceptor to handle error codes and show Toast
-instance.interceptors.response.use(function (response) {
-    if(response.status === 201)
-    {
-        toast.success("Enregistré !");
-    }
-    
-    return response;
-}, function (error) {
-    switch (error.response.status) {
-        case 401:
-            HabilitationService.disconnect();
-            break;
-        
-        case 403:
-            toast.warning("Vous n'êtes pas habilité à effectuer cette action.");
-            break;
-    
-        default:
-            toast.error("Une erreur est survenue ("+error+")");
-            break;
-    }
-    return Promise.reject(error);
+    return ajouterJeton(config);
 });
-
+instance.interceptors.response.use(gererSucces, gererErreur);
 
 export { instance as AxiosUpload };

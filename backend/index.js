@@ -1,45 +1,80 @@
+// Configuration (.env) chargée une seule fois, avant tout module qui lit process.env
+require('dotenv').config({ quiet: true });
+
 const express = require('express');
-const app = express();
-const http = require('http').Server(app);
-const processMAJ = require('./processMAJ');
-const dotenv = require('dotenv').config();
-const fonctionsMetiers = require('./helpers/fonctionsMetiers')
-const fonctionsMail = require('./helpers/fonctionsMail')
-const fonctionsLDAP = require('./helpers/fonctionsLDAP')
-const fonctionsSocketIO = require('./socketIO.js');
-
-const logger = require('./winstonLogger');
-
-const routes = require('./routes.js');
-
 const cors = require('cors');
-
-const bodyParser = require('body-parser');
-const cookieParser = require('cookie-parser');
-const session = require('express-session');
-
+const helmet = require('helmet');
 const schedule = require('node-schedule');
 
+const logger = require('./winstonLogger');
+const processMAJ = require('./processMAJ');
+const fonctionsMetiers = require('./helpers/fonctionsMetiers');
+const fonctionsMail = require('./helpers/fonctionsMail');
+const fonctionsLDAP = require('./helpers/fonctionsLDAP');
+const fonctionsSocketIO = require('./socketIO.js');
+const jwtFunctions = require('./jwt');
+const routes = require('./routes.js');
+const rateLimiter = require('./helpers/rateLimiter');
+const contexteRequete = require('./helpers/contexteRequete');
+
+// Filets de sécurité : une promesse rejetée non gérée est journalisée au lieu d'arrêter le backend ;
+// une exception non interceptée laisse le processus dans un état incertain : journalisée puis arrêt (redémarré par Docker).
+process.on('unhandledRejection', (reason) => {
+    logger.error('Promesse rejetée non gérée');
+    logger.error(reason instanceof Error ? reason.stack : reason);
+});
+process.on('uncaughtException', (error) => {
+    logger.error('Exception non interceptée, arrêt du backend');
+    logger.error(error && error.stack ? error.stack : error);
+    setTimeout(() => process.exit(1), 500);
+});
+
+const app = express();
+const http = require('http').Server(app);
+
+// IP réelle du client derrière le reverse proxy (TRUST_PROXY), utilisée par la limitation de débit et les journaux
+rateLimiter.configurerProxy(app);
+
+// Contexte de la requête : les journaux émis pendant son traitement indiquent l'IP et l'utilisateur
+app.use(contexteRequete.middlewareExpress);
+
+// En-têtes de sécurité HTTP et masquage de X-Powered-By
+app.use(helmet());
+
 app.use(express.json());
+
+// CORS_ORIGINS : une ou plusieurs origines séparées par des virgules (avant : une seule, la chaîne entière servant
+// d'origine). Plus de cookie de session : express-session, cookie-parser et body-parser sont retirés (l'authentification
+// est entièrement par JWT ; la session Express réutilisait le secret JWT et gardait en mémoire tout l'utilisateur).
 app.use(cors({
-    origin: [process.env.CORS_ORIGINS],
+    origin: fonctionsSocketIO.originesAutorisees(),
     methods: ["GET", "POST"],
     credentials: true,
 }));
-app.use(cookieParser());
-app.use(bodyParser.urlencoded({extended:true}));
-
-app.use(session({
-    key: "idPersonne",
-    secret: process.env.JWT_TOKEN,
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-        expires: parseInt(process.env.JWT_EXPIRATION) //en secondes
-    },
-}));
 
 app.use('/', routes);
+
+// Route inconnue
+app.use((req, res) => {
+    res.sendStatus(404);
+});
+
+// Gestionnaire d'erreurs global : aucune pile d'appels ni détail interne n'est renvoyé au client,
+// quel que soit NODE_ENV (le gestionnaire par défaut d'Express les affiche hors production)
+app.use((err, req, res, next) => {
+    if (res.headersSent) {
+        return next(err);
+    }
+    // Erreurs du parseur JSON (corps illisible, trop volumineux...) : erreurs client, renvoyées avec leur code HTTP
+    const status = Number.isInteger(err.status) && err.status >= 400 && err.status < 500 ? err.status : 500;
+    if (status === 500) {
+        logger.error('Erreur non gérée sur ' + req.method + ' ' + req.originalUrl);
+        logger.error(err && err.stack ? err.stack : err);
+    } else {
+        logger.warn('Requête rejetée (' + status + ') sur ' + req.method + ' ' + req.originalUrl + ' : ' + (err.type || err.message));
+    }
+    res.sendStatus(status);
+});
 
 const startServer = () => {
     http.listen(3001, () => {
@@ -144,6 +179,10 @@ schedule.scheduleJob(process.env.CRON_DAILY, async function() {
         logger.debug("CRON - Début de la vérification des maintenances de tous les véhicules");
         await fonctionsMetiers.checkAllMaintenance();
         logger.debug("CRON - Fin de la vérification des maintenances de tous les véhicule");
+
+        //Sessions expirées (avant : jamais purgées)
+        logger.debug("CRON - Purge des sessions expirées");
+        await jwtFunctions.cleanSessionTable();
 
         //Clean table de reset des tokens
         logger.debug("CRON - Vidage de la table de token de reset de mots de passe");

@@ -6,6 +6,7 @@ import React, { useContext } from 'react';
 import { Nav, OverlayTrigger, Tooltip } from 'react-bootstrap';
 
 import HabilitationService from 'services/habilitationsService';
+import { fermerSessionDeleguee } from 'helpers/delegation';
 
 const TopNavRightSideNavItem = () => {
   const {
@@ -13,10 +14,10 @@ const TopNavRightSideNavItem = () => {
     setConfig
   } = useContext(AppContext);
 
-  const backToInitialSession = () => {
-		HabilitationService.backToInitialSession();
+  const backToInitialSession = async () => {
+    await fermerSessionDeleguee();
     location.reload();
-	}
+  }
 
   return (
     <Nav

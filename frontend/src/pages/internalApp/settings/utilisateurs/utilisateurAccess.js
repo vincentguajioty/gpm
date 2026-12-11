@@ -7,6 +7,7 @@ import IconButton from 'components/common/IconButton';
 
 import {Axios} from 'helpers/axios';
 import HabilitationService from 'services/habilitationsService';
+import { fermerSessionDeleguee } from 'helpers/delegation';
 
 import { useForm } from "react-hook-form";
 
@@ -124,7 +125,7 @@ const UtilisateurAccess = ({personne, setPageNeedsRefresh}) => {
             });
 
             if(!response.data.auth==true) {
-                HabilitationService.backToInitialSession();
+                await fermerSessionDeleguee();
                 setDelegationLoading(false);
             }else{
                 HabilitationService.setToken(response.data.token);
@@ -140,7 +141,7 @@ const UtilisateurAccess = ({personne, setPageNeedsRefresh}) => {
 
         } catch (error) {
             console.log(error)
-            HabilitationService.backToInitialSession();
+            await fermerSessionDeleguee();
             setDelegationLoading(false);
             location.reload();
         }

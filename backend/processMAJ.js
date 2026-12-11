@@ -1,20 +1,39 @@
 const db = require('./db');
+const mariadb = require('mariadb');
 const fs = require('fs');
 const logger = require('./winstonLogger');
 const fonctionsMetiers = require('./helpers/fonctionsMetiers');
 
 const BACKEND_VERSION = '17.0';
 
+// Script de migration sur une connexion dédiée, seule autorisée à enchaîner plusieurs instructions (le pool de
+// l'application ne le permet plus, db.js). Une erreur est levée : la migration s'arrête et la version reste inchangée.
+// Avant : erreur avalée, version inchangée, puis la même migration relancée indéfiniment.
 const runDBScript = async (fileURL) => {
+    logger.debug(fileURL);
+    const query = fs.readFileSync(fileURL, 'utf8').toString();
+    const connexion = await mariadb.createConnection({
+        ...db.parametresConnexion(),
+        multipleStatements: true,
+    });
     try {
-        logger.debug(fileURL);
-        const query = fs.readFileSync(fileURL, 'utf8').toString();
-        logger.debug(query);
-        let install = await db.query(query);
-        logger.debug(install);
+        const resultat = await connexion.query(query);
+        logger.debug('Script ' + fileURL + ' exécuté');
+        return resultat;
     } catch (error) {
-        logger.error(error)
+        logger.error('Échec du script ' + fileURL + ' : ' + error.message);
+        throw error;
+    } finally {
+        await connexion.end();
     }
+}
+
+// Base vide : la table CONFIG n'existe pas (avant : toute table manquante pendant une migration relançait l'installation)
+const baseVide = async () => {
+    const tables = await db.query(
+        `SELECT COUNT(*) AS nb FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'CONFIG'`
+    );
+    return Number(tables[0].nb) === 0;
 }
 
 const installDB = async () => {
@@ -288,13 +307,21 @@ const installDB = async () => {
 
         logger.debug(install);
     } catch (error) {
-        logger.error(error);
+        logger.error('Installation initiale interrompue');
+        throw error;
     }
 }
 
 const majDB = async () => {
     try {
         logger.info('Lancement des mises à jour de version');
+
+        if(await baseVide())
+        {
+            await installDB();
+            logger.warn('Suite au process d\'installation de la DB, relancer le backend pour dépiler les MAJ');
+            return false;
+        }
 
         let finalResult = true;
         logger.debug(finalResult);
@@ -531,19 +558,10 @@ const majDB = async () => {
         return finalResult;
         
     } catch (error) {
-        logger.debug(error.sqlState);
-        if(error.sqlState == '42S02')
-        {
-            //DB non-initialisée
-            await installDB();
-            logger.warn('Suite au process d\'installation de la DB, relancer le backend pour dépiler les MAJ');
-            return false;
-        }
-        else
-        {
-            //inconnue
-            logger.error(error);
-        }
+        // Migration ou installation interrompue : le serveur ne démarre pas, nouvel essai 10 s plus tard (index.js)
+        logger.error('Mise à jour de la base interrompue, version inchangée');
+        logger.error(error);
+        return false;
     }
 }
 

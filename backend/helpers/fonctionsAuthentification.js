@@ -72,10 +72,21 @@ const hacherMotDePasse = async (motDePasse) => {
     return await brcypt.hash(mdpAvecSels, parseInt(process.env.BCRYPT_SALTROUND));
 }
 
+// Vérification reCAPTCHA : secret et réponse dans le corps (avant : dans l'URL, donc dans les journaux des proxys, et
+// réponse du navigateur concaténée sans encodage)
 const checkCaptcha = async (reCaptchaToken) => {
-    const URL = process.env.RECAPTCHA_CHECKURL + '?secret='+process.env.RECAPTCHA_SECRET+'&response='+reCaptchaToken;
-            
-    const checkGoogle = await axios.post(URL);
+    if(typeof reCaptchaToken !== 'string')
+    {
+        return false;
+    }
+    const corps = new URLSearchParams({
+        secret: process.env.RECAPTCHA_SECRET || '',
+        response: reCaptchaToken,
+    });
+    const checkGoogle = await axios.post(process.env.RECAPTCHA_CHECKURL, corps.toString(), {
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        timeout: 10000,
+    });
 
     if(checkGoogle.data.success != true)
     {

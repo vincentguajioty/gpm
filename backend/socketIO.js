@@ -5,6 +5,16 @@ const fonctionsMetiers = require('./helpers/fonctionsMetiers');
 const middlewaresFunctions = require('./helpers/middlewares');
 const { instrument } = require("@socket.io/admin-ui");
 
+// Origines autorisées (CORS de l'API et de socket.io) : CORS_ORIGINS, une ou plusieurs séparées par des virgules
+const originesAutorisees = () => String(process.env.CORS_ORIGINS || '')
+    .split(',')
+    .map((origine) => origine.trim())
+    .filter((origine) => origine.length > 0);
+
+// Console d'administration socket.io : active seulement si SOCKET_IO_MONITOR vaut explicitement 1 ou true
+// (avant : comparaison « == true », et l'origine https://admin.socket.io autorisée même console désactivée)
+const consoleSupervisionActive = () => ['1', 'true'].includes(String(process.env.SOCKET_IO_MONITOR || '').trim().toLowerCase());
+
 // Identifiant numérique strictement positif (nombre ou texte de chiffres)
 const identifiantValide = (valeur) => /^[1-9][0-9]{0,9}$/.test(String(valeur ?? ''));
 const quantiteValide = (valeur) => /^-?[0-9]{1,6}$/.test(String(valeur ?? ''));
@@ -55,15 +65,14 @@ const socketInterface = async (http) => {
         
         const socketIO = require('socket.io')(http, {
             cors: {
-                origin: [process.env.CORS_ORIGINS, "https://admin.socket.io"],
-                default: process.env.CORS_ORIGINS,
+                origin: consoleSupervisionActive() ? [...originesAutorisees(), "https://admin.socket.io"] : originesAutorisees(),
                 methods: ["GET", "POST"],
                 credentials: true,
                 allowedHeaders: ["token"],
             },
         });
 
-        if(process.env.SOCKET_IO_MONITOR == true)
+        if(consoleSupervisionActive())
         {
             logger.debug('SOCKETIO Monitor activé');
             instrument(socketIO, {
@@ -225,5 +234,6 @@ const socketInterface = async (http) => {
 }
 
 module.exports = {
+    originesAutorisees,
     socketInterface,
 }
