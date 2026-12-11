@@ -21,7 +21,7 @@
     "express-rate-limit": "8.7.6",
     "helmet": "9.0.0",
     "jsonwebtoken": "9.0.3",
-    "ldapjs": "2.3.3",
+    "ldapts": "9.3.6",
     "mariadb": "3.5.5",
     "multer": "2.5.0",
     "node-schedule": "2.1.2",

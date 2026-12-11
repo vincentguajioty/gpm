@@ -5,39 +5,22 @@ const fonctionsLDAP = require('./fonctionsLDAP');
 const fonctionsMail = require('./fonctionsMail');
 const dayjs = require('dayjs');
 
+// Profils d'un utilisateur de l'annuaire relus (rattachement à l'annuaire, linkAD). Annuaire illisible : profils
+// inchangés, cause au journal
 const majLdapOneUser = async (idPersonne) => {
     try {
-        logger.debug('Fonction majLdapOneUser pour idPersonne: '+idPersonne);
-        
-        let oneUser = await db.query(
-            `SELECT * FROM PERSONNE_REFERENTE WHERE idPersonne = :idPersonne;`,
+        if(process.env.LDAP_ENABLED != "1")
+        {
+            return;
+        }
+        const oneUser = await db.query(
+            'SELECT isActiveDirectory FROM PERSONNE_REFERENTE WHERE idPersonne = :idPersonne;',
         {
             idPersonne : idPersonne
         });
-        if(oneUser[0].isActiveDirectory)
+        if(oneUser.length === 1 && oneUser[0].isActiveDirectory)
         {
             await fonctionsLDAP.updateProfilsFromAd(idPersonne);
-        }
-    } catch (error) {
-        logger.error(error);
-    }
-}
-
-const majLdapAllUsers = async () => {
-    try {
-        logger.debug('Fonction majLdapAllUsers');
-        if(process.env.LDAP_ENABLED == "1")
-        {
-            logger.debug("LDAP activé, lancement de l'update")
-
-            let utilisateursLDAP = await db.query(`SELECT idPersonne FROM PERSONNE_REFERENTE WHERE isActiveDirectory = 1;`);
-            for (const user of utilisateursLDAP) {
-                let updateUnitaire = await majLdapOneUser(user.idPersonne);
-            }
-        }
-        else
-        {
-            logger.debug("LDAP désactivé, pas d'action faite")
         }
     } catch (error) {
         logger.error(error);
@@ -3894,7 +3877,6 @@ const cleanPersonnesExternes = async () => {
 
 module.exports = {
     majLdapOneUser,
-    majLdapAllUsers,
     deconnecterUtilisateur,
     deconnecterProfil,
     deconnecterToutLeMonde,

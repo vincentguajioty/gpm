@@ -5,7 +5,12 @@ const fonctionsMail = require('../helpers/fonctionsMail');
 const dayjs = require('dayjs');
 const randomString = require("randomstring");
 
-const jwtExpirySeconds = parseInt(process.env.JWT_TENUESPUBLIC_EXPIRATION);
+// Durée de validité du code puis de la connexion à l'espace public des tenues (1 h par défaut)
+const jwtExpirySeconds = parseInt(process.env.JWT_TENUESPUBLIC_EXPIRATION) || 3600;
+
+// Les échéances écrites dans PERSONNE_EXTERNE sont calculées par MariaDB, qui les compare ensuite à son propre
+// CURRENT_TIMESTAMP : calculées par Node, elles dépendaient du fuseau du conteneur backend (UTC en production, base en
+// Europe/Paris) et le code était déjà expiré à sa création.
 
 exports.requestAuthentification = async (req, res)=>{
     try {
@@ -33,20 +38,18 @@ exports.requestAuthentification = async (req, res)=>{
                 charset: 'alphanumeric',
                 capitalization: 'uppercase',
             });
-            let validUntil = dayjs(new Date()).add(jwtExpirySeconds, 'seconds').format('YYYY-MM-DD HH:mm:ss');
-
             let saveCode = await db.query(`
                 UPDATE
                     PERSONNE_EXTERNE
                 SET
                     authExterne = :authExterne,
-                    tokenValidityExterne = :tokenValidityExterne
+                    tokenValidityExterne = DATE_ADD(CURRENT_TIMESTAMP, INTERVAL :duree SECOND)
                 WHERE
                     mailExterne = :mailExterne
             ;`,{
                 mailExterne: req.body.mailDemandeur || null,
                 authExterne: codeUsageUnique,
-                tokenValidityExterne: validUntil,
+                duree: jwtExpirySeconds,
             });
 
             await fonctionsMail.registerToMailQueue({
@@ -93,7 +96,7 @@ exports.authenticateWithCode = async (req, res)=>{
                     PERSONNE_EXTERNE
                 SET
                     authExterne = null,
-                    tokenValidityExterne = :tokenValidityExterne
+                    tokenValidityExterne = DATE_ADD(CURRENT_TIMESTAMP, INTERVAL :duree SECOND)
                 WHERE
                     mailExterne = :mailExterne
                     AND
@@ -101,7 +104,7 @@ exports.authenticateWithCode = async (req, res)=>{
             ;`,{
                 mailExterne: req.body.mailDemandeur || null,
                 authExterne: req.body.codeUnique || null,
-                tokenValidityExterne: dayjs(tokenValidUntil).format('YYYY-MM-DD HH:mm:ss'),
+                duree: jwtExpirySeconds,
             });
 
             res.json({auth: true, token: token, tokenValidUntil: tokenValidUntil});

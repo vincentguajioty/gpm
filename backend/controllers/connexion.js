@@ -37,7 +37,7 @@ const synchroniserProfilsLdap = async (idPersonne, identifiant) => {
     try {
         const ok = await fonctionsLDAP.updateProfilsFromAd(idPersonne);
         if (!ok) {
-            logger.error("Mise à jour des profils depuis l'annuaire impossible pour " + identifiant);
+            logger.warn(identifiant + " non trouvé dans l'annuaire : profils enregistrés conservés");
         }
     } catch (error) {
         logger.error("Mise à jour des profils depuis l'annuaire impossible pour " + identifiant);
