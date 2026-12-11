@@ -1,15 +1,19 @@
-FROM node:22-alpine
+FROM node:26-alpine
+
+ENV NODE_ENV=production
 
 WORKDIR /backend
 
-COPY package.json /backend
+# Installation reproductible : versions exactes du lockfile, sans les dépendances de développement
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 
-RUN npm install && npm cache clean --force
-
-COPY --chown=node:node . /backend
+# .env, clé DKIM, logs, temp et uploads sont exclus par .dockerignore : ils sont montés au déploiement
+COPY --chown=node:node . .
 
 USER node
 
 EXPOSE 3001
 
-CMD ["node","index.js"]!
+# Le healthcheck est défini dans le docker-compose de déploiement
+CMD ["node", "index.js"]

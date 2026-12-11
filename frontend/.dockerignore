@@ -1,7 +1,6 @@
 node_modules
+build
 Dockerfile
-Dockerfile-UAT
-Dockerfile-PROD
 .git
 .gitignore
 .dockerignore

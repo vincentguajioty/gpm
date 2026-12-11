@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="fr" dir="ltr">
   <head>
     <script src="%PUBLIC_URL%/env.js"></script>
     <meta charset="utf-8" />
@@ -13,16 +13,12 @@
       href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,500,600,700|Poppins:100,200,300,400,500,600,700,800,900&display=swap"
     />
 
-    <title id="title_APP_NAME"></title>
-    <script type="text/javascript">
-      window.onload = function f() {
-        document.getElementById('title_APP_NAME').innerHTML = window.__ENV__.APP_NAME;
-      }
-    </script>
+    <!-- Titre posé par src/index.js (window.__ENV__.APP_NAME) : aucun script inline, pour la CSP -->
+    <title></title>
   </head>
 
   <body>
-    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <noscript>JavaScript doit être activé pour utiliser l'application.</noscript>
     <main class="main" id="main"></main>
   </body>
 </html>

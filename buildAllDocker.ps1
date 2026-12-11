@@ -1,33 +1,38 @@
 param([string]$version)
 
-cd backend
+# Construit les 2 images (backend, front), les exporte en .tar puis les retire du Docker local.
+# Le script s'arrete a la premiere erreur : aucune image partielle n'est exportee.
+# (texte sans accents : Windows PowerShell 5.1 lit les scripts sans BOM en ANSI)
 
-$command = "docker image build --no-cache . -t gpm-bo:"+$version+" -t gpm-bo:latest"
-Invoke-Expression $command
+if ([string]::IsNullOrWhiteSpace($version)) {
+    Write-Error "Usage : .\buildAllDocker.ps1 -version <numero de version>"
+    exit 1
+}
 
-cd ..
-cd frontend
+function Invoke-Etape([string]$command) {
+    Write-Host ">> $command"
+    Invoke-Expression $command
+    if ($LASTEXITCODE -ne 0) {
+        Write-Error "Echec ($LASTEXITCODE) : $command"
+        Pop-Location
+        exit 1
+    }
+}
 
-$command = "docker image build --no-cache . -f Dockerfile -t gpm-fo:"+$version+" -t gpm-fo:latest"
-Invoke-Expression $command
+Push-Location $PSScriptRoot
 
-cd ..
+# --pull : recupere la derniere version des images de base (correctifs de securite de Node, Alpine, nginx)
+Invoke-Etape ("docker image build --pull --no-cache backend -f backend/Dockerfile -t gpm-bo:" + $version + " -t gpm-bo:latest")
+Invoke-Etape ("docker image build --pull --no-cache frontend -f frontend/Dockerfile -t gpm-fo:" + $version + " -t gpm-fo:latest")
 
-$command = "docker save gpm-bo:"+$version+" -o gpm-bo-"+$version+".tar"
-Invoke-Expression $command
-$command = "docker save gpm-fo:"+$version+" -o gpm-fo-"+$version+".tar"
-Invoke-Expression $command
+Invoke-Etape ("docker save gpm-bo:" + $version + " -o gpm-bo-" + $version + ".tar")
+Invoke-Etape ("docker save gpm-fo:" + $version + " -o gpm-fo-" + $version + ".tar")
 
-$command = "docker save gpm-bo:latest -o gpm-bo-latest.tar"
-Invoke-Expression $command
-$command = "docker save gpm-fo:latest -o gpm-fo-latest.tar"
-Invoke-Expression $command
+Invoke-Etape "docker save gpm-bo:latest -o gpm-bo-latest.tar"
+Invoke-Etape "docker save gpm-fo:latest -o gpm-fo-latest.tar"
 
-$command = "docker rmi gpm-bo:"+$version
-Invoke-Expression $command
-$command = "docker rmi gpm-fo:"+$version
-Invoke-Expression $command
-$command = "docker rmi gpm-bo:latest"
-Invoke-Expression $command
-$command = "docker rmi gpm-fo:latest"
-Invoke-Expression $command
+Invoke-Etape ("docker rmi gpm-bo:" + $version + " gpm-fo:" + $version)
+Invoke-Etape "docker rmi gpm-bo:latest gpm-fo:latest"
+
+Pop-Location
+Write-Host "Images $version construites et exportees."

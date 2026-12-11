@@ -10,6 +10,9 @@ import 'react-toastify/dist/ReactToastify.css';
 
 import  { Breakpoint, BreakpointProvider } from 'react-socks';
 
+// Titre de l'onglet (auparavant posé par un script inline de index.html, incompatible avec la CSP)
+document.title = window.__ENV__?.APP_NAME ?? '';
+
 const container = document.getElementById('main');
 const root = createRoot(container);
 
