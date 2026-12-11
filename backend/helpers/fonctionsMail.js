@@ -3,7 +3,8 @@ const logger = require('../winstonLogger');
 const fonctionsMetiers = require('./fonctionsMetiers');
 const fs = require('fs');
 
-const hbs = require('nodemailer-express-handlebars');
+// Module ESM depuis la version 7 : la fonction est l'export par défaut
+const hbs = require('nodemailer-express-handlebars').default;
 const nodemailer = require('nodemailer');
 const path = require('path');
 const hbsHelpers = require('./handlebarsHelpers');

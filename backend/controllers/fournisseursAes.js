@@ -1,7 +1,7 @@
 const db = require('../db');
 const jwt = require('jsonwebtoken');
 const logger = require('../winstonLogger');
-const moment = require('moment');
+const dayjs = require('dayjs');
 
 const checkIfFeatureIsSetup = async () => {
     try {
@@ -65,7 +65,7 @@ exports.authenticateForAES = async (req, res)=>{
             logger.info('Authentification AES réussie pour idPersonne ' + req.verifyJWTandProfile.idPersonne);
 
             const jwtExpirySeconds = parseInt(process.env.JWT_AESFOURNISSEURS_EXPIRATION);
-            const aesTokenValidUntil = moment(new Date()).add(jwtExpirySeconds, 'seconds');
+            const aesTokenValidUntil = dayjs(new Date()).add(jwtExpirySeconds, 'seconds');
             const aesToken = jwt.sign({aesKey: req.body.aesKey}, process.env.JWT_AESFOURNISSEURS_TOKEN, {
                 expiresIn: jwtExpirySeconds,
             });

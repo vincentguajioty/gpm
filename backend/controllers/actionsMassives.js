@@ -1,7 +1,7 @@
 const db = require('../db');
 const jwt = require('jsonwebtoken');
 const logger = require('../winstonLogger');
-const moment = require('moment');
+const dayjs = require('dayjs');
 const fonctionsAuthentification = require('../helpers/fonctionsAuthentification');
 const fonctionsMetiers = require('../helpers/fonctionsMetiers');
 const fonctionsDelete = require('../helpers/fonctionsDelete');
@@ -40,7 +40,7 @@ exports.authenticateForAM = async (req, res)=>{
             logger.info('Authentification ActionsMassives réussie pour idPersonne ' + req.verifyJWTandProfile.idPersonne);
 
             const jwtExpirySeconds = parseInt(process.env.JWT_ACTIONSMASSIVES_EXPIRATION);
-            const amTokenValidUntil = moment(new Date()).add(jwtExpirySeconds, 'seconds');
+            const amTokenValidUntil = dayjs(new Date()).add(jwtExpirySeconds, 'seconds');
             const amToken = jwt.sign({idPersonne: req.verifyJWTandProfile.idPersonne}, process.env.JWT_ACTIONSMASSIVES_TOKEN, {
                 expiresIn: jwtExpirySeconds,
             });

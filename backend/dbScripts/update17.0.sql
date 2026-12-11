@@ -33,4 +33,9 @@ CREATE INDEX IF NOT EXISTS ix_sessions_delegant ON JWT_SESSIONS (idDelegant);
 CREATE INDEX IF NOT EXISTS ix_sessions_validite ON JWT_SESSIONS (refreshValidity);
 DROP TABLE IF EXISTS JWT_SESSIONS_BLACKLIST;
 
+-- Phase 4 : secrets MFA au format base32 standard (majuscules, sans espace), attendu par la bibliothèque otpauth.
+-- L'ancienne bibliothèque (authenticator) les stockait en minuscules groupées par 4 ; la valeur du secret ne change pas :
+-- les codes générés par les applications restent identiques, aucun réenrôlement. Rejouable sans effet.
+UPDATE PERSONNE_REFERENTE SET mfaSecret = UPPER(REPLACE(mfaSecret, ' ', '')) WHERE mfaSecret IS NOT NULL;
+
 UPDATE CONFIG SET version = '17.0';

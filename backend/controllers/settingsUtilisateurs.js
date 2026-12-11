@@ -1,7 +1,7 @@
 const db = require('../db');
 const fonctionsMetiers = require('../helpers/fonctionsMetiers');
 const fonctionsDelete = require('../helpers/fonctionsDelete');
-const authenticator = require('authenticator');
+const mfa = require('../helpers/mfa');
 const logger = require('../winstonLogger');
 const fonctionsAuthentification = require('../helpers/fonctionsAuthentification');
 const { genererMotDePasseProvisoire } = require('../helpers/motsDePasse');
@@ -184,7 +184,7 @@ exports.getMfaUrl = async (req, res, next)=>{
         }
         else
         {
-            const formattedKey = authenticator.generateKey();
+            const formattedKey = mfa.genererSecret();
             const saveKey = await db.query(
                 'UPDATE PERSONNE_REFERENTE SET mfaSecret = :mfaSecret WHERE idPersonne = :idPersonne;',
             {
@@ -192,7 +192,7 @@ exports.getMfaUrl = async (req, res, next)=>{
                 idPersonne : req.verifyJWTandProfile.idPersonne,
             });
 
-            const url = authenticator.generateTotpUri(formattedKey, utilisateur[0].identifiant, process.env.APP_NAME, 'SHA1', 6, 30);
+            const url = mfa.urlEnrolement(formattedKey, utilisateur[0].identifiant, process.env.APP_NAME);
 
             return res.json({url: url});
         }
@@ -211,11 +211,7 @@ exports.enableMfa = async (req, res, next)=>{
             idPersonne : idPersonne,
         });
 
-        const mfaCheck = utilisateur[0].mfaSecret && typeof req.body.confirmation === 'string'
-            ? authenticator.verifyToken(utilisateur[0].mfaSecret, req.body.confirmation)
-            : null;
-
-        if(mfaCheck != null)
+        if(mfa.codeValide(utilisateur[0].mfaSecret, req.body.confirmation))
         {
             const update = await db.query(
                 'UPDATE PERSONNE_REFERENTE SET mfaEnabled = true WHERE idPersonne = :idPersonne;',

@@ -19,7 +19,7 @@
 
 const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
-const moment = require('moment');
+const dayjs = require('dayjs');
 const db = require('../db');
 const logger = require('../winstonLogger');
 const contexteRequete = require('./contexteRequete');
@@ -100,8 +100,8 @@ const lireDelegant = async (idPersonne, connexion = db) => {
 const creerSession = async (connexion, ligne, client, delegant, origine = null) => {
     const dureeAcces = parseInt(process.env.JWT_EXPIRATION);
     const dureeRenouvellement = parseInt(process.env.JWT_REFRESH_EXPIRATION);
-    const tokenValidUntil = moment().add(dureeAcces, 'seconds');
-    const refreshValidUntil = moment().add(dureeRenouvellement, 'seconds');
+    const tokenValidUntil = dayjs().add(dureeAcces, 'seconds');
+    const refreshValidUntil = dayjs().add(dureeRenouvellement, 'seconds');
     const refreshToken = jwt.sign({ idPersonne: ligne.idPersonne }, process.env.JWT_REFRESH, {
         expiresIn: dureeRenouvellement,
         jwtid: crypto.randomUUID(),

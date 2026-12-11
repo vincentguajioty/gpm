@@ -3,7 +3,7 @@ const logger = require('../winstonLogger');
 const sessions = require('./sessions');
 const fonctionsLDAP = require('./fonctionsLDAP');
 const fonctionsMail = require('./fonctionsMail');
-const moment = require('moment');
+const dayjs = require('dayjs');
 
 const majLdapOneUser = async (idPersonne) => {
     try {
@@ -231,8 +231,8 @@ const notificationsConditionsMAJ = async () => {
                 OR
                 UPPER(codeCondition) = UPPER(:nomJour)
         `,{
-            numJour: moment(currentDate).format("D"),
-            nomJour: moment(currentDate).format("dddd"),
+            numJour: dayjs(currentDate).format("D"),
+            nomJour: dayjs(currentDate).format("dddd"),
         });
         
         logger.info("Fin de la mise à jour de la table des conditions de notification.")
@@ -3661,14 +3661,14 @@ const envoyerNotificationsTenuesBenevoles = async () => {
 
         /* --- Envoi des affectations faites à J-1 --- */
         let yesterday = new Date();
-        yesterday = moment(yesterday.setDate(yesterday.getDate() -1)).format('YYYY-MM-DD');
+        yesterday = dayjs(yesterday.setDate(yesterday.getDate() -1)).format('YYYY-MM-DD');
 
         let affectationsFaites = [];
         for (const obj of personnesUnitaires) {
             let toBeKept = false;
             let newSubArray = [];
             for (const subObj of obj.affectations) {
-                let date = moment(new Date(subObj.dateAffectation)).format('YYYY-MM-DD');
+                let date = dayjs(new Date(subObj.dateAffectation)).format('YYYY-MM-DD');
                 date == yesterday ? toBeKept = true : null;
                 date == yesterday ? newSubArray.push(subObj) : null;
             }
@@ -3698,8 +3698,8 @@ const envoyerNotificationsTenuesBenevoles = async () => {
                             <tr>
                                 <td>`+(item.libelleMateriel != null ? item.libelleMateriel : "")+`</td>
                                 <td>`+(item.taille != null ? item.taille : "")+`</td>
-                                <td>`+(item.dateAffectation != null ? moment(item.dateAffectation).format('DD/MM/YYYY') : "")+`</td>
-                                <td>`+(item.dateRetour != null ? moment(item.dateRetour).format('DD/MM/YYYY') : "")+`</td>
+                                <td>`+(item.dateAffectation != null ? dayjs(item.dateAffectation).format('DD/MM/YYYY') : "")+`</td>
+                                <td>`+(item.dateRetour != null ? dayjs(item.dateRetour).format('DD/MM/YYYY') : "")+`</td>
                             </tr>
                         `;
                     }
@@ -3720,16 +3720,16 @@ const envoyerNotificationsTenuesBenevoles = async () => {
         
         /* --- Envoi des expirations qui arrivent à J, J+1, J+2 --- */
         let today = new Date();
-        today = moment(today).format('YYYY-MM-DD');
+        today = dayjs(today).format('YYYY-MM-DD');
         let todayPlusTwo = new Date();
-        todayPlusTwo = moment(todayPlusTwo.setDate(todayPlusTwo.getDate() +2)).format('YYYY-MM-DD');
+        todayPlusTwo = dayjs(todayPlusTwo.setDate(todayPlusTwo.getDate() +2)).format('YYYY-MM-DD');
 
         let expirationsDeuxJours = [];
         for (const obj of personnesUnitaires) {
             let toBeKept = false;
             let newSubArray = [];
             for (const subObj of obj.affectations) {
-                let date = moment(new Date(subObj.dateRetour)).format('YYYY-MM-DD');
+                let date = dayjs(new Date(subObj.dateRetour)).format('YYYY-MM-DD');
                 (subObj.dateRetour != null && date >= today && date <= todayPlusTwo) ? toBeKept = true : null;
                 (subObj.dateRetour != null && date >= today && date <= todayPlusTwo) ? newSubArray.push(subObj) : null;
             }
@@ -3759,8 +3759,8 @@ const envoyerNotificationsTenuesBenevoles = async () => {
                             <tr>
                                 <td>`+(item.libelleMateriel != null ? item.libelleMateriel : "")+`</td>
                                 <td>`+(item.taille != null ? item.taille : "")+`</td>
-                                <td>`+(item.dateAffectation != null ? moment(item.dateAffectation).format('DD/MM/YYYY') : "")+`</td>
-                                <td>`+(item.dateRetour != null ? moment(item.dateRetour).format('DD/MM/YYYY') : "")+`</td>
+                                <td>`+(item.dateAffectation != null ? dayjs(item.dateAffectation).format('DD/MM/YYYY') : "")+`</td>
+                                <td>`+(item.dateRetour != null ? dayjs(item.dateRetour).format('DD/MM/YYYY') : "")+`</td>
                             </tr>
                         `;
                     }
@@ -3780,14 +3780,14 @@ const envoyerNotificationsTenuesBenevoles = async () => {
         }
 
         /* --- Le lundi uniquement, envoi des expirations passées --- */
-        if(moment(new Date()).format("dddd") == 'Monday')
+        if(dayjs(new Date()).format("dddd") == 'Monday')
         {
             let rappelsExpires = [];
             for (const obj of personnesUnitaires) {
                 let toBeKept = false;
                 let newSubArray = [];
                 for (const subObj of obj.affectations) {
-                    let date = moment(new Date(subObj.dateRetour)).format('YYYY-MM-DD');
+                    let date = dayjs(new Date(subObj.dateRetour)).format('YYYY-MM-DD');
                     (subObj.dateRetour != null && date > today) ? toBeKept = true : null;
                     (subObj.dateRetour != null && date > today) ? newSubArray.push(subObj) : null;
                 }
@@ -3816,8 +3816,8 @@ const envoyerNotificationsTenuesBenevoles = async () => {
                                     <tr>
                                         <td>`+(item.libelleMateriel != null ? item.libelleMateriel : "")+`</td>
                                         <td>`+(item.taille != null ? item.taille : "")+`</td>
-                                        <td>`+(item.dateAffectation != null ? moment(item.dateAffectation).format('DD/MM/YYYY') : "")+`</td>
-                                        <td>`+(item.dateRetour != null ? moment(item.dateRetour).format('DD/MM/YYYY') : "")+`</td>
+                                        <td>`+(item.dateAffectation != null ? dayjs(item.dateAffectation).format('DD/MM/YYYY') : "")+`</td>
+                                        <td>`+(item.dateRetour != null ? dayjs(item.dateRetour).format('DD/MM/YYYY') : "")+`</td>
                                     </tr>
                                 `;
                             }

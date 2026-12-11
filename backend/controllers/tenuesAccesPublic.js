@@ -2,7 +2,7 @@ const db = require('../db');
 const jwt = require('jsonwebtoken');
 const logger = require('../winstonLogger');
 const fonctionsMail = require('../helpers/fonctionsMail');
-const moment = require('moment');
+const dayjs = require('dayjs');
 const randomString = require("randomstring");
 
 const jwtExpirySeconds = parseInt(process.env.JWT_TENUESPUBLIC_EXPIRATION);
@@ -33,7 +33,7 @@ exports.requestAuthentification = async (req, res)=>{
                 charset: 'alphanumeric',
                 capitalization: 'uppercase',
             });
-            let validUntil = moment(new Date()).add(jwtExpirySeconds, 'seconds').format('YYYY-MM-DD HH:mm:ss');
+            let validUntil = dayjs(new Date()).add(jwtExpirySeconds, 'seconds').format('YYYY-MM-DD HH:mm:ss');
 
             let saveCode = await db.query(`
                 UPDATE
@@ -86,7 +86,7 @@ exports.authenticateWithCode = async (req, res)=>{
             const token = jwt.sign({externesMatch: externesMatch, mailExterne: req.body.mailDemandeur}, process.env.JWT_TENUESPUBLIC_TOKEN, {
                 expiresIn: jwtExpirySeconds,
             });
-            const tokenValidUntil = moment(new Date()).add(jwtExpirySeconds, 'seconds');
+            const tokenValidUntil = dayjs(new Date()).add(jwtExpirySeconds, 'seconds');
 
             let securiserCode = await db.query(`
                 UPDATE
@@ -101,7 +101,7 @@ exports.authenticateWithCode = async (req, res)=>{
             ;`,{
                 mailExterne: req.body.mailDemandeur || null,
                 authExterne: req.body.codeUnique || null,
-                tokenValidityExterne: moment(tokenValidUntil).format('YYYY-MM-DD HH:mm:ss'),
+                tokenValidityExterne: dayjs(tokenValidUntil).format('YYYY-MM-DD HH:mm:ss'),
             });
 
             res.json({auth: true, token: token, tokenValidUntil: tokenValidUntil});

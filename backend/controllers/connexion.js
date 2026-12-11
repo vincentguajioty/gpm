@@ -1,6 +1,6 @@
 const db = require('../db');
 const crypto = require('crypto');
-const authenticator = require('authenticator');
+const mfa = require('../helpers/mfa');
 const jwt = require('jsonwebtoken');
 const logger = require('../winstonLogger');
 const fonctionsMetiers = require('../helpers/fonctionsMetiers');
@@ -117,8 +117,7 @@ exports.login = async (req, res)=>{
                 {
                     return res.json({auth: false, mfaRequis: true, message:"Code MFA demandé"});
                 }
-                const mfaCheck = typeof req.body.mfa === 'string' ? authenticator.verifyToken(selectedUser.mfaSecret, req.body.mfa) : null;
-                if(mfaCheck == null)
+                if(!mfa.codeValide(selectedUser.mfaSecret, req.body.mfa))
                 {
                     logger.warn('Erreur de MFA', {idPersonne: selectedUser.idPersonne});
                     return res.json({auth: false, mfaRequis: true, message:"MFA invalide"});
