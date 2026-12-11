@@ -514,7 +514,7 @@ const majDB = async () => {
 
             case '16.5':
                 logger.info('Version 16.5 détectée - Upgrade à la version suivante')
-                update = await runDBScript('./dbScripts/update16.6.sql');
+                update = await runDBScript('./dbScripts/update17.0.sql');
                 logger.debug(update);
                 finalResult = finalResult && await majDB();
                 logger.debug(finalResult);
