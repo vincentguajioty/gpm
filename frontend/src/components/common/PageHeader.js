@@ -4,7 +4,6 @@ import classNames from 'classnames';
 import { Card, Col, Row } from 'react-bootstrap';
 import Background from './Background';
 import corner4 from 'assets/img/illustrations/corner-4.png';
-import createMarkup from 'helpers/createMarkup';
 import QRCode from "react-qr-code"; 
 
 const PageHeader = ({
@@ -33,10 +32,9 @@ const PageHeader = ({
           {preTitle && <h6 className="text-600">{preTitle}</h6>}
           <TitleTag className="mb-0">{title}</TitleTag>
           {description && (
-            <p
-              className={classNames('mt-2', { 'mb-0': !children })}
-              dangerouslySetInnerHTML={createMarkup(description)}
-            />
+            // Affichée en texte : la description contient des saisies (fournisseur, événement d'une consommation
+            // publique...) ; interprétée en HTML, elle permettait d'exécuter du script chez les autres utilisateurs
+            <p className={classNames('mt-2', { 'mb-0': !children })}>{description}</p>
           )}
           {children}
         </Col>

@@ -1,6 +1,6 @@
 const db = require('../db');
 const logger = require('../winstonLogger');
-const multer = require('multer');
+const secureUpload = require('../helpers/secureUpload');
 const fonctionsMetiers = require('../helpers/fonctionsMetiers');
 const fonctionsDelete = require('../helpers/fonctionsDelete');
 
@@ -768,25 +768,13 @@ exports.cloreCommande = async (req, res)=>{
 }
 
 //Commandes PJ
-const multerConfigCommandes = multer.diskStorage({
-    destination: (req, file, callback) => {
-        callback(null, 'uploads/commandes');
-    },
-    filename: (req, file, callback) => {
-        const ext = file.mimetype.split('/')[1];
-        callback(null, `commandes-${Date.now()}.${ext}`);
-    }
-});
-
-const uploadCommandes = multer({
-    storage: multerConfigCommandes,
-});
-
-exports.uploadCommandesAttachedMulter = uploadCommandes.single('file');
+// Extension prise dans le nom d'origine et vérifiée sur liste, taille limitée, nom généré (helpers/secureUpload.js)
+exports.uploadCommandesAttachedMulter = secureUpload.documentUpload('uploads/commandes', 'commandes');
 
 exports.uploadCommandesAttached = async (req, res, next)=>{
     try {
-        const newFileToDB = await db.query(
+        // Fichier supprimé si l'enregistrement en base échoue
+        const newFileToDB = await secureUpload.enregistrerOuSupprimer(req.file, () => db.query(
             `INSERT INTO
                 DOCUMENTS_COMMANDES
             SET
@@ -795,9 +783,10 @@ exports.uploadCommandesAttached = async (req, res, next)=>{
         `,{
             filename : req.file.filename,
             idCommande : req.query.idCommande,
-        });
+        }));
 
-        const lastSelect = await db.query(`SELECT MAX(idDocCommande) as idDocCommande FROM DOCUMENTS_COMMANDES`);
+        // Identifiant de la ligne insérée (et non le plus grand de la table : envois simultanés)
+        const lastSelect = [{ idDocCommande: Number(newFileToDB.insertId) }];
 
         await fonctionsMetiers.ajouterCommentaireTimeLineCommande(req.query.idCommande, req.verifyJWTandProfile.identifiant+" ajoute une pièce jointe.", 9);
 

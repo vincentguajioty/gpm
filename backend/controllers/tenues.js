@@ -156,7 +156,7 @@ exports.exporterCatalogue = async (req, res)=>{
             cell.font = { bold: true };
         });
 
-        let fileName = Date.now() + '-ExportCatalogueTenues.xlsx';
+        let fileName = Date.now() + '-' + require('crypto').randomBytes(8).toString('hex') + '-ExportCatalogueTenues.xlsx';
 
         const saveFile = await workbook.xlsx.writeFile('temp/'+fileName);
 
@@ -442,7 +442,7 @@ exports.exporterAffectations = async (req, res)=>{
             cell.font = { bold: true };
         });
 
-        let fileName = Date.now() + '-ExportAffectationsTenues.xlsx';
+        let fileName = Date.now() + '-' + require('crypto').randomBytes(8).toString('hex') + '-ExportAffectationsTenues.xlsx';
 
         const saveFile = await workbook.xlsx.writeFile('temp/'+fileName);
 

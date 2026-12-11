@@ -12,7 +12,8 @@ export const utilisateurPasswordChange = Yup.object().shape({
     newPwd: Yup
         .string()
         .typeError(champObligatoire)
-        .required(champObligatoire),
+        .required(champObligatoire)
+        .min(10, 'Le mot de passe doit contenir au moins 10 caractères'),
     newPwdConfirmed: Yup
         .string()
         .typeError(champObligatoire)
@@ -30,18 +31,6 @@ export const utilisateurPasswordReinit = Yup.object().shape({
         .typeError(champObligatoire)
         .email(champMail)
         .required(champObligatoire),
-});
-
-export const utilisateurPasswordChangeWithoutCheck = Yup.object().shape({
-    newPwd: Yup
-        .string()
-        .typeError(champObligatoire)
-        .required(champObligatoire),
-    newPwdConfirmed: Yup
-        .string()
-        .typeError(champObligatoire)
-        .required(champObligatoire)
-        .oneOf([Yup.ref('newPwd'), null], 'Les mots de passe correspondent pas'),
 });
 
 export const categoriesMateriels = Yup.object().shape({

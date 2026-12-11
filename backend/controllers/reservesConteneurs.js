@@ -568,7 +568,7 @@ exports.exporterReservesEtendues = async (req, res)=>{
             });
         }
 
-        let fileName = Date.now() + '-ExportReserves.xlsx';
+        let fileName = Date.now() + '-' + require('crypto').randomBytes(8).toString('hex') + '-ExportReserves.xlsx';
 
         const saveFile = await workbook.xlsx.writeFile('temp/'+fileName);
 

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Offcanvas, Button, Form } from 'react-bootstrap';
+import { Offcanvas, Button, Form, Alert } from 'react-bootstrap';
 import FalconComponentCard from 'components/common/FalconComponentCard';
 import ActionButton from 'components/common/ActionButton';
 import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
@@ -102,8 +102,11 @@ const Utilisateurs = () => {
     const { register, handleSubmit, formState: { errors }, setValue, reset, watch } = useForm({
         resolver: yupResolver(userAddForm),
     });
+    // Compte créé : mot de passe provisoire affiché une seule fois à l'administrateur (avant : mot de passe = identifiant)
+    const [compteCree, setCompteCree] = useState();
     const handleCloseOffCanevas = () => {
         setShowOffCanevas(false);
+        setCompteCree();
         reset();
         setLoading(false);
     }
@@ -118,10 +121,11 @@ const Utilisateurs = () => {
                 identifiant: data.identifiant,
             });
 
-            let idTarget = response.data.idPersonne;
-            navigate('/teamUtilisateurs/'+idTarget);
-
-            handleCloseOffCanevas();
+            setCompteCree({
+                idPersonne: response.data.idPersonne,
+                identifiant: data.identifiant,
+                motDePasseProvisoire: response.data.motDePasseProvisoire,
+            });
             setLoading(false);
         } catch (error) {
             console.error(error)
@@ -141,6 +145,14 @@ const Utilisateurs = () => {
                 <Offcanvas.Title>Nouvelle Personne</Offcanvas.Title>
             </Offcanvas.Header>
             <Offcanvas.Body>
+                {compteCree ?
+                    <Alert variant='success'>
+                        <p>Compte <b>{compteCree.identifiant}</b> créé. Mot de passe provisoire, affiché une seule fois, à lui communiquer :</p>
+                        <p className='text-center fs-1 font-monospace user-select-all'>{compteCree.motDePasseProvisoire}</p>
+                        <p>Il devra choisir son mot de passe à sa première connexion.</p>
+                        <Button variant='primary' size='sm' onClick={() => navigate('/teamUtilisateurs/'+compteCree.idPersonne)}>Ouvrir la fiche</Button>
+                    </Alert>
+                :
                 <Form onSubmit={handleSubmit(ajouterEntree)}>
                         <Form.Group className="mb-3">
                             <Form.Label>Identifiant de connexion</Form.Label>
@@ -149,6 +161,7 @@ const Utilisateurs = () => {
                         </Form.Group>
                     <Button variant='primary' className='me-2 mb-1' type="submit" disabled={isLoading}>{isLoading ? 'Patientez...' : 'Ajouter'}</Button>
                 </Form>
+                }
             </Offcanvas.Body>
         </Offcanvas>
 

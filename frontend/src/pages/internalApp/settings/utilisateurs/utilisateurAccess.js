@@ -22,8 +22,6 @@ const UtilisateurAccess = ({personne, setPageNeedsRefresh}) => {
             const getData = await Axios.get('/profils/getProfils');
             setProfils(getData.data);
             setValue("profils", personne.profils);
-            
-            personne.onGoingToken != null ? setResetFeedBack('resetSansMail') : null;
         } catch (error) {
             console.log(error)
         }
@@ -57,80 +55,44 @@ const UtilisateurAccess = ({personne, setPageNeedsRefresh}) => {
         }
     }
 
+    // Réinitialisation par l'administrateur : mot de passe provisoire aléatoire, affiché une seule fois, que
+    // l'utilisateur devra changer à sa prochaine connexion (avant : mot de passe = identifiant)
     const [resetFeedBack, setResetFeedBack] = useState();
+    const [motDePasseProvisoire, setMotDePasseProvisoire] = useState();
     const resetPassword = async () => {
         try {
             setResetFeedBack();
-            const response = await Axios.post('settingsUtilisateurs/pwdReinitRequest',{
-				identifiant: personne.identifiant,
-                mailPersonne: personne.mailPersonne,
+            setMotDePasseProvisoire();
+            const response = await Axios.post('settingsUtilisateurs/pwdReinitAdmin',{
+				idPersonne: personne.idPersonne,
 			});
+            setMotDePasseProvisoire(response.data.motDePasseProvisoire);
             setResetFeedBack(response.data.handleResult);
-            setPageNeedsRefresh(true);
         } catch (error) {
-            console.log(error);
-        }
-    }
-    const validateReset = async () => {
-        try {
-            const response = await Axios.post('pwdReinitValidate',{
-				token: personne.onGoingToken
-			});
-            
-            setResetFeedBack(response.data.handleResult);
-
-            setPageNeedsRefresh(true);
-        } catch (error) {
+            setResetFeedBack('echec');
             console.log(error);
         }
     }
     const renderResetFeedback = () => {
         switch(resetFeedBack) {
-            case 'userInconnu':
-                return <Alert variant='danger'>Erreur technique lors de la réinitialisation.</Alert>;
-                break;
-            
             case 'userAD':
                 return <Alert variant='warning'>Cet utilisateur est rattaché à l'AD, son mot de passe ne peut donc pas être réinitialisé.</Alert>;
-                break;
-            
-            case 'doublon':
-                return <Alert variant='warning'>Cet utilisateur a déjà demandé une réinitialisation de mot de passe. Il faut qu'il finalise cette procédure avant de pouvoir en engager une autre.</Alert>;
-                break;
-            
-            case 'mailEnvoye':
-                return <Alert variant='success'>Un email a été envoyé à l'utilisateur pour qu'il confirme sa réinitialisation de mot de passe.</Alert>;
-                break;
-            
-            case 'resetSansMail':
-                return(<>
+
+            case 'reussite':
+                return (
                     <Alert variant='success'>
-                        <p>Une procédure de réinitialisation de mot de passe est en cours. L'utilisateur doit cliquer sur le lien reçu par email pour valider la réinitialisation. Son nouveau mot de passe sera ensuite <i>{personne.identifiant}</i></p>
-                        <hr/>
-                        <p>Si l'utilisateur ne peut pas accéder à ses mails, merci de valider la réinitialisation vous même, réinitialisation dont vous certifier avoir eu la demande explicite de l'utilisateur.</p>
-                        <IconButton
-                            variant='outline-info'
-                            size='sm'
-                            onClick={validateReset}
-                        >
-                            Valider à la place de l'utilisateur
-                        </IconButton>
-                    </Alert></>)
-                break;
-            
-                case 'echec':
-                    return <Alert variant='danger'>Erreur technique lors de la réinitialisation.</Alert>;
-                    break;
-                
-                case 'reussite':
-                    return <Alert variant='success'>Le mot de passe a été réinitialisé</Alert>;
-                    break;
+                        <p>Mot de passe réinitialisé et sessions de l'utilisateur fermées. Mot de passe provisoire, affiché une seule fois, à lui communiquer :</p>
+                        <p className='text-center fs-1 font-monospace user-select-all'>{motDePasseProvisoire}</p>
+                        <p className='mb-0'>Il devra choisir un nouveau mot de passe à sa prochaine connexion.</p>
+                    </Alert>
+                );
+
+            case 'echec':
+                return <Alert variant='danger'>Erreur technique lors de la réinitialisation.</Alert>;
 
             default:
-                return null
-                break;
+                return null;
         }
-            
     }
 
     const { register, handleSubmit, formState: { errors }, setValue, reset, watch } = useForm();
@@ -237,7 +199,6 @@ const UtilisateurAccess = ({personne, setPageNeedsRefresh}) => {
                                 variant='info'
                                 onClick={resetPassword}
                                 className='me-1 mb-1'
-                                disabled={personne.onGoingToken != null ? true : false}
                             >
                                 Réinitialiser le mot de passe
                             </IconButton>

@@ -1,6 +1,6 @@
 const db = require('../db');
 const logger = require('../winstonLogger');
-const multer = require('multer');
+const secureUpload = require('../helpers/secureUpload');
 const fonctionsMetiers = require('../helpers/fonctionsMetiers');
 const fonctionsDelete = require('../helpers/fonctionsDelete');
 const excelJS = require("exceljs");
@@ -559,25 +559,13 @@ exports.recyclerCommande = async (req, res)=>{
 }
 
 //PJ
-const multerConfigCDC = multer.diskStorage({
-    destination: (req, file, callback) => {
-        callback(null, 'uploads/centresCouts');
-    },
-    filename: (req, file, callback) => {
-        const ext = file.mimetype.split('/')[1];
-        callback(null, `cdc-${Date.now()}.${ext}`);
-    }
-});
-
-const uploadCDC = multer({
-    storage: multerConfigCDC,
-});
-
-exports.uploadCDCAttachedMulter = uploadCDC.single('file');
+// Extension prise dans le nom d'origine et vérifiée sur liste, taille limitée, nom généré (helpers/secureUpload.js)
+exports.uploadCDCAttachedMulter = secureUpload.documentUpload('uploads/centresCouts', 'cdc');
 
 exports.uploadCentreCoutsAttached = async (req, res, next)=>{
     try {
-        const newFileToDB = await db.query(
+        // Fichier supprimé si l'enregistrement en base échoue
+        const newFileToDB = await secureUpload.enregistrerOuSupprimer(req.file, () => db.query(
             `INSERT INTO
                 DOCUMENTS_CENTRE_COUTS
             SET
@@ -586,9 +574,10 @@ exports.uploadCentreCoutsAttached = async (req, res, next)=>{
         `,{
             filename : req.file.filename,
             idCentreDeCout : req.query.idCentreDeCout,
-        });
+        }));
 
-        const lastSelect = await db.query(`SELECT MAX(idDocCouts) as idDocCouts FROM DOCUMENTS_CENTRE_COUTS`);
+        // Identifiant de la ligne insérée (et non le plus grand de la table : envois simultanés)
+        const lastSelect = [{ idDocCouts: Number(newFileToDB.insertId) }];
 
         res.status(200);
         res.json({idDocCouts: lastSelect[0].idDocCouts})
@@ -689,7 +678,7 @@ exports.genererExport = async (req, res)=>{
             cell.font = { bold: true };
         });
 
-        let fileName = Date.now() + '-ExportCDC.xlsx';
+        let fileName = Date.now() + '-' + require('crypto').randomBytes(8).toString('hex') + '-ExportCDC.xlsx';
 
         const saveFile = await workbook.xlsx.writeFile('temp/'+fileName);
 

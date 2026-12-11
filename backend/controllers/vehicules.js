@@ -3,7 +3,7 @@ const fonctionsDelete = require('../helpers/fonctionsDelete');
 const fonctionsMetiers = require('../helpers/fonctionsMetiers');
 const fonctionsMail = require('../helpers/fonctionsMail');
 const logger = require('../winstonLogger');
-const multer = require('multer');
+const secureUpload = require('../helpers/secureUpload');
 const excelJS = require("exceljs");
 
 //Véhicules - section générale
@@ -485,25 +485,13 @@ exports.deleteVehicule = async (req, res)=>{
 }
 
 //Véhicules PJ
-const multerConfigVehicules = multer.diskStorage({
-    destination: (req, file, callback) => {
-        callback(null, 'uploads/vehicules');
-    },
-    filename: (req, file, callback) => {
-        const ext = file.mimetype.split('/')[1];
-        callback(null, `vehicules-${Date.now()}.${ext}`);
-    }
-});
-
-const uploadVehicules = multer({
-    storage: multerConfigVehicules,
-});
-
-exports.uploadVehiculeAttachedMulter = uploadVehicules.single('file');
+// Extension prise dans le nom d'origine et vérifiée sur liste, taille limitée, nom généré (helpers/secureUpload.js)
+exports.uploadVehiculeAttachedMulter = secureUpload.documentUpload('uploads/vehicules', 'vehicules');
 
 exports.uploadVehiculeAttached = async (req, res, next)=>{
     try {
-        const newFileToDB = await db.query(
+        // Fichier supprimé si l'enregistrement en base échoue
+        const newFileToDB = await secureUpload.enregistrerOuSupprimer(req.file, () => db.query(
             `INSERT INTO
                 DOCUMENTS_VEHICULES
             SET
@@ -512,9 +500,10 @@ exports.uploadVehiculeAttached = async (req, res, next)=>{
         `,{
             filename : req.file.filename,
             idVehicule : req.query.idVehicule,
-        });
+        }));
 
-        const lastSelect = await db.query(`SELECT MAX(idDocVehicules) as idDocVehicules FROM DOCUMENTS_VEHICULES`);
+        // Identifiant de la ligne insérée (et non le plus grand de la table : envois simultanés)
+        const lastSelect = [{ idDocVehicules: Number(newFileToDB.insertId) }];
 
         res.status(200);
         res.json({idDocVehicules: lastSelect[0].idDocVehicules})
@@ -1320,7 +1309,7 @@ exports.exporterCarnetDesinfection = async (req, res)=>{
 
         }
 
-        let fileName = Date.now() + '-ExportDesinfections.xlsx';
+        let fileName = Date.now() + '-' + require('crypto').randomBytes(8).toString('hex') + '-ExportDesinfections.xlsx';
 
         const saveFile = await workbook.xlsx.writeFile('temp/'+fileName);
 

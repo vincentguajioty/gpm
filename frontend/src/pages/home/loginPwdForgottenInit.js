@@ -64,7 +64,8 @@ const LoginPwdForgottenInit = () => {
         break;
 
         case 'mailEnvoye':
-            return <IconAlert variant="success">La demande de réinitialisation de mot de passe est bien prise en compte. Un mail va vous être envoyé avec un lien surlequel cliquer (valable 30 minutes). Vous pouvez fermer cette page.</IconAlert> ;
+            // Réponse identique que le compte existe ou non (le serveur ne le révèle plus)
+            return <IconAlert variant="success">Si ce nom d'utilisateur correspond à un compte local et que l'adresse est la sienne, un mail contenant un lien (valable 30 minutes) vient de lui être envoyé. Les comptes liés à l'annuaire (AD/LDAP) se gèrent auprès de votre administrateur. Vous pouvez fermer cette page.</IconAlert> ;
         break;
 
         case 'doublon':

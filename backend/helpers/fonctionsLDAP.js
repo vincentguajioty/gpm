@@ -2,6 +2,44 @@ const db = require('../db');
 const ldap = require('ldapjs');
 const logger = require('../winstonLogger');
 
+// Échappement d'une valeur insérée dans un DN (RFC 4514) : , + " \ < > ; = NUL, # ou espace en tête, espace en fin
+const echapperValeurDN = (valeur) => {
+    return String(valeur)
+        .replace(/[\\,+"<>;=]/g, (c) => '\\' + c)
+        .replace(/\0/g, '\\00')
+        .replace(/^([#\s])/, '\\$1')
+        .replace(/(\s)$/, '\\$1');
+};
+
+// Échappement d'une valeur insérée dans un filtre de recherche (RFC 4515) : * ( ) \ NUL
+const echapperValeurFiltre = (valeur) => {
+    return String(valeur).replace(
+        /[*()\\\0]/g,
+        (c) => '\\' + c.charCodeAt(0).toString(16).padStart(2, '0'),
+    );
+};
+
+// Identifiant acceptable : texte non vide, sans caractère de contrôle
+const identifiantLdapValide = (identifiant) => {
+    return (
+        typeof identifiant === 'string' &&
+        identifiant.trim().length > 0 &&
+        identifiant.length <= 256 &&
+        !/\p{Cc}/u.test(identifiant)
+    );
+};
+
+// La connexion ne sert qu'à une opération : elle est toujours fermée
+const fermerClient = (client) => {
+    try {
+        if (client && typeof client.destroy === 'function') {
+            client.destroy();
+        }
+    } catch (error) {
+        logger.error(error);
+    }
+};
+
 const createClient = async () => {
     return new Promise(async (resolve, reject) => {
         try {
@@ -157,6 +195,7 @@ const seachLdapClientLDAP = async (client, usernameUser, opts) => {
 }
 
 const updateProfilsFromAd = async (idPersonne) => {
+    let client;
     try {
         const LDAP_DOMAIN = process.env.LDAP_DOMAIN;
         const LDAP_BASEDN = process.env.LDAP_BASEDN;
@@ -171,6 +210,11 @@ const updateProfilsFromAd = async (idPersonne) => {
             }
         );
 
+        if (userToHandle.length !== 1 || !identifiantLdapValide(userToHandle[0].identifiant)) {
+            logger.warn('updateProfilsFromAd - utilisateur introuvable ou identifiant invalide', {idPersonne: idPersonne});
+            return false;
+        }
+
         const profilsListe = await db.query(
             'SELECT * FROM PROFILS WHERE LDAP_BINDDN IS NOT NULL;');
 
@@ -184,14 +228,14 @@ const updateProfilsFromAd = async (idPersonne) => {
             usernameUser = userToHandle[0].identifiant+"@"+LDAP_DOMAIN;
             opts = {
                 scope: "sub",
-                filter: `(userPrincipalName=${usernameUser})`
+                filter: `(userPrincipalName=${echapperValeurFiltre(usernameUser)})`
 
             };
         }
         else
         {
             usernameAD = "uid="+LDAP_USER+",cn=users,"+LDAP_BASEDN;
-            usernameUser = "uid="+userToHandle[0].identifiant+",cn=users,"+LDAP_BASEDN;
+            usernameUser = "uid="+echapperValeurDN(userToHandle[0].identifiant)+",cn=users,"+LDAP_BASEDN;
         }
 
         logger.debug('updateProfilsFromAd - LDAP_DOMAIN : '+LDAP_DOMAIN);
@@ -199,7 +243,7 @@ const updateProfilsFromAd = async (idPersonne) => {
         logger.debug('updateProfilsFromAd - LDAP_ISWINAD : '+LDAP_ISWINAD);
         logger.debug('updateProfilsFromAd - usernameAD : '+usernameAD);
 
-        let client = await createClient();
+        client = await createClient();
 
         logger.debug("updateProfilsFromAd - Client: ");
         logger.debug(client);
@@ -254,11 +298,12 @@ const updateProfilsFromAd = async (idPersonne) => {
             }
         }
 
-        client.destroy();
         return true;
     } catch (error) {
         logger.error(error)
         return(false);
+    } finally {
+        fermerClient(client);
     }
 }
 
@@ -339,6 +384,10 @@ const killTokensForNoProfils = async () => {
 }
 
 module.exports = {
+    echapperValeurDN,
+    echapperValeurFiltre,
+    identifiantLdapValide,
+    fermerClient,
     createClient,
     bindLdapClient,
     seachLdapClientAD,

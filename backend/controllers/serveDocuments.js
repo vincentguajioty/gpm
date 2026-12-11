@@ -1,65 +1,23 @@
-const path = require('path');
-const logger = require('../winstonLogger');
+const { sendSecureFile } = require('../helpers/secureFiles');
 
-exports.centresCouts = async (req, res, next)=>{
-    try {
-        res.sendFile(path.join(__dirname, '..', `uploads/centresCouts/${req.body.urlFichierDocCouts}`));
-    } catch (error) {
-        logger.error(error);
-        res.sendStatus(500);
-    }
-}
+// Le nom de fichier reçu est contrôlé (nom simple, sans chemin) et le fichier doit rester dans son dossier :
+// sinon 400 ; fichier absent : 404.
+exports.centresCouts = (req, res) =>
+    sendSecureFile(req, res, 'uploads/centresCouts', req.body.urlFichierDocCouts);
 
-exports.commandes = async (req, res, next)=>{
-    try {
-        res.sendFile(path.join(__dirname, '..', `uploads/commandes/${req.body.urlFichierDocCommande}`));
-    } catch (error) {
-        logger.error(error);
-        res.sendStatus(500);
-    }
-}
+exports.commandes = (req, res) =>
+    sendSecureFile(req, res, 'uploads/commandes', req.body.urlFichierDocCommande);
 
-exports.vehicules = async (req, res, next)=>{
-    try {
-        res.sendFile(path.join(__dirname, '..', `uploads/vehicules/${req.body.urlFichierDocVehicule}`));
-    } catch (error) {
-        logger.error(error);
-        res.sendStatus(500);
-    }
-}
+exports.vehicules = (req, res) =>
+    sendSecureFile(req, res, 'uploads/vehicules', req.body.urlFichierDocVehicule);
 
-exports.vhfCanaux = async (req, res, next)=>{
-    try {
-        res.sendFile(path.join(__dirname, '..', `uploads/vhfCanaux/${req.body.urlFichierDocCanalVHF}`));
-    } catch (error) {
-        logger.error(error);
-        res.sendStatus(500);
-    }
-}
+exports.vhfCanaux = (req, res) =>
+    sendSecureFile(req, res, 'uploads/vhfCanaux', req.body.urlFichierDocCanalVHF);
 
-exports.vhfEquipements = async (req, res, next)=>{
-    try {
-        res.sendFile(path.join(__dirname, '..', `uploads/vhfEquipements/${req.body.urlFichierDocVHF}`));
-    } catch (error) {
-        logger.error(error);
-        res.sendStatus(500);
-    }
-}
+exports.vhfEquipements = (req, res) =>
+    sendSecureFile(req, res, 'uploads/vhfEquipements', req.body.urlFichierDocVHF);
 
-exports.vhfPlans = async (req, res, next)=>{
-    try {
-        res.sendFile(path.join(__dirname, '..', `uploads/vhfPlans/${req.body.urlFichierDocPlanVHF}`));
-    } catch (error) {
-        logger.error(error);
-        res.sendStatus(500);
-    }
-}
+exports.vhfPlans = (req, res) =>
+    sendSecureFile(req, res, 'uploads/vhfPlans', req.body.urlFichierDocPlanVHF);
 
-exports.temp = async (req, res, next)=>{
-    try {
-        res.sendFile(path.join(__dirname, '..', `temp/${req.body.fileName}`));
-    } catch (error) {
-        logger.error(error);
-        res.sendStatus(500);
-    }
-}
+exports.temp = (req, res) => sendSecureFile(req, res, 'temp', req.body.fileName);

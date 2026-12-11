@@ -1,8 +1,10 @@
 const logger = require('../winstonLogger');
+const { corpsRequetePourLog } = require('./logSanitizer');
 
 const httpLogger = () => {
     return function(req, res, next) {
-        logger.http(JSON.stringify(req.body));
+        // Corps journalisé sans mots de passe, jetons ni codes (helpers/logSanitizer.js), et tronqué
+        logger.http(req.originalUrl + ' ' + corpsRequetePourLog(req.body));
         next();
     }
 }

@@ -3,7 +3,7 @@ const fonctionsDelete = require('../helpers/fonctionsDelete');
 const fonctionsMetiers = require('../helpers/fonctionsMetiers');
 const fonctionsMail = require('../helpers/fonctionsMail');
 const logger = require('../winstonLogger');
-const multer = require('multer');
+const secureUpload = require('../helpers/secureUpload');
 
 //Canaux
 exports.getFrequences = async (req, res)=>{
@@ -127,25 +127,13 @@ exports.deleteCanal = async (req, res)=>{
 }
 
 //Canaux PJ
-const multerConfigCanaux = multer.diskStorage({
-    destination: (req, file, callback) => {
-        callback(null, 'uploads/vhfCanaux');
-    },
-    filename: (req, file, callback) => {
-        const ext = file.mimetype.split('/')[1];
-        callback(null, `vhfCanaux-${Date.now()}.${ext}`);
-    }
-});
-
-const uploadCanaux = multer({
-    storage: multerConfigCanaux,
-});
-
-exports.uploadCanalAttachedMulter = uploadCanaux.single('file');
+// Extension prise dans le nom d'origine et vérifiée sur liste, taille limitée, nom généré (helpers/secureUpload.js)
+exports.uploadCanalAttachedMulter = secureUpload.documentUpload('uploads/vhfCanaux', 'vhfCanaux');
 
 exports.uploadCanalAttached = async (req, res, next)=>{
     try {
-        const newFileToDB = await db.query(
+        // Fichier supprimé si l'enregistrement en base échoue
+        const newFileToDB = await secureUpload.enregistrerOuSupprimer(req.file, () => db.query(
             `INSERT INTO
                 DOCUMENTS_CANAL_VHF
             SET
@@ -154,9 +142,10 @@ exports.uploadCanalAttached = async (req, res, next)=>{
         `,{
             filename : req.file.filename,
             idVhfCanal : req.query.idVhfCanal,
-        });
+        }));
 
-        const lastSelect = await db.query(`SELECT MAX(idDocCanalVHF) as idDocCanalVHF FROM DOCUMENTS_CANAL_VHF`);
+        // Identifiant de la ligne insérée (et non le plus grand de la table : envois simultanés)
+        const lastSelect = [{ idDocCanalVHF: Number(newFileToDB.insertId) }];
 
         res.status(200);
         res.json({idDocCanalVHF: lastSelect[0].idDocCanalVHF})
@@ -315,25 +304,13 @@ exports.deletePlan = async (req, res)=>{
 }
 
 //Plans de fréquences PJ
-const multerConfigPlans = multer.diskStorage({
-    destination: (req, file, callback) => {
-        callback(null, 'uploads/vhfPlans');
-    },
-    filename: (req, file, callback) => {
-        const ext = file.mimetype.split('/')[1];
-        callback(null, `vhfPlans-${Date.now()}.${ext}`);
-    }
-});
-
-const uploadPlans = multer({
-    storage: multerConfigPlans,
-});
-
-exports.uploadPlanAttachedMulter = uploadPlans.single('file');
+// Extension prise dans le nom d'origine et vérifiée sur liste, taille limitée, nom généré (helpers/secureUpload.js)
+exports.uploadPlanAttachedMulter = secureUpload.documentUpload('uploads/vhfPlans', 'vhfPlans');
 
 exports.uploadPlanAttached = async (req, res, next)=>{
     try {
-        const newFileToDB = await db.query(
+        // Fichier supprimé si l'enregistrement en base échoue
+        const newFileToDB = await secureUpload.enregistrerOuSupprimer(req.file, () => db.query(
             `INSERT INTO
                 DOCUMENTS_PLAN_VHF
             SET
@@ -342,9 +319,10 @@ exports.uploadPlanAttached = async (req, res, next)=>{
         `,{
             filename : req.file.filename,
             idVhfPlan : req.query.idVhfPlan,
-        });
+        }));
 
-        const lastSelect = await db.query(`SELECT MAX(idDocPlanVHF) as idDocPlanVHF FROM DOCUMENTS_PLAN_VHF`);
+        // Identifiant de la ligne insérée (et non le plus grand de la table : envois simultanés)
+        const lastSelect = [{ idDocPlanVHF: Number(newFileToDB.insertId) }];
 
         res.status(200);
         res.json({idDocPlanVHF: lastSelect[0].idDocPlanVHF})
@@ -785,25 +763,13 @@ exports.vhfEquipementsAccessoiresDelete = async (req, res)=>{
 }
 
 //Equipements VHF PJ
-const multerConfigVHF = multer.diskStorage({
-    destination: (req, file, callback) => {
-        callback(null, 'uploads/vhfEquipements');
-    },
-    filename: (req, file, callback) => {
-        const ext = file.mimetype.split('/')[1];
-        callback(null, `vhfEquipements-${Date.now()}.${ext}`);
-    }
-});
-
-const uploadVHF = multer({
-    storage: multerConfigVHF,
-});
-
-exports.uploadEquipementsAttachedMulter = uploadVHF.single('file');
+// Extension prise dans le nom d'origine et vérifiée sur liste, taille limitée, nom généré (helpers/secureUpload.js)
+exports.uploadEquipementsAttachedMulter = secureUpload.documentUpload('uploads/vhfEquipements', 'vhfEquipements');
 
 exports.uploadEquipementsAttached = async (req, res, next)=>{
     try {
-        const newFileToDB = await db.query(
+        // Fichier supprimé si l'enregistrement en base échoue
+        const newFileToDB = await secureUpload.enregistrerOuSupprimer(req.file, () => db.query(
             `INSERT INTO
                 DOCUMENTS_VHF
             SET
@@ -812,9 +778,10 @@ exports.uploadEquipementsAttached = async (req, res, next)=>{
         `,{
             filename : req.file.filename,
             idVhfEquipement : req.query.idVhfEquipement,
-        });
+        }));
 
-        const lastSelect = await db.query(`SELECT MAX(idDocVHF) as idDocVHF FROM DOCUMENTS_VHF`);
+        // Identifiant de la ligne insérée (et non le plus grand de la table : envois simultanés)
+        const lastSelect = [{ idDocVHF: Number(newFileToDB.insertId) }];
 
         res.status(200);
         res.json({idDocVHF: lastSelect[0].idDocVHF})

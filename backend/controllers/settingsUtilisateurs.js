@@ -3,7 +3,15 @@ const fonctionsMetiers = require('../helpers/fonctionsMetiers');
 const fonctionsDelete = require('../helpers/fonctionsDelete');
 const authenticator = require('authenticator');
 const logger = require('../winstonLogger');
-const brcypt = require('bcryptjs');
+const fonctionsAuthentification = require('../helpers/fonctionsAuthentification');
+const { genererMotDePasseProvisoire } = require('../helpers/motsDePasse');
+
+// Champs jamais renvoyés au front : hachage du mot de passe et secret MFA
+const retirerSecrets = (utilisateur) => {
+    delete utilisateur.motDePasse;
+    delete utilisateur.mfaSecret;
+    return utilisateur;
+};
 
 exports.getAllUsers = async (req, res, next)=>{
     try {
@@ -35,6 +43,7 @@ exports.getAllUsers = async (req, res, next)=>{
                 idPersonne: user.idPersonne
             });
             user.profils = profils;
+            retirerSecrets(user);
         }
         res.send(result);
     } catch (error) {
@@ -104,21 +113,11 @@ exports.getOneUser = async (req, res, next)=>{
             user.profils = profils;
         }
 
+        // Le jeton d'une réinitialisation en cours n'est plus renvoyé (avant : il permettait de la valider à la place de
+        // l'utilisateur, et le mot de passe devenait l'identifiant)
         for(const user of result)
         {
-            let onGoingResetProcess = await db.query(`
-                SELECT
-                    *
-                FROM
-                    RESETPASSWORD
-                WHERE
-                    idPersonne = :idPersonne
-                    AND
-                    dateValidite >= CURRENT_TIMESTAMP
-            `,{
-                idPersonne: user.idPersonne
-            });
-            user.onGoingToken = onGoingResetProcess.length > 0 ? onGoingResetProcess[0].tokenReset : null;
+            retirerSecrets(user);
         }
 
         for(const user of result)
@@ -170,12 +169,13 @@ exports.getProfilsOneUser = async (req, res, next)=>{
     }
 }
 
+// Activation du MFA : pour soi uniquement (compte du jeton). Avant : idPersonne de la requête, sans contrôle
 exports.getMfaUrl = async (req, res, next)=>{
     try {
         const utilisateur = await db.query(
             'SELECT * FROM PERSONNE_REFERENTE WHERE idPersonne = :idPersonne;',
         {
-            idPersonne : req.body.idPersonne,
+            idPersonne : req.verifyJWTandProfile.idPersonne,
         });
 
         if(utilisateur[0].mfaEnabled)
@@ -189,7 +189,7 @@ exports.getMfaUrl = async (req, res, next)=>{
                 'UPDATE PERSONNE_REFERENTE SET mfaSecret = :mfaSecret WHERE idPersonne = :idPersonne;',
             {
                 mfaSecret : formattedKey,
-                idPersonne : req.body.idPersonne,
+                idPersonne : req.verifyJWTandProfile.idPersonne,
             });
 
             const url = authenticator.generateTotpUri(formattedKey, utilisateur[0].identifiant, process.env.APP_NAME, 'SHA1', 6, 30);
@@ -204,22 +204,25 @@ exports.getMfaUrl = async (req, res, next)=>{
 
 exports.enableMfa = async (req, res, next)=>{
     try {
+        const idPersonne = req.verifyJWTandProfile.idPersonne;
         const utilisateur = await db.query(
             'SELECT * FROM PERSONNE_REFERENTE WHERE idPersonne = :idPersonne;',
         {
-            idPersonne : req.body.idPersonne,
+            idPersonne : idPersonne,
         });
 
-        const mfaCheck = authenticator.verifyToken(utilisateur[0].mfaSecret, req.body.confirmation);
+        const mfaCheck = utilisateur[0].mfaSecret && typeof req.body.confirmation === 'string'
+            ? authenticator.verifyToken(utilisateur[0].mfaSecret, req.body.confirmation)
+            : null;
 
         if(mfaCheck != null)
         {
             const update = await db.query(
                 'UPDATE PERSONNE_REFERENTE SET mfaEnabled = true WHERE idPersonne = :idPersonne;',
             {
-                idPersonne : req.body.idPersonne,
+                idPersonne : idPersonne,
             });
-            await fonctionsMetiers.deconnecterUtilisateur(req.body.idPersonne);
+            await fonctionsMetiers.deconnecterUtilisateur(idPersonne);
             res.sendStatus(201);
         }
         else
@@ -396,25 +399,21 @@ exports.addUser = async (req, res, next)=>{
             identifiant: req.body.identifiant || null,
         });
 
-        let selectLast = await db.query(
-            'SELECT MAX(idPersonne) as idPersonne FROM PERSONNE_REFERENTE;'
-        );
+        // Identifiant de la ligne insérée (et non le plus grand de la table : créations simultanées)
+        const idPersonne = Number(utilisateur.insertId);
 
-        let newPasswordWithSalt = process.env.LOCAL_SELS_PRE + req.body.identifiant + process.env.LOCAL_SELS_POST;
-        const saltRounds = parseInt(process.env.BCRYPT_SALTROUND);
-        brcypt.hash(newPasswordWithSalt, saltRounds, async (err, hash) => {
-            if(err){logger.error(err);}
-    
-            const update = await db.query(
-                'UPDATE PERSONNE_REFERENTE SET motDePasse = :motDePasse WHERE idPersonne = :idPersonne;',
-            {
-                motDePasse    : hash,
-                idPersonne : selectLast[0].idPersonne,
-            });
+        // Mot de passe provisoire aléatoire (avant : l'identifiant), renvoyé une seule fois à l'administrateur et à
+        // changer à la première connexion
+        const motDePasseProvisoire = genererMotDePasseProvisoire();
+        await db.query(
+            'UPDATE PERSONNE_REFERENTE SET motDePasse = :motDePasse, motDePasseProvisoire = 1 WHERE idPersonne = :idPersonne;',
+        {
+            motDePasse : await fonctionsAuthentification.hacherMotDePasse(motDePasseProvisoire),
+            idPersonne : idPersonne,
         });
 
         res.status(201);
-        res.json({idPersonne: selectLast[0].idPersonne});
+        res.json({idPersonne: idPersonne, motDePasseProvisoire: motDePasseProvisoire});
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);

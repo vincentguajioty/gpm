@@ -100,7 +100,7 @@ const autoResetPwd = async (requestInfo) => {
                     },
                 },
             };
-            logger.debug(mailOptions);
+            logger.debug({ to: mailOptions.to, subject: mailOptions.subject, template: mailOptions.template });
     
             // trigger the sending of the E-mail
             const sendMailResult = await transporter.sendMail(mailOptions);
@@ -174,7 +174,7 @@ const resetPassword = async (requestInfo) => {
                     },
                 },
             };
-            logger.debug(mailOptions);
+            logger.debug({ to: mailOptions.to, subject: mailOptions.subject, template: mailOptions.template });
     
             // trigger the sending of the E-mail
             const sendMailResult = await transporter.sendMail(mailOptions);
@@ -234,7 +234,7 @@ const confirmationAlerteLot = async (requestInfo) => {
                 },
             },
         };
-        logger.debug(mailOptions);
+        logger.debug({ to: mailOptions.to, subject: mailOptions.subject, template: mailOptions.template });
 
         // trigger the sending of the E-mail
         const sendMailResult = await transporter.sendMail(mailOptions);
@@ -328,7 +328,7 @@ const alerteBenevolesLot = async (requestInfo) => {
                     },
                 },
             };
-            logger.debug(mailOptions);
+            logger.debug({ to: mailOptions.to, subject: mailOptions.subject, template: mailOptions.template });
     
             // trigger the sending of the E-mail
             const sendMailResult = await transporter.sendMail(mailOptions);
@@ -388,7 +388,7 @@ const confirmationAlerteVehicule = async (requestInfo) => {
                 },
             },
         };
-        logger.debug(mailOptions);
+        logger.debug({ to: mailOptions.to, subject: mailOptions.subject, template: mailOptions.template });
 
         // trigger the sending of the E-mail
         const sendMailResult = await transporter.sendMail(mailOptions);
@@ -482,7 +482,7 @@ const alerteBenevolesVehicule = async (requestInfo) => {
                     },
                 },
             };
-            logger.debug(mailOptions);
+            logger.debug({ to: mailOptions.to, subject: mailOptions.subject, template: mailOptions.template });
     
             // trigger the sending of the E-mail
             const sendMailResult = await transporter.sendMail(mailOptions);
@@ -542,7 +542,7 @@ const confirmationAlerteVHF = async (requestInfo) => {
                 },
             },
         };
-        logger.debug(mailOptions);
+        logger.debug({ to: mailOptions.to, subject: mailOptions.subject, template: mailOptions.template });
 
         // trigger the sending of the E-mail
         const sendMailResult = await transporter.sendMail(mailOptions);
@@ -636,7 +636,7 @@ const alerteBenevolesVHF = async (requestInfo) => {
                     },
                 },
             };
-            logger.debug(mailOptions);
+            logger.debug({ to: mailOptions.to, subject: mailOptions.subject, template: mailOptions.template });
     
             // trigger the sending of the E-mail
             const sendMailResult = await transporter.sendMail(mailOptions);
@@ -751,7 +751,7 @@ const finDeclarationConso = async (requestInfo) => {
                     },
                 },
             };
-            logger.debug(mailOptions);
+            logger.debug({ to: mailOptions.to, subject: mailOptions.subject, template: mailOptions.template });
     
             // trigger the sending of the E-mail
             const sendMailResult = await transporter.sendMail(mailOptions);
@@ -1051,7 +1051,7 @@ try {
                     },
                 },
             };
-            logger.debug(mailOptions);
+            logger.debug({ to: mailOptions.to, subject: mailOptions.subject, template: mailOptions.template });
     
             // trigger the sending of the E-mail
             const sendMailResult = await transporter.sendMail(mailOptions);
@@ -1113,7 +1113,7 @@ const contactDev = async (requestInfo) => {
                 },
             },
         };
-        logger.debug(mailOptions);
+        logger.debug({ to: mailOptions.to, subject: mailOptions.subject, template: mailOptions.template });
 
         // trigger the sending of the E-mail
         const sendMailResult = await transporter.sendMail(mailOptions);
@@ -1187,7 +1187,7 @@ const mailDeGroupe = async (requestInfo) => {
                     },
                 },
             };
-            logger.debug(mailOptions);
+            logger.debug({ to: mailOptions.to, subject: mailOptions.subject, template: mailOptions.template });
     
             // trigger the sending of the E-mail
             const sendMailResult = await transporter.sendMail(mailOptions);
@@ -1279,7 +1279,7 @@ const commandeNotif = async (requestInfo) => {
                     },
                 },
             };
-            logger.debug(mailOptions);
+            logger.debug({ to: mailOptions.to, subject: mailOptions.subject, template: mailOptions.template });
     
             // trigger the sending of the E-mail
             const sendMailResult = await transporter.sendMail(mailOptions);
@@ -1340,7 +1340,7 @@ const tenuesAffectation = async (requestInfo) => {
                 },
             },
         };
-        logger.debug(mailOptions);
+        logger.debug({ to: mailOptions.to, subject: mailOptions.subject, template: mailOptions.template });
 
         // trigger the sending of the E-mail
         const sendMailResult = await transporter.sendMail(mailOptions);
@@ -1400,7 +1400,7 @@ const tenuesRetourAnticipation = async (requestInfo) => {
                 },
             },
         };
-        logger.debug(mailOptions);
+        logger.debug({ to: mailOptions.to, subject: mailOptions.subject, template: mailOptions.template });
 
         // trigger the sending of the E-mail
         const sendMailResult = await transporter.sendMail(mailOptions);
@@ -1460,7 +1460,7 @@ const tenuesRetourRetard = async (requestInfo) => {
                 },
             },
         };
-        logger.debug(mailOptions);
+        logger.debug({ to: mailOptions.to, subject: mailOptions.subject, template: mailOptions.template });
 
         // trigger the sending of the E-mail
         const sendMailResult = await transporter.sendMail(mailOptions);
@@ -1520,7 +1520,7 @@ const authentTenuesPublic = async (requestInfo) => {
                 },
             },
         };
-        logger.debug(mailOptions);
+        logger.debug({ to: mailOptions.to, subject: mailOptions.subject, template: mailOptions.template });
 
         // trigger the sending of the E-mail
         const sendMailResult = await transporter.sendMail(mailOptions);
@@ -1579,7 +1579,7 @@ const confirmationDemandeRemplacementTenue = async (requestInfo) => {
                 },
             },
         };
-        logger.debug(mailOptions);
+        logger.debug({ to: mailOptions.to, subject: mailOptions.subject, template: mailOptions.template });
 
         // trigger the sending of the E-mail
         const sendMailResult = await transporter.sendMail(mailOptions);
@@ -1665,7 +1665,7 @@ const benevoleDemandeRemplacementTenue = async (requestInfo) => {
                     },
                 },
             };
-            logger.debug(mailOptions);
+            logger.debug({ to: mailOptions.to, subject: mailOptions.subject, template: mailOptions.template });
     
             // trigger the sending of the E-mail
             const sendMailResult = await transporter.sendMail(mailOptions);
@@ -1726,7 +1726,7 @@ const acceptationDemandeRemplacementTenue = async (requestInfo) => {
                 },
             },
         };
-        logger.debug(mailOptions);
+        logger.debug({ to: mailOptions.to, subject: mailOptions.subject, template: mailOptions.template });
 
         // trigger the sending of the E-mail
         const sendMailResult = await transporter.sendMail(mailOptions);
@@ -1786,7 +1786,7 @@ const rejetDemandeRemplacementTenue = async (requestInfo) => {
                 },
             },
         };
-        logger.debug(mailOptions);
+        logger.debug({ to: mailOptions.to, subject: mailOptions.subject, template: mailOptions.template });
 
         // trigger the sending of the E-mail
         const sendMailResult = await transporter.sendMail(mailOptions);
@@ -1860,7 +1860,7 @@ const etatDesPretsPublicsTenue = async (requestInfo) => {
                 },
             },
         };
-        logger.debug(mailOptions);
+        logger.debug({ to: mailOptions.to, subject: mailOptions.subject, template: mailOptions.template });
 
         // trigger the sending of the E-mail
         const sendMailResult = await transporter.sendMail(mailOptions);
@@ -1960,7 +1960,7 @@ const benevoleDemandePretTenue = async (requestInfo) => {
                     },
                 },
             };
-            logger.debug(mailOptions);
+            logger.debug({ to: mailOptions.to, subject: mailOptions.subject, template: mailOptions.template });
     
             // trigger the sending of the E-mail
             const sendMailResult = await transporter.sendMail(mailOptions);
@@ -2034,7 +2034,7 @@ const acceptationDemandePretTenue = async (requestInfo) => {
                 },
             },
         };
-        logger.debug(mailOptions);
+        logger.debug({ to: mailOptions.to, subject: mailOptions.subject, template: mailOptions.template });
 
         // trigger the sending of the E-mail
         const sendMailResult = await transporter.sendMail(mailOptions);
@@ -2094,7 +2094,7 @@ const rejetDemandePretTenue = async (requestInfo) => {
                 },
             },
         };
-        logger.debug(mailOptions);
+        logger.debug({ to: mailOptions.to, subject: mailOptions.subject, template: mailOptions.template });
 
         // trigger the sending of the E-mail
         const sendMailResult = await transporter.sendMail(mailOptions);

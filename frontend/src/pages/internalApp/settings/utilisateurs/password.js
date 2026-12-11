@@ -9,35 +9,27 @@ import {Axios} from 'helpers/axios';
 
 import { useForm } from "react-hook-form";
 import { yupResolver } from '@hookform/resolvers/yup';
-import { utilisateurPasswordChange, utilisateurPasswordChangeWithoutCheck } from 'helpers/yupValidationSchema';
+import { utilisateurPasswordChange } from 'helpers/yupValidationSchema';
 
+// Changement de son propre mot de passe (le serveur prend le compte dans le jeton). Le changement d'un mot de passe
+// provisoire se fait à la connexion (formulaire de connexion), plus ici.
 const Password = ({checkOldPassword = true, layout, redirectTarget = false}) => {
 	const [isLoading, setLoading] = useState(false);
+	const [erreurServeur, setErreurServeur] = useState("");
 
 	const { register, handleSubmit, formState: { errors }, setValue, reset, watch } = useForm({
-        resolver: yupResolver(checkOldPassword ? utilisateurPasswordChange : utilisateurPasswordChangeWithoutCheck),
+        resolver: yupResolver(utilisateurPasswordChange),
     });
 	
 	const navigate = useNavigate();
 	const savePassword = async (data) => {
 		setLoading(true);
+		setErreurServeur("");
 		try {
-			let requeteUpdate;
-			if(checkOldPassword)
-			{
-				requeteUpdate = await Axios.post('updatePassword',{
-					idPersonne: HabilitationService.habilitations.idPersonne,
-					oldPwd: data.oldPwd,
-					newPwd: data.newPwd,
-				});
-			}
-			else
-			{
-				requeteUpdate = await Axios.post('updatePasswordWithoutCheck',{
-					idPersonne: HabilitationService.habilitations.idPersonne,
-					newPwd: data.newPwd,
-				});
-			}
+			const requeteUpdate = await Axios.post('updatePassword',{
+				oldPwd: data.oldPwd,
+				newPwd: data.newPwd,
+			});
 			
 			if(requeteUpdate.status == 201)
 			{
@@ -47,16 +39,15 @@ const Password = ({checkOldPassword = true, layout, redirectTarget = false}) => 
 					navigate(redirectTarget);
 				}
 			}
-			else
-			{
-				if(requeteUpdate.data.disclaimerAccept == false)
-				{
-					navigate('/cguAtLogin');
-				}
-			}
 
 			setLoading(false);
 		} catch (e) {
+			const statut = e?.response?.status;
+			setErreurServeur(
+				statut == 403 ? 'Ancien mot de passe incorrect'
+				: e?.response?.data?.message || 'Le mot de passe n\'a pas pu être modifié'
+			);
+			setLoading(false);
 			console.log(e);
 		}
 	}
@@ -75,13 +66,11 @@ const Password = ({checkOldPassword = true, layout, redirectTarget = false}) => 
 							<>
 								<center className='mb-2'><i>Changer ce paramètre va déconnecter toutes vos sessions</i></center>
 								<Form onSubmit={handleSubmit(savePassword)} autoComplete="off">
-									{checkOldPassword ? (
-										<Form.Group className="mb-3">
-											<Form.Label>Ancien mot de passe</Form.Label>
-											<Form.Control type="password" name="oldPwd" id="oldPwd" {...register("oldPwd")}/>
-											<small className="text-danger">{errors.oldPwd?.message}</small>
-										</Form.Group>
-									) : null}
+									<Form.Group className="mb-3">
+										<Form.Label>Ancien mot de passe</Form.Label>
+										<Form.Control type="password" name="oldPwd" id="oldPwd" {...register("oldPwd")}/>
+										<small className="text-danger">{errors.oldPwd?.message}</small>
+									</Form.Group>
 									
 									<Form.Group className="mb-3">
 										<Form.Label>Nouveau mot de passe</Form.Label>
@@ -93,6 +82,7 @@ const Password = ({checkOldPassword = true, layout, redirectTarget = false}) => 
 										<Form.Control type="password" name="newPwdConfirmed" id="newPwdConfirmed" {...register("newPwdConfirmed")}/>
 										<small className="text-danger">{errors.newPwdConfirmed?.message}</small>
 									</Form.Group>
+									{erreurServeur && <p className="text-danger">{erreurServeur}</p>}
 									<Button variant='primary' className='me-2 mb-1' type="submit" disabled={isLoading}>{isLoading ? 'Patientez...' : 'Modifier'}</Button>
 								</Form>
 							</>
@@ -109,13 +99,11 @@ const Password = ({checkOldPassword = true, layout, redirectTarget = false}) => 
 			<>
 				{HabilitationService.habilitations.isActiveDirectory ? "Merci de mettre à jour votre mot de passe dans l'AD" : (
 					<Form onSubmit={handleSubmit(savePassword)} autoComplete="off">
-						{checkOldPassword ? (
-							<Form.Group className="mb-3">
-								<Form.Label>Ancien mot de passe</Form.Label>
-								<Form.Control type="password" name="oldPwd" id="oldPwd" {...register("oldPwd")}/>
-								<small className="text-danger">{errors.oldPwd?.message}</small>
-							</Form.Group>
-						) : null}
+						<Form.Group className="mb-3">
+							<Form.Label>Ancien mot de passe</Form.Label>
+							<Form.Control type="password" name="oldPwd" id="oldPwd" {...register("oldPwd")}/>
+							<small className="text-danger">{errors.oldPwd?.message}</small>
+						</Form.Group>
 						<Form.Group className="mb-3">
 							<Form.Label>Nouveau mot de passe</Form.Label>
 							<Form.Control type="password" name="newPwd" id="newPwd" {...register("newPwd")}/>
@@ -126,7 +114,8 @@ const Password = ({checkOldPassword = true, layout, redirectTarget = false}) => 
 							<Form.Control type="password" name="newPwdConfirmed" id="newPwdConfirmed" {...register("newPwdConfirmed")}/>
 							<small className="text-danger">{errors.newPwdConfirmed?.message}</small>
 						</Form.Group>
-						<Button variant='primary' className='me-2 mb-1' type="submit" disabled={isLoading}>{isLoading ? 'Patientez...' : 'Enregistrer'}</Button>
+						{erreurServeur && <p className="text-danger">{erreurServeur}</p>}
+									<Button variant='primary' className='me-2 mb-1' type="submit" disabled={isLoading}>{isLoading ? 'Patientez...' : 'Enregistrer'}</Button>
 					</Form>
 				)}
 			</>

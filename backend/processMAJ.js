@@ -3,7 +3,7 @@ const fs = require('fs');
 const logger = require('./winstonLogger');
 const fonctionsMetiers = require('./helpers/fonctionsMetiers');
 
-const BACKEND_VERSION = '16.6';
+const BACKEND_VERSION = '17.0';
 
 const runDBScript = async (fileURL) => {
     try {
@@ -513,7 +513,7 @@ const majDB = async () => {
             break;
 
             case '16.5':
-                logger.info('Version 16.5 détectée - Upgrade à la version suivante')
+                logger.info('Version 16.5 détectée - Upgrade à la version 17.0')
                 update = await runDBScript('./dbScripts/update17.0.sql');
                 logger.debug(update);
                 finalResult = finalResult && await majDB();

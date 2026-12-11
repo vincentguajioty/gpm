@@ -93,10 +93,8 @@ const CalendarEventModal = ({
                 )}
                 {location && (
                     <EventModalMediaContent icon="map-marker-alt" heading="Localisation">
-                        <div
-                            className="mb-1"
-                            dangerouslySetInnerHTML={{ __html: location }}
-                        />
+                        {/* Texte simple : libellés de lot, sac, emplacement, conteneur saisis par les utilisateurs */}
+                        <div className="mb-1">{location}</div>
                     </EventModalMediaContent>
                 )}
                 {schedules && (

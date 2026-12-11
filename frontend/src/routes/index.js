@@ -21,7 +21,6 @@ import Login from 'pages/home/login';
 import Logout from 'pages/home/logout';
 import LoginCGU from 'pages/home/loginCGU';
 import LoginPwdForgotten from 'pages/home/loginPwdForgotten';
-import LoginPwdChange from '../pages/home/loginPwdChange';
 
 import Lots from 'pages/internalApp/lots/lots';
 import LotDetails from 'pages/internalApp/lots/lotsOpe/lotDetails';
@@ -106,7 +105,6 @@ const FalconRoutes = () => {
 
       <Route element={<ProtectedRoutes />}>
         <Route path="/cguAtLogin" element={<LoginCGU />} />
-        <Route path="/changePwdAtLogin" element={<LoginPwdChange />} />
 
         <Route element={<MainLayout />}>
           <Route path="/home" element={<Home />} />

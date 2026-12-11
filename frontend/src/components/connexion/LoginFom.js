@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import PropTypes from 'prop-types';
 import {  Link, Navigate } from 'react-router-dom';
 import { Button, Form } from 'react-bootstrap';
@@ -17,10 +17,16 @@ const LoginForm = ({ hasLabel }) => {
   const [reCaptchaToken, setReCaptchaToken] = useState("");
 
   const [loginStatus, setLoginStatus] = useState(false);
-  const [redirectToChgPwd, setRedirectToChgPwd] = useState(false);
   const [redirectToCGU, setRedirectToCGU] = useState(false);
   const [erreurDeConnexion, setErreurDeConnexion] = useState(false);
+  // Champ MFA affiché quand le serveur le demande, une fois le mot de passe validé
   const [showFMA, setShowMFA] = useState(false);
+  // Mot de passe provisoire : le serveur demande d'en choisir un nouveau avant d'ouvrir la session
+  const [changementMotDePasse, setChangementMotDePasse] = useState(false);
+  const [nouveauMotDePasse, setNouveauMotDePasse] = useState("");
+  const [confirmationMotDePasse, setConfirmationMotDePasse] = useState("");
+  const [messageServeur, setMessageServeur] = useState("");
+  const recaptchaRef = useRef(null);
 
   const [seSouvenir, setSeSouvenir] = useState(window.__ENV__.LOGIN_REMEMBER_DEFAULT);
 
@@ -29,19 +35,43 @@ const LoginForm = ({ hasLabel }) => {
   // Handler
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if(changementMotDePasse && nouveauMotDePasse !== confirmationMotDePasse)
+    {
+      setMessageServeur('Les mots de passe ne correspondent pas');
+      return;
+    }
     try {
       setIsLoading(true);
+      setErreurDeConnexion(false);
+      setMessageServeur("");
       const response = await Axios.post('login', {
         identifiant: identifiant,
         motDePasse: motDePasse,
         mfa: mfa,
         reCaptchaToken: reCaptchaToken,
+        nouveauMotDePasse: changementMotDePasse ? nouveauMotDePasse : undefined,
       });
 
-      if(!response.data.auth==true) {
+      // Un jeton reCAPTCHA ne sert qu'une fois : la case est à cocher de nouveau après chaque tentative
+      if(recaptchaRef.current){recaptchaRef.current.reset();}
+      setReCaptchaToken("");
+
+      if(response.data.auth !== true) {
         setLoginStatus(false);
-        setRedirectToChgPwd(false);
-        setErreurDeConnexion(true);
+        if(response.data.mfaRequis)
+        {
+          setShowMFA(true);
+          setMessageServeur(response.data.message || '');
+        }
+        else if(response.data.changementMotDePasse)
+        {
+          setChangementMotDePasse(true);
+          setMessageServeur(response.data.message || '');
+        }
+        else
+        {
+          setErreurDeConnexion(true);
+        }
         setIsLoading(false);
       }else{
         HabilitationService.setSeSouvenir(seSouvenir);
@@ -50,44 +80,24 @@ const LoginForm = ({ hasLabel }) => {
         HabilitationService.setRefreshToken(response.data.refreshToken);
         HabilitationService.setHabilitations(response.data.habilitations);
 
-
-        if(identifiant == motDePasse)
+        if(response.data.disclaimerAccept == true)
         {
-          setRedirectToChgPwd(true);
+          setLoginStatus(true);
         }
         else
         {
-          if(response.data.disclaimerAccept == true)
-          {
-            setLoginStatus(true);
-          }
-          else
-          {
-            setRedirectToCGU(true);
-          }
+          setRedirectToCGU(true);
         }
-        
       }
 
     } catch (e) {
+      if(recaptchaRef.current){recaptchaRef.current.reset();}
+      setReCaptchaToken("");
       setErreurDeConnexion(true);
       setIsLoading(false);
       console.log(e);
     }
   };
-
-  const checkMFAneeded = async () => {
-    try {
-      setIsLoading(true);
-      const response = await Axios.post('mfaNeeded', {
-        identifiant: identifiant,
-      });
-      setShowMFA(response.data.mfaNeeded);
-      setIsLoading(false);
-    } catch (error) {
-      console.log(error)
-    }
-  }
 
   return (
     <>
@@ -99,7 +109,7 @@ const LoginForm = ({ hasLabel }) => {
           value={identifiant}
           name="identifiant"
           onChange={(e) => setIdentifiant(e.target.value)}
-          onBlur={checkMFAneeded}
+          readOnly={changementMotDePasse}
           type="text"
         />
       </Form.Group>
@@ -111,9 +121,37 @@ const LoginForm = ({ hasLabel }) => {
           value={motDePasse}
           name="motDePasse"
           onChange={(e) => setMotDePasse(e.target.value)}
+          readOnly={changementMotDePasse}
           type="password"
         />
       </Form.Group>
+
+      {changementMotDePasse ?
+        <>
+          <Form.Group className="mb-3">
+            {hasLabel && <Form.Label>Nouveau mot de passe</Form.Label>}
+            <Form.Control
+              placeholder={!hasLabel ? 'Nouveau mot de passe (10 caractères minimum)' : ''}
+              value={nouveauMotDePasse}
+              name="nouveauMotDePasse"
+              onChange={(e) => setNouveauMotDePasse(e.target.value)}
+              type="password"
+              autoComplete="new-password"
+            />
+          </Form.Group>
+          <Form.Group className="mb-3">
+            {hasLabel && <Form.Label>Confirmer le nouveau mot de passe</Form.Label>}
+            <Form.Control
+              placeholder={!hasLabel ? 'Confirmer le nouveau mot de passe' : ''}
+              value={confirmationMotDePasse}
+              name="confirmationMotDePasse"
+              onChange={(e) => setConfirmationMotDePasse(e.target.value)}
+              type="password"
+              autoComplete="new-password"
+            />
+          </Form.Group>
+        </>
+      : null}
 
       {showFMA ? 
         <Form.Group className="mb-3">
@@ -141,6 +179,7 @@ const LoginForm = ({ hasLabel }) => {
 
       {window.__ENV__.APP_RECAPTCHA_ENABLED ? (
         <ReCAPTCHA
+          ref={recaptchaRef}
           sitekey={window.__ENV__.APP_RECAPTCHA_SITEKEY}
           onChange={token => setReCaptchaToken(token)}
           onExpired={e => setReCaptchaToken("")}
@@ -149,18 +188,18 @@ const LoginForm = ({ hasLabel }) => {
 
       <Form.Group>
         {erreurDeConnexion && <><center>Echec de la connexion</center></>}
+        {messageServeur && <><center>{messageServeur}</center></>}
         <Button
           type="submit"
           color="primary"
           className="mt-3 w-100"
-          disabled={!identifiant || !motDePasse || isLoading}
+          disabled={!identifiant || !motDePasse || isLoading || (changementMotDePasse && (!nouveauMotDePasse || !confirmationMotDePasse)) || (window.__ENV__.APP_RECAPTCHA_ENABLED && !reCaptchaToken)}
         >
-          {isLoading ? 'Chargement ...' : 'Se connecter'}
+          {isLoading ? 'Chargement ...' : changementMotDePasse ? 'Changer le mot de passe et se connecter' : 'Se connecter'}
         </Button>
       </Form.Group>
       
       {loginStatus && <Navigate replace to="/home" />}
-      {redirectToChgPwd && <Navigate replace to="/changePwdAtLogin" />}
       {redirectToCGU && <Navigate replace to="/cguAtLogin" />}
     </Form>
 

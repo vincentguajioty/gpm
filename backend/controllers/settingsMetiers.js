@@ -1404,7 +1404,7 @@ exports.genererExportCatalogueMateriel = async (req, res)=>{
 
 
 
-        let fileName = Date.now() + '-ExportCatalogue.xlsx';
+        let fileName = Date.now() + '-' + require('crypto').randomBytes(8).toString('hex') + '-ExportCatalogue.xlsx';
 
         const saveFile = await workbook.xlsx.writeFile('temp/'+fileName);
 

@@ -1236,7 +1236,7 @@ exports.exporterLotsEtendus = async (req, res)=>{
             });
         }
 
-        let fileName = Date.now() + '-ExportLots.xlsx';
+        let fileName = Date.now() + '-' + require('crypto').randomBytes(8).toString('hex') + '-ExportLots.xlsx';
 
         const saveFile = await workbook.xlsx.writeFile('temp/'+fileName);
 

@@ -1,5 +1,5 @@
 const db = require('../db');
-const brcypt = require('bcryptjs');
+const crypto = require('crypto');
 const authenticator = require('authenticator');
 const jwt = require('jsonwebtoken');
 const jwtFunctions = require('../jwt');
@@ -9,31 +9,97 @@ const fonctionsMetiers = require('../helpers/fonctionsMetiers');
 const fonctionsLDAP = require('../helpers/fonctionsLDAP');
 const fonctionsAuthentification = require('../helpers/fonctionsAuthentification');
 const fonctionsMail = require('../helpers/fonctionsMail');
+const { erreurMotDePasse, genererMotDePasseProvisoire } = require('../helpers/motsDePasse');
 
 const jwtExpirySeconds = parseInt(process.env.JWT_EXPIRATION);
 const jwtRefreshExpirySeconds = parseInt(process.env.JWT_REFRESH_EXPIRATION);
 
-exports.mfaNeeded = async (req, res)=>{
+const ECHEC_IDENTIFIANTS = {auth: false, message:"Mauvaise combinaison user/pwd"};
+
+// Jetons d'accès et de renouvellement d'une session. « jwtid » aléatoire : deux sessions ouvertes dans la même seconde
+// ont des jetons différents (avant : jetons identiques, la révocation de l'une révoquait l'autre)
+const signerJetons = (contenu) => {
+    const tokenValidUntil = moment(new Date()).add(jwtExpirySeconds, 'seconds');
+    const token = jwt.sign(contenu, process.env.JWT_TOKEN, {
+        expiresIn: jwtExpirySeconds,
+        jwtid: crypto.randomUUID(),
+    });
+    const refreshTokenValidUntil = moment(new Date()).add(jwtRefreshExpirySeconds, 'seconds');
+    const refreshToken = jwt.sign(contenu, process.env.JWT_REFRESH, {
+        expiresIn: jwtRefreshExpirySeconds,
+        jwtid: crypto.randomUUID(),
+    });
+    return {token, tokenValidUntil, refreshToken, refreshTokenValidUntil};
+}
+exports.signerJetons = signerJetons;
+
+const enregistrerSession = async (idPersonne, jetons) => {
+    await db.query(`
+        INSERT INTO
+            JWT_SESSIONS
+        SET
+            idPersonne = :idPersonne,
+            createdDateTime = CURRENT_TIMESTAMP,
+            jwtToken = :jwtToken,
+            jwtRefreshToken = :jwtRefreshToken,
+            tokenValidity = :tokenValidity,
+            refreshValidity = :refreshValidity
+    `,
+    {
+        idPersonne: idPersonne,
+        jwtToken: jetons.token,
+        jwtRefreshToken: jetons.refreshToken,
+        tokenValidity: moment(jetons.tokenValidUntil).format('YYYY-MM-DD HH:mm:ss'),
+        refreshValidity: moment(jetons.refreshTokenValidUntil).format('YYYY-MM-DD HH:mm:ss'),
+    });
+}
+exports.enregistrerSession = enregistrerSession;
+
+// Ouvre la session d'un utilisateur dont l'authentification est terminée, s'il a le droit de connexion
+const ouvrirSession = async (req, res, identifiant, idPersonne, nouvelUtilisateur = false) => {
+    const results = await db.query(
+        'SELECT * FROM VIEW_HABILITATIONS WHERE idPersonne = :idPersonne AND connexion_connexion = 1;',
+        {
+            idPersonne : idPersonne,
+        }
+    );
+    if(results.length != 1)
+    {
+        logger.warn('Connexion de l\'utilisateur rejetée car droits insuffisants', {idPersonne: idPersonne});
+        return res.json({auth: false, message:"Droits insuffisants"});
+    }
+
+    const selectedUser = results[0];
+    delete selectedUser.motDePasse;
+    delete selectedUser.mfaSecret;
+
+    const disclaimerAccept = nouvelUtilisateur ? false : (selectedUser.disclaimerAccept == null ? 'false' : true);
+
+    const jetons = signerJetons(selectedUser);
+    req.session.utilisateur = selectedUser;
+    logger.info('Connexion en succès de ' + identifiant, {idPersonne: selectedUser.idPersonne});
+    await enregistrerSession(selectedUser.idPersonne, jetons);
+    await fonctionsMetiers.updateLastConnexion(selectedUser.idPersonne);
+    return res.json({
+        auth: true,
+        disclaimerAccept: disclaimerAccept,
+        token: jetons.token,
+        tokenValidUntil: jetons.tokenValidUntil,
+        refreshToken: jetons.refreshToken,
+        habilitations: selectedUser,
+    });
+}
+
+// Mise à jour des profils depuis l'annuaire ; un échec n'empêche pas la connexion (profils déjà enregistrés conservés)
+const synchroniserProfilsLdap = async (idPersonne, identifiant) => {
     try {
-        let results = await db.query(
-            'SELECT * FROM PERSONNE_REFERENTE WHERE identifiant = :identifiant;',
-            {
-                identifiant : req.body.identifiant,
-            }
-        );
-
-        if(results.length == 1 && results[0].mfaEnabled)
-        {
-            return res.json({mfaNeeded: true});
+        const ok = await fonctionsLDAP.updateProfilsFromAd(idPersonne);
+        if (!ok) {
+            logger.error("Mise à jour des profils depuis l'annuaire impossible pour " + identifiant);
         }
-        else
-        {
-            return res.json({mfaNeeded: false});
-        }
-
     } catch (error) {
+        logger.error("Mise à jour des profils depuis l'annuaire impossible pour " + identifiant);
         logger.error(error);
-        res.sendStatus(500);
     }
 }
 
@@ -43,7 +109,10 @@ exports.login = async (req, res)=>{
         const motDePasse = req.body.motDePasse;
         const reCaptchaToken = req.body.reCaptchaToken;
 
-        let passwordCheckIsOk;
+        if(typeof identifiant !== 'string' || identifiant.length == 0 || typeof motDePasse !== 'string' || motDePasse.length == 0)
+        {
+            return res.json(ECHEC_IDENTIFIANTS);
+        }
 
         //ETAPE 1 - On vérifie le recaptcha
         logger.debug("ETAPE 1 - On vérifie le recaptcha");
@@ -79,270 +148,146 @@ exports.login = async (req, res)=>{
 
         if(results.length > 1)
         {
-            //Plusieurs utilisateurs existent, il y a une incohérence de données
-            logger.debug("Plusieurs utilisateurs existent, il y a une incohérence de données");
             logger.error('Plusieurs utilisateurs avec le même identifiant - Blocage de la connexion');
             return res.json({auth: false, message:"Erreur de données côté serveur"});
         }
 
         if(results.length == 1)
         {
-            //L'utilisateur est déjà existant
-            logger.debug("L'utilisateur est déjà existant");
-            let selectedUser = results[0];
+            const selectedUser = results[0];
+            const viaAnnuaire = selectedUser.isActiveDirectory && process.env.LDAP_ENABLED == "1";
 
-            //On vérifie son mot de passe
-            logger.debug("On vérifie son mot de passe");
-            if(selectedUser.isActiveDirectory && process.env.LDAP_ENABLED == "1")
+            //ETAPE 3 - Mot de passe
+            const passwordCheckIsOk = viaAnnuaire
+                ? await fonctionsAuthentification.ldapUserLogin(identifiant, motDePasse)
+                : await fonctionsAuthentification.localUserLogin(motDePasse, selectedUser);
+            if(passwordCheckIsOk !== true)
             {
-                logger.debug("On lance une vérification LDAP");
-                passwordCheckIsOk = await fonctionsAuthentification.ldapUserLogin(identifiant, motDePasse);
-            }
-            else
-            {
-                logger.debug("On lance une vérification Locale");
-                passwordCheckIsOk = await fonctionsAuthentification.localUserLogin(req.body.motDePasse, selectedUser);
+                logger.warn('Connexion de l\'utilisateur rejetée car erreur de mot de passe');
+                return res.json(ECHEC_IDENTIFIANTS);
             }
 
-            logger.debug("Retour de la verif mdp: "+passwordCheckIsOk);
-
-            if(passwordCheckIsOk == true)
+            //ETAPE 4 - MFA : demandé seulement une fois le mot de passe validé (avant : la route publique mfaNeeded
+            //indiquait à tout le monde quels comptes existaient et avaient le MFA)
+            if(selectedUser.mfaEnabled)
             {
-                //Le mot de passe est bon, on vérifie son MFA
-                logger.debug("Le mot de passe est bon, on vérifie son MFA");
-                if(selectedUser.mfaEnabled)
+                if(req.body.mfa === undefined || req.body.mfa === null || req.body.mfa === '')
                 {
-                    const mfaCheck = authenticator.verifyToken(selectedUser.mfaSecret, req.body.mfa);
-                    if(mfaCheck == null)
-                    {
-                        logger.warn('Erreur de MFA', {idPersonne: selectedUser.idPersonne});
-                        return res.json({auth: false, message:"MFA invalide"});
-                    }
-                    logger.debug('Vérification du MFA OK');
+                    return res.json({auth: false, mfaRequis: true, message:"Code MFA demandé"});
                 }
-                
-                //Le mot de passe est bon, le contrôle MFA aussi, si c'est un user AD, on met à jour ses groupes
-                logger.debug("Le mot de passe est bon, le contrôle MFA aussi, si c'est un user AD, on met à jour ses groupes");
-                if(selectedUser.isActiveDirectory && process.env.LDAP_ENABLED == "1")
+                const mfaCheck = typeof req.body.mfa === 'string' ? authenticator.verifyToken(selectedUser.mfaSecret, req.body.mfa) : null;
+                if(mfaCheck == null)
                 {
-                    await fonctionsLDAP.updateProfilsFromAd(selectedUser.idPersonne);
+                    logger.warn('Erreur de MFA', {idPersonne: selectedUser.idPersonne});
+                    return res.json({auth: false, mfaRequis: true, message:"MFA invalide"});
                 }
+            }
 
-                //On récupère l'utilisateur avec ses droits - il existe peut-être mais n'a aucun droit
-                logger.debug("On récupère l'utilisateur avec ses droits - il existe peut-être mais n'a aucun droit");
-                results = await db.query(
-                    'SELECT * FROM VIEW_HABILITATIONS WHERE identifiant = :identifiant AND connexion_connexion = 1;',
+            //ETAPE 5 - Mot de passe provisoire (création ou réinitialisation par un administrateur) ou égal à
+            //l'identifiant (anciens comptes) : la session n'est ouverte qu'avec un nouveau mot de passe, envoyé avec le
+            //provisoire dans « nouveauMotDePasse ». Avant : seul le front demandait le changement, après avoir reçu les jetons.
+            if(!viaAnnuaire && (selectedUser.motDePasseProvisoire || motDePasse === identifiant))
+            {
+                const nouveau = req.body.nouveauMotDePasse;
+                if(nouveau === undefined || nouveau === null || nouveau === '')
+                {
+                    logger.info('Connexion de ' + identifiant + ' : changement du mot de passe provisoire demandé');
+                    return res.json({auth: false, changementMotDePasse: true, message: 'Mot de passe provisoire : choisissez votre mot de passe'});
+                }
+                const erreur = erreurMotDePasse(nouveau, {identifiant: identifiant, ancien: motDePasse});
+                if(erreur !== null)
+                {
+                    return res.json({auth: false, changementMotDePasse: true, message: erreur});
+                }
+                await db.query(
+                    'UPDATE PERSONNE_REFERENTE SET motDePasse = :hash, motDePasseProvisoire = 0 WHERE idPersonne = :idPersonne;',
                     {
-                        identifiant : identifiant,
+                        hash: await fonctionsAuthentification.hacherMotDePasse(nouveau),
+                        idPersonne: selectedUser.idPersonne,
                     }
                 );
-
-                if(results.length == 1)
-                {
-                    //L'utilisateur a bien ses droits, on le connecte
-                    logger.debug("L'utilisateur a bien ses droits, on le connecte");
-                    selectedUser = results[0];
-                    delete selectedUser.motDePasse;
-                    delete selectedUser.mfaSecret;
-
-                    let disclaimerAccept = selectedUser.disclaimerAccept == null ? 'false' : true;
-
-                    const tokenValidUntil = moment(new Date()).add(jwtExpirySeconds, 'seconds');
-                    const token = jwt.sign(selectedUser, process.env.JWT_TOKEN, {
-                        expiresIn: jwtExpirySeconds,
-                    });
-                    const refreshTokenValidUntil = moment(new Date()).add(jwtRefreshExpirySeconds, 'seconds');
-                    const refreshToken = jwt.sign(selectedUser, process.env.JWT_REFRESH, {
-                        expiresIn: jwtRefreshExpirySeconds,
-                    });                    
-                    req.session.utilisateur = selectedUser;
-                    logger.info('Connexion en succès de ' + identifiant, {idPersonne: selectedUser.idPersonne});
-                    const sessionInDB = await db.query(`
-                        INSERT INTO
-                            JWT_SESSIONS
-                        SET
-                            idPersonne = :idPersonne,
-                            createdDateTime = CURRENT_TIMESTAMP,
-                            jwtToken = :jwtToken,
-                            jwtRefreshToken = :jwtRefreshToken,
-                            tokenValidity = :tokenValidity,
-                            refreshValidity = :refreshValidity
-                    `,
-                    {
-                        idPersonne: selectedUser.idPersonne,
-                        jwtToken: token,
-                        jwtRefreshToken: refreshToken,
-                        tokenValidity: moment(tokenValidUntil).format('YYYY-MM-DD HH:mm:ss'),
-                        refreshValidity: moment(refreshTokenValidUntil).format('YYYY-MM-DD HH:mm:ss'),
-                    });
-                    await fonctionsMetiers.updateLastConnexion(selectedUser.idPersonne);
-                    res.json({auth: true, disclaimerAccept: disclaimerAccept, token: token, tokenValidUntil: tokenValidUntil, refreshToken: refreshToken, habilitations: selectedUser});
-                }
-                else
-                {
-                    //L'utilisateur existe mais n'a pas de droits
-                    logger.debug("L'utilisateur existe mais n'a pas de droits");
-                    logger.warn('Connexion de l\'utilisateur rejetée car droits insuffisants', {idPersonne: selectedUser.idPersonne});
-                    return res.json({auth: false, message:"Droits insuffisants"});
-                }
-
+                logger.info('Mot de passe provisoire remplacé par ' + identifiant, {idPersonne: selectedUser.idPersonne});
             }
-            else
+
+            //ETAPE 6 - Utilisateur de l'annuaire : mise à jour de ses groupes
+            if(viaAnnuaire)
             {
-                //L'utilisateur a fait une erreur de mot de passe
-                logger.debug("L'utilisateur a fait une erreur de mot de passe");
-                logger.warn('Connexion de l\'utilisateur rejetée car erreur de mot de passe');
-                return res.json({auth: false, message:"Mauvaise combinaison user/pwd"});
+                await synchroniserProfilsLdap(selectedUser.idPersonne, identifiant);
             }
+
+            return await ouvrirSession(req, res, identifiant, selectedUser.idPersonne);
         }
-        else
+
+        //L'utilisateur est inconnu, on regarde si une création AD est possible
+        logger.info('Pas de user trouvé pour ' + identifiant)
+        if(process.env.LDAP_ENABLED == "1" && process.env.LDAP_AUTOCREATE == "1")
         {
-            //L'utilisateur est inconnu, on regarde si une création AD est possible
-            logger.debug("L'utilisateur est inconnu, on regarde si une création AD est possible");
-            logger.info('Pas de user trouvé pour ' + identifiant)
-
-            if(process.env.LDAP_ENABLED == "1" && process.env.LDAP_AUTOCREATE == "1")
+            const passwordCheckIsOk = await fonctionsAuthentification.ldapUserLogin(identifiant, motDePasse);
+            if(passwordCheckIsOk !== true)
             {
-                //Création AD possible
-                logger.debug("Création AD possible");
-                logger.debug('Tentative d\'autocréation depuis l\'AD pour '+identifiant);
-
-                //Vérification que le mot de passe est bon
-                logger.debug("Vérification que le mot de passe est bon");
-                passwordCheckIsOk = await fonctionsAuthentification.ldapUserLogin(identifiant, motDePasse);
-
-                if(passwordCheckIsOk == true)
-                {
-                    //L'authentification est bonne, on crée le user
-                    logger.debug("L'authentification est bonne, on crée le user");
-                    const createUser = await db.query(`
-                        INSERT INTO
-                            PERSONNE_REFERENTE
-                        SET
-                            identifiant       = :identifiant,
-                            mfaEnabled        = 0,
-                            isActiveDirectory = true
-                        `,
-                        {
-                            identifiant : identifiant,
-                        }
-                    );
-                    const createdUserId = await db.query(`
-                        SELECT
-                            MAX(idPersonne) as idPersonne
-                        FROM
-                            PERSONNE_REFERENTE
-                        `
-                    );
-
-                    logger.debug("Nouvel ID utilisateur créé: "+createdUserId[0].idPersonne);
-                    
-                    //On met à jour son profil pour charger ses droits
-                    logger.debug("On met à jour son profil pour charger ses droits");
-                    await fonctionsLDAP.updateProfilsFromAd(createdUserId[0].idPersonne);
-
-                    //On récupère ses droits
-                    logger.debug("On récupère ses droits");
-                    const newUserSelect = await db.query(
-                        'SELECT * FROM VIEW_HABILITATIONS WHERE idPersonne = :idPersonne AND connexion_connexion = 1;',
-                        {
-                            idPersonne : createdUserId[0].idPersonne,
-                        }
-                    );
-                    logger.debug("Nombre de lignes récupérées depuis la vue: "+newUserSelect.length);
-                    if(newUserSelect.length == 1)
-                    {
-                        //L'utilisateur est créé et a des droits, on le connecte
-                        logger.debug("L'utilisateur est créé et a des droits, on le connecte");
-                        const newUser = newUserSelect[0];
-                        delete newUser.motDePasse;
-                        delete newUser.mfaSecret;
-
-                        const tokenValidUntil = moment(new Date()).add(jwtExpirySeconds, 'seconds');
-                        const token = jwt.sign(newUser, process.env.JWT_TOKEN, {
-                            expiresIn: jwtExpirySeconds,
-                        });
-                        const refreshTokenValidUntil = moment(new Date()).add(jwtRefreshExpirySeconds, 'seconds');
-                        const refreshToken = jwt.sign(newUser, process.env.JWT_REFRESH, {
-                            expiresIn: jwtRefreshExpirySeconds,
-                        });                    
-                        req.session.utilisateur = newUser;
-                        logger.info('Connexion en succès de ' + identifiant, {idPersonne: newUser.idPersonne});
-                        const sessionInDB = await db.query(`
-                            INSERT INTO
-                                JWT_SESSIONS
-                            SET
-                                idPersonne = :idPersonne,
-                                createdDateTime = CURRENT_TIMESTAMP,
-                                jwtToken = :jwtToken,
-                                jwtRefreshToken = :jwtRefreshToken,
-                                tokenValidity = :tokenValidity,
-                                refreshValidity = :refreshValidity
-                        `,
-                        {
-                            idPersonne: newUser.idPersonne,
-                            jwtToken: token,
-                            jwtRefreshToken: refreshToken,
-                            tokenValidity: moment(tokenValidUntil).format('YYYY-MM-DD HH:mm:ss'),
-                            refreshValidity: moment(refreshTokenValidUntil).format('YYYY-MM-DD HH:mm:ss'),
-                        });
-                        await fonctionsMetiers.updateLastConnexion(newUser.idPersonne);
-                        res.json({auth: true, disclaimerAccept: false, token: token, tokenValidUntil: tokenValidUntil, refreshToken: refreshToken, habilitations: newUser});
-                    }
-                    else
-                    {
-                        //L'utilisateur est créé et mais n'a des droits, on refuse la connexion
-                        logger.debug("L'utilisateur est créé et mais n'a des droits, on refuse la connexion");
-                        logger.warn('Création de l\'utilisateur OK mais connexion de rejetée car droits insuffisants', {idPersonne: createdUserId[0].idPersonne});
-                        return res.json({auth: false, message:"Droits insuffisants"});
-                    }
-                }
-                else
-                {
-                    //L'authentification est KO, on rejette la connexion
-                    logger.debug("L'authentification est KO, on rejette la connexion");
-                    logger.debug('Refus d\'autocréation depuis l\'AD pour '+identifiant);
-                    res.json({auth: false, message:"Mauvaise combinaison user/pwd"})
-                }
+                logger.debug('Refus d\'autocréation depuis l\'AD pour '+identifiant);
+                return res.json(ECHEC_IDENTIFIANTS);
             }
-            else
-            {
-                //Pas de création AD possible
-                logger.debug("Pas de création AD possible");
-                logger.debug('Autocréation depuis l\'AD désactivé');
-                res.json({auth: false, message:"Mauvaise combinaison user/pwd"})
-            }
+
+            const createUser = await db.query(`
+                INSERT INTO
+                    PERSONNE_REFERENTE
+                SET
+                    identifiant       = :identifiant,
+                    mfaEnabled        = 0,
+                    isActiveDirectory = true
+                `,
+                {
+                    identifiant : identifiant,
+                }
+            );
+            // Identifiant de la ligne insérée (et non le plus grand de la table : deux créations simultanées)
+            const idPersonne = Number(createUser.insertId);
+            logger.debug("Nouvel ID utilisateur créé: "+idPersonne);
+
+            await synchroniserProfilsLdap(idPersonne, identifiant);
+
+            return await ouvrirSession(req, res, identifiant, idPersonne, true);
         }
+
+        logger.debug('Autocréation depuis l\'AD désactivé');
+        return res.json(ECHEC_IDENTIFIANTS);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-
 }
 
+// Demande publique de réinitialisation (« mot de passe oublié »). Réponse identique dans tous les cas (avant : les
+// réponses userInconnu / userAD / resetSansMail / doublon permettaient d'énumérer les comptes). Un lien n'est envoyé
+// que si l'identifiant et l'adresse correspondent à un compte local ; le mot de passe reste valable tant que le lien
+// n'est pas utilisé.
 exports.pwdReinitRequest = async (req, res)=>{
     try {
-        let cleanUpToken = await db.query(
+        await db.query(
             'DELETE FROM RESETPASSWORD WHERE dateValidite < CURRENT_TIMESTAMP OR dateValidite Is Null;'
         );
 
-        let getUser = await db.query(
-            'SELECT idPersonne, isActiveDirectory, mailPersonne FROM PERSONNE_REFERENTE WHERE identifiant = :identifiant;',
-            {
-                identifiant : req.body.identifiant,
-            }
-        );
-        if(getUser.length != 1)
+        const identifiant = req.body.identifiant;
+        const mailPersonne = req.body.mailPersonne;
+        if(typeof identifiant !== 'string' || typeof mailPersonne !== 'string' || identifiant == '' || mailPersonne == '')
         {
-            return res.json({handleResult: 'userInconnu'});
+            return res.json({handleResult: 'mailEnvoye'});
         }
 
-        if(getUser[0].isActiveDirectory == true)
+        const getUser = await db.query(
+            'SELECT idPersonne, isActiveDirectory, mailPersonne FROM PERSONNE_REFERENTE WHERE identifiant = :identifiant;',
+            {
+                identifiant : identifiant,
+            }
+        );
+        if(getUser.length != 1 || getUser[0].isActiveDirectory == true || !getUser[0].mailPersonne || getUser[0].mailPersonne.toLowerCase() != mailPersonne.toLowerCase())
         {
-            return res.json({handleResult: 'userAD'});
+            logger.info('Demande de réinitialisation sans suite (compte inconnu, de l\'annuaire ou adresse différente)');
+            return res.json({handleResult: 'mailEnvoye'});
         }
-        
-        let alreadyExistingRequests = await db.query(
+
+        const alreadyExistingRequests = await db.query(
             'SELECT COUNT(*) as nb FROM RESETPASSWORD WHERE idPersonne = :idPersonne AND dateValidite >= CURRENT_TIMESTAMP ;',
             {
                 idPersonne : getUser[0].idPersonne,
@@ -350,12 +295,14 @@ exports.pwdReinitRequest = async (req, res)=>{
         );
         if(alreadyExistingRequests[0].nb != 0)
         {
-            return res.json({handleResult: 'doublon'});
+            logger.info('Demande de réinitialisation sans suite (demande déjà en cours)', {idPersonne: getUser[0].idPersonne});
+            return res.json({handleResult: 'mailEnvoye'});
         }
 
-        const token = jwt.sign(getUser[0].idPersonne, process.env.JWT_TOKEN);
-
-        let generateToken = await db.query(
+        // Jeton aléatoire à usage unique (avant : jwt.sign(idPersonne), toujours le même pour un compte et recalculable
+        // avec le secret JWT)
+        const token = crypto.randomBytes(32).toString('hex');
+        const generateToken = await db.query(
             `INSERT INTO
                 RESETPASSWORD
             SET
@@ -369,64 +316,47 @@ exports.pwdReinitRequest = async (req, res)=>{
                 tokenReset : token,
             }
         );
-        generateToken = await db.query(
-            `SELECT
-                MAX(idReset) as idReset
-            FROM
-                RESETPASSWORD
-            WHERE
-                idPersonne = :idPersonne
-            ;`,
-            {
-                idPersonne : getUser[0].idPersonne,
-            }
-        );
 
-        if(getUser[0].mailPersonne != null && getUser[0].mailPersonne != '' && getUser[0].mailPersonne == req.body.mailPersonne)
-        {
-            
-            await fonctionsMail.registerToMailQueue({
-                typeMail: 'autoResetPwd',
-                idPersonne: getUser[0].idPersonne,
-                idObject: generateToken[0].idReset,
-            });
-    
-            return res.json({handleResult: 'mailEnvoye'});
-        }
-        else
-        {
-            return res.json({handleResult: 'resetSansMail'});
-        }
+        await fonctionsMail.registerToMailQueue({
+            typeMail: 'autoResetPwd',
+            idPersonne: getUser[0].idPersonne,
+            idObject: Number(generateToken.insertId),
+        });
 
-        
+        return res.json({handleResult: 'mailEnvoye'});
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
 }
 
+// Fin de la réinitialisation par le lien reçu par mail : l'utilisateur choisit son nouveau mot de passe. Le lien est
+// consommé une seule fois (avant : le mot de passe devenait l'identifiant)
 exports.pwdReinitValidate = async (req, res, next)=>{
     try {
-        const saltRounds = parseInt(process.env.BCRYPT_SALTROUND);
+        const tokenReset = req.body.token;
+        if(typeof tokenReset !== 'string' || tokenReset.length == 0)
+        {
+            return res.json({handleResult: 'echec'});
+        }
 
         const resetRequest = await db.query(`
-            SELECT * FROM RESETPASSWORD WHERE tokenReset = :tokenReset;
+            SELECT * FROM RESETPASSWORD WHERE tokenReset = :tokenReset AND dateValidite >= CURRENT_TIMESTAMP;
         `,
         {
-            tokenReset : req.body.token,
+            tokenReset : tokenReset,
         });
-
         if(resetRequest.length != 1)
         {
             return res.json({handleResult: 'echec'});
         }
 
-        let cleanRequest = await db.query(`
-            DELETE FROM RESETPASSWORD WHERE tokenReset = :tokenReset;
-        `,
+        // Lien valide, pas encore de mot de passe : le front affiche le formulaire
+        const nouveau = req.body.nouveauMotDePasse;
+        if(nouveau === undefined || nouveau === null || nouveau === '')
         {
-            tokenReset : req.body.token,
-        });
+            return res.json({handleResult: 'formulaire'});
+        }
 
         const user = await db.query(`
             SELECT * FROM PERSONNE_REFERENTE WHERE idPersonne = :idPersonne;
@@ -434,25 +364,81 @@ exports.pwdReinitValidate = async (req, res, next)=>{
         {
             idPersonne : resetRequest[0].idPersonne,
         });
+        if(user.length != 1 || user[0].isActiveDirectory == true)
+        {
+            return res.json({handleResult: 'echec'});
+        }
 
-        let newPasswordWithSalt = process.env.LOCAL_SELS_PRE + user[0].identifiant + process.env.LOCAL_SELS_POST;
-        brcypt.hash(newPasswordWithSalt, saltRounds, async (err, hash) => {
-            if(err){logger.error(err);}
-    
-            const update = await db.query(
-                'UPDATE PERSONNE_REFERENTE SET motDePasse = :motDePasse WHERE idPersonne = :idPersonne;',
-            {
-                motDePasse    : hash,
-                idPersonne : resetRequest[0].idPersonne,
-            });
+        const erreur = erreurMotDePasse(nouveau, {identifiant: user[0].identifiant});
+        if(erreur !== null)
+        {
+            return res.json({handleResult: 'formulaire', message: erreur});
+        }
 
-            await fonctionsMail.registerToMailQueue({
-                typeMail: 'resetPassword',
-                idPersonne: resetRequest[0].idPersonne,
-            });
-
-            return res.json({handleResult: 'reussite'});
+        // Consommation atomique du lien : deux envois simultanés ne peuvent pas l'utiliser tous les deux
+        const consommation = await db.query(`
+            DELETE FROM RESETPASSWORD WHERE idReset = :idReset;
+        `,
+        {
+            idReset : resetRequest[0].idReset,
         });
+        if(consommation.affectedRows != 1)
+        {
+            return res.json({handleResult: 'echec'});
+        }
+
+        await db.query(
+            'UPDATE PERSONNE_REFERENTE SET motDePasse = :motDePasse, motDePasseProvisoire = 0 WHERE idPersonne = :idPersonne;',
+        {
+            motDePasse : await fonctionsAuthentification.hacherMotDePasse(nouveau),
+            idPersonne : resetRequest[0].idPersonne,
+        });
+        await fonctionsMetiers.deconnecterUtilisateur(resetRequest[0].idPersonne);
+        logger.info('Mot de passe réinitialisé par lien', {idPersonne: resetRequest[0].idPersonne});
+
+        await fonctionsMail.registerToMailQueue({
+            typeMail: 'resetPassword',
+            idPersonne: resetRequest[0].idPersonne,
+        });
+
+        return res.json({handleResult: 'reussite'});
+    } catch (error) {
+        logger.error(error);
+        res.sendStatus(500);
+    }
+}
+
+// Réinitialisation par un administrateur (droit annuaire_mdp) : mot de passe provisoire aléatoire, renvoyé une seule
+// fois à l'administrateur, à changer à la première connexion ; sessions de l'utilisateur fermées
+exports.pwdReinitAdmin = async (req, res)=>{
+    try {
+        const getUser = await db.query(
+            'SELECT idPersonne, isActiveDirectory FROM PERSONNE_REFERENTE WHERE idPersonne = :idPersonne;',
+            {
+                idPersonne : req.body.idPersonne,
+            }
+        );
+        if(getUser.length != 1)
+        {
+            return res.sendStatus(404);
+        }
+        if(getUser[0].isActiveDirectory == true)
+        {
+            return res.json({handleResult: 'userAD'});
+        }
+
+        const motDePasseProvisoire = genererMotDePasseProvisoire();
+        await db.query(
+            'UPDATE PERSONNE_REFERENTE SET motDePasse = :motDePasse, motDePasseProvisoire = 1 WHERE idPersonne = :idPersonne;',
+        {
+            motDePasse : await fonctionsAuthentification.hacherMotDePasse(motDePasseProvisoire),
+            idPersonne : getUser[0].idPersonne,
+        });
+        await db.query('DELETE FROM RESETPASSWORD WHERE idPersonne = :idPersonne;', {idPersonne : getUser[0].idPersonne});
+        await fonctionsMetiers.deconnecterUtilisateur(getUser[0].idPersonne);
+        logger.info('Mot de passe réinitialisé par un administrateur', {idPersonne: getUser[0].idPersonne, par: req.verifyJWTandProfile.idPersonne});
+
+        return res.json({handleResult: 'reussite', motDePasseProvisoire: motDePasseProvisoire});
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
@@ -512,15 +498,13 @@ exports.refreshToken = async (req, res)=>{
                             const oldTokenContent = jwt.decode(token);
                             delete oldTokenContent.iat;
                             delete oldTokenContent.exp;
+                            delete oldTokenContent.jti;
 
-                            const tokenValidUntil = moment(new Date()).add(jwtExpirySeconds, 'seconds');
-                            const newToken = jwt.sign(oldTokenContent, process.env.JWT_TOKEN, {
-                                expiresIn: jwtExpirySeconds,
-                            });
-                            const refreshTokenValidUntil = moment(new Date()).add(jwtRefreshExpirySeconds, 'seconds');
-                            const refreshToken = jwt.sign(oldTokenContent, process.env.JWT_REFRESH, {
-                                expiresIn: jwtRefreshExpirySeconds,
-                            });                    
+                            const jetons = signerJetons(oldTokenContent);
+                            const tokenValidUntil = jetons.tokenValidUntil;
+                            const newToken = jetons.token;
+                            const refreshTokenValidUntil = jetons.refreshTokenValidUntil;
+                            const refreshToken = jetons.refreshToken;
                             req.session.utilisateur = oldTokenContent;
                             const sessionInDB = await db.query(`
                                 INSERT INTO
@@ -569,97 +553,48 @@ exports.checkLogin = (req, res) => {
     res.json({auth: true, message: "Token well validated"});
 }
 
+// Changement de son propre mot de passe : le compte est celui du jeton (avant : idPersonne lu dans la requête, donc
+// le mot de passe de n'importe qui pouvait être changé)
 exports.updatePassword = async (req, res) => {
     try {
-        const idPersonne = req.body.idPersonne;
+        const idPersonne = req.verifyJWTandProfile.idPersonne;
         const oldPwd = req.body.oldPwd;
         const newPwd = req.body.newPwd;
-
-        const saltRounds = parseInt(process.env.BCRYPT_SALTROUND);
 
         const results = await db.query(
             'SELECT * FROM PERSONNE_REFERENTE WHERE idPersonne = :idPersonne;',
         {
             idPersonne : idPersonne,
         });
-
-        if(results.length == 1)
-        {
-            const result = results[0];
-            let oldPasswordWithSalt = process.env.LOCAL_SELS_PRE + oldPwd + process.env.LOCAL_SELS_POST;
-            brcypt.compare(oldPasswordWithSalt, result.motDePasse, (err, response) => {
-                if(response)
-                {
-                    let newPasswordWithSalt = process.env.LOCAL_SELS_PRE + newPwd + process.env.LOCAL_SELS_POST;
-                    brcypt.hash(newPasswordWithSalt, saltRounds, async (err, hash) => {
-                        if(err){logger.error(err);}
-                
-                        const update = await db.query(
-                            'UPDATE PERSONNE_REFERENTE SET motDePasse = :hash WHERE idPersonne = :idPersonne;',
-                        {
-                            hash : hash,
-                            idPersonne : idPersonne,
-                        });
-
-                        logger.info('Modification du mot de passe avec succès pour ' + idPersonne, {idPersonne: idPersonne});
-                        await fonctionsMetiers.deconnecterUtilisateur(idPersonne);
-                        res.sendStatus(201);
-                    });
-                }
-                else
-                {
-                    logger.warn('Erreur de validation de l\'ancien pwd pour ' + idPersonne, {idPersonne: idPersonne});
-                    res.sendStatus(403);
-                }
-            })
-        }
-        else
+        if(results.length != 1 || results[0].isActiveDirectory == true)
         {
             logger.warn('Erreur de modification de pwd pour ' + idPersonne, {idPersonne: idPersonne});
-            res.sendStatus(401);
+            return res.sendStatus(401);
         }
 
-    } catch (error) {
-        logger.error(error);
-        res.sendStatus(500);
-    }
-}
+        const ancienOk = await fonctionsAuthentification.localUserLogin(oldPwd, results[0]);
+        if(ancienOk !== true)
+        {
+            logger.warn('Erreur de validation de l\'ancien pwd pour ' + idPersonne, {idPersonne: idPersonne});
+            return res.status(400).json({message: 'Ancien mot de passe incorrect'});
+        }
 
-exports.updatePasswordWithoutCheck = async (req, res) => {
-    try {
-        const idPersonne = req.body.idPersonne;
-        const newPwd = req.body.newPwd;
+        const erreur = erreurMotDePasse(newPwd, {identifiant: results[0].identifiant, ancien: oldPwd});
+        if(erreur !== null)
+        {
+            return res.status(400).json({message: erreur});
+        }
 
-        const saltRounds = parseInt(process.env.BCRYPT_SALTROUND);
-
-        let newPasswordWithSalt = process.env.LOCAL_SELS_PRE + newPwd + process.env.LOCAL_SELS_POST;
-        brcypt.hash(newPasswordWithSalt, saltRounds, async (err, hash) => {
-            if(err){logger.error(err);}
-    
-            const update = await db.query(
-                'UPDATE PERSONNE_REFERENTE SET motDePasse = :hash WHERE idPersonne = :idPersonne;',
-            {
-                hash : hash,
-                idPersonne : idPersonne,
-            });
-
-            logger.info('Modification du mot de passe avec succès pour ' + idPersonne, {idPersonne: idPersonne});
-
-            const getUser = await db.query(
-                'SELECT * FROM VIEW_HABILITATIONS WHERE idPersonne = :idPersonne;',
-            {
-                idPersonne : idPersonne,
-            });
-            if(getUser[0].disclaimerAccept == null)
-            {
-                res.json({auth: true, disclaimerAccept:false})
-            }
-            else
-            {
-                res.sendStatus(201);
-            }
+        await db.query(
+            'UPDATE PERSONNE_REFERENTE SET motDePasse = :hash, motDePasseProvisoire = 0 WHERE idPersonne = :idPersonne;',
+        {
+            hash : await fonctionsAuthentification.hacherMotDePasse(newPwd),
+            idPersonne : idPersonne,
         });
 
+        logger.info('Modification du mot de passe avec succès pour ' + idPersonne, {idPersonne: idPersonne});
+        await fonctionsMetiers.deconnecterUtilisateur(idPersonne);
+        res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
@@ -734,11 +669,18 @@ exports.acceptCGU = async (req, res) => {
     }
 }
 
+// Sessions de l'appelant uniquement, sans les jetons (avant : sessions de l'idPersonne de la requête, jetons d'accès
+// et de renouvellement compris : tout utilisateur connecté pouvait prendre la session d'un administrateur)
 exports.getCurrentSessionsOneUser = async (req, res) => {
     try {
         const result = await db.query(
             `SELECT
-                *
+                idSession,
+                idPersonne,
+                createdDateTime,
+                tokenValidity,
+                refreshValidity,
+                jwtToken = :jetonCourant as sessionCourante
             FROM
                 JWT_SESSIONS
             WHERE
@@ -746,7 +688,8 @@ exports.getCurrentSessionsOneUser = async (req, res) => {
             ORDER BY
                 createdDateTime DESC
         `,{
-            idPersonne : req.body.idPersonne,
+            idPersonne : req.verifyJWTandProfile.idPersonne,
+            jetonCourant : req.headers["x-access-token"],
         });
         res.send(result);
     } catch (error) {
@@ -772,15 +715,21 @@ exports.dropSession = async (req, res) => {
     }
 }
 
+// Révocation d'une session de l'appelant uniquement (avant : n'importe quelle session, par son numéro)
 exports.blackListSession = async (req, res) => {
     try {
         const sessionToBlacklist = await db.query(
-            'SELECT * FROM JWT_SESSIONS WHERE idSession = :idSession',
+            'SELECT * FROM JWT_SESSIONS WHERE idSession = :idSession AND idPersonne = :idPersonne',
         {
             idSession : req.body.idSession,
+            idPersonne : req.verifyJWTandProfile.idPersonne,
         });
+        if(sessionToBlacklist.length != 1)
+        {
+            return res.sendStatus(404);
+        }
 
-        let insertRequest = await db.query(
+        await db.query(
             `INSERT INTO JWT_SESSIONS_BLACKLIST SET 
                 blockedDateTime = CURRENT_TIMESTAMP,
                 jwtToken = :token
@@ -789,7 +738,7 @@ exports.blackListSession = async (req, res) => {
             token        : sessionToBlacklist[0].jwtToken,
         });
 
-        insertRequest = await db.query(
+        await db.query(
             `INSERT INTO JWT_SESSIONS_BLACKLIST SET 
                 blockedDateTime = CURRENT_TIMESTAMP,
                 jwtToken = :refreshtoken
@@ -798,10 +747,10 @@ exports.blackListSession = async (req, res) => {
             refreshtoken : sessionToBlacklist[0].jwtRefreshToken,
         });
 
-        const deleteFromCurrentList = await db.query(
+        await db.query(
             'DELETE FROM JWT_SESSIONS WHERE idSession = :idSession',
         {
-            idSession : req.body.idSession,
+            idSession : sessionToBlacklist[0].idSession,
         });
 
         res.sendStatus(201);
@@ -832,14 +781,11 @@ exports.delegate = async (req, res, next)=>{
             selectedUser.tokenDelegationInitialIdPersonne = req.verifyJWTandProfile.idPersonne;
             selectedUser.tokenDelegationInitialIdentifiant = req.verifyJWTandProfile.identifiant;
 
-            const tokenValidUntil = moment(new Date()).add(jwtExpirySeconds, 'seconds');
-            const token = jwt.sign(selectedUser, process.env.JWT_TOKEN, {
-                expiresIn: jwtExpirySeconds,
-            });
-            const refreshTokenValidUntil = moment(new Date()).add(jwtRefreshExpirySeconds, 'seconds');
-            const refreshToken = jwt.sign(selectedUser, process.env.JWT_REFRESH, {
-                expiresIn: jwtRefreshExpirySeconds,
-            });                    
+            const jetons = signerJetons(selectedUser);
+            const tokenValidUntil = jetons.tokenValidUntil;
+            const token = jetons.token;
+            const refreshTokenValidUntil = jetons.refreshTokenValidUntil;
+            const refreshToken = jetons.refreshToken;
             req.session.utilisateur = selectedUser;
             logger.info('DELEGATION - Connexion en succès de '+req.verifyJWTandProfile.identifiant+' au compte de ' + selectedUser.identifiant, {idPersonne: selectedUser.idPersonne, identifiant: selectedUser.identifiant});
             const sessionInDB = await db.query(`
