@@ -1,6 +1,7 @@
 /*-----------------------------------------------
 |   Scrollbar style for windows
 -----------------------------------------------*/
+@use '../config' as *;
 @import 'simplebar-react/dist/simplebar.min.css';
 
 .simplebar-scrollbar {

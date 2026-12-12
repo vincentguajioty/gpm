@@ -12,7 +12,7 @@ import OneCommandeStep6Livraison from './step6Livraison';
 import OneCommandeStep7Stock from './step7Stock';
 import OneCommandeStep8Cloture from './step8Cloture';
 
-const OneCommandeTabs = ({ idCommande, commande, setPageNeedsRefresh }) => {
+const OneCommandeTabs = ({ idCommande, commande, recharger }) => {
     const checkUserInRole = (acceptedRolesPerStage) => {
         let accepted = false;
         for (const stage of acceptedRolesPerStage) {
@@ -41,7 +41,7 @@ const OneCommandeTabs = ({ idCommande, commande, setPageNeedsRefresh }) => {
                     idCommande={idCommande}
                     commande={commande}
                     forceReadOnly={commande.detailsCommande.idEtat > 1 ? true : false}
-                    setPageNeedsRefresh={setPageNeedsRefresh}
+                    recharger={recharger}
                 />
             ),
         },
@@ -55,7 +55,7 @@ const OneCommandeTabs = ({ idCommande, commande, setPageNeedsRefresh }) => {
                     idCommande={idCommande}
                     commande={commande}
                     forceReadOnly={commande.detailsCommande.idEtat > 1 ? true : false}
-                    setPageNeedsRefresh={setPageNeedsRefresh}
+                    recharger={recharger}
                 />
             ),
         },
@@ -70,7 +70,7 @@ const OneCommandeTabs = ({ idCommande, commande, setPageNeedsRefresh }) => {
                     commande={commande}
                     forceReadOnly={commande.detailsCommande.idEtat > 6 ? true : false}
                     avoidDelete={commande.detailsCommande.idEtat > 1 ? true : false}
-                    setPageNeedsRefresh={setPageNeedsRefresh}
+                    recharger={recharger}
                 />
             ),
         },
@@ -93,7 +93,7 @@ const OneCommandeTabs = ({ idCommande, commande, setPageNeedsRefresh }) => {
                               ? false
                               : true
                     }
-                    setPageNeedsRefresh={setPageNeedsRefresh}
+                    recharger={recharger}
                 />
             ),
         },
@@ -118,7 +118,7 @@ const OneCommandeTabs = ({ idCommande, commande, setPageNeedsRefresh }) => {
                               ? false
                               : true
                     }
-                    setPageNeedsRefresh={setPageNeedsRefresh}
+                    recharger={recharger}
                 />
             ),
         },
@@ -148,7 +148,7 @@ const OneCommandeTabs = ({ idCommande, commande, setPageNeedsRefresh }) => {
                               ? false
                               : true
                     }
-                    setPageNeedsRefresh={setPageNeedsRefresh}
+                    recharger={recharger}
                 />
             ),
         },
@@ -176,7 +176,7 @@ const OneCommandeTabs = ({ idCommande, commande, setPageNeedsRefresh }) => {
                               ? false
                               : true
                     }
-                    setPageNeedsRefresh={setPageNeedsRefresh}
+                    recharger={recharger}
                 />
             ),
         },
@@ -229,7 +229,7 @@ const OneCommandeTabs = ({ idCommande, commande, setPageNeedsRefresh }) => {
                         >
                             {tabs.map((item) => {
                                 return (
-                                    <Nav.Item>
+                                    <Nav.Item key={item.id}>
                                         <Nav.Link
                                             eventKey={item.id}
                                             disabled={item.disabled}
@@ -253,7 +253,14 @@ const OneCommandeTabs = ({ idCommande, commande, setPageNeedsRefresh }) => {
                             {tabs
                                 .filter((item) => item.disabled == false)
                                 .map((item) => {
-                                    return <Tab.Pane eventKey={item.id}>{item.content}</Tab.Pane>;
+                                    return (
+                                        <Tab.Pane
+                                            key={item.id}
+                                            eventKey={item.id}
+                                        >
+                                            {item.content}
+                                        </Tab.Pane>
+                                    );
                                 })}
                         </Tab.Content>
                     </Col>

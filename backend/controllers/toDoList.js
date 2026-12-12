@@ -1,8 +1,8 @@
 const db = require('../db');
-const fonctionsDelete = require('../helpers/fonctionsDelete');
+const suppressionsAdministration = require('../helpers/suppressionsAdministration');
 const logger = require('../winstonLogger');
 
-exports.getPersonsForTDL = async (req, res, next)=>{
+exports.getPersonsForTDL = async (req, res)=>{
     try {
         let result = await db.query(`
             SELECT
@@ -29,7 +29,7 @@ exports.getPersonsForTDL = async (req, res, next)=>{
     }
 }
 
-exports.getPioritesForTDL = async (req, res, next)=>{
+exports.getPioritesForTDL = async (req, res)=>{
     try {
         let result = await db.query(`
             SELECT
@@ -46,7 +46,7 @@ exports.getPioritesForTDL = async (req, res, next)=>{
     }
 }
 
-exports.getAllTDL = async (req, res, next)=>{
+exports.getAllTDL = async (req, res)=>{
     try {
         let result = await db.query(`
             SELECT
@@ -87,7 +87,7 @@ exports.getAllTDL = async (req, res, next)=>{
     }
 }
 
-exports.getOneTDL = async (req, res, next)=>{
+exports.getOneTDL = async (req, res)=>{
     try {
         let result = await db.query(`
             SELECT
@@ -132,7 +132,7 @@ exports.getOneTDL = async (req, res, next)=>{
     }
 }
 
-exports.getUnaffectedTDL = async (req, res, next)=>{
+exports.getUnaffectedTDL = async (req, res)=>{
     try {
         let result = await db.query(`
             SELECT
@@ -159,7 +159,7 @@ exports.getUnaffectedTDL = async (req, res, next)=>{
     }
 }
 
-exports.getClosedTDL = async (req, res, next)=>{
+exports.getClosedTDL = async (req, res)=>{
     try {
         let result = await db.query(`
             SELECT
@@ -200,7 +200,7 @@ exports.getClosedTDL = async (req, res, next)=>{
     }
 }
 
-exports.getTDLonePerson = async (req, res, next)=>{
+exports.getTDLonePerson = async (req, res)=>{
     try {
         let result = await db.query(`
             SELECT
@@ -247,9 +247,9 @@ exports.getTDLonePerson = async (req, res, next)=>{
     }
 }
 
-exports.addTDL = async (req, res, next)=>{
+exports.addTDL = async (req, res)=>{
     try {
-        let result = await db.query(`
+        await db.query(`
             INSERT INTO
                 TODOLIST
             SET
@@ -274,7 +274,7 @@ exports.addTDL = async (req, res, next)=>{
                 'SELECT MAX(idTache) as idTache FROM TODOLIST;'
             );
 
-            const insertQuery = await db.query(`
+            await db.query(`
                 INSERT INTO
                     TODOLIST_PERSONNES
                 SET
@@ -293,9 +293,9 @@ exports.addTDL = async (req, res, next)=>{
     }
 }
 
-exports.updateTDLAffectation = async (req, res, next)=>{
+exports.updateTDLAffectation = async (req, res)=>{
     try {
-        const cleanQuery = await db.query(`
+        await db.query(`
             DELETE FROM
                 TODOLIST_PERSONNES
             WHERE
@@ -306,7 +306,7 @@ exports.updateTDLAffectation = async (req, res, next)=>{
 
         for(const entry of req.body.idExecutant)
         {
-            const insertQuery = await db.query(`
+            await db.query(`
                 INSERT INTO
                     TODOLIST_PERSONNES
                 SET
@@ -325,9 +325,9 @@ exports.updateTDLAffectation = async (req, res, next)=>{
     }
 }
 
-exports.updateTDL = async (req, res, next)=>{
+exports.updateTDL = async (req, res)=>{
     try {
-        let result = await db.query(`
+        await db.query(`
             UPDATE
                 TODOLIST
             SET
@@ -354,9 +354,9 @@ exports.updateTDL = async (req, res, next)=>{
     }
 }
 
-exports.completedTDL = async (req, res, next)=>{
+exports.completedTDL = async (req, res)=>{
     try {
-        let result = await db.query(`
+        await db.query(`
             UPDATE
                 TODOLIST
             SET
@@ -374,9 +374,9 @@ exports.completedTDL = async (req, res, next)=>{
     }
 }
 
-exports.unCompletedTDL = async (req, res, next)=>{
+exports.unCompletedTDL = async (req, res)=>{
     try {
-        let result = await db.query(`
+        await db.query(`
             UPDATE
                 TODOLIST
             SET
@@ -394,7 +394,7 @@ exports.unCompletedTDL = async (req, res, next)=>{
     }
 }
 
-exports.duplicateTDL = async (req, res, next)=>{
+exports.duplicateTDL = async (req, res)=>{
     try {
         let initialTDL = await db.query(`
             SELECT
@@ -417,7 +417,7 @@ exports.duplicateTDL = async (req, res, next)=>{
             idTache: req.body.idTache || null ,
         });
 
-        let result = await db.query(`
+        await db.query(`
             INSERT INTO
                 TODOLIST
             SET
@@ -440,7 +440,7 @@ exports.duplicateTDL = async (req, res, next)=>{
         );
         for(const entry of initialTDLAffectations)
         {
-            const insertQuery = await db.query(`
+            await db.query(`
                 INSERT INTO
                     TODOLIST_PERSONNES
                 SET
@@ -459,9 +459,9 @@ exports.duplicateTDL = async (req, res, next)=>{
     }
 }
 
-exports.deleteTDL = async (req, res, next)=>{
+exports.deleteTDL = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.todolistDelete(req.verifyJWTandProfile.idPersonne , req.body.idTache);
+        const deleteResult = await suppressionsAdministration.todolistDelete(req.verifyJWTandProfile.idPersonne , req.body.idTache);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);

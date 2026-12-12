@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Table, Card } from 'react-bootstrap';
 import PageHeader from 'components/common/PageHeader';
 import IconButton from 'components/common/IconButton';
@@ -13,11 +14,10 @@ import ActionsMassivesUnlock from './actionsMassivesUnlock';
 
 const ActionsMassives = () => {
     const [isLoading, setIsLoading] = useState(false);
-    const [pageNeedsRefresh, setPageNeedsRefresh] = useState(false);
 
     const [actions, setActions] = useState([]);
 
-    const initPage = async () => {
+    const initPage = useCallback(async (estActif = () => true) => {
         try {
             if (
                 ActionsMassivesService.amTokenValidUntil &&
@@ -28,10 +28,13 @@ const ActionsMassives = () => {
                 });
                 setActions(getData.data);
             }
+            if (!estActif()) {
+                return;
+            }
         } catch (error) {
             console.log(error);
         }
-    };
+    }, []);
 
     const lancerUneAction = async (id) => {
         try {
@@ -49,23 +52,17 @@ const ActionsMassives = () => {
                 });
 
                 setIsLoading(false);
-                setPageNeedsRefresh(true);
+                rechargerPage();
             }
         } catch (error) {
             console.log(error);
         }
     };
 
-    useEffect(() => {
-        initPage();
-    }, []);
+    useChargement(initPage);
 
-    useEffect(() => {
-        if (pageNeedsRefresh) {
-            setPageNeedsRefresh(false);
-            location.reload();
-        }
-    }, [pageNeedsRefresh]);
+    // Rechargement complet de la page après un enregistrement (comportement d'origine)
+    const rechargerPage = () => location.reload();
 
     return (
         <>
@@ -79,7 +76,7 @@ const ActionsMassives = () => {
             dayjs(ActionsMassivesService.amTokenValidUntil) > new Date() ? (
                 <>
                     <center>
-                        <ActionsMassivesLock setPageNeedsRefresh={setPageNeedsRefresh} />
+                        <ActionsMassivesLock recharger={rechargerPage} />
                     </center>
                     <Card className="mt-3">
                         <Card.Body>
@@ -98,7 +95,7 @@ const ActionsMassives = () => {
                                 <tbody>
                                     {actions.map((action) => {
                                         return (
-                                            <tr>
+                                            <tr key={action.id}>
                                                 <td>{action.categorie}</td>
                                                 <td>{action.description}</td>
                                                 <td>{action.impact}</td>
@@ -128,7 +125,7 @@ const ActionsMassives = () => {
             ) : (
                 <center>
                     <ActionsMassivesUnlock
-                        setPageNeedsRefresh={setPageNeedsRefresh}
+                        recharger={rechargerPage}
                         isLoading={isLoading}
                         setIsLoading={setIsLoading}
                     />

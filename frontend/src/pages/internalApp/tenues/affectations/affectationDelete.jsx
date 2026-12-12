@@ -6,15 +6,15 @@ import { tenuesAffectationsDefinitiveDelete } from 'helpers/deleteModalWarningCo
 
 import { Axios } from 'helpers/axios';
 
-const AffectationDelete = ({ idTenue, setPageNeedsRefresh }) => {
-    const [isLoading, setLoading] = useState(false);
+const AffectationDelete = ({ idTenue, recharger }) => {
+    const [isLoading, setIsLoading] = useState(false);
 
     /* DELETE définitive */
     const [showDefinitiveDeleteModal, setShowDefinitiveDeleteModal] = useState(false);
 
     const handleCloseDefinitiveDeleteModal = () => {
         setShowDefinitiveDeleteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDefinitiveDeleteModal = () => {
         setShowDefinitiveDeleteModal(true);
@@ -22,16 +22,16 @@ const AffectationDelete = ({ idTenue, setPageNeedsRefresh }) => {
 
     const supprimerDefinitivementEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/tenues/deleteAffectations', {
                 idTenue: idTenue,
                 reintegration: false,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
             handleCloseDefinitiveDeleteModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }

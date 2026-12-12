@@ -1,8 +1,22 @@
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:meta';
+@use 'sass:color';
+@use 'sass:math';
+
+// adjust-lightness() - Luminosité (TSL) augmentée ou diminuée de $amount, bornée entre 0 % et 100 % :
+// calcul des fonctions darken() et lighten(), dépréciées (color.adjust seul ne borne pas la luminosité)
+//
+// @param {color}  $color  La couleur de départ
+// @param {number} $amount Écart de luminosité, en % (négatif : plus sombre)
+@function adjust-lightness($color, $amount) {
+  @return color.to-gamut(color.adjust($color, $lightness: $amount), $method: clip);
+}
+
 // pow() - Raise number to the nth power
 //
 // @param {number} $base      The base number
 // @param {number} $exponents The exponent to which to raise $base
-@use 'sass:math';
 @function pow($base, $exponents) {
   $raised: 1;
   @for $i from 1 through $exponents {
@@ -17,20 +31,20 @@
 @function mapReverse($map) {
   $result: null;
 
-  @if type-of($map) == 'map' {
-    $keys: map-keys($map);
+  @if meta.type-of($map) == 'map' {
+    $keys: map.keys($map);
     $map-reversed: ();
 
-    @for $i from length($keys) through 1 {
-      $map-reversed: map-merge(
+    @for $i from list.length($keys) through 1 {
+      $map-reversed: map.merge(
         $map-reversed,
         (
-          nth($keys, $i): map-get($map, nth($keys, $i))
+          list.nth($keys, $i): map.get($map, list.nth($keys, $i))
         )
       );
     }
 
-    @if type-of($map-reversed) == 'map' {
+    @if meta.type-of($map-reversed) == 'map' {
       $result: $map-reversed;
     } @else {
       @warn 'There was an error reversing the order of "#{$map}"';
@@ -112,16 +126,16 @@
     // allow to pass the $key and $value of the map as an function argument
     $_args: ();
     @each $arg in $args {
-      $_args: append(
+      $_args: list.append(
         $_args,
-        if($arg == '$key', 'gray-' + $key, if($arg == '$value', $value, $arg))
+        if(sass($arg == '$key'): 'gray-' + $key; else: if(sass($arg == '$value'): $value; else: $arg))
       );
     }
 
-    $_map: map-merge(
+    $_map: map.merge(
       $_map,
       (
-        $key: call(get-function($func), $_args...)
+        $key: meta.call(meta.get-function($func), $_args...)
       )
     );
   }

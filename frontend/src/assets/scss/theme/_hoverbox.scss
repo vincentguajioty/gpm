@@ -1,6 +1,7 @@
 /*-----------------------------------------------
 |   Hover Box
 -----------------------------------------------*/
+@use '../config' as *;
 .hoverbox {
   position: relative;
   overflow: hidden;

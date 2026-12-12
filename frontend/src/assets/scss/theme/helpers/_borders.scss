@@ -4,6 +4,7 @@
 /* -------------------------------------------------------------------------- */
 
 // Safari clipping mask
+@use '../../config' as *;
 .overflow-hidden[class*='rounded']{
   -webkit-mask-image: radial-gradient($white, $black);
 }

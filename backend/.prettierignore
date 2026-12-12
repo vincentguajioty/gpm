@@ -1,0 +1,9 @@
+# Fichiers générés ou fournis tels quels : jamais reformatés
+/node_modules/
+/package-lock.json
+# Données d'exécution (journaux, fichiers temporaires, documents déposés)
+/logs/
+/temp/
+/uploads/
+# Gabarits des mails et des PDF : leur mise en forme est celle du rendu, pas du code
+/templates/

@@ -146,7 +146,10 @@ const TransmissionsSettings = () => {
                 {listeParametres.map((param) => {
                     if (HabilitationService.habilitations[param.profilGet]) {
                         return (
-                            <Col md={4}>
+                            <Col
+                                key={param.cardTitle}
+                                md={4}
+                            >
                                 <SettingsMetierCRUD parametre={param} />
                             </Col>
                         );

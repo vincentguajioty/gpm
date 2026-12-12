@@ -12,11 +12,11 @@ import HabilitationService from 'services/habilitationsService';
 import { Axios } from 'helpers/axios';
 import { AxiosUpload } from 'helpers/axiosFileUpload';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { vhfEquipementsAttachedForm } from 'helpers/yupValidationSchema';
 
-const EquipementVhfPJ = ({ equipement, setPageNeedsRefresh }) => {
+const EquipementVhfPJ = ({ equipement, recharger }) => {
     const colonnes = [
         {
             accessorKey: 'nomDocVHF',
@@ -93,7 +93,7 @@ const EquipementVhfPJ = ({ equipement, setPageNeedsRefresh }) => {
 
     /* FORM */
     const [showOffCanevas, setShowOffCanevas] = useState(false);
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const [file, setFile] = useState(null);
 
     const {
@@ -102,16 +102,18 @@ const EquipementVhfPJ = ({ equipement, setPageNeedsRefresh }) => {
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(vhfEquipementsAttachedForm),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
 
     const [typesDocuments, setTypesDocuments] = useState([]);
     const handleCloseOffCanevas = () => {
         setShowOffCanevas(false);
         reset();
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowOffCanevas = async () => {
         const types = await Axios.get('/select/getTypesDocuments');
@@ -127,7 +129,7 @@ const EquipementVhfPJ = ({ equipement, setPageNeedsRefresh }) => {
 
     const ajouterModifier = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             if (file != null) {
                 let formData = new FormData();
@@ -147,14 +149,14 @@ const EquipementVhfPJ = ({ equipement, setPageNeedsRefresh }) => {
                     dateDocVHF: data.dateDocVHF,
                 });
 
-                setPageNeedsRefresh(true);
+                recharger();
                 handleCloseOffCanevas();
                 reset();
             } else {
                 console.log('Aucun fichier chargé');
             }
 
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -238,7 +240,7 @@ const EquipementVhfPJ = ({ equipement, setPageNeedsRefresh }) => {
             await Axios.post('/vhf/dropEquipementsDocument', {
                 idDocVHF: idDocVHF,
             });
-            setPageNeedsRefresh(true);
+            recharger();
         } catch (error) {
             console.error(error);
         }
@@ -271,7 +273,7 @@ const EquipementVhfPJ = ({ equipement, setPageNeedsRefresh }) => {
                                 type="text"
                                 name="nomDocVHF"
                                 id="nomDocVHF"
-                                value={watch('nomDocVHF')}
+                                value={valeurs.nomDocVHF}
                                 {...register('nomDocVHF')}
                             />
                             <small className="text-danger">{errors.nomDocVHF?.message}</small>
@@ -290,7 +292,7 @@ const EquipementVhfPJ = ({ equipement, setPageNeedsRefresh }) => {
                                 placeholder="Aucun type selectionné"
                                 options={typesDocuments}
                                 value={typesDocuments.find(
-                                    (c) => c.value === watch('idTypeDocument'),
+                                    (c) => c.value === valeurs.idTypeDocument,
                                 )}
                                 onChange={(val) =>
                                     val != null

@@ -11,5 +11,3 @@ export const settings = {
     isNavbarVerticalCollapsed: false, // toggle vertical navbar collapse
     navbarStyle: 'transparent',
 };
-
-export default { version, navbarBreakPoint, topNavbarBreakpoint, settings };

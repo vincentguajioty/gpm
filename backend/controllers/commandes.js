@@ -1,8 +1,8 @@
 const db = require('../db');
 const logger = require('../winstonLogger');
 const secureUpload = require('../helpers/secureUpload');
-const fonctionsMetiers = require('../helpers/fonctionsMetiers');
-const fonctionsDelete = require('../helpers/fonctionsDelete');
+const circuitCommandes = require('../helpers/circuitCommandes');
+const suppressionsCommandes = require('../helpers/suppressionsCommandes');
 
 exports.getCommandes = async (req, res)=>{
     try {
@@ -46,11 +46,11 @@ exports.getCommandesToApprouveOnePerson = async (req, res)=>{
         let results = [];
         for(const cmd of allCmdPending)
         {
-            let valideursCmd = await fonctionsMetiers.getValideurs(cmd.idCommande);
+            let valideursCmd = await circuitCommandes.getValideurs(cmd.idCommande);
             for(const valideur of valideursCmd)
             {
                 if(valideur.idPersonne == req.verifyJWTandProfile.idPersonne){
-                    let verificationContraintes = await fonctionsMetiers.verificationContraintesCmd(cmd.idCommande);
+                    let verificationContraintes = await circuitCommandes.verificationContraintesCmd(cmd.idCommande);
                     cmd.verificationContraintes = verificationContraintes;
                     results.push(cmd)
                 }
@@ -130,7 +130,7 @@ exports.getOneCommande = async (req, res)=>{
             idCommande: req.body.idCommande,
         });
 
-        let valideurs = await fonctionsMetiers.getValideurs(req.body.idCommande);
+        let valideurs = await circuitCommandes.getValideurs(req.body.idCommande);
 
         let materiels = await db.query(`
             SELECT
@@ -188,7 +188,7 @@ exports.getOneCommande = async (req, res)=>{
             idCommande: req.body.idCommande
         });
 
-        let verificationContraintes = await fonctionsMetiers.verificationContraintesCmd(req.body.idCommande);
+        let verificationContraintes = await circuitCommandes.verificationContraintesCmd(req.body.idCommande);
 
         res.send({
             detailsCommande: commande[0],
@@ -209,7 +209,7 @@ exports.getOneCommande = async (req, res)=>{
 
 exports.addCommande = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             INSERT INTO
                 COMMANDES
             SET
@@ -226,7 +226,7 @@ exports.addCommande = async (req, res)=>{
             'SELECT MAX(idCommande) as idCommande FROM COMMANDES;'
         );
 
-        const addFirstDemandeur = await db.query(`
+        await db.query(`
             INSERT INTO
                 COMMANDES_DEMANDEURS
             SET
@@ -237,7 +237,7 @@ exports.addCommande = async (req, res)=>{
             idDemandeur: req.verifyJWTandProfile.idPersonne,
         });
 
-        await fonctionsMetiers.ajouterCommentaireTimeLineCommande(selectLast[0].idCommande, req.verifyJWTandProfile.identifiant+" crée la commande.", 1);
+        await circuitCommandes.ajouterCommentaireTimeLineCommande(selectLast[0].idCommande, req.verifyJWTandProfile.identifiant+" crée la commande.", 1);
 
         res.status(201);
         res.json({idCommande: selectLast[0].idCommande});
@@ -249,7 +249,7 @@ exports.addCommande = async (req, res)=>{
 
 exports.addComment = async (req, res)=>{
     try {
-        await fonctionsMetiers.ajouterCommentaireTimeLineCommande(req.body.idCommande, req.verifyJWTandProfile.identifiant+" ajoute le commentaire: "+req.body.comment, 36);
+        await circuitCommandes.ajouterCommentaireTimeLineCommande(req.body.idCommande, req.verifyJWTandProfile.identifiant+" ajoute le commentaire: "+req.body.comment, 36);
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
@@ -259,7 +259,7 @@ exports.addComment = async (req, res)=>{
 
 exports.abandonnerCommande = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 COMMANDES
             SET
@@ -270,9 +270,9 @@ exports.abandonnerCommande = async (req, res)=>{
             idCommande: req.body.idCommande || null,
         });
 
-        await fonctionsMetiers.envoyerNotifAuChangementStatutCommande(req.body.idCommande, 8);
+        await circuitCommandes.envoyerNotifAuChangementStatutCommande(req.body.idCommande, 8);
 
-        await fonctionsMetiers.ajouterCommentaireTimeLineCommande(req.body.idCommande, req.verifyJWTandProfile.identifiant+" abandonne la commande.", 7);
+        await circuitCommandes.ajouterCommentaireTimeLineCommande(req.body.idCommande, req.verifyJWTandProfile.identifiant+" abandonne la commande.", 7);
         
         res.sendStatus(201);
     } catch (error) {
@@ -283,7 +283,7 @@ exports.abandonnerCommande = async (req, res)=>{
 
 exports.commandesDelete = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.commandesDelete(req.verifyJWTandProfile.idPersonne , req.body.idCommande);
+        const deleteResult = await suppressionsCommandes.commandesDelete(req.verifyJWTandProfile.idPersonne , req.body.idCommande);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);
@@ -293,7 +293,7 @@ exports.commandesDelete = async (req, res)=>{
 
 exports.updateInfoGenerales = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 COMMANDES
             SET
@@ -313,7 +313,7 @@ exports.updateInfoGenerales = async (req, res)=>{
             idCommande: req.body.idCommande || null,
         });
 
-        let cleanQuery = await db.query(`
+        await db.query(`
             DELETE FROM
                 COMMANDES_DEMANDEURS
             WHERE
@@ -323,7 +323,7 @@ exports.updateInfoGenerales = async (req, res)=>{
         });
         for(const entry of req.body.idDemandeur)
         {
-            const insertQuery = await db.query(`
+            await db.query(`
                 INSERT INTO
                     COMMANDES_DEMANDEURS
                 SET
@@ -335,7 +335,7 @@ exports.updateInfoGenerales = async (req, res)=>{
             });
         }
 
-        cleanQuery = await db.query(`
+        await db.query(`
             DELETE FROM
                 COMMANDES_OBSERVATEURS
             WHERE
@@ -345,7 +345,7 @@ exports.updateInfoGenerales = async (req, res)=>{
         });
         for(const entry of req.body.idObservateur)
         {
-            const insertQuery = await db.query(`
+            await db.query(`
                 INSERT INTO
                     COMMANDES_OBSERVATEURS
                 SET
@@ -357,7 +357,7 @@ exports.updateInfoGenerales = async (req, res)=>{
             });
         }
 
-        cleanQuery = await db.query(`
+        await db.query(`
             DELETE FROM
                 COMMANDES_AFFECTEES
             WHERE
@@ -367,7 +367,7 @@ exports.updateInfoGenerales = async (req, res)=>{
         });
         for(const entry of req.body.idAffectee)
         {
-            const insertQuery = await db.query(`
+            await db.query(`
                 INSERT INTO
                     COMMANDES_AFFECTEES
                 SET
@@ -379,7 +379,7 @@ exports.updateInfoGenerales = async (req, res)=>{
             });
         }
 
-        await fonctionsMetiers.ajouterCommentaireTimeLineCommande(req.body.idCommande, req.verifyJWTandProfile.identifiant+" modifie la commande.", 12);
+        await circuitCommandes.ajouterCommentaireTimeLineCommande(req.body.idCommande, req.verifyJWTandProfile.identifiant+" modifie la commande.", 12);
         
         res.sendStatus(201);
     } catch (error) {
@@ -390,7 +390,7 @@ exports.updateInfoGenerales = async (req, res)=>{
 
 exports.addMateriels = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             INSERT INTO
                 COMMANDES_MATERIEL
             SET
@@ -415,9 +415,9 @@ exports.addMateriels = async (req, res)=>{
             remarqueArticle: req.body.remarqueArticle || null,
         });
 
-        await fonctionsMetiers.calculerTotalCommande(req.body.idCommande);
+        await circuitCommandes.calculerTotalCommande(req.body.idCommande);
 
-        await fonctionsMetiers.ajouterCommentaireTimeLineCommande(req.body.idCommande, req.verifyJWTandProfile.identifiant+" ajoute un article à la commande.", 12);
+        await circuitCommandes.ajouterCommentaireTimeLineCommande(req.body.idCommande, req.verifyJWTandProfile.identifiant+" ajoute un article à la commande.", 12);
 
         res.sendStatus(201);
     } catch (error) {
@@ -428,7 +428,7 @@ exports.addMateriels = async (req, res)=>{
 
 exports.updateMateriels = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 COMMANDES_MATERIEL
             SET
@@ -454,9 +454,9 @@ exports.updateMateriels = async (req, res)=>{
             remarqueArticle: req.body.remarqueArticle || null,
         });
 
-        await fonctionsMetiers.calculerTotalCommande(req.body.idCommande);
+        await circuitCommandes.calculerTotalCommande(req.body.idCommande);
 
-        await fonctionsMetiers.ajouterCommentaireTimeLineCommande(req.body.idCommande, req.verifyJWTandProfile.identifiant+" modifie un article de la commande.", 12);
+        await circuitCommandes.ajouterCommentaireTimeLineCommande(req.body.idCommande, req.verifyJWTandProfile.identifiant+" modifie un article de la commande.", 12);
 
         res.sendStatus(201);
     } catch (error) {
@@ -467,7 +467,7 @@ exports.updateMateriels = async (req, res)=>{
 
 exports.removeMateriels = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             DELETE FROM
                 COMMANDES_MATERIEL
             WHERE
@@ -476,9 +476,9 @@ exports.removeMateriels = async (req, res)=>{
             idCommandeMateriel: req.body.idCommandeMateriel || null,
         });
 
-        await fonctionsMetiers.calculerTotalCommande(req.body.idCommande);
+        await circuitCommandes.calculerTotalCommande(req.body.idCommande);
 
-        await fonctionsMetiers.ajouterCommentaireTimeLineCommande(req.body.idCommande, req.verifyJWTandProfile.identifiant+" retire un article de la commande.", 12);
+        await circuitCommandes.ajouterCommentaireTimeLineCommande(req.body.idCommande, req.verifyJWTandProfile.identifiant+" retire un article de la commande.", 12);
 
         res.sendStatus(201);
     } catch (error) {
@@ -489,7 +489,7 @@ exports.removeMateriels = async (req, res)=>{
 
 exports.demandeValidation = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 COMMANDES
             SET
@@ -501,9 +501,9 @@ exports.demandeValidation = async (req, res)=>{
             idCommande: req.body.idCommande || null,
         });
 
-        await fonctionsMetiers.envoyerNotifAuChangementStatutCommande(req.body.idCommande, 2);
+        await circuitCommandes.envoyerNotifAuChangementStatutCommande(req.body.idCommande, 2);
 
-        await fonctionsMetiers.ajouterCommentaireTimeLineCommande(req.body.idCommande, req.verifyJWTandProfile.identifiant+" envoie la demande de validation.", 14);
+        await circuitCommandes.ajouterCommentaireTimeLineCommande(req.body.idCommande, req.verifyJWTandProfile.identifiant+" envoie la demande de validation.", 14);
 
         res.sendStatus(201);
     } catch (error) {
@@ -514,7 +514,7 @@ exports.demandeValidation = async (req, res)=>{
 
 exports.updateRemarquesValidation = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 COMMANDES
             SET
@@ -526,7 +526,7 @@ exports.updateRemarquesValidation = async (req, res)=>{
             idCommande: req.body.idCommande || null,
         });
 
-        await fonctionsMetiers.ajouterCommentaireTimeLineCommande(req.body.idCommande, req.verifyJWTandProfile.identifiant+" édite les remarques de validation: "+req.body.remarquesValidation, 12);
+        await circuitCommandes.ajouterCommentaireTimeLineCommande(req.body.idCommande, req.verifyJWTandProfile.identifiant+" édite les remarques de validation: "+req.body.remarquesValidation, 12);
 
         res.sendStatus(201);
     } catch (error) {
@@ -537,7 +537,7 @@ exports.updateRemarquesValidation = async (req, res)=>{
 
 exports.rejeterCommande = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 COMMANDES
             SET
@@ -548,9 +548,9 @@ exports.rejeterCommande = async (req, res)=>{
             idCommande: req.body.idCommande || null,
         });
 
-        await fonctionsMetiers.envoyerNotifAuChangementStatutCommande(req.body.idCommande, 1);
+        await circuitCommandes.envoyerNotifAuChangementStatutCommande(req.body.idCommande, 1);
 
-        await fonctionsMetiers.ajouterCommentaireTimeLineCommande(req.body.idCommande, req.verifyJWTandProfile.identifiant+" refuse la commande.", 19);
+        await circuitCommandes.ajouterCommentaireTimeLineCommande(req.body.idCommande, req.verifyJWTandProfile.identifiant+" refuse la commande.", 19);
 
         res.sendStatus(201);
     } catch (error) {
@@ -561,7 +561,7 @@ exports.rejeterCommande = async (req, res)=>{
 
 exports.approuverCommande = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 COMMANDES
             SET
@@ -573,9 +573,9 @@ exports.approuverCommande = async (req, res)=>{
             idCommande: req.body.idCommande || null,
         });
 
-        await fonctionsMetiers.envoyerNotifAuChangementStatutCommande(req.body.idCommande, 3);
+        await circuitCommandes.envoyerNotifAuChangementStatutCommande(req.body.idCommande, 3);
 
-        await fonctionsMetiers.ajouterCommentaireTimeLineCommande(req.body.idCommande, req.verifyJWTandProfile.identifiant+" valide la commande.", 13);
+        await circuitCommandes.ajouterCommentaireTimeLineCommande(req.body.idCommande, req.verifyJWTandProfile.identifiant+" valide la commande.", 13);
 
         res.sendStatus(201);
     } catch (error) {
@@ -586,7 +586,7 @@ exports.approuverCommande = async (req, res)=>{
 
 exports.updatePassageCommande = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 COMMANDES
             SET
@@ -602,7 +602,7 @@ exports.updatePassageCommande = async (req, res)=>{
             idCommande: req.body.idCommande || null,
         });
 
-        await fonctionsMetiers.ajouterCommentaireTimeLineCommande(req.body.idCommande, req.verifyJWTandProfile.identifiant+" modifie les informations de commande données par le fournisseur.", 12);
+        await circuitCommandes.ajouterCommentaireTimeLineCommande(req.body.idCommande, req.verifyJWTandProfile.identifiant+" modifie les informations de commande données par le fournisseur.", 12);
 
         res.sendStatus(201);
     } catch (error) {
@@ -613,7 +613,7 @@ exports.updatePassageCommande = async (req, res)=>{
 
 exports.passerCommande = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 COMMANDES
             SET
@@ -624,7 +624,7 @@ exports.passerCommande = async (req, res)=>{
             idCommande: req.body.idCommande || null,
         });
 
-        const updateMaterielCommande = await db.query(`
+        await db.query(`
             UPDATE
                 COMMANDES_MATERIEL
             SET
@@ -637,9 +637,9 @@ exports.passerCommande = async (req, res)=>{
             idCommande: req.body.idCommande || null,
         });
 
-        await fonctionsMetiers.envoyerNotifAuChangementStatutCommande(req.body.idCommande, 4);
+        await circuitCommandes.envoyerNotifAuChangementStatutCommande(req.body.idCommande, 4);
 
-        await fonctionsMetiers.ajouterCommentaireTimeLineCommande(req.body.idCommande, req.verifyJWTandProfile.identifiant+" a lancer la commande chez le fournisseur.", 21);
+        await circuitCommandes.ajouterCommentaireTimeLineCommande(req.body.idCommande, req.verifyJWTandProfile.identifiant+" a lancer la commande chez le fournisseur.", 21);
 
         res.sendStatus(201);
     } catch (error) {
@@ -650,7 +650,7 @@ exports.passerCommande = async (req, res)=>{
 
 exports.updateInfosLivraison = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 COMMANDES
             SET
@@ -664,7 +664,7 @@ exports.updateInfosLivraison = async (req, res)=>{
             idCommande: req.body.idCommande || null,
         });
 
-        await fonctionsMetiers.ajouterCommentaireTimeLineCommande(req.body.idCommande, req.verifyJWTandProfile.identifiant+" modifie les informations de livraison.", 12);
+        await circuitCommandes.ajouterCommentaireTimeLineCommande(req.body.idCommande, req.verifyJWTandProfile.identifiant+" modifie les informations de livraison.", 12);
 
         res.sendStatus(201);
     } catch (error) {
@@ -675,7 +675,7 @@ exports.updateInfosLivraison = async (req, res)=>{
 
 exports.livraisonOKCommande = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 COMMANDES
             SET
@@ -686,9 +686,9 @@ exports.livraisonOKCommande = async (req, res)=>{
             idCommande: req.body.idCommande || null,
         });
 
-        await fonctionsMetiers.envoyerNotifAuChangementStatutCommande(req.body.idCommande, 5);
+        await circuitCommandes.envoyerNotifAuChangementStatutCommande(req.body.idCommande, 5);
 
-        await fonctionsMetiers.ajouterCommentaireTimeLineCommande(req.body.idCommande, req.verifyJWTandProfile.identifiant+" réceptionne la commande sans déclencher de SAV, ou cloture le SAV le cas échéant.", 25);
+        await circuitCommandes.ajouterCommentaireTimeLineCommande(req.body.idCommande, req.verifyJWTandProfile.identifiant+" réceptionne la commande sans déclencher de SAV, ou cloture le SAV le cas échéant.", 25);
 
         res.sendStatus(201);
     } catch (error) {
@@ -699,7 +699,7 @@ exports.livraisonOKCommande = async (req, res)=>{
 
 exports.livraisonSAVCommande = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 COMMANDES
             SET
@@ -711,9 +711,9 @@ exports.livraisonSAVCommande = async (req, res)=>{
             idCommande: req.body.idCommande || null,
         });
 
-        await fonctionsMetiers.envoyerNotifAuChangementStatutCommande(req.body.idCommande, 6);
+        await circuitCommandes.envoyerNotifAuChangementStatutCommande(req.body.idCommande, 6);
 
-        await fonctionsMetiers.ajouterCommentaireTimeLineCommande(req.body.idCommande, req.verifyJWTandProfile.identifiant+" réceptionne la commande et engage un SAV.", 30);
+        await circuitCommandes.ajouterCommentaireTimeLineCommande(req.body.idCommande, req.verifyJWTandProfile.identifiant+" réceptionne la commande et engage un SAV.", 30);
 
         res.sendStatus(201);
     } catch (error) {
@@ -724,7 +724,7 @@ exports.livraisonSAVCommande = async (req, res)=>{
 
 exports.transfertManuel = async (req, res)=>{
     try {
-        const updateMaterielCommande = await db.query(`
+        await db.query(`
             UPDATE
                 COMMANDES_MATERIEL
             SET
@@ -744,7 +744,7 @@ exports.transfertManuel = async (req, res)=>{
 
 exports.cloreCommande = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 COMMANDES
             SET
@@ -756,9 +756,9 @@ exports.cloreCommande = async (req, res)=>{
             idCommande: req.body.idCommande || null,
         });
 
-        await fonctionsMetiers.envoyerNotifAuChangementStatutCommande(req.body.idCommande, 7);
+        await circuitCommandes.envoyerNotifAuChangementStatutCommande(req.body.idCommande, 7);
 
-        await fonctionsMetiers.ajouterCommentaireTimeLineCommande(req.body.idCommande, req.verifyJWTandProfile.identifiant+" clôture la commande.", 16);
+        await circuitCommandes.ajouterCommentaireTimeLineCommande(req.body.idCommande, req.verifyJWTandProfile.identifiant+" clôture la commande.", 16);
 
         res.sendStatus(201);
     } catch (error) {
@@ -771,7 +771,7 @@ exports.cloreCommande = async (req, res)=>{
 // Extension prise dans le nom d'origine et vérifiée sur liste, taille limitée, nom généré (helpers/secureUpload.js)
 exports.uploadCommandesAttachedMulter = secureUpload.documentUpload('uploads/commandes', 'commandes');
 
-exports.uploadCommandesAttached = async (req, res, next)=>{
+exports.uploadCommandesAttached = async (req, res)=>{
     try {
         // Fichier supprimé si l'enregistrement en base échoue
         const newFileToDB = await secureUpload.enregistrerOuSupprimer(req.file, () => db.query(
@@ -788,7 +788,7 @@ exports.uploadCommandesAttached = async (req, res, next)=>{
         // Identifiant de la ligne insérée (et non le plus grand de la table : envois simultanés)
         const lastSelect = [{ idDocCommande: Number(newFileToDB.insertId) }];
 
-        await fonctionsMetiers.ajouterCommentaireTimeLineCommande(req.query.idCommande, req.verifyJWTandProfile.identifiant+" ajoute une pièce jointe.", 9);
+        await circuitCommandes.ajouterCommentaireTimeLineCommande(req.query.idCommande, req.verifyJWTandProfile.identifiant+" ajoute une pièce jointe.", 9);
 
         res.status(200);
         res.json({idDocCommande: lastSelect[0].idDocCommande})
@@ -798,7 +798,7 @@ exports.uploadCommandesAttached = async (req, res, next)=>{
     }
 }
 
-exports.updateMetaDataCommandes = async (req, res, next)=>{
+exports.updateMetaDataCommandes = async (req, res)=>{
     try {
         const document = await db.query(
             `SELECT
@@ -811,7 +811,7 @@ exports.updateMetaDataCommandes = async (req, res, next)=>{
             idDocCommande : req.body.idDocCommande,
         });
 
-        const update = await db.query(
+        await db.query(
             `UPDATE
                 DOCUMENTS_COMMANDES
             SET
@@ -848,9 +848,9 @@ exports.dropCommandesDocument = async (req, res)=>{
         `,{
             idDocCommande: req.body.idDocCommande || null,
         });
-        await fonctionsMetiers.ajouterCommentaireTimeLineCommande(getCommandeID[0].idCommande, req.verifyJWTandProfile.identifiant+" supprime une pièce jointe.", 11);
+        await circuitCommandes.ajouterCommentaireTimeLineCommande(getCommandeID[0].idCommande, req.verifyJWTandProfile.identifiant+" supprime une pièce jointe.", 11);
 
-        const deleteResult = await fonctionsDelete.commandeDocDelete(req.verifyJWTandProfile.idPersonne , req.body.idDocCommande);
+        const deleteResult = await suppressionsCommandes.commandeDocDelete(req.verifyJWTandProfile.idPersonne , req.body.idDocCommande);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);
@@ -891,7 +891,7 @@ exports.getReservesOpeForOneIntegration = async (req, res)=>{
 
 exports.enregistrerTransfertOPE = async (req, res)=>{
     try {
-        const downgradeCmd = await db.query(`
+        await db.query(`
             UPDATE
                 COMMANDES_MATERIEL
             SET
@@ -903,7 +903,7 @@ exports.enregistrerTransfertOPE = async (req, res)=>{
             qttTransfert: req.body.qttTransfert || 0,
         });
 
-        const upgradeReserve = await db.query(`
+        await db.query(`
             UPDATE
                 RESERVES_MATERIEL
             SET
@@ -931,7 +931,7 @@ exports.enregistrerTransfertOPE = async (req, res)=>{
 
             if(currentReserve.peremptionReserve == null || currentReserve.quantiteReserve == 0 || new Date(currentReserve.peremptionReserve) > new Date(req.body.peremptionCmd))
             {
-                const upgradeReserve = await db.query(`
+                await db.query(`
                     UPDATE
                         RESERVES_MATERIEL
                     SET
@@ -980,7 +980,7 @@ exports.getReservesTenForOneIntegration = async (req, res)=>{
 
 exports.enregistrerTransfertTEN = async (req, res)=>{
     try {
-        const downgradeCmd = await db.query(`
+        await db.query(`
             UPDATE
                 COMMANDES_MATERIEL
             SET
@@ -992,7 +992,7 @@ exports.enregistrerTransfertTEN = async (req, res)=>{
             qttTransfert: req.body.qttTransfert || 0,
         });
 
-        const upgradeReserve = await db.query(`
+        await db.query(`
             UPDATE
                 TENUES_CATALOGUE
             SET
@@ -1039,7 +1039,7 @@ exports.getReservesVehiculesForOneIntegration = async (req, res)=>{
 
 exports.enregistrerTransfertVehicules = async (req, res)=>{
     try {
-        const downgradeCmd = await db.query(`
+        await db.query(`
             UPDATE
                 COMMANDES_MATERIEL
             SET
@@ -1051,7 +1051,7 @@ exports.enregistrerTransfertVehicules = async (req, res)=>{
             qttTransfert: req.body.qttTransfert || 0,
         });
 
-        const upgradeReserve = await db.query(`
+        await db.query(`
             UPDATE
                 VEHICULES_STOCK
             SET
@@ -1079,7 +1079,7 @@ exports.enregistrerTransfertVehicules = async (req, res)=>{
 
             if(currentReserve.peremptionVehiculesStock == null || currentReserve.quantiteVehiculesStock == 0 || new Date(currentReserve.peremptionVehiculesStock) > new Date(req.body.peremptionCmd))
             {
-                const upgradeReserve = await db.query(`
+                await db.query(`
                     UPDATE
                         VEHICULES_STOCK
                     SET
@@ -1128,7 +1128,7 @@ exports.getReservesVhfForOneIntegration = async (req, res)=>{
 
 exports.enregistrerTransfertVhf = async (req, res)=>{
     try {
-        const downgradeCmd = await db.query(`
+        await db.query(`
             UPDATE
                 COMMANDES_MATERIEL
             SET
@@ -1140,7 +1140,7 @@ exports.enregistrerTransfertVhf = async (req, res)=>{
             qttTransfert: req.body.qttTransfert || 0,
         });
 
-        const upgradeReserve = await db.query(`
+        await db.query(`
             UPDATE
                 VHF_STOCK
             SET
@@ -1168,7 +1168,7 @@ exports.enregistrerTransfertVhf = async (req, res)=>{
     
                 if(currentReserve.peremptionVhfStock == null || currentReserve.quantiteVehiculesStock == 0 || new Date(currentReserve.peremptionVhfStock) > new Date(req.body.peremptionCmd))
                 {
-                    const upgradeReserve = await db.query(`
+                    await db.query(`
                         UPDATE
                             VHF_STOCK
                         SET

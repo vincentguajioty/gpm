@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Modal, Button, Table, Form } from 'react-bootstrap';
 import FalconCloseButton from 'components/common/FalconCloseButton';
@@ -13,7 +13,7 @@ import HabilitationService from 'services/habilitationsService';
 
 import GPMtable from 'components/gpmTable/gpmTable';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { reservesStartInventaireModal } from 'helpers/yupValidationSchema';
 
@@ -24,15 +24,9 @@ import { nl2br } from 'helpers/nl2br';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
-const ConteneurInventairesTable = ({
-    idConteneur,
-    inventaireEnCours,
-    inventaires,
-    setPageNeedsRefresh,
-}) => {
+const ConteneurInventairesTable = ({ idConteneur, inventaireEnCours, inventaires, recharger }) => {
     const navigate = useNavigate();
 
-    const [idReserveInventaireEnCours, setIdReserveInventaireEnCours] = useState();
     const colonnes = [
         {
             accessorKey: 'dateInventaire',
@@ -108,30 +102,20 @@ const ConteneurInventairesTable = ({
             },
         },
     ];
-    const initInventaireEnCoursID = () => {
-        for (const item of inventaires) {
-            if (item.inventaireEnCours) {
-                setIdReserveInventaireEnCours(item.idReserveInventaire);
-            }
-        }
-    };
-    useEffect(() => {
-        initInventaireEnCoursID();
-    }, [inventaires]);
-
-    useEffect(() => {
-        initInventaireEnCoursID();
-    }, []);
+    // Inventaire en cours, déduit de la liste (avant : état recopié dans deux effets)
+    const idReserveInventaireEnCours = inventaires.findLast(
+        (item) => item.inventaireEnCours,
+    )?.idReserveInventaire;
 
     /* DELETE */
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [deleteModalIdReserveInventaire, setDeleteModalIdReserveInventaire] = useState();
 
     const handleCloseDeleteModal = () => {
         setDeleteModalIdReserveInventaire();
         setShowDeleteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDeleteModal = (id) => {
         setDeleteModalIdReserveInventaire(id);
@@ -140,15 +124,15 @@ const ConteneurInventairesTable = ({
 
     const supprimerEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/reserves/reserveInventaireDelete', {
                 idReserveInventaire: deleteModalIdReserveInventaire,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
             handleCloseDeleteModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }
@@ -181,12 +165,12 @@ const ConteneurInventairesTable = ({
     ];
     const handleCloseDetailsModal = () => {
         setShowDetailsModal(false);
-        setLoading(false);
+        setIsLoading(false);
         setInventaire([]);
     };
     const handleShowDetailsModal = async (id) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
             setShowDetailsModal(true);
 
             const getInventaire = await Axios.post('/reserves/getOneInventaireForDisplay', {
@@ -194,7 +178,7 @@ const ConteneurInventairesTable = ({
             });
             setInventaire(getInventaire.data);
 
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -207,17 +191,20 @@ const ConteneurInventairesTable = ({
         handleSubmit,
         formState: { errors },
         setValue,
-        watch,
+        control,
+        getValues,
     } = useForm({
         resolver: yupResolver(reservesStartInventaireModal),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
     const handleCloseStartModal = () => {
         setShowStartModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowStartModal = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
             setShowStartModal(true);
 
             setValue('dateInventaire', new Date());
@@ -227,14 +214,14 @@ const ConteneurInventairesTable = ({
             let getData = await Axios.get('/select/getActivePersonnes');
             setPersonnes(getData.data);
 
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
     };
     const startInventaire = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             const response = await Axios.post('/reserves/startInventaire', {
                 idConteneur: idConteneur,
@@ -246,7 +233,7 @@ const ConteneurInventairesTable = ({
             let idTarget = response.data.idReserveInventaire;
             navigate('/inventaireReserveEnCours/' + idTarget);
 
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -389,7 +376,7 @@ const ConteneurInventairesTable = ({
                         <Form.Group className="mb-3">
                             <Form.Label>Date de l'inventaire</Form.Label>
                             <DatePicker
-                                selected={watch('dateInventaire')}
+                                selected={valeurs.dateInventaire}
                                 onChange={(date) => setValue('dateInventaire', date)}
                                 formatWeekDay={(day) => day.slice(0, 3)}
                                 className="form-control"
@@ -404,9 +391,9 @@ const ConteneurInventairesTable = ({
                                 name="isLastInventaire"
                                 label="Il s'agira de l'inventaire le plus récent pour ce lot"
                                 type="switch"
-                                checked={watch('isLastInventaire')}
-                                onClick={() => {
-                                    setValue('isLastInventaire', !watch('isLastInventaire'));
+                                checked={!!valeurs.isLastInventaire}
+                                onChange={() => {
+                                    setValue('isLastInventaire', !getValues('isLastInventaire'));
                                 }}
                             />
                         </Form.Group>
@@ -423,7 +410,7 @@ const ConteneurInventairesTable = ({
                                 isDisabled={isLoading}
                                 placeholder="Aucune personne selectionnée"
                                 options={personnes}
-                                value={personnes.find((c) => c.value === watch('idPersonne'))}
+                                value={personnes.find((c) => c.value === valeurs.idPersonne)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValue('idPersonne', val.value)

@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { useParams } from 'react-router';
 import { Row, Col, Card } from 'react-bootstrap';
 import PageHeader from 'components/common/PageHeader';
@@ -12,31 +13,27 @@ import OneCentreCards from './oneCentreCards';
 const OneCentre = () => {
     let { idCentreDeCout } = useParams();
     const [centre, setCentre] = useState([]);
-    const [pageNeedsRefresh, setPageNeedsRefresh] = useState(false);
     const [pageReady, setPageReady] = useState(false);
 
-    const initPage = async () => {
-        try {
-            let getCentre = await Axios.post('/centresCouts/getOneCentre', {
-                idCentreDeCout: idCentreDeCout,
-            });
-            setCentre(getCentre.data);
-            setPageReady(true);
-        } catch (error) {
-            console.log(error);
-        }
-    };
+    const initPage = useCallback(
+        async (estActif = () => true) => {
+            try {
+                let getCentre = await Axios.post('/centresCouts/getOneCentre', {
+                    idCentreDeCout: idCentreDeCout,
+                });
+                if (!estActif()) {
+                    return;
+                }
+                setCentre(getCentre.data);
+                setPageReady(true);
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        [idCentreDeCout],
+    );
 
-    useEffect(() => {
-        initPage();
-    }, []);
-
-    useEffect(() => {
-        if (pageNeedsRefresh) {
-            setPageNeedsRefresh(false);
-            initPage();
-        }
-    }, [pageNeedsRefresh]);
+    const { recharger } = useChargement(initPage);
 
     return pageReady ? (
         <>
@@ -57,7 +54,7 @@ const OneCentre = () => {
                     <OneCentreCards
                         idCentreDeCout={idCentreDeCout}
                         centre={centre}
-                        setPageNeedsRefresh={setPageNeedsRefresh}
+                        recharger={recharger}
                     />
                 </Col>
                 <Col md={9}>
@@ -65,7 +62,7 @@ const OneCentre = () => {
                         <OneCentreTabs
                             idCentreDeCout={idCentreDeCout}
                             centre={centre}
-                            setPageNeedsRefresh={setPageNeedsRefresh}
+                            recharger={recharger}
                         />
                     </Card>
                 </Col>

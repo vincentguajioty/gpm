@@ -3,6 +3,9 @@
 /* -------------------------------------------------------------------------- */
 
 // Used in Navbar Top
+@use '../config' as *;
+// Classes étendues (@extend) : leurs modules doivent être chargés ici
+@use 'helpers/position';
 .icon-spin {
   animation: icon-spin 6s cubic-bezier(0.15, 1.15, 0.65, 1) infinite;
 }

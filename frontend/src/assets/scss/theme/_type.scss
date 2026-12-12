@@ -1,9 +1,12 @@
+@use 'sass:map';
+@use 'sass:string';
 /*-----------------------------------------------
 |   Headers
 -----------------------------------------------*/
 
+@use '../config' as *;
 h5, .h5 {
-  margin-bottom: map_get($spacers, 1);
+  margin-bottom: map.get($spacers, 1);
 }
 
 /*-----------------------------------------------
@@ -57,10 +60,10 @@ h5, .h5 {
     left: -3rem;
     top: -0.5rem;
     line-height: 1;
-    content: quote('\201C');
+    content: string.quote('\201C');
     display: inline-block;
     color: var(--#{$prefix}gray-300);
-    font-size: map_get($font-sizes, 6);
+    font-size: map.get($font-sizes, 6);
   }
 }
 

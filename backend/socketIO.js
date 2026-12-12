@@ -1,9 +1,11 @@
 const db = require('./db');
 const logger = require('./winstonLogger');
 const jwtFunctions = require('./jwt');
-const fonctionsMetiers = require('./helpers/fonctionsMetiers');
-const middlewaresFunctions = require('./helpers/middlewares');
+const inventaires = require('./helpers/inventaires');
+const consommationsBenevoles = require('./helpers/consommationsBenevoles');
 const { instrument } = require("@socket.io/admin-ui");
+const { validerSocket } = require('./helpers/validation');
+const schemasSockets = require('./schemas/sockets');
 
 // Origines autorisées (CORS de l'API et de socket.io) : CORS_ORIGINS, une ou plusieurs séparées par des virgules
 const originesAutorisees = () => String(process.env.CORS_ORIGINS || '')
@@ -89,11 +91,13 @@ const socketInterface = async (http) => {
             logger.debug(`${socket.id} user just connected!`);
 
             // Gestionnaire protégé : une erreur est journalisée sans arrêter le serveur (avant : promesse rejetée non
-            // interceptée)
+            // interceptée). Données vérifiées par le schéma de l'événement (schemas/sockets.js), s'il en a un : refusées,
+            // le traitement n'est pas exécuté
             const gerer = (evenement, traitement) => {
+                const traitementVerifie = schemasSockets[evenement] ? validerSocket(evenement, schemasSockets[evenement], traitement) : traitement;
                 socket.on(evenement, async (data) => {
                     try {
-                        await traitement(data);
+                        await traitementVerifie(data);
                     } catch (error) {
                         logger.error('Socket.io - erreur sur ' + evenement);
                         logger.error(error);
@@ -121,7 +125,7 @@ const socketInterface = async (http) => {
             gerer('lot_inventaire_update', async (data) => {
                 if(await authentifie(['lots_modification']) === true && identifiantValide(data?.idInventaire))
                 {
-                    await fonctionsMetiers.updateInventaireLotItem(data);
+                    await inventaires.updateInventaireLotItem(data);
                     socketIO.to('lot-'+data.idInventaire).emit("lot_inventaire_updateYourElement", data);
                 }
             });
@@ -129,7 +133,7 @@ const socketInterface = async (http) => {
             gerer('lot_inventaire_demandePopullationPrecedente', async (data) => {
                 if(await authentifie(['lots_modification']) === true && identifiantValide(data?.idInventaire))
                 {
-                    await fonctionsMetiers.initiateOldValuesInventaireLot(data.idInventaire);
+                    await inventaires.initiateOldValuesInventaireLot(data.idInventaire);
                     socketIO.to('lot-'+data.idInventaire).emit("lot_inventaire_reloadPage");
                 }
             });
@@ -138,7 +142,7 @@ const socketInterface = async (http) => {
                 if(await authentifie(['lots_modification']) === true && identifiantValide(data?.idInventaire))
                 {
                     socketIO.to('lot-'+data.idInventaire).emit("lot_inventaire_validate");
-                    await fonctionsMetiers.validerInventaireLot(data.idInventaire, data.commentaire);
+                    await inventaires.validerInventaireLot(data.idInventaire, data.commentaire);
                 }
             });
             
@@ -155,7 +159,7 @@ const socketInterface = async (http) => {
             gerer('reserve_inventaire_update', async (data) => {
                 if(await authentifie(['reserve_modification']) === true && identifiantValide(data?.idReserveInventaire))
                 {
-                    await fonctionsMetiers.updateInventaireReserveItem(data);
+                    await inventaires.updateInventaireReserveItem(data);
                     socketIO.to('reserve-'+data.idReserveInventaire).emit("reserve_inventaire_updateYourElement", data);
                 }
             });
@@ -163,7 +167,7 @@ const socketInterface = async (http) => {
             gerer('reserve_inventaire_demandePopullationPrecedente', async (data) => {
                 if(await authentifie(['reserve_modification']) === true && identifiantValide(data?.idReserveInventaire))
                 {
-                    await fonctionsMetiers.initiateOldValuesInventaireReserve(data.idReserveInventaire);
+                    await inventaires.initiateOldValuesInventaireReserve(data.idReserveInventaire);
                     socketIO.to('reserve-'+data.idReserveInventaire).emit("reserve_inventaire_reloadPage");
                 }
             });
@@ -172,7 +176,7 @@ const socketInterface = async (http) => {
                 if(await authentifie(['reserve_modification']) === true && identifiantValide(data?.idReserveInventaire))
                 {
                     socketIO.to('reserve-'+data.idReserveInventaire).emit("reserve_inventaire_validate");
-                    await fonctionsMetiers.validerInventaireReserve(data.idReserveInventaire, data.commentaire);
+                    await inventaires.validerInventaireReserve(data.idReserveInventaire, data.commentaire);
                 }
             });
 
@@ -192,38 +196,38 @@ const socketInterface = async (http) => {
                 gerer('consommation_addElement', async (data) => {
                     if(!identifiantValide(data?.idLot) || !identifiantValide(data?.idMaterielCatalogue) || !quantiteValide(data?.quantiteConsommation)){return refuser('consommation_addElement', data);}
                     if(await etatConsommation(data.idConsommation) !== 'saisie'){return refuser('consommation_addElement', data);}
-                    let newElement = await fonctionsMetiers.ajouterItemConsommation(data);
+                    let newElement = await consommationsBenevoles.ajouterItemConsommation(data);
                     socketIO.to('consommation-'+data.idConsommation).emit("consommation_addElement", newElement);
                 });
 
                 gerer('consommation_updateElement', async (data) => {
                     if(!identifiantValide(data?.idLot) || !identifiantValide(data?.idMaterielCatalogue) || !quantiteValide(data?.quantiteConsommation)){return refuser('consommation_updateElement', data);}
                     if(await etatConsommation(data.idConsommation) !== 'saisie' || !(await ligneDeLaConsommation(data.idConsommationMateriel, data.idConsommation))){return refuser('consommation_updateElement', data);}
-                    let result = await fonctionsMetiers.updateItemConsommation(data);
+                    let result = await consommationsBenevoles.updateItemConsommation(data);
                     socketIO.to('consommation-'+data.idConsommation).emit("consommation_updateElement", result);
                 });
 
                 gerer('consommation_deleteElement', async (data) => {
                     if(await etatConsommation(data?.idConsommation) !== 'saisie' || !(await ligneDeLaConsommation(data.idConsommationMateriel, data.idConsommation))){return refuser('consommation_deleteElement', data);}
-                    await fonctionsMetiers.supprimerItemConsommation(data.idConsommationMateriel);
+                    await consommationsBenevoles.supprimerItemConsommation(data.idConsommationMateriel);
                     socketIO.to('consommation-'+data.idConsommation).emit("consommation_deleteElement", {idConsommationMateriel: data.idConsommationMateriel});
                 });
 
                 gerer('consommation_terminerSaisie', async (data) => {
                     if(await etatConsommation(data?.idConsommation) !== 'saisie'){return refuser('consommation_terminerSaisie', data);}
-                    await fonctionsMetiers.terminerSaisieConsommation(data);
+                    await consommationsBenevoles.terminerSaisieConsommation(data);
                     socketIO.to('consommation-'+data.idConsommation).emit("consommation_reloadPage");
                 });
 
                 gerer('consommation_updateRecond', async (data) => {
                     if(await etatConsommation(data?.idConsommation) !== 'reconditionnement' || !(await ligneDeLaConsommation(data.idConsommationMateriel, data.idConsommation))){return refuser('consommation_updateRecond', data);}
-                    let result = await fonctionsMetiers.updateReconditionnementConsommation(data);
+                    let result = await consommationsBenevoles.updateReconditionnementConsommation(data);
                     socketIO.to('consommation-'+data.idConsommation).emit("consommation_updateElement", result);
                 });
 
                 gerer('consommation_terminerReconditionnement', async (data) => {
                     if(await etatConsommation(data?.idConsommation) !== 'reconditionnement'){return refuser('consommation_terminerReconditionnement', data);}
-                    await fonctionsMetiers.terminerReconditionnementConsommation(data);
+                    await consommationsBenevoles.terminerReconditionnementConsommation(data);
                     socketIO.to('consommation-'+data.idConsommation).emit("consommation_reloadPage");
                 });
             }

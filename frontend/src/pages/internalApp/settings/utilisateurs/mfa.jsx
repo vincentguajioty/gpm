@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { useNavigate } from 'react-router';
 import QRCode from 'react-qr-code';
 import FalconComponentCard from 'components/common/FalconComponentCard';
@@ -20,11 +21,14 @@ const MFA = () => {
     const navigate = useNavigate();
 
     //init
-    const getUtilisateur = async () => {
+    const getUtilisateur = useCallback(async (estActif = () => true) => {
         try {
             const response = await Axios.post('settingsUtilisateurs/getOneUser', {
                 idPersonne: HabilitationService.habilitations.idPersonne,
             });
+            if (!estActif()) {
+                return;
+            }
             setUtilisateur(response.data[0]);
 
             if (response.data[0].mfaEnabled == false) {
@@ -34,12 +38,15 @@ const MFA = () => {
 
                 setEnableUrl(URLtoEnable.data.url);
             }
+            if (!estActif()) {
+                return;
+            }
 
             setLoading(false);
         } catch (error) {
             console.log(error);
         }
-    };
+    }, []);
 
     //Boutton désactivation
     const disableMfa = async () => {
@@ -73,9 +80,7 @@ const MFA = () => {
         }
     };
 
-    useEffect(() => {
-        getUtilisateur();
-    }, []);
+    useChargement(getUtilisateur);
 
     return (
         <>

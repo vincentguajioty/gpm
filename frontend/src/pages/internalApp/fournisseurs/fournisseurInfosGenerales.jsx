@@ -12,32 +12,12 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { fournisseurUpdateForm } from 'helpers/yupValidationSchema';
 import { nl2br } from 'helpers/nl2br';
 
-const FournisseurInfosGenerales = ({ fournisseur, setPageNeedsRefresh }) => {
+const FournisseurInfosGenerales = ({ fournisseur, recharger }) => {
     const [modeEdition, setModeEdition] = useState(false);
     const handleEdition = () => {
         setModeEdition(!modeEdition);
     };
 
-    const initForm = () => {
-        try {
-            setValue('nomFournisseur', fournisseur.nomFournisseur);
-            setValue('adresseFournisseur', fournisseur.adresseFournisseur);
-            setValue('telephoneFournisseur', fournisseur.telephoneFournisseur);
-            setValue('mailFournisseur', fournisseur.mailFournisseur);
-            setValue('siteWebFournisseur', fournisseur.siteWebFournisseur);
-        } catch (error) {
-            console.log(error);
-        }
-    };
-
-    useEffect(() => {
-        initForm();
-    }, []);
-    useEffect(() => {
-        initForm();
-    }, [fournisseur]);
-
-    const [isLoading, setLoading] = useState(false);
     const {
         register,
         handleSubmit,
@@ -46,9 +26,19 @@ const FournisseurInfosGenerales = ({ fournisseur, setPageNeedsRefresh }) => {
     } = useForm({
         resolver: yupResolver(fournisseurUpdateForm),
     });
+
+    useEffect(() => {
+        setValue('nomFournisseur', fournisseur.nomFournisseur);
+        setValue('adresseFournisseur', fournisseur.adresseFournisseur);
+        setValue('telephoneFournisseur', fournisseur.telephoneFournisseur);
+        setValue('mailFournisseur', fournisseur.mailFournisseur);
+        setValue('siteWebFournisseur', fournisseur.siteWebFournisseur);
+    }, [fournisseur, setValue]);
+
+    const [isLoading, setIsLoading] = useState(false);
     const modifierEntree = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/fournisseurs/updateFournisseur', {
                 idFournisseur: fournisseur.idFournisseur,
@@ -59,8 +49,8 @@ const FournisseurInfosGenerales = ({ fournisseur, setPageNeedsRefresh }) => {
                 siteWebFournisseur: data.siteWebFournisseur,
             });
 
-            setLoading(false);
-            setPageNeedsRefresh(true);
+            setIsLoading(false);
+            recharger();
             setModeEdition(false);
         } catch (error) {
             console.error(error);
@@ -77,7 +67,7 @@ const FournisseurInfosGenerales = ({ fournisseur, setPageNeedsRefresh }) => {
                             type="switch"
                             id="defaultSwitch"
                             label="Modifier"
-                            onClick={handleEdition}
+                            onChange={handleEdition}
                             checked={modeEdition}
                             disabled={
                                 !HabilitationService.habilitations['fournisseurs_modification']

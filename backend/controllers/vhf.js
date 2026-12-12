@@ -1,6 +1,6 @@
 const db = require('../db');
-const fonctionsDelete = require('../helpers/fonctionsDelete');
-const fonctionsMetiers = require('../helpers/fonctionsMetiers');
+const suppressionsVhf = require('../helpers/suppressionsVhf');
+const conformite = require('../helpers/conformite');
 const fonctionsMail = require('../helpers/fonctionsMail');
 const logger = require('../winstonLogger');
 const secureUpload = require('../helpers/secureUpload');
@@ -31,7 +31,7 @@ exports.getFrequences = async (req, res)=>{
 
 exports.addCanal = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             INSERT INTO
                 VHF_CANAL
             SET
@@ -73,7 +73,7 @@ exports.addCanal = async (req, res)=>{
 
 exports.updateCanal = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 VHF_CANAL
             SET
@@ -118,7 +118,7 @@ exports.updateCanal = async (req, res)=>{
 
 exports.deleteCanal = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.vhfCanauxDelete(req.verifyJWTandProfile.idPersonne , req.body.idVhfCanal);
+        const deleteResult = await suppressionsVhf.vhfCanauxDelete(req.verifyJWTandProfile.idPersonne , req.body.idVhfCanal);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);
@@ -130,7 +130,7 @@ exports.deleteCanal = async (req, res)=>{
 // Extension prise dans le nom d'origine et vérifiée sur liste, taille limitée, nom généré (helpers/secureUpload.js)
 exports.uploadCanalAttachedMulter = secureUpload.documentUpload('uploads/vhfCanaux', 'vhfCanaux');
 
-exports.uploadCanalAttached = async (req, res, next)=>{
+exports.uploadCanalAttached = async (req, res)=>{
     try {
         // Fichier supprimé si l'enregistrement en base échoue
         const newFileToDB = await secureUpload.enregistrerOuSupprimer(req.file, () => db.query(
@@ -155,7 +155,7 @@ exports.uploadCanalAttached = async (req, res, next)=>{
     }
 }
 
-exports.updateMetaDataCanal = async (req, res, next)=>{
+exports.updateMetaDataCanal = async (req, res)=>{
     try {
         const document = await db.query(
             `SELECT
@@ -168,7 +168,7 @@ exports.updateMetaDataCanal = async (req, res, next)=>{
             idDocCanalVHF : req.body.idDocCanalVHF,
         });
 
-        const update = await db.query(
+        await db.query(
             `UPDATE
                 DOCUMENTS_CANAL_VHF
             SET
@@ -195,7 +195,7 @@ exports.updateMetaDataCanal = async (req, res, next)=>{
 
 exports.dropCanalDocument = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.vhfCanauxDocDelete(req.verifyJWTandProfile.idPersonne , req.body.idDocCanalVHF);
+        const deleteResult = await suppressionsVhf.vhfCanauxDocDelete(req.verifyJWTandProfile.idPersonne , req.body.idDocCanalVHF);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);
@@ -252,7 +252,7 @@ exports.getPlans = async (req, res)=>{
 
 exports.addPlan = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             INSERT INTO
                 VHF_PLAN
             SET
@@ -272,7 +272,7 @@ exports.addPlan = async (req, res)=>{
 
 exports.updatePlan = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 VHF_PLAN
             SET
@@ -295,7 +295,7 @@ exports.updatePlan = async (req, res)=>{
 
 exports.deletePlan = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.vhfPlansDelete(req.verifyJWTandProfile.idPersonne , req.body.idVhfPlan);
+        const deleteResult = await suppressionsVhf.vhfPlansDelete(req.verifyJWTandProfile.idPersonne , req.body.idVhfPlan);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);
@@ -307,7 +307,7 @@ exports.deletePlan = async (req, res)=>{
 // Extension prise dans le nom d'origine et vérifiée sur liste, taille limitée, nom généré (helpers/secureUpload.js)
 exports.uploadPlanAttachedMulter = secureUpload.documentUpload('uploads/vhfPlans', 'vhfPlans');
 
-exports.uploadPlanAttached = async (req, res, next)=>{
+exports.uploadPlanAttached = async (req, res)=>{
     try {
         // Fichier supprimé si l'enregistrement en base échoue
         const newFileToDB = await secureUpload.enregistrerOuSupprimer(req.file, () => db.query(
@@ -332,7 +332,7 @@ exports.uploadPlanAttached = async (req, res, next)=>{
     }
 }
 
-exports.updateMetaDataPlan = async (req, res, next)=>{
+exports.updateMetaDataPlan = async (req, res)=>{
     try {
         const document = await db.query(
             `SELECT
@@ -345,7 +345,7 @@ exports.updateMetaDataPlan = async (req, res, next)=>{
             idDocPlanVHF : req.body.idDocPlanVHF,
         });
 
-        const update = await db.query(
+        await db.query(
             `UPDATE
                 DOCUMENTS_PLAN_VHF
             SET
@@ -372,7 +372,7 @@ exports.updateMetaDataPlan = async (req, res, next)=>{
 
 exports.dropPlanDocument = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.vhfPlansDocDelete(req.verifyJWTandProfile.idPersonne , req.body.idDocPlanVHF);
+        const deleteResult = await suppressionsVhf.vhfPlansDocDelete(req.verifyJWTandProfile.idPersonne , req.body.idDocPlanVHF);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);
@@ -429,7 +429,7 @@ exports.getCanauxOnePlan = async (req, res)=>{
 
 exports.updateCanauxOnePlan = async (req, res)=>{
     try {
-        let clean = await db.query(`
+        await db.query(`
             DELETE FROM
                 VHF_PLAN_CANAL
             WHERE
@@ -442,7 +442,7 @@ exports.updateCanauxOnePlan = async (req, res)=>{
         {
             if(frequence.idVhfCanal > 0 && frequence.numeroCanal > 0)
             {
-                let insert = await db.query(`
+                await db.query(`
                     INSERT INTO
                         VHF_PLAN_CANAL
                     SET
@@ -609,7 +609,7 @@ exports.getOneEquipement = async (req, res)=>{
 
 exports.addEquipement = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             INSERT INTO
                 VHF_EQUIPEMENTS
             SET
@@ -633,7 +633,7 @@ exports.addEquipement = async (req, res)=>{
 
 exports.updateEquipement = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 VHF_EQUIPEMENTS
             SET
@@ -674,7 +674,7 @@ exports.updateEquipement = async (req, res)=>{
 
 exports.deleteEquipement = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.vhfEquipementsDelete(req.verifyJWTandProfile.idPersonne , req.body.idVhfEquipement);
+        const deleteResult = await suppressionsVhf.vhfEquipementsDelete(req.verifyJWTandProfile.idPersonne , req.body.idVhfEquipement);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);
@@ -685,7 +685,7 @@ exports.deleteEquipement = async (req, res)=>{
 //Accessoires Equipements VHF
 exports.addAccessoire = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             INSERT INTO
                 VHF_ACCESSOIRES
             SET
@@ -719,7 +719,7 @@ exports.addAccessoire = async (req, res)=>{
 
 exports.updateAccessoire = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 VHF_ACCESSOIRES
             SET
@@ -754,7 +754,7 @@ exports.updateAccessoire = async (req, res)=>{
 
 exports.vhfEquipementsAccessoiresDelete = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.vhfEquipementsAccessoiresDelete(req.verifyJWTandProfile.idPersonne , req.body.idVhfAccessoire);
+        const deleteResult = await suppressionsVhf.vhfEquipementsAccessoiresDelete(req.verifyJWTandProfile.idPersonne , req.body.idVhfAccessoire);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);
@@ -766,7 +766,7 @@ exports.vhfEquipementsAccessoiresDelete = async (req, res)=>{
 // Extension prise dans le nom d'origine et vérifiée sur liste, taille limitée, nom généré (helpers/secureUpload.js)
 exports.uploadEquipementsAttachedMulter = secureUpload.documentUpload('uploads/vhfEquipements', 'vhfEquipements');
 
-exports.uploadEquipementsAttached = async (req, res, next)=>{
+exports.uploadEquipementsAttached = async (req, res)=>{
     try {
         // Fichier supprimé si l'enregistrement en base échoue
         const newFileToDB = await secureUpload.enregistrerOuSupprimer(req.file, () => db.query(
@@ -791,7 +791,7 @@ exports.uploadEquipementsAttached = async (req, res, next)=>{
     }
 }
 
-exports.updateMetaDataEquipements = async (req, res, next)=>{
+exports.updateMetaDataEquipements = async (req, res)=>{
     try {
         const document = await db.query(
             `SELECT
@@ -804,7 +804,7 @@ exports.updateMetaDataEquipements = async (req, res, next)=>{
             idDocVHF : req.body.idDocVHF,
         });
 
-        const update = await db.query(
+        await db.query(
             `UPDATE
                 DOCUMENTS_VHF
             SET
@@ -831,7 +831,7 @@ exports.updateMetaDataEquipements = async (req, res, next)=>{
 
 exports.dropEquipementsDocument = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.vhfEquipementsDocDelete(req.verifyJWTandProfile.idPersonne , req.body.idDocVHF);
+        const deleteResult = await suppressionsVhf.vhfEquipementsDocDelete(req.verifyJWTandProfile.idPersonne , req.body.idDocVHF);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);
@@ -890,7 +890,7 @@ exports.getOneVhfStock = async (req, res)=>{
 
 exports.addVhfStock = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             INSERT INTO
                 VHF_STOCK
             SET
@@ -914,7 +914,7 @@ exports.addVhfStock = async (req, res)=>{
         let selectLast = await db.query(
             'SELECT MAX(idVhfStock) as idVhfStock FROM VHF_STOCK;'
         );
-        await fonctionsMetiers.updateConformiteMaterielVhf(selectLast[0].idVhfStock);
+        await conformite.updateConformiteMaterielVhf(selectLast[0].idVhfStock);
 
         res.sendStatus(201);
     } catch (error) {
@@ -925,7 +925,7 @@ exports.addVhfStock = async (req, res)=>{
 
 exports.updateVhfStock = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 VHF_STOCK
             SET
@@ -949,7 +949,7 @@ exports.updateVhfStock = async (req, res)=>{
             idVhfStock                     : req.body.idVhfStock,
         });
 
-        await fonctionsMetiers.updateConformiteMaterielVhf(req.body.idVhfStock);
+        await conformite.updateConformiteMaterielVhf(req.body.idVhfStock);
 
         res.sendStatus(201);
     } catch (error) {
@@ -960,7 +960,7 @@ exports.updateVhfStock = async (req, res)=>{
 
 exports.deleteVhfStock = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.vhfStockDelete(req.verifyJWTandProfile.idPersonne , req.body.idVhfStock);
+        const deleteResult = await suppressionsVhf.vhfStockDelete(req.verifyJWTandProfile.idPersonne , req.body.idVhfStock);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);
@@ -1002,7 +1002,7 @@ exports.getVHFAlertes = async (req, res)=>{
 
 exports.autoAffect = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 VHF_ALERTES
             SET
@@ -1025,7 +1025,7 @@ exports.autoAffect = async (req, res)=>{
 
 exports.affectationTier = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 VHF_ALERTES
             SET
@@ -1048,7 +1048,7 @@ exports.affectationTier = async (req, res)=>{
 
 exports.udpateStatut = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 VHF_ALERTES
             SET
@@ -1062,7 +1062,7 @@ exports.udpateStatut = async (req, res)=>{
 
         if(req.body.idVHFAlertesEtat == 4 || req.body.idVHFAlertesEtat == 5)
         {
-            const result = await db.query(`
+            await db.query(`
                 UPDATE
                     VHF_ALERTES
                 SET
@@ -1084,7 +1084,7 @@ exports.udpateStatut = async (req, res)=>{
 //VHF - Alertes bénévoles Création publique
 exports.createAlerte = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             INSERT INTO
                 VHF_ALERTES
             SET

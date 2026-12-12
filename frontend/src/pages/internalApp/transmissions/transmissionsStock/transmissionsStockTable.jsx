@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
 import SoftBadge from 'components/common/SoftBadge';
 import GPMtable from 'components/gpmTable/gpmTable';
@@ -21,32 +22,28 @@ const TransmissionsStockTable = ({
     displayActions = true,
     hideAddButton = false,
 }) => {
-    const [pageNeedsRefresh, setPageNeedsRefresh] = useState(false);
-
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [materiels, setMateriels] = useState([]);
 
-    const initPage = async () => {
+    const initPage = useCallback(async (estActif = () => true) => {
         try {
             const getData = await Axios.get('/vhf/getAllVhfStock');
+            if (!estActif()) {
+                return;
+            }
             setMateriels(getData.data);
 
             setReadyToDisplay(true);
         } catch (error) {
             console.log(error);
         }
-    };
-
-    useEffect(() => {
-        initPage();
     }, []);
-    useEffect(() => {
-        if (pageNeedsRefresh) {
-            setPageNeedsRefresh(false);
-            setReadyToDisplay(false);
-            initPage();
-        }
-    }, [pageNeedsRefresh]);
+
+    const { recharger } = useChargement(initPage);
+    const rechargerPage = () => {
+        setReadyToDisplay(false);
+        recharger();
+    };
 
     const colonnes = [
         {
@@ -110,13 +107,13 @@ const TransmissionsStockTable = ({
                             <TransmissionsStockForm
                                 idVhfStock={row.original.idVhfStock}
                                 element={row.original}
-                                setPageNeedsRefresh={setPageNeedsRefresh}
+                                recharger={rechargerPage}
                             />
                         ) : null}
                         {HabilitationService.habilitations['vhf_equipement_suppression'] ? (
                             <TransmissionsStockDeleteModal
                                 idVhfStock={row.original.idVhfStock}
-                                setPageNeedsRefresh={setPageNeedsRefresh}
+                                recharger={rechargerPage}
                             />
                         ) : null}
                     </>
@@ -134,7 +131,7 @@ const TransmissionsStockTable = ({
                     topButtonShow={!hideAddButton}
                     topButton={
                         HabilitationService.habilitations['vhf_equipement_ajout'] ? (
-                            <TransmissionsStockForm setPageNeedsRefresh={setPageNeedsRefresh} />
+                            <TransmissionsStockForm recharger={rechargerPage} />
                         ) : null
                     }
                 />

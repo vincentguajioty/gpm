@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Offcanvas, Button, Form, Modal } from 'react-bootstrap';
 import FalconCloseButton from 'components/common/FalconCloseButton';
 import FalconComponentCard from 'components/common/FalconComponentCard';
@@ -15,7 +16,7 @@ import { codesBarreDelete } from 'helpers/deleteModalWarningContent';
 import HabilitationService from 'services/habilitationsService';
 import { Axios } from 'helpers/axios';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { codesBarreFormFournisseur, codesBarreFormInterne } from 'helpers/yupValidationSchema';
 
@@ -30,25 +31,29 @@ const CodesBarre = () => {
     /*PAGE BASICS*/
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [catalogue, setCatalogue] = useState([]);
-    const [codesBarre, setCodesBarres] = useState([]);
+    const [codesBarre, setCodesBarre] = useState([]);
 
-    const initTable = async () => {
+    const initTable = useCallback(async (estActif = () => true) => {
         try {
             let getFromDb = await Axios.get('/select/getCatalogueMateriel');
+            if (!estActif()) {
+                return;
+            }
             setCatalogue(getFromDb.data);
 
             getFromDb = await Axios.get('/settingsMetiers/getCodesBarres');
-            setCodesBarres(getFromDb.data);
+            if (!estActif()) {
+                return;
+            }
+            setCodesBarre(getFromDb.data);
 
             setReadyToDisplay(true);
         } catch (error) {
             console.log(error);
         }
-    };
-
-    useEffect(() => {
-        initTable();
     }, []);
+
+    useChargement(initTable);
 
     /* TABLE FOR DISPLAY */
     const colonnes = [
@@ -142,12 +147,12 @@ const CodesBarre = () => {
     /* DELETE */
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [deleteModalIdCode, setDeleteModalIdCode] = useState();
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const handleCloseDeleteModal = () => {
         setDeleteModalIdCode();
         setShowDeleteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDeleteModal = (id) => {
         setDeleteModalIdCode(id);
@@ -156,7 +161,7 @@ const CodesBarre = () => {
 
     const supprimerEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/settingsMetiers/codesBarreDelete', {
                 idCode: deleteModalIdCode,
@@ -164,7 +169,7 @@ const CodesBarre = () => {
 
             initTable();
             handleCloseDeleteModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }
@@ -180,19 +185,21 @@ const CodesBarre = () => {
         formState: { errors: errorsInternal },
         setValue: setValueInternal,
         reset: resetInternal,
-        watch: watchInternal,
+        control: controlInternal,
     } = useForm({
         resolver: yupResolver(codesBarreFormInterne),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeursInternal = useWatch({ control: controlInternal });
     const handleCloseOffCanevasInternal = () => {
         setShowOffCanevasInternal(false);
         resetInternal();
-        setLoading(false);
+        setIsLoading(false);
         setOffCanevasInternalIdMaterielCatalogue();
     };
     const handleShowOffCanevasInternal = async (idCode) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
             setShowOffCanevasInternal(true);
             setOffCanevasInternalIdMaterielCatalogue(idCode);
 
@@ -213,7 +220,7 @@ const CodesBarre = () => {
             }
 
             initTable();
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -229,19 +236,21 @@ const CodesBarre = () => {
         formState: { errors: errorsExternal },
         setValue: setValueExternal,
         reset: resetExternal,
-        watch: watchExternal,
+        control: controlExternal,
     } = useForm({
         resolver: yupResolver(codesBarreFormFournisseur),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeursExternal = useWatch({ control: controlExternal });
     const handleCloseOffCanevasExternal = () => {
         setShowOffCanevasExternal(false);
         resetExternal();
-        setLoading(false);
+        setIsLoading(false);
         setOffCanevasExternalIdMaterielCatalogue();
     };
     const handleShowOffCanevasExternal = async (idCode) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
             setShowOffCanevasExternal(true);
             setOffCanevasExternalIdMaterielCatalogue(idCode);
 
@@ -262,7 +271,7 @@ const CodesBarre = () => {
             }
 
             initTable();
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -270,7 +279,7 @@ const CodesBarre = () => {
 
     const ajouterModifierCommun = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             if (
                 offCanevasExternalIdMaterielCatalogue > 0 ||
@@ -302,7 +311,7 @@ const CodesBarre = () => {
             handleCloseOffCanevasExternal();
             handleCloseOffCanevasInternal();
 
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -366,7 +375,7 @@ const CodesBarre = () => {
                                 placeholder="Aucun item selectionné"
                                 options={catalogue}
                                 value={catalogue.find(
-                                    (c) => c.value === watchExternal('idMaterielCatalogue'),
+                                    (c) => c.value === valeursExternal.idMaterielCatalogue,
                                 )}
                                 onChange={(val) =>
                                     val != null
@@ -448,7 +457,7 @@ const CodesBarre = () => {
                                 placeholder="Aucun item selectionné"
                                 options={catalogue}
                                 value={catalogue.find(
-                                    (c) => c.value === watchInternal('idMaterielCatalogue'),
+                                    (c) => c.value === valeursInternal.idMaterielCatalogue,
                                 )}
                                 onChange={(val) =>
                                     val != null
@@ -463,7 +472,7 @@ const CodesBarre = () => {
                         <Form.Group className="mb-3">
                             <Form.Label>Date de péremption</Form.Label>
                             <DatePicker
-                                selected={watchInternal('peremptionConsommable')}
+                                selected={valeursInternal.peremptionConsommable}
                                 onChange={(date) => setValueInternal('peremptionConsommable', date)}
                                 formatWeekDay={(day) => day.slice(0, 3)}
                                 className="form-control"

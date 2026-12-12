@@ -3,15 +3,15 @@ import { Button, Modal, Form, ButtonGroup, ToggleButton } from 'react-bootstrap'
 import FalconCloseButton from 'components/common/FalconCloseButton';
 import IconButton from 'components/common/IconButton';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { affectationsTenuesRemplRep } from 'helpers/yupValidationSchema';
 
 import { Axios } from 'helpers/axios';
 import { nl2br } from 'helpers/nl2br';
 
-const AffectationGestionRemplacement = ({ idTenue, tenue, setPageNeedsRefresh }) => {
-    const [isLoading, setLoading] = useState(false);
+const AffectationGestionRemplacement = ({ idTenue, tenue, recharger }) => {
+    const [isLoading, setIsLoading] = useState(false);
     const [showRemplModal, setShowRemplModal] = useState(false);
 
     const {
@@ -20,14 +20,16 @@ const AffectationGestionRemplacement = ({ idTenue, tenue, setPageNeedsRefresh })
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(affectationsTenuesRemplRep),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
 
     const handleCloseRemplModal = () => {
         setShowRemplModal(false);
-        setLoading(false);
+        setIsLoading(false);
         reset();
     };
     const handleShowRemplModal = () => {
@@ -37,7 +39,7 @@ const AffectationGestionRemplacement = ({ idTenue, tenue, setPageNeedsRefresh })
 
     const enregistrerReponse = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/tenues/reponseDemandeRemplacement', {
                 idTenue: idTenue,
@@ -45,9 +47,9 @@ const AffectationGestionRemplacement = ({ idTenue, tenue, setPageNeedsRefresh })
                 reponseDetails: data.reponseDetails,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
             handleCloseRemplModal();
-            setLoading(false);
+            setIsLoading(false);
             reset();
         } catch (e) {
             console.log(e);
@@ -90,16 +92,17 @@ const AffectationGestionRemplacement = ({ idTenue, tenue, setPageNeedsRefresh })
                             <ButtonGroup>
                                 <ToggleButton
                                     key="ok"
-                                    id="ok"
+                                    id="reponseOk"
                                     variant={
-                                        watch('reponseBinaire') === true
+                                        valeurs.reponseBinaire === true
                                             ? 'success'
                                             : 'outline-success'
                                     }
-                                    name="radio"
+                                    name="reponseBinaire"
+                                    type="radio"
                                     value={true}
-                                    checked={watch('reponseBinaire') === true}
-                                    onClick={() => {
+                                    checked={valeurs.reponseBinaire === true}
+                                    onChange={() => {
                                         setValue('reponseBinaire', true);
                                     }}
                                     size="sm"
@@ -108,16 +111,17 @@ const AffectationGestionRemplacement = ({ idTenue, tenue, setPageNeedsRefresh })
                                 </ToggleButton>
                                 <ToggleButton
                                     key="ko"
-                                    id="ko"
+                                    id="reponseKo"
                                     variant={
-                                        watch('reponseBinaire') === false
+                                        valeurs.reponseBinaire === false
                                             ? 'danger'
                                             : 'outline-danger'
                                     }
-                                    name="radio"
+                                    name="reponseBinaire"
+                                    type="radio"
                                     value={false}
-                                    checked={watch('reponseBinaire') === false}
-                                    onClick={() => {
+                                    checked={valeurs.reponseBinaire === false}
+                                    onChange={() => {
                                         setValue('reponseBinaire', false);
                                     }}
                                     size="sm"
@@ -142,7 +146,7 @@ const AffectationGestionRemplacement = ({ idTenue, tenue, setPageNeedsRefresh })
                             <small className="text-danger">{errors.reponseDetails?.message}</small>
                         </Form.Group>
 
-                        {watch('reponseBinaire') === true ? (
+                        {valeurs.reponseBinaire === true ? (
                             <i>
                                 Une fois validé, pensez à gérer le retour au stock de l'élément,
                                 l'affectation de l'élément suivant, ...

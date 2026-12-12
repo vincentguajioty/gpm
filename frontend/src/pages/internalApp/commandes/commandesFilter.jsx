@@ -64,6 +64,7 @@ const CommandesFilter = ({ commandesArray, setCommandesArrayFiltered }) => {
         setCommandesArrayFiltered(tempArray);
     }, [
         commandesArray,
+        setCommandesArrayFiltered,
         displayEtat1,
         displayEtat2,
         displayEtat3,
@@ -80,7 +81,7 @@ const CommandesFilter = ({ commandesArray, setCommandesArrayFiltered }) => {
                 id="displayEtat1"
                 name="displayEtat1"
                 checked={displayEtat1}
-                onClick={() => {
+                onChange={() => {
                     setDisplayEtat1(!displayEtat1);
                 }}
                 type="switch"
@@ -90,7 +91,7 @@ const CommandesFilter = ({ commandesArray, setCommandesArrayFiltered }) => {
                 id="displayEtat2"
                 name="displayEtat2"
                 checked={displayEtat2}
-                onClick={() => {
+                onChange={() => {
                     setDisplayEtat2(!displayEtat2);
                 }}
                 type="switch"
@@ -100,7 +101,7 @@ const CommandesFilter = ({ commandesArray, setCommandesArrayFiltered }) => {
                 id="displayEtat3"
                 name="displayEtat3"
                 checked={displayEtat3}
-                onClick={() => {
+                onChange={() => {
                     setDisplayEtat3(!displayEtat3);
                 }}
                 type="switch"
@@ -110,7 +111,7 @@ const CommandesFilter = ({ commandesArray, setCommandesArrayFiltered }) => {
                 id="displayEtat4"
                 name="displayEtat4"
                 checked={displayEtat4}
-                onClick={() => {
+                onChange={() => {
                     setDisplayEtat4(!displayEtat4);
                 }}
                 type="switch"
@@ -120,7 +121,7 @@ const CommandesFilter = ({ commandesArray, setCommandesArrayFiltered }) => {
                 id="displayEtat5"
                 name="displayEtat5"
                 checked={displayEtat5}
-                onClick={() => {
+                onChange={() => {
                     setDisplayEtat5(!displayEtat5);
                 }}
                 type="switch"
@@ -130,7 +131,7 @@ const CommandesFilter = ({ commandesArray, setCommandesArrayFiltered }) => {
                 id="displayEtat6"
                 name="displayEtat6"
                 checked={displayEtat6}
-                onClick={() => {
+                onChange={() => {
                     setDisplayEtat6(!displayEtat6);
                 }}
                 type="switch"
@@ -140,7 +141,7 @@ const CommandesFilter = ({ commandesArray, setCommandesArrayFiltered }) => {
                 id="displayEtat7"
                 name="displayEtat7"
                 checked={displayEtat7}
-                onClick={() => {
+                onChange={() => {
                     setDisplayEtat7(!displayEtat7);
                 }}
                 type="switch"
@@ -150,7 +151,7 @@ const CommandesFilter = ({ commandesArray, setCommandesArrayFiltered }) => {
                 id="displayEtat8"
                 name="displayEtat8"
                 checked={displayEtat8}
-                onClick={() => {
+                onChange={() => {
                     setDisplayEtat8(!displayEtat8);
                 }}
                 type="switch"

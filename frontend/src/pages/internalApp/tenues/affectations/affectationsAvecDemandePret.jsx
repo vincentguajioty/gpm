@@ -7,7 +7,7 @@ import HabilitationService from 'services/habilitationsService';
 
 import AffectationGestionPret from './affectationGestPret';
 
-const AffectationsAvecDemandePret = ({ affectationsFiltered = [], setPageNeedsRefresh }) => {
+const AffectationsAvecDemandePret = ({ affectationsFiltered = [], recharger }) => {
     const colonnesForDetailedDisplay = [
         {
             accessorKey: 'nomPrenomExterne',
@@ -44,7 +44,7 @@ const AffectationsAvecDemandePret = ({ affectationsFiltered = [], setPageNeedsRe
                                 <AffectationGestionPret
                                     idTenue={row.original.idTenue}
                                     tenue={row.original}
-                                    setPageNeedsRefresh={setPageNeedsRefresh}
+                                    recharger={recharger}
                                 />
                                 <br />
                             </>

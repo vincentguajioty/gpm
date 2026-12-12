@@ -1,6 +1,10 @@
+@use 'sass:map';
 /*-----------------------------------------------
 |   Object fit and Z-index
 -----------------------------------------------*/
+@use '../config' as *;
+// Classes étendues (@extend) : leurs modules doivent être chargés ici
+@use '../bootstrap';
 .fit-cover {
   object-fit: cover;
 }
@@ -152,11 +156,11 @@
   top: 50%;
   left: 50%;
   transform: translateX(-50%) translateY(-50%);
-  padding-left: map-get($spacers, 2);
-  padding-right: map-get($spacers, 2);
+  padding-left: map.get($spacers, 2);
+  padding-right: map.get($spacers, 2);
   background-color: var(--#{$prefix}divider-content-bg);
   font-family: $font-family-sans-serif;
-  font-size: map-get($font-sizes, '-1');
+  font-size: map.get($font-sizes, '-1');
   color: var(--#{$prefix}gray-500);
   white-space: nowrap;
 }

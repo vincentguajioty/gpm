@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { useParams } from 'react-router';
 import { Row, Col } from 'react-bootstrap';
 import FalconComponentCard from 'components/common/FalconComponentCard';
@@ -14,31 +15,27 @@ import OneCommandeTimeLine from './oneCommandeTimeLine';
 const OneCommande = () => {
     let { idCommande } = useParams();
     const [commande, setCommande] = useState([]);
-    const [pageNeedsRefresh, setPageNeedsRefresh] = useState(false);
     const [pageReady, setPageReady] = useState(false);
 
-    const initPage = async () => {
-        try {
-            let getCommande = await Axios.post('/commandes/getOneCommande', {
-                idCommande: idCommande,
-            });
-            setCommande(getCommande.data);
-            setPageReady(true);
-        } catch (error) {
-            console.log(error);
-        }
-    };
+    const initPage = useCallback(
+        async (estActif = () => true) => {
+            try {
+                let getCommande = await Axios.post('/commandes/getOneCommande', {
+                    idCommande: idCommande,
+                });
+                if (!estActif()) {
+                    return;
+                }
+                setCommande(getCommande.data);
+                setPageReady(true);
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        [idCommande],
+    );
 
-    useEffect(() => {
-        initPage();
-    }, []);
-
-    useEffect(() => {
-        if (pageNeedsRefresh) {
-            setPageNeedsRefresh(false);
-            initPage();
-        }
-    }, [pageNeedsRefresh]);
+    const { recharger } = useChargement(initPage);
 
     return pageReady ? (
         <>
@@ -71,7 +68,7 @@ const OneCommande = () => {
                             <OneCommandeTabs
                                 idCommande={idCommande}
                                 commande={commande}
-                                setPageNeedsRefresh={setPageNeedsRefresh}
+                                recharger={recharger}
                             />
                         </FalconComponentCard.Body>
                     </FalconComponentCard>
@@ -88,7 +85,7 @@ const OneCommande = () => {
                             <OneCommandeTimeLine
                                 idCommande={idCommande}
                                 commande={commande}
-                                setPageNeedsRefresh={setPageNeedsRefresh}
+                                recharger={recharger}
                             />
                         </FalconComponentCard.Body>
                     </FalconComponentCard>

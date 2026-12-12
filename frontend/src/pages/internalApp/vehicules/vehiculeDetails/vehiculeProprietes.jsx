@@ -7,7 +7,7 @@ import HabilitationService from 'services/habilitationsService';
 import VehiculeProprietesTable from './vehiculeProprietesTable';
 import VehiculeProprietesForm from './vehiculeProprietesForm';
 
-const VehiculeProprietes = ({ vehicule, setPageNeedsRefresh }) => {
+const VehiculeProprietes = ({ vehicule, recharger }) => {
     const [modeEdition, setModeEdition] = useState(false);
     const handleEdition = () => {
         if (!modeEdition) {
@@ -29,7 +29,7 @@ const VehiculeProprietes = ({ vehicule, setPageNeedsRefresh }) => {
                                 type="switch"
                                 id="defaultSwitch"
                                 label="Modifier"
-                                onClick={handleEdition}
+                                onChange={handleEdition}
                                 checked={modeEdition}
                                 disabled={
                                     !HabilitationService.habilitations['vehicules_modification']
@@ -42,13 +42,13 @@ const VehiculeProprietes = ({ vehicule, setPageNeedsRefresh }) => {
                     {modeEdition ? (
                         <VehiculeProprietesForm
                             vehicule={vehicule}
-                            setPageNeedsRefresh={setPageNeedsRefresh}
+                            recharger={recharger}
                             setModeEdition={setModeEdition}
                         />
                     ) : (
                         <VehiculeProprietesTable
                             vehicule={vehicule}
-                            setPageNeedsRefresh={setPageNeedsRefresh}
+                            recharger={recharger}
                         />
                     )}
                 </Card.Body>

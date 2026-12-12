@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Row, Col, Card, Table } from 'react-bootstrap';
 import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
 import PageHeader from 'components/common/PageHeader';
@@ -13,34 +14,33 @@ import { Axios } from 'helpers/axios';
 
 const SuiviDesinfections = () => {
     const [readyToDisplay, setReadyToDisplay] = useState(false);
-    const [pageNeedsRefresh, setPageNeedsRefresh] = useState(false);
+    const [versionDonnees, setVersionDonnees] = useState(0);
     const [tableauDesinfections, setTableauDesinfections] = useState([]);
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
-    const initPage = async () => {
+    const initPage = useCallback(async (estActif = () => true) => {
         try {
             const getData = await Axios.get('/vehicules/getDesinfectionsDashoard');
+            if (!estActif()) {
+                return;
+            }
             setTableauDesinfections(getData.data);
             setReadyToDisplay(true);
         } catch (error) {
             console.log(error);
         }
-    };
-
-    useEffect(() => {
-        initPage();
     }, []);
-    useEffect(() => {
-        if (pageNeedsRefresh) {
-            setPageNeedsRefresh(false);
-            initPage();
-        }
-    }, [pageNeedsRefresh]);
+
+    const { recharger } = useChargement(initPage);
+    const rechargerPage = () => {
+        setVersionDonnees((v) => v + 1);
+        recharger();
+    };
 
     //Export
     const requestExport = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             let fileRequest = await Axios.get('/vehicules/exporterCarnetDesinfection');
 
@@ -68,7 +68,7 @@ const SuiviDesinfections = () => {
             document.body.removeChild(link);
             URL.revokeObjectURL(href);
 
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -96,7 +96,7 @@ const SuiviDesinfections = () => {
                                             <td>Véhicule</td>
                                             {tableauDesinfections.desinfections.map((colonne) => {
                                                 return (
-                                                    <td>
+                                                    <td key={colonne.idVehiculesDesinfectionsType}>
                                                         {colonne.libelleVehiculesDesinfectionsType}
                                                     </td>
                                                 );
@@ -118,7 +118,7 @@ const SuiviDesinfections = () => {
                                     <tbody>
                                         {tableauDesinfections.vehicules.map((vehicule) => {
                                             return (
-                                                <tr>
+                                                <tr key={vehicule.idVehicule}>
                                                     <td>{vehicule.libelleVehicule}</td>
                                                     {tableauDesinfections.desinfections.map(
                                                         (colonne) => {
@@ -173,7 +173,11 @@ const SuiviDesinfections = () => {
                                                                 }
 
                                                                 return (
-                                                                    <td>
+                                                                    <td
+                                                                        key={
+                                                                            colonne.idVehiculesDesinfectionsType
+                                                                        }
+                                                                    >
                                                                         <SoftBadge
                                                                             bg={derniereDesinfColor}
                                                                             className="me-1"
@@ -199,7 +203,15 @@ const SuiviDesinfections = () => {
                                                                     </td>
                                                                 );
                                                             } else {
-                                                                return <td>ERREUR</td>;
+                                                                return (
+                                                                    <td
+                                                                        key={
+                                                                            colonne.idVehiculesDesinfectionsType
+                                                                        }
+                                                                    >
+                                                                        ERREUR
+                                                                    </td>
+                                                                );
                                                             }
                                                         },
                                                     )}
@@ -207,9 +219,7 @@ const SuiviDesinfections = () => {
                                                         <VehiculeDesinfectionsForm
                                                             idVehicule={vehicule.idVehicule}
                                                             idVehiculesDesinfection={0}
-                                                            setPageNeedsRefresh={
-                                                                setPageNeedsRefresh
-                                                            }
+                                                            recharger={rechargerPage}
                                                             buttonSize="small"
                                                         />
                                                     </td>
@@ -227,7 +237,7 @@ const SuiviDesinfections = () => {
                 <Col md={8}>
                     <Calendar
                         className="mb-3"
-                        pageNeedsRefresh={pageNeedsRefresh}
+                        key={versionDonnees}
                         vehiculesDesinfectionsPassees={true}
                         vehiculesDesinfectionsFutures={true}
                     />
@@ -251,7 +261,7 @@ const SuiviDesinfections = () => {
                                     <tbody>
                                         {tableauDesinfections.lastThreeMonths.map((item) => {
                                             return (
-                                                <tr>
+                                                <tr key={item.idVehiculesDesinfection}>
                                                     <td>
                                                         {dayjs(item.dateDesinfection).format(
                                                             'DD/MM/YYYY',

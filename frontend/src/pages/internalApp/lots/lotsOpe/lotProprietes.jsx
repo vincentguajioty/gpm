@@ -7,7 +7,7 @@ import HabilitationService from 'services/habilitationsService';
 import LotProprietesTable from './lotProprietesTable';
 import LotProprietesForm from './lotProprietesForm';
 
-const LotProprietes = ({ lot, setPageNeedsRefresh }) => {
+const LotProprietes = ({ lot, recharger }) => {
     const [modeEdition, setModeEdition] = useState(false);
     const handleEdition = () => {
         if (!modeEdition) {
@@ -29,7 +29,7 @@ const LotProprietes = ({ lot, setPageNeedsRefresh }) => {
                                 type="switch"
                                 id="defaultSwitch"
                                 label="Modifier"
-                                onClick={handleEdition}
+                                onChange={handleEdition}
                                 checked={modeEdition}
                                 disabled={
                                     !HabilitationService.habilitations['lots_modification'] ||
@@ -44,12 +44,12 @@ const LotProprietes = ({ lot, setPageNeedsRefresh }) => {
                         <LotProprietesForm
                             lot={lot.lot}
                             setModeEdition={setModeEdition}
-                            setPageNeedsRefresh={setPageNeedsRefresh}
+                            recharger={recharger}
                         />
                     ) : (
                         <LotProprietesTable
                             lot={lot}
-                            setPageNeedsRefresh={setPageNeedsRefresh}
+                            recharger={recharger}
                         />
                     )}
                 </Card.Body>

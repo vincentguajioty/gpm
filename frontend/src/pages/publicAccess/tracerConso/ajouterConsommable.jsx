@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Form, Button } from 'react-bootstrap';
 import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
 import FalconComponentCard from 'components/common/FalconComponentCard';
@@ -7,19 +8,22 @@ import dynamicSort from 'helpers/dynamicSort';
 
 import { Axios } from 'helpers/axios';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { consommationPubliqueAjoutMateriel } from 'helpers/yupValidationSchema';
 
 const AjouterConsommable = ({ socket, idConsommation, lotsImpactes = [] }) => {
-    const [isLoading, setLoading] = useState(true);
+    const [isLoading, setIsLoading] = useState(true);
     const [catalogue, setCatalogue] = useState([]);
     const [catalogueQuickSelect, setCatalogueQuickSelect] = useState([]);
     const [lots, setLots] = useState([]);
 
-    const initPage = async () => {
+    const initPage = useCallback(async (estActif = () => true) => {
         try {
             let getForSelect = await Axios.get('/select/getPublicCatalogueMateriel');
+            if (!estActif()) {
+                return;
+            }
             setCatalogue(getForSelect.data);
             setCatalogueQuickSelect(
                 getForSelect.data
@@ -29,13 +33,16 @@ const AjouterConsommable = ({ socket, idConsommation, lotsImpactes = [] }) => {
             );
 
             getForSelect = await Axios.get('/select/getLotsPublics');
+            if (!estActif()) {
+                return;
+            }
             setLots(getForSelect.data);
 
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
-    };
+    }, []);
 
     const {
         register,
@@ -43,25 +50,25 @@ const AjouterConsommable = ({ socket, idConsommation, lotsImpactes = [] }) => {
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(consommationPubliqueAjoutMateriel),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
 
-    useEffect(() => {
-        initPage();
-    }, []);
+    useChargement(initPage);
 
     useEffect(() => {
         setValue('idLot', null);
-    }, [watch('idMaterielCatalogue')]);
+    }, [valeurs.idMaterielCatalogue, setValue]);
     useEffect(() => {
         setValue('quantiteConsommation', null);
-    }, [watch('idLot')]);
+    }, [valeurs.idLot, setValue]);
 
     const ajouterConso = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await socket.emit('consommation_addElement', {
                 idConsommation: idConsommation,
@@ -71,7 +78,7 @@ const AjouterConsommable = ({ socket, idConsommation, lotsImpactes = [] }) => {
             });
 
             reset();
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -99,7 +106,7 @@ const AjouterConsommable = ({ socket, idConsommation, lotsImpactes = [] }) => {
                                 placeholder="Aucun élément selectionné"
                                 options={catalogue}
                                 value={catalogue.find(
-                                    (c) => c.value === watch('idMaterielCatalogue'),
+                                    (c) => c.value === valeurs.idMaterielCatalogue,
                                 )}
                                 onChange={(val) =>
                                     val != null
@@ -110,10 +117,11 @@ const AjouterConsommable = ({ socket, idConsommation, lotsImpactes = [] }) => {
                             <small className="text-danger">
                                 {errors.idMaterielCatalogue?.message}
                             </small>
-                            {watch('idMaterielCatalogue') == null
+                            {valeurs.idMaterielCatalogue == null
                                 ? catalogueQuickSelect.map((cat) => {
                                       return (
                                           <Button
+                                              key={cat.value}
                                               className="mt-1 me-1"
                                               variant="outline-info"
                                               size="sm"
@@ -128,7 +136,7 @@ const AjouterConsommable = ({ socket, idConsommation, lotsImpactes = [] }) => {
                                 : null}
                         </Form.Group>
 
-                        {watch('idMaterielCatalogue') && watch('idMaterielCatalogue') > 0 ? (
+                        {valeurs.idMaterielCatalogue && valeurs.idMaterielCatalogue > 0 ? (
                             <>
                                 <Form.Group className="mb-3">
                                     <Form.Label>Où l'avez vous pris ?</Form.Label>
@@ -143,7 +151,7 @@ const AjouterConsommable = ({ socket, idConsommation, lotsImpactes = [] }) => {
                                         isDisabled={isLoading}
                                         placeholder="Aucun emplacement selectionné"
                                         options={lots}
-                                        value={lots.find((c) => c.value === watch('idLot'))}
+                                        value={lots.find((c) => c.value === valeurs.idLot)}
                                         onChange={(val) =>
                                             val != null
                                                 ? setValue('idLot', val.value)
@@ -151,10 +159,11 @@ const AjouterConsommable = ({ socket, idConsommation, lotsImpactes = [] }) => {
                                         }
                                     />
                                     <small className="text-danger">{errors.idLot?.message}</small>
-                                    {watch('idLot') == null
+                                    {valeurs.idLot == null
                                         ? lotsImpactes.map((lot) => {
                                               return (
                                                   <Button
+                                                      key={lot.value}
                                                       className="mt-1 me-1"
                                                       variant="outline-info"
                                                       size="sm"
@@ -169,7 +178,7 @@ const AjouterConsommable = ({ socket, idConsommation, lotsImpactes = [] }) => {
                                         : null}
                                 </Form.Group>
 
-                                {watch('idLot') && watch('idLot') > 0 ? (
+                                {valeurs.idLot && valeurs.idLot > 0 ? (
                                     <>
                                         <Form.Group className="mb-3">
                                             <Form.Label>Quelle quantité ?</Form.Label>
@@ -184,10 +193,11 @@ const AjouterConsommable = ({ socket, idConsommation, lotsImpactes = [] }) => {
                                             <small className="text-danger">
                                                 {errors.quantiteConsommation?.message}
                                             </small>
-                                            {watch('quantiteConsommation') == null
+                                            {valeurs.quantiteConsommation == null
                                                 ? [1, 2, 5, 10].map((value) => {
                                                       return (
                                                           <Button
+                                                              key={value}
                                                               className="mt-1 me-1"
                                                               variant="outline-info"
                                                               size="sm"
@@ -205,8 +215,8 @@ const AjouterConsommable = ({ socket, idConsommation, lotsImpactes = [] }) => {
                                                 : null}
                                         </Form.Group>
 
-                                        {watch('quantiteConsommation') &&
-                                        watch('quantiteConsommation') > 0 ? (
+                                        {valeurs.quantiteConsommation &&
+                                        valeurs.quantiteConsommation > 0 ? (
                                             <div className="d-grid gap-2 mt-3">
                                                 <Button
                                                     variant="primary"

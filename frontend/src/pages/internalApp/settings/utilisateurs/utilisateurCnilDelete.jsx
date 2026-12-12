@@ -10,14 +10,14 @@ import { annuaireCnilAnonyme, annuaireDelete } from 'helpers/deleteModalWarningC
 import { Axios } from 'helpers/axios';
 import HabilitationService from 'services/habilitationsService';
 
-const UtilisateurCnilDelete = ({ personne, setPageNeedsRefresh }) => {
+const UtilisateurCnilDelete = ({ personne, recharger }) => {
     /* DELETE */
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const [showDeleteModal, setShowDeleteModal] = useState(false);
 
     const handleCloseDeleteModal = () => {
         setShowDeleteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDeleteModal = () => {
         setShowDeleteModal(true);
@@ -26,14 +26,14 @@ const UtilisateurCnilDelete = ({ personne, setPageNeedsRefresh }) => {
     const navigate = useNavigate();
     const supprimerEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/settingsUtilisateurs/deleteUser', {
                 idPersonne: personne.idPersonne,
             });
 
             handleCloseDeleteModal();
-            setLoading(false);
+            setIsLoading(false);
 
             navigate('/teamUtilisateurs');
         } catch (e) {
@@ -46,7 +46,7 @@ const UtilisateurCnilDelete = ({ personne, setPageNeedsRefresh }) => {
 
     const handleCloseCnilModal = () => {
         setShowCnilModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowCnilModal = () => {
         setShowCnilModal(true);
@@ -54,16 +54,16 @@ const UtilisateurCnilDelete = ({ personne, setPageNeedsRefresh }) => {
 
     const anonymiserEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/settingsUtilisateurs/anonymiserUser', {
                 idPersonne: personne.idPersonne,
             });
 
             handleCloseCnilModal();
-            setLoading(false);
+            setIsLoading(false);
 
-            setPageNeedsRefresh(true);
+            recharger();
         } catch (e) {
             console.log(e);
         }

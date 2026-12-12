@@ -1,3 +1,5 @@
+@use 'sass:map';
+@use '../config' as *;
 .treeview.treeview-select {
   .collapse-toggle {
     .treeview-text {
@@ -55,7 +57,7 @@
       align-items: center;
       > {
         .form-check-input {
-          margin: 0 map-get($spacers, 2) map-get($spacers, 1) 0;
+          margin: 0 map.get($spacers, 2) map.get($spacers, 1) 0;
         }
       }
     }
@@ -63,9 +65,9 @@
       display: flex;
       align-items: center;
       font-weight: $font-weight-semi-bold;
-      font-size: map-get($font-sizes, '-1');
+      font-size: map.get($font-sizes, '-1');
       color: $treeview-text-color;
-      padding: map-get($spacers, 1) 0;
+      padding: map.get($spacers, 1) 0;
       margin-bottom: 0;
     }
   }
@@ -77,8 +79,8 @@
     position: relative;
     display: block;
     .treeview-text {
-      padding-left: map-get($spacers, 4);
-      margin-left: map-get($spacers, 2);
+      padding-left: map.get($spacers, 4);
+      margin-left: map.get($spacers, 2);
     }
     &:after {
       content: '';
@@ -123,6 +125,6 @@
     }
   }
   &.treeview-stripe {
-    padding-left: map-get($spacers, 2) !important;
+    padding-left: map.get($spacers, 2) !important;
   }
 }

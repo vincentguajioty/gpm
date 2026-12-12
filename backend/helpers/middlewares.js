@@ -1,6 +1,7 @@
 const db = require('../db');
 const logger = require('../winstonLogger');
-const fonctionsMetiers = require('./fonctionsMetiers');
+const consommationsBenevoles = require('./consommationsBenevoles');
+const circuitCommandes = require('./circuitCommandes');
 
 const himselfRead = () => {
     return function(req, res, next) {
@@ -205,7 +206,7 @@ const alerteVHFOwned = () => {
 
 const checkFunctionnalityBenevolesEnabled = () => {
     return async function(req, res, next) {
-        let verifFonctionnalite = await fonctionsMetiers.checkFunctionnalityBenevolesEnabled();
+        let verifFonctionnalite = await consommationsBenevoles.checkFunctionnalityBenevolesEnabled();
         if(verifFonctionnalite == true)
         {
             next();
@@ -261,7 +262,7 @@ const checkCmdRole = (acceptedRoles) => {
 
             if(acceptedRoles.includes('valideur'))
             {
-                let personnes = await fonctionsMetiers.getValideurs(req.body.idCommande);
+                let personnes = await circuitCommandes.getValideurs(req.body.idCommande);
                 for(const personne of personnes)
                 {
                     if(personne.value == req.verifyJWTandProfile.idPersonne){okToPass = true}
@@ -342,7 +343,7 @@ const checkCmdRole = (acceptedRoles) => {
 
 const checkCmdCanMoveTo = (idEtatCible) => {
     return async function(req, res, next) {
-        let check = await fonctionsMetiers.verificationAvantChangementEtatCmd(req.body.idCommande, idEtatCible);
+        let check = await circuitCommandes.verificationAvantChangementEtatCmd(req.body.idCommande, idEtatCible);
         if(check == true)
         {
             next();

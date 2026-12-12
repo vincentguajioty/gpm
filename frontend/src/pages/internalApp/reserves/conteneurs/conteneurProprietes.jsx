@@ -7,7 +7,7 @@ import HabilitationService from 'services/habilitationsService';
 import ConteneurProprietesTable from './conteneurProprietesTable';
 import ConteneurProprietesForm from './conteneurProprietesForm';
 
-const ConteneurProprietes = ({ conteneur, setPageNeedsRefresh }) => {
+const ConteneurProprietes = ({ conteneur, recharger }) => {
     const [modeEdition, setModeEdition] = useState(false);
     const handleEdition = () => {
         if (!modeEdition) {
@@ -29,7 +29,7 @@ const ConteneurProprietes = ({ conteneur, setPageNeedsRefresh }) => {
                                 type="switch"
                                 id="defaultSwitch"
                                 label="Modifier"
-                                onClick={handleEdition}
+                                onChange={handleEdition}
                                 checked={modeEdition}
                                 disabled={
                                     !HabilitationService.habilitations['reserve_modification'] ||
@@ -44,12 +44,12 @@ const ConteneurProprietes = ({ conteneur, setPageNeedsRefresh }) => {
                         <ConteneurProprietesForm
                             conteneur={conteneur.conteneur}
                             setModeEdition={setModeEdition}
-                            setPageNeedsRefresh={setPageNeedsRefresh}
+                            recharger={recharger}
                         />
                     ) : (
                         <ConteneurProprietesTable
                             conteneur={conteneur}
-                            setPageNeedsRefresh={setPageNeedsRefresh}
+                            recharger={recharger}
                         />
                     )}
                 </Card.Body>

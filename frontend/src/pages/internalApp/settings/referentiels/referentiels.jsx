@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Link, useNavigate } from 'react-router';
 import { Offcanvas, Button, Form, Modal } from 'react-bootstrap';
 import FalconCloseButton from 'components/common/FalconCloseButton';
@@ -25,20 +26,21 @@ const ReferentielsSettings = () => {
 
     const navigate = useNavigate();
 
-    const initPage = async () => {
+    const initPage = useCallback(async (estActif = () => true) => {
         try {
             const getData = await Axios.get('/referentiels/getReferentiels');
+            if (!estActif()) {
+                return;
+            }
             setReferentiels(getData.data);
 
             setReadyToDisplay(true);
         } catch (error) {
             console.log(error);
         }
-    };
-
-    useEffect(() => {
-        initPage();
     }, []);
+
+    useChargement(initPage);
 
     const colonnes = [
         {
@@ -61,6 +63,7 @@ const ReferentielsSettings = () => {
                         {row.original.lotsRattaches.map((lot) => {
                             return (
                                 <SoftBadge
+                                    key={lot.idLot}
                                     bg={lot.alerteConfRef ? 'danger' : 'success'}
                                     className="me-1"
                                 >
@@ -106,7 +109,7 @@ const ReferentielsSettings = () => {
 
     //formulaire d'ajout
     const [showOffCanevas, setShowOffCanevas] = useState(false);
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const {
         register,
         handleSubmit,
@@ -118,14 +121,14 @@ const ReferentielsSettings = () => {
     const handleCloseOffCanevas = () => {
         setShowOffCanevas(false);
         reset();
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowOffCanevas = () => {
         setShowOffCanevas(true);
     };
     const ajouterEntree = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             const response = await Axios.post('/referentiels/addReferentiel', {
                 libelleTypeLot: data.libelleTypeLot,
@@ -135,7 +138,7 @@ const ReferentielsSettings = () => {
             navigate('/settingsReferentiels/' + idTarget);
 
             handleCloseOffCanevas();
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.error(error);
         }
@@ -148,7 +151,7 @@ const ReferentielsSettings = () => {
     const handleCloseDeleteModal = () => {
         setDeleteModalIdTypeLot();
         setShowDeleteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDeleteModal = (id) => {
         setDeleteModalIdTypeLot(id);
@@ -157,7 +160,7 @@ const ReferentielsSettings = () => {
 
     const supprimerEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/referentiels/deleteReferentiel', {
                 idTypeLot: deleteModalIdTypeLot,
@@ -165,7 +168,7 @@ const ReferentielsSettings = () => {
 
             initPage();
             handleCloseDeleteModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }

@@ -1,4 +1,4 @@
-import { useContext } from 'react';
+import { use } from 'react';
 import { Card, Tab, Row, Col } from 'react-bootstrap';
 import FalconCardBody from './FalconCardBody';
 import classNames from 'classnames';
@@ -9,7 +9,7 @@ import AppContext from 'context/Context';
 const FalconComponentCardHeader = ({ light, className, title, children }) => {
     const {
         config: { isRTL },
-    } = useContext(AppContext);
+    } = use(AppContext);
     return (
         <Card.Header className={classNames({ 'bg-light': light }, className)}>
             <Row

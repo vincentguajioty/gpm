@@ -11,15 +11,15 @@ import fr from 'date-fns/locale/fr';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
-const AffectationDateMassive = ({ displayIdExterne, setPageNeedsRefresh }) => {
+const AffectationDateMassive = ({ displayIdExterne, recharger }) => {
     //Actions massives - Plannifier date de retour
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const [showRetourMassifModal, setShowRetourMassifModal] = useState(false);
-    const [datePourRetourMassif, setDatePourRetourMassif] = useState(new Date());
+    const [datePourRetourMassif, setDatePourRetourMassif] = useState(() => new Date());
 
     const handleCloseRetourMassifModal = () => {
         setShowRetourMassifModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowRetourMassifModal = () => {
         setShowRetourMassifModal(true);
@@ -27,7 +27,7 @@ const AffectationDateMassive = ({ displayIdExterne, setPageNeedsRefresh }) => {
 
     const plannifierRetourMassifTenue = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             if (datePourRetourMassif && datePourRetourMassif != null) {
                 await Axios.post('/tenues/plannifierRetourMassifTenue', {
@@ -36,9 +36,9 @@ const AffectationDateMassive = ({ displayIdExterne, setPageNeedsRefresh }) => {
                 });
             }
 
-            setPageNeedsRefresh(true);
+            recharger();
             handleCloseRetourMassifModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }

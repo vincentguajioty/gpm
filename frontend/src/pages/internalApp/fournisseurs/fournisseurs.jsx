@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Link, useNavigate } from 'react-router';
 import { Offcanvas, Button, Form, Modal } from 'react-bootstrap';
 import FalconCloseButton from 'components/common/FalconCloseButton';
@@ -22,16 +23,19 @@ const Fournisseurs = () => {
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [fournisseurs, setFournisseurs] = useState([]);
 
-    const initPage = async () => {
+    const initPage = useCallback(async (estActif = () => true) => {
         try {
             const getConfig = await Axios.get('/fournisseurs/getFournisseurs');
+            if (!estActif()) {
+                return;
+            }
             setFournisseurs(getConfig.data);
 
             setReadyToDisplay(true);
         } catch (error) {
             console.log(error);
         }
-    };
+    }, []);
 
     const colonnes = [
         {
@@ -92,14 +96,12 @@ const Fournisseurs = () => {
         },
     ];
 
-    useEffect(() => {
-        initPage();
-    }, []);
+    useChargement(initPage);
 
     const navigate = useNavigate();
     //formulaire d'ajout
     const [showOffCanevas, setShowOffCanevas] = useState(false);
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const {
         register,
         handleSubmit,
@@ -111,14 +113,14 @@ const Fournisseurs = () => {
     const handleCloseOffCanevas = () => {
         setShowOffCanevas(false);
         reset();
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowOffCanevas = () => {
         setShowOffCanevas(true);
     };
     const ajouterEntree = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             const response = await Axios.post('/fournisseurs/addFournisseur', {
                 nomFournisseur: data.nomFournisseur,
@@ -128,7 +130,7 @@ const Fournisseurs = () => {
             navigate('/fournisseurs/' + idTarget);
 
             handleCloseOffCanevas();
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.error(error);
         }
@@ -141,7 +143,7 @@ const Fournisseurs = () => {
     const handleCloseDeleteModal = () => {
         setDeleteModalIdFournisseur();
         setShowDeleteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDeleteModal = (id) => {
         setDeleteModalIdFournisseur(id);
@@ -150,7 +152,7 @@ const Fournisseurs = () => {
 
     const supprimerEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/fournisseurs/deleteFournisseur', {
                 idFournisseur: deleteModalIdFournisseur,
@@ -158,7 +160,7 @@ const Fournisseurs = () => {
 
             initPage();
             handleCloseDeleteModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }

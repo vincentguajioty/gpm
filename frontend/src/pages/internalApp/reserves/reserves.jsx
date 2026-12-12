@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Link, useNavigate } from 'react-router';
 import { Offcanvas, Button, Form, Modal } from 'react-bootstrap';
 import FalconCloseButton from 'components/common/FalconCloseButton';
@@ -16,7 +17,7 @@ import HabilitationService from 'services/habilitationsService';
 
 import { Axios } from 'helpers/axios';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { conteneursAddForm } from 'helpers/yupValidationSchema';
 
@@ -30,16 +31,19 @@ const Reserves = () => {
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [conteneursArray, setConteneursArray] = useState([]);
 
-    const initPage = async () => {
+    const initPage = useCallback(async (estActif = () => true) => {
         try {
             const getConfig = await Axios.get('/reserves/getConteneurs');
+            if (!estActif()) {
+                return;
+            }
             setConteneursArray(getConfig.data);
 
             setReadyToDisplay(true);
         } catch (error) {
             console.log(error);
         }
-    };
+    }, []);
 
     const colonnes = [
         {
@@ -112,43 +116,43 @@ const Reserves = () => {
         },
     ];
 
-    useEffect(() => {
-        initPage();
-    }, []);
+    useChargement(initPage);
 
     const navigate = useNavigate();
     //formulaire d'ajout
     const [showOffCanevas, setShowOffCanevas] = useState(false);
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const {
         register,
         handleSubmit,
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(conteneursAddForm),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
     const handleCloseOffCanevas = () => {
         setShowOffCanevas(false);
         reset();
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowOffCanevas = async () => {
         try {
             setShowOffCanevas(true);
-            setLoading(true);
+            setIsLoading(true);
             setValue('dateDernierInventaire', new Date());
 
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
     };
     const ajouterEntree = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             const response = await Axios.post('/reserves/addConteneur', {
                 libelleConteneur: data.libelleConteneur,
@@ -160,7 +164,7 @@ const Reserves = () => {
             navigate('/reservesConteneurs/' + idTarget);
 
             handleCloseOffCanevas();
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -173,7 +177,7 @@ const Reserves = () => {
     const handleCloseDeleteModal = () => {
         setDeleteModalIdConteneur();
         setShowDeleteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDeleteModal = (id) => {
         setDeleteModalIdConteneur(id);
@@ -182,7 +186,7 @@ const Reserves = () => {
 
     const supprimerEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/reserves/reserveConteneurDelete', {
                 idConteneur: deleteModalIdConteneur,
@@ -190,7 +194,7 @@ const Reserves = () => {
 
             initPage();
             handleCloseDeleteModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }
@@ -199,7 +203,7 @@ const Reserves = () => {
     //Export
     const requestExport = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             let fileRequest = await Axios.get('/reserves/exporterReservesEtendues');
 
@@ -227,7 +231,7 @@ const Reserves = () => {
             document.body.removeChild(link);
             URL.revokeObjectURL(href);
 
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -267,7 +271,7 @@ const Reserves = () => {
                         <Form.Group className="mb-3">
                             <Form.Label>Date du dernier inventaire</Form.Label>
                             <DatePicker
-                                selected={watch('dateDernierInventaire')}
+                                selected={valeurs.dateDernierInventaire}
                                 onChange={(date) => setValue('dateDernierInventaire', date)}
                                 formatWeekDay={(day) => day.slice(0, 3)}
                                 className="form-control"

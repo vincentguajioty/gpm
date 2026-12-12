@@ -5,12 +5,12 @@ import { materielsDelete } from 'helpers/deleteModalWarningContent';
 
 import { Axios } from 'helpers/axios';
 
-const MaterielsDeleteModal = ({ idElement, setPageNeedsRefresh }) => {
+const MaterielsDeleteModal = ({ idElement, recharger }) => {
     const [showDeleteModal, setShowDeleteModal] = useState(false);
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const handleCloseDeleteModal = () => {
         setShowDeleteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDeleteModal = () => {
         setShowDeleteModal(true);
@@ -18,15 +18,15 @@ const MaterielsDeleteModal = ({ idElement, setPageNeedsRefresh }) => {
 
     const supprimerEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/materiels/materielsDelete', {
                 idElement: idElement,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
             handleCloseDeleteModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }

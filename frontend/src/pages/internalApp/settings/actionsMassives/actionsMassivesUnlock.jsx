@@ -11,7 +11,7 @@ import { Axios } from 'helpers/axios';
 
 import ActionsMassivesService from 'services/actionsMassivesAuthService';
 
-const ActionsMassivesUnlock = ({ setPageNeedsRefresh, isLoading, setIsLoading }) => {
+const ActionsMassivesUnlock = ({ recharger, isLoading, setIsLoading }) => {
     const [showModal, setShowModal] = useState(false);
     const [showError, setShowError] = useState(false);
     const handleCloseModal = () => {
@@ -46,7 +46,7 @@ const ActionsMassivesUnlock = ({ setPageNeedsRefresh, isLoading, setIsLoading })
                 ActionsMassivesService.setAmToken(getToken.data.amToken);
                 ActionsMassivesService.setAmTokenValidUntil(getToken.data.amTokenValidUntil);
                 handleCloseModal();
-                setPageNeedsRefresh(true);
+                recharger();
             } else {
                 setShowError(true);
                 reset();

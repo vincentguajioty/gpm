@@ -10,7 +10,7 @@ const LotSacs = ({
     sacs,
     qttMateriel = 0,
     inventaireEnCours,
-    setPageNeedsRefresh,
+    recharger,
 }) => {
     return (
         <>
@@ -34,7 +34,7 @@ const LotSacs = ({
                     <LotReferentielImport
                         idLot={idLot}
                         idTypeLot={idTypeLot}
-                        setPageNeedsRefresh={setPageNeedsRefresh}
+                        recharger={recharger}
                     />
                 </Alert>
             ) : null}
@@ -42,6 +42,7 @@ const LotSacs = ({
                 {sacs.map((sac, i) => {
                     return (
                         <Accordion.Item
+                            key={sac.idSac}
                             eventKey={i}
                             flush="true"
                         >
@@ -61,7 +62,7 @@ const LotSacs = ({
 
             <SacsForm
                 idLot={idLot}
-                setPageNeedsRefresh={setPageNeedsRefresh}
+                recharger={recharger}
             />
         </>
     );

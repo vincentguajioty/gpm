@@ -1,4 +1,4 @@
-import { useContext } from 'react';
+import { use } from 'react';
 import { Dropdown } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import classNames from 'classnames';
@@ -7,7 +7,7 @@ import AppContext from 'context/Context';
 const CardDropdown = ({ btnRevealClass, drop, children, icon = 'ellipsis-h' }) => {
     const {
         config: { isRTL },
-    } = useContext(AppContext);
+    } = use(AppContext);
 
     return (
         <Dropdown

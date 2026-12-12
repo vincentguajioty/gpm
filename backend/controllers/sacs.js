@@ -1,7 +1,7 @@
 const db = require('../db');
 const logger = require('../winstonLogger');
-const fonctionsDelete = require('../helpers/fonctionsDelete');
-const fonctionsMetiers = require('../helpers/fonctionsMetiers');
+const suppressionsStock = require('../helpers/suppressionsStock');
+const conformite = require('../helpers/conformite');
 
 //sacs
 exports.getSacs = async (req, res)=>{
@@ -28,7 +28,7 @@ exports.getSacs = async (req, res)=>{
 
         if(req.body.filterIdLot > 0)
         {
-            results = results.filter(item => item.idLot == filterIdLot)
+            results = results.filter(item => item.idLot == req.body.filterIdLot)
         }
 
         res.send(results);
@@ -71,7 +71,7 @@ exports.getOneSac = async (req, res)=>{
 
 exports.addSacs = async (req, res)=>{
     try {
-        let insert = await db.query(`
+        await db.query(`
             INSERT INTO
                 MATERIEL_SAC
             SET
@@ -92,7 +92,7 @@ exports.addSacs = async (req, res)=>{
             'SELECT MAX(idSac) as idSac FROM MATERIEL_SAC;'
         );
 
-        let defaultEmpl = await db.query(`
+        await db.query(`
             INSERT INTO
                 MATERIEL_EMPLACEMENT
             SET
@@ -123,7 +123,7 @@ exports.updateSacs = async (req, res)=>{
         });
         oldRecord = oldRecord[0];
         
-        let update = await db.query(`
+        await db.query(`
             UPDATE
                 MATERIEL_SAC
             SET
@@ -147,11 +147,11 @@ exports.updateSacs = async (req, res)=>{
         {
             if(oldRecord.idLot != null)
             {
-                await fonctionsMetiers.checkOneConf(oldRecord.idLot);
+                await conformite.checkOneConf(oldRecord.idLot);
             }
             if(req.body.idLot != null)
             {
-                await fonctionsMetiers.checkOneConf(req.body.idLot);
+                await conformite.checkOneConf(req.body.idLot);
             }
         }
         
@@ -164,7 +164,7 @@ exports.updateSacs = async (req, res)=>{
 
 exports.sacDelete = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.sacsDelete(req.verifyJWTandProfile.idPersonne , req.body.idSac);
+        const deleteResult = await suppressionsStock.sacsDelete(req.verifyJWTandProfile.idPersonne , req.body.idSac);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);
@@ -197,7 +197,7 @@ exports.getEmplacementsOneSac = async (req, res)=>{
 
 exports.addEmplacement = async (req, res)=>{
     try {
-        let insert = await db.query(`
+        await db.query(`
             INSERT INTO
                 MATERIEL_EMPLACEMENT
             SET
@@ -235,7 +235,7 @@ exports.updateEmplacement = async (req, res)=>{
         });
         oldRecord = oldRecord[0];
         
-        let update = await db.query(`
+        await db.query(`
             UPDATE
                 MATERIEL_EMPLACEMENT
             SET
@@ -266,11 +266,11 @@ exports.updateEmplacement = async (req, res)=>{
 
             if(oldRecord.idLot != null && oldRecord.idLot != newRecord.idLot)
             {
-                await fonctionsMetiers.checkOneConf(oldRecord.idLot);
+                await conformite.checkOneConf(oldRecord.idLot);
             }
             if(newRecord.idLot != null)
             {
-                await fonctionsMetiers.checkOneConf(newRecord.idLot);
+                await conformite.checkOneConf(newRecord.idLot);
             }
         }
         
@@ -283,7 +283,7 @@ exports.updateEmplacement = async (req, res)=>{
 
 exports.emplacementDelete = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.emplacementsDelete(req.verifyJWTandProfile.idPersonne , req.body.idEmplacement);
+        const deleteResult = await suppressionsStock.emplacementsDelete(req.verifyJWTandProfile.idPersonne , req.body.idEmplacement);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);

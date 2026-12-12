@@ -1,4 +1,4 @@
-import { useContext, useEffect, Fragment } from 'react';
+import { use, useEffect, useRef, Fragment } from 'react';
 import classNames from 'classnames';
 import { Nav, Navbar, Row, Col } from 'react-bootstrap';
 import { navbarBreakPoint } from 'config';
@@ -10,10 +10,28 @@ import ToggleButton from './ToggleButton';
 import routes from 'routes/publicSiteMaps';
 import { capitalize } from 'helpers/utils';
 
+// Intitulé d'un groupe du menu latéral, suivi d'un trait. Défini hors de NavbarVertical : recréé à chaque rendu, il
+// était démonté puis remonté (repris de Neptune)
+const NavbarLabel = ({ label }) => (
+    <Nav.Item as="li">
+        <Row className="mt-3 mb-2 navbar-vertical-label-wrapper">
+            <Col
+                xs="auto"
+                className="navbar-vertical-label navbar-vertical-label"
+            >
+                {label}
+            </Col>
+            <Col className="ps-0">
+                <hr className="mb-0 navbar-vertical-divider"></hr>
+            </Col>
+        </Row>
+    </Nav.Item>
+);
+
 const NavbarVertical = () => {
     const {
         config: { navbarStyle, isNavbarVerticalCollapsed, showBurgerMenu },
-    } = useContext(AppContext);
+    } = use(AppContext);
 
     const HTMLClassList = document.getElementsByTagName('html')[0].classList;
 
@@ -28,35 +46,20 @@ const NavbarVertical = () => {
         };
     }, [isNavbarVerticalCollapsed, HTMLClassList]);
 
-    //Control mouseEnter event
-    let time = null;
+    // Survol du menu replié : la minuterie est conservée d'un rendu à l'autre (une variable locale était perdue à
+    // chaque rendu)
+    const minuterieSurvolRef = useRef(null);
     const handleMouseEnter = () => {
         if (isNavbarVerticalCollapsed) {
-            time = setTimeout(() => {
+            minuterieSurvolRef.current = setTimeout(() => {
                 HTMLClassList.add('navbar-vertical-collapsed-hover');
             }, 100);
         }
     };
     const handleMouseLeave = () => {
-        clearTimeout(time);
+        clearTimeout(minuterieSurvolRef.current);
         HTMLClassList.remove('navbar-vertical-collapsed-hover');
     };
-
-    const NavbarLabel = ({ label }) => (
-        <Nav.Item as="li">
-            <Row className="mt-3 mb-2 navbar-vertical-label-wrapper">
-                <Col
-                    xs="auto"
-                    className="navbar-vertical-label navbar-vertical-label"
-                >
-                    {label}
-                </Col>
-                <Col className="ps-0">
-                    <hr className="mb-0 navbar-vertical-divider"></hr>
-                </Col>
-            </Row>
-        </Nav.Item>
-    );
 
     return (
         <Navbar

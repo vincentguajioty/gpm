@@ -7,7 +7,7 @@ import VehiculeLotsCharges from './vehiculeLotsCharges';
 import VehiculeAttached from './vehiculeAttached';
 import VehiculeCarteGrise from './vehiculeCarteGrise';
 
-const VehiculeProprietesTable = ({ vehicule, setPageNeedsRefresh }) => {
+const VehiculeProprietesTable = ({ vehicule, recharger }) => {
     return (
         <Table
             className="fs--1 mt-3"
@@ -72,7 +72,7 @@ const VehiculeProprietesTable = ({ vehicule, setPageNeedsRefresh }) => {
                             idVehicule={vehicule.idVehicule}
                             libelleVehicule={vehicule.libelleVehicule}
                             carteGrise={vehicule.carteGrise}
-                            setPageNeedsRefresh={setPageNeedsRefresh}
+                            recharger={recharger}
                         />
                     </td>
                 </tr>
@@ -329,7 +329,7 @@ const VehiculeProprietesTable = ({ vehicule, setPageNeedsRefresh }) => {
                             idVehicule={vehicule.idVehicule}
                             libelleVehicule={vehicule.libelleVehicule}
                             documents={vehicule.documents}
-                            setPageNeedsRefresh={setPageNeedsRefresh}
+                            recharger={recharger}
                         />
                     </td>
                 </tr>

@@ -7,11 +7,11 @@ import Select from 'react-select';
 import { Axios } from 'helpers/axios';
 import TenuesPublicService from 'services/tenuesPublicService';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { tenuesPublicReplace } from 'helpers/yupValidationSchema';
 
-const TenuesEchangePublic = ({ setPageNeedsRefresh, externe }) => {
+const TenuesEchangePublic = ({ recharger, externe }) => {
     const [isLoading, setIsLoading] = useState(false);
     const [showReplaceModal, setShowReplaceModal] = useState(false);
 
@@ -21,10 +21,12 @@ const TenuesEchangePublic = ({ setPageNeedsRefresh, externe }) => {
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(tenuesPublicReplace),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
 
     const handleCloseReplaceModal = () => {
         setShowReplaceModal(false);
@@ -45,7 +47,7 @@ const TenuesEchangePublic = ({ setPageNeedsRefresh, externe }) => {
                 motif: data.motif,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
             handleCloseReplaceModal();
             reset();
             setIsLoading(false);
@@ -91,7 +93,7 @@ const TenuesEchangePublic = ({ setPageNeedsRefresh, externe }) => {
                                 isDisabled={isLoading}
                                 placeholder="Aucun élément selectionné"
                                 options={externe.tenues}
-                                value={externe.tenues.find((c) => c.value === watch('idTenue'))}
+                                value={externe.tenues.find((c) => c.value === valeurs.idTenue)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValue('idTenue', val.value)

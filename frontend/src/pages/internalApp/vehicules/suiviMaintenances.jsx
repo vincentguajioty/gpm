@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, Fragment, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Row, Col, Card, Table } from 'react-bootstrap';
 import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
 import PageHeader from 'components/common/PageHeader';
@@ -12,28 +13,27 @@ import { Axios } from 'helpers/axios';
 
 const SuiviMaintenances = () => {
     const [readyToDisplay, setReadyToDisplay] = useState(false);
-    const [pageNeedsRefresh, setPageNeedsRefresh] = useState(false);
+    const [versionDonnees, setVersionDonnees] = useState(0);
     const [tableauMaintenances, setTableauMaintenances] = useState([]);
 
-    const initPage = async () => {
+    const initPage = useCallback(async (estActif = () => true) => {
         try {
             const getData = await Axios.get('/vehicules/getMaintenancesRegulieresDashoard');
+            if (!estActif()) {
+                return;
+            }
             setTableauMaintenances(getData.data);
             setReadyToDisplay(true);
         } catch (error) {
             console.log(error);
         }
-    };
-
-    useEffect(() => {
-        initPage();
     }, []);
-    useEffect(() => {
-        if (pageNeedsRefresh) {
-            setPageNeedsRefresh(false);
-            initPage();
-        }
-    }, [pageNeedsRefresh]);
+
+    const { recharger } = useChargement(initPage);
+    const rechargerPage = () => {
+        setVersionDonnees((v) => v + 1);
+        recharger();
+    };
 
     return (
         <>
@@ -56,7 +56,11 @@ const SuiviMaintenances = () => {
                                         <tr>
                                             <td>Véhicule</td>
                                             {tableauMaintenances.maintenances.map((colonne) => {
-                                                return <td>{colonne.libelleHealthType}</td>;
+                                                return (
+                                                    <td key={colonne.idHealthType}>
+                                                        {colonne.libelleHealthType}
+                                                    </td>
+                                                );
                                             })}
                                             <td></td>
                                         </tr>
@@ -64,7 +68,7 @@ const SuiviMaintenances = () => {
                                     <tbody>
                                         {tableauMaintenances.vehicules.map((vehicule) => {
                                             return (
-                                                <tr>
+                                                <tr key={vehicule.idVehicule}>
                                                     <td>{vehicule.libelleVehicule}</td>
                                                     {tableauMaintenances.maintenances.map(
                                                         (colonne) => {
@@ -116,7 +120,7 @@ const SuiviMaintenances = () => {
                                                                 }
 
                                                                 return (
-                                                                    <td>
+                                                                    <td key={colonne.idHealthType}>
                                                                         <SoftBadge
                                                                             bg={derniereMntColor}
                                                                             className="me-1"
@@ -140,7 +144,11 @@ const SuiviMaintenances = () => {
                                                                     </td>
                                                                 );
                                                             } else {
-                                                                return <td>ERREUR</td>;
+                                                                return (
+                                                                    <td key={colonne.idHealthType}>
+                                                                        ERREUR
+                                                                    </td>
+                                                                );
                                                             }
                                                         },
                                                     )}
@@ -151,9 +159,7 @@ const SuiviMaintenances = () => {
                                                             maintenancesRegulieresAlertes={
                                                                 vehicule.maintenancesRegulieresAlertes
                                                             }
-                                                            setPageNeedsRefresh={
-                                                                setPageNeedsRefresh
-                                                            }
+                                                            recharger={rechargerPage}
                                                             buttonSize="small"
                                                         />
                                                     </td>
@@ -171,7 +177,7 @@ const SuiviMaintenances = () => {
                 <Col md={8}>
                     <Calendar
                         className="mb-3"
-                        pageNeedsRefresh={pageNeedsRefresh}
+                        key={versionDonnees}
                         vehiculesMntPonctuelles={true}
                         vehiculesMntRegPassees={true}
                         vehiculesMntRegFutures={true}
@@ -196,7 +202,7 @@ const SuiviMaintenances = () => {
                                     <tbody>
                                         {tableauMaintenances.lastThreeMonths.map((item) => {
                                             return (
-                                                <tr>
+                                                <tr key={item.idVehiculeHealth}>
                                                     <td>
                                                         {dayjs(item.dateHealth).format(
                                                             'DD/MM/YYYY',
@@ -206,10 +212,12 @@ const SuiviMaintenances = () => {
                                                     <td>
                                                         {item.details.map((tache) => {
                                                             return (
-                                                                <>
+                                                                <Fragment
+                                                                    key={tache.libelleHealthType}
+                                                                >
                                                                     {tache.libelleHealthType}
                                                                     <br />
-                                                                </>
+                                                                </Fragment>
                                                             );
                                                         })}
                                                     </td>

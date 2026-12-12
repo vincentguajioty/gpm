@@ -1,13 +1,13 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import AppContext from 'context/Context';
-import { useContext } from 'react';
+import { use } from 'react';
 import { Nav, OverlayTrigger, Tooltip } from 'react-bootstrap';
 
 const TopNavRightSideNavItem = () => {
     const {
         config: { isDark, isRTL },
         setConfig,
-    } = useContext(AppContext);
+    } = use(AppContext);
     return (
         <Nav
             navbar

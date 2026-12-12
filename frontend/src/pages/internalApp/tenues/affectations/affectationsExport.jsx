@@ -4,11 +4,11 @@ import IconButton from 'components/common/IconButton';
 import { Axios } from 'helpers/axios';
 
 const AffectationExport = () => {
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const requestExport = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             let fileRequest = await Axios.get('/tenues/exporterAffectations');
 
@@ -36,7 +36,7 @@ const AffectationExport = () => {
             document.body.removeChild(link);
             URL.revokeObjectURL(href);
 
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }

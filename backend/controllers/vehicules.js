@@ -1,6 +1,6 @@
 const db = require('../db');
-const fonctionsDelete = require('../helpers/fonctionsDelete');
-const fonctionsMetiers = require('../helpers/fonctionsMetiers');
+const suppressionsVehicules = require('../helpers/suppressionsVehicules');
+const conformite = require('../helpers/conformite');
 const fonctionsMail = require('../helpers/fonctionsMail');
 const logger = require('../winstonLogger');
 const secureUpload = require('../helpers/secureUpload');
@@ -278,6 +278,8 @@ exports.getOneVehicule = async (req, res)=>{
                 idVehicule: vehicule.idVehicule
             });
 
+            // Plus récent en premier (le front l'affiche comme dernier relevé) : à date égale, le kilométrage le plus élevé
+            // (avant : ordre indéterminé entre deux relevés du même jour)
             let relevesKM = await db.query(`
                 SELECT
                     km.*,
@@ -290,7 +292,9 @@ exports.getOneVehicule = async (req, res)=>{
                 WHERE
                     idVehicule = :idVehicule
                 ORDER BY
-                    km.dateReleve DESC
+                    km.dateReleve DESC,
+                    km.releveKilometrique DESC,
+                    km.idReleve DESC
             ;`,{
                 idVehicule: vehicule.idVehicule
             });
@@ -359,7 +363,7 @@ exports.getOneVehicule = async (req, res)=>{
 
 exports.addVehicule = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             INSERT INTO
                 VEHICULES
             SET
@@ -375,8 +379,8 @@ exports.addVehicule = async (req, res)=>{
             'SELECT MAX(idVehicule) as idVehicule FROM VEHICULES;'
         );
 
-        await fonctionsMetiers.checkOneMaintenance(selectLast[0].idVehicule);
-        await fonctionsMetiers.checkOneDesinfection(selectLast[0].idVehicule);
+        await conformite.checkOneMaintenance(selectLast[0].idVehicule);
+        await conformite.checkOneDesinfection(selectLast[0].idVehicule);
 
         res.status(201);
         res.json({idVehicule: selectLast[0].idVehicule});
@@ -388,7 +392,7 @@ exports.addVehicule = async (req, res)=>{
 
 exports.updateVehicule = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 VEHICULES
             SET
@@ -464,8 +468,8 @@ exports.updateVehicule = async (req, res)=>{
             idVehicule: req.body.idVehicule,
         });
 
-        await fonctionsMetiers.checkOneMaintenance(req.body.idVehicule);
-        await fonctionsMetiers.checkOneDesinfection(req.body.idVehicule);
+        await conformite.checkOneMaintenance(req.body.idVehicule);
+        await conformite.checkOneDesinfection(req.body.idVehicule);
 
         res.sendStatus(201);
     } catch (error) {
@@ -476,7 +480,7 @@ exports.updateVehicule = async (req, res)=>{
 
 exports.deleteVehicule = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.vehiculesDelete(req.verifyJWTandProfile.idPersonne , req.body.idVehicule);
+        const deleteResult = await suppressionsVehicules.vehiculesDelete(req.verifyJWTandProfile.idPersonne , req.body.idVehicule);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);
@@ -488,7 +492,7 @@ exports.deleteVehicule = async (req, res)=>{
 // Extension prise dans le nom d'origine et vérifiée sur liste, taille limitée, nom généré (helpers/secureUpload.js)
 exports.uploadVehiculeAttachedMulter = secureUpload.documentUpload('uploads/vehicules', 'vehicules');
 
-exports.uploadVehiculeAttached = async (req, res, next)=>{
+exports.uploadVehiculeAttached = async (req, res)=>{
     try {
         // Fichier supprimé si l'enregistrement en base échoue
         const newFileToDB = await secureUpload.enregistrerOuSupprimer(req.file, () => db.query(
@@ -513,7 +517,7 @@ exports.uploadVehiculeAttached = async (req, res, next)=>{
     }
 }
 
-exports.updateMetaDataVehicule = async (req, res, next)=>{
+exports.updateMetaDataVehicule = async (req, res)=>{
     try {
         const document = await db.query(
             `SELECT
@@ -526,7 +530,7 @@ exports.updateMetaDataVehicule = async (req, res, next)=>{
             idDocVehicules : req.body.idDocVehicules,
         });
 
-        const update = await db.query(
+        await db.query(
             `UPDATE
                 DOCUMENTS_VEHICULES
             SET
@@ -553,7 +557,7 @@ exports.updateMetaDataVehicule = async (req, res, next)=>{
 
 exports.dropVehiculeDocument = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.vehiculesDocDelete(req.verifyJWTandProfile.idPersonne , req.body.idDocVehicules);
+        const deleteResult = await suppressionsVehicules.vehiculesDocDelete(req.verifyJWTandProfile.idPersonne , req.body.idDocVehicules);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);
@@ -564,7 +568,7 @@ exports.dropVehiculeDocument = async (req, res)=>{
 //Releves Kilométriques
 exports.addReleveKM = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             INSERT INTO
                 VEHICULES_RELEVES
             SET
@@ -588,7 +592,7 @@ exports.addReleveKM = async (req, res)=>{
 
 exports.updateReleveKM = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 VEHICULES_RELEVES
             SET
@@ -613,7 +617,7 @@ exports.updateReleveKM = async (req, res)=>{
 
 exports.deleteReleveKM = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.vehiculesReleveDelete(req.verifyJWTandProfile.idPersonne , req.body.idReleve);
+        const deleteResult = await suppressionsVehicules.vehiculesReleveDelete(req.verifyJWTandProfile.idPersonne , req.body.idReleve);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);
@@ -624,7 +628,7 @@ exports.deleteReleveKM = async (req, res)=>{
 //Maintenances ponctuelles
 exports.addMaintenancePonctuelle = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             INSERT INTO
                 VEHICULES_MAINTENANCE
             SET
@@ -652,7 +656,7 @@ exports.addMaintenancePonctuelle = async (req, res)=>{
 
 exports.updateMaintenancePonctuelle = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 VEHICULES_MAINTENANCE
             SET
@@ -681,7 +685,7 @@ exports.updateMaintenancePonctuelle = async (req, res)=>{
 
 exports.deleteMaintenancePonctuelle = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.vehiculesMaintenanceDelete(req.verifyJWTandProfile.idPersonne , req.body.idMaintenance);
+        const deleteResult = await suppressionsVehicules.vehiculesMaintenanceDelete(req.verifyJWTandProfile.idPersonne , req.body.idMaintenance);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);
@@ -692,7 +696,7 @@ exports.deleteMaintenancePonctuelle = async (req, res)=>{
 //Maintenances régulières
 exports.addMaintenanceReguliere = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             INSERT INTO
                 VEHICULES_HEALTH
             SET
@@ -713,7 +717,7 @@ exports.addMaintenanceReguliere = async (req, res)=>{
         {
             if(check.idHealthType && check.idHealthType > 0)
             {
-                let insert = await db.query(`
+                await db.query(`
                     INSERT INTO
                         VEHICULES_HEALTH_CHECKS
                     SET
@@ -728,7 +732,7 @@ exports.addMaintenanceReguliere = async (req, res)=>{
             }
         }
 
-        await fonctionsMetiers.checkOneMaintenance(req.body.idVehicule);
+        await conformite.checkOneMaintenance(req.body.idVehicule);
         
         res.sendStatus(201);
     } catch (error) {
@@ -739,7 +743,7 @@ exports.addMaintenanceReguliere = async (req, res)=>{
 
 exports.updateMaintenanceReguliere = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 VEHICULES_HEALTH
             SET
@@ -755,7 +759,7 @@ exports.updateMaintenanceReguliere = async (req, res)=>{
             idVehiculeHealth: req.body.idVehiculeHealth || null,
         });
 
-        let clean = await db.query(`
+        await db.query(`
             DELETE FROM
                 VEHICULES_HEALTH_CHECKS
             WHERE
@@ -768,7 +772,7 @@ exports.updateMaintenanceReguliere = async (req, res)=>{
         {
             if(check.idHealthType && check.idHealthType > 0)
             {
-                let insert = await db.query(`
+                await db.query(`
                     INSERT INTO
                         VEHICULES_HEALTH_CHECKS
                     SET
@@ -783,7 +787,7 @@ exports.updateMaintenanceReguliere = async (req, res)=>{
             }
         }
 
-        await fonctionsMetiers.checkOneMaintenance(req.body.idVehicule);
+        await conformite.checkOneMaintenance(req.body.idVehicule);
         
         res.sendStatus(201);
     } catch (error) {
@@ -794,7 +798,7 @@ exports.updateMaintenanceReguliere = async (req, res)=>{
 
 exports.deleteMaintenanceReguliere = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.vehiculesHealthDelete(req.verifyJWTandProfile.idPersonne , req.body.idVehiculeHealth);
+        const deleteResult = await suppressionsVehicules.vehiculesHealthDelete(req.verifyJWTandProfile.idPersonne , req.body.idVehiculeHealth);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);
@@ -804,7 +808,7 @@ exports.deleteMaintenanceReguliere = async (req, res)=>{
 
 exports.updateMaintenanceReguliereAlertes = async (req, res)=>{
     try {
-        let clean = await db.query(`
+        await db.query(`
             DELETE FROM
                 VEHICULES_HEALTH_ALERTES
             WHERE
@@ -818,7 +822,7 @@ exports.updateMaintenanceReguliereAlertes = async (req, res)=>{
             
             if(alerte.frequenceHealth && alerte.frequenceHealth > 0)
             {
-                let insert = await db.query(`
+                await db.query(`
                     INSERT INTO
                         VEHICULES_HEALTH_ALERTES
                     SET
@@ -833,7 +837,7 @@ exports.updateMaintenanceReguliereAlertes = async (req, res)=>{
             }
         }
 
-        await fonctionsMetiers.checkOneMaintenance(req.body.idVehicule);
+        await conformite.checkOneMaintenance(req.body.idVehicule);
         
         res.sendStatus(201);
     } catch (error) {
@@ -998,7 +1002,7 @@ exports.getMaintenancesRegulieresDashoard = async (req, res)=>{
 //Désinfections
 exports.addDesinfection = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             INSERT INTO
                 VEHICULES_DESINFECTIONS
             SET
@@ -1015,7 +1019,7 @@ exports.addDesinfection = async (req, res)=>{
             idVehiculesDesinfectionsType: req.body.idVehiculesDesinfectionsType || null,
         });
 
-        await fonctionsMetiers.checkOneDesinfection(req.body.idVehicule);
+        await conformite.checkOneDesinfection(req.body.idVehicule);
         
         res.sendStatus(201);
     } catch (error) {
@@ -1026,7 +1030,7 @@ exports.addDesinfection = async (req, res)=>{
 
 exports.updateDesinfection = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 VEHICULES_DESINFECTIONS
             SET
@@ -1044,7 +1048,7 @@ exports.updateDesinfection = async (req, res)=>{
             idVehiculesDesinfection: req.body.idVehiculesDesinfection || null,
         });
         
-        await fonctionsMetiers.checkOneDesinfection(req.body.idVehicule);
+        await conformite.checkOneDesinfection(req.body.idVehicule);
         
         res.sendStatus(201);
     } catch (error) {
@@ -1055,7 +1059,7 @@ exports.updateDesinfection = async (req, res)=>{
 
 exports.deleteDesinfection = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.vehiculesDesinfectionsDelete(req.verifyJWTandProfile.idPersonne , req.body.idVehiculesDesinfection);
+        const deleteResult = await suppressionsVehicules.vehiculesDesinfectionsDelete(req.verifyJWTandProfile.idPersonne , req.body.idVehiculesDesinfection);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);
@@ -1065,7 +1069,7 @@ exports.deleteDesinfection = async (req, res)=>{
 
 exports.updateDesinfectionAlertes = async (req, res)=>{
     try {
-        let clean = await db.query(`
+        await db.query(`
             DELETE FROM
                 VEHICULES_DESINFECTIONS_ALERTES
             WHERE
@@ -1078,7 +1082,7 @@ exports.updateDesinfectionAlertes = async (req, res)=>{
         {
             if(alerte.frequenceDesinfection && alerte.frequenceDesinfection > 0)
             {
-                let insert = await db.query(`
+                await db.query(`
                     INSERT INTO
                         VEHICULES_DESINFECTIONS_ALERTES
                     SET
@@ -1093,7 +1097,7 @@ exports.updateDesinfectionAlertes = async (req, res)=>{
             }
         }
 
-        await fonctionsMetiers.checkOneDesinfection(req.body.idVehicule);
+        await conformite.checkOneDesinfection(req.body.idVehicule);
         
         res.sendStatus(201);
     } catch (error) {
@@ -1311,7 +1315,7 @@ exports.exporterCarnetDesinfection = async (req, res)=>{
 
         let fileName = Date.now() + '-' + require('crypto').randomBytes(8).toString('hex') + '-ExportDesinfections.xlsx';
 
-        const saveFile = await workbook.xlsx.writeFile('temp/'+fileName);
+        await workbook.xlsx.writeFile('temp/'+fileName);
 
         res.send({fileName: fileName});
 
@@ -1324,7 +1328,7 @@ exports.exporterCarnetDesinfection = async (req, res)=>{
 //Items détails de la carte Grise
 exports.addCGdetails = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             INSERT INTO
                 VEHICULES_CHAMPS_CG
             SET
@@ -1346,7 +1350,7 @@ exports.addCGdetails = async (req, res)=>{
 
 exports.updateCGdetails = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 VEHICULES_CHAMPS_CG
             SET
@@ -1369,7 +1373,7 @@ exports.updateCGdetails = async (req, res)=>{
 
 exports.vehiculesDetailCGDelete = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.vehiculesDetailCGDelete(req.verifyJWTandProfile.idPersonne , req.body.idVehiculeChampCG);
+        const deleteResult = await suppressionsVehicules.vehiculesDetailCGDelete(req.verifyJWTandProfile.idPersonne , req.body.idVehiculeChampCG);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);
@@ -1411,7 +1415,7 @@ exports.getVehiculesAlertes = async (req, res)=>{
 
 exports.autoAffect = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 VEHICULES_ALERTES
             SET
@@ -1434,7 +1438,7 @@ exports.autoAffect = async (req, res)=>{
 
 exports.affectationTier = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 VEHICULES_ALERTES
             SET
@@ -1457,7 +1461,7 @@ exports.affectationTier = async (req, res)=>{
 
 exports.udpateStatut = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 VEHICULES_ALERTES
             SET
@@ -1471,7 +1475,7 @@ exports.udpateStatut = async (req, res)=>{
 
         if(req.body.idVehiculesAlertesEtat == 4 || req.body.idVehiculesAlertesEtat == 5)
         {
-            const result = await db.query(`
+            await db.query(`
                 UPDATE
                     VEHICULES_ALERTES
                 SET
@@ -1493,7 +1497,7 @@ exports.udpateStatut = async (req, res)=>{
 //Alertes des bénévoles - Création publique
 exports.createAlerte = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             INSERT INTO
                 VEHICULES_ALERTES
             SET
@@ -1604,7 +1608,7 @@ exports.getOneVehiculesStock = async (req, res)=>{
 
 exports.addVehiculesStock = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             INSERT INTO
                 VEHICULES_STOCK
             SET
@@ -1628,7 +1632,7 @@ exports.addVehiculesStock = async (req, res)=>{
         let selectLast = await db.query(
             'SELECT MAX(idVehiculesStock) as idVehiculesStock FROM VEHICULES_STOCK;'
         );
-        await fonctionsMetiers.updateConformiteMaterielVehicules(selectLast[0].idVehiculesStock);
+        await conformite.updateConformiteMaterielVehicules(selectLast[0].idVehiculesStock);
 
         res.sendStatus(201);
     } catch (error) {
@@ -1639,7 +1643,7 @@ exports.addVehiculesStock = async (req, res)=>{
 
 exports.updateVehiculesStock = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 VEHICULES_STOCK
             SET
@@ -1663,7 +1667,7 @@ exports.updateVehiculesStock = async (req, res)=>{
             idVehiculesStock                     : req.body.idVehiculesStock,
         });
 
-        await fonctionsMetiers.updateConformiteMaterielVehicules(req.body.idVehiculesStock);
+        await conformite.updateConformiteMaterielVehicules(req.body.idVehiculesStock);
 
         res.sendStatus(201);
     } catch (error) {
@@ -1674,7 +1678,7 @@ exports.updateVehiculesStock = async (req, res)=>{
 
 exports.deleteVehiculeStock = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.vehiculesStockDelete(req.verifyJWTandProfile.idPersonne , req.body.idVehiculesStock);
+        const deleteResult = await suppressionsVehicules.vehiculesStockDelete(req.verifyJWTandProfile.idPersonne , req.body.idVehiculesStock);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);

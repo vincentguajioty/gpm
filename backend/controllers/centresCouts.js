@@ -1,8 +1,8 @@
 const db = require('../db');
 const logger = require('../winstonLogger');
 const secureUpload = require('../helpers/secureUpload');
-const fonctionsMetiers = require('../helpers/fonctionsMetiers');
-const fonctionsDelete = require('../helpers/fonctionsDelete');
+const circuitCommandes = require('../helpers/circuitCommandes');
+const suppressionsCommandes = require('../helpers/suppressionsCommandes');
 const excelJS = require("exceljs");
 
 //CENTRE
@@ -50,7 +50,7 @@ exports.getCentres = async (req, res)=>{
             centre.gestionnaires = gestionnaires;
             for(const gestionnaire of gestionnaires)
             {
-                gestionnaire.actif = fonctionsMetiers.checkGestionnaireStatut(centre, gestionnaire);
+                gestionnaire.actif = circuitCommandes.checkGestionnaireStatut(centre, gestionnaire);
             }
         }
 
@@ -103,7 +103,7 @@ exports.getOneCentre = async (req, res)=>{
         });
         for(const gestionnaire of gestionnaires)
         {
-            gestionnaire.actif = fonctionsMetiers.checkGestionnaireStatut(centreDetails, gestionnaire);
+            gestionnaire.actif = circuitCommandes.checkGestionnaireStatut(centreDetails, gestionnaire);
         }
 
         let operations = await db.query(`
@@ -252,7 +252,7 @@ exports.getOneCentre = async (req, res)=>{
 
 exports.addCentre = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             INSERT INTO
                 CENTRE_COUTS
             SET
@@ -282,7 +282,7 @@ exports.addCentre = async (req, res)=>{
 
 exports.updateCentre = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 CENTRE_COUTS
             SET
@@ -309,7 +309,7 @@ exports.updateCentre = async (req, res)=>{
 
 exports.centreCoutsDelete = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.centreCoutsDelete(req.verifyJWTandProfile.idPersonne , req.body.idCentreDeCout);
+        const deleteResult = await suppressionsCommandes.centreCoutsDelete(req.verifyJWTandProfile.idPersonne , req.body.idCentreDeCout);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);
@@ -320,7 +320,7 @@ exports.centreCoutsDelete = async (req, res)=>{
 //OPERATIONS
 exports.addOperation = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             INSERT INTO
                 CENTRE_COUTS_OPERATIONS
             SET
@@ -341,7 +341,7 @@ exports.addOperation = async (req, res)=>{
             idPersonne: req.body.idPersonne || null,
         });
         
-        await fonctionsMetiers.calculerTotalCentreDeCouts(req.body.idCentreDeCout);
+        await circuitCommandes.calculerTotalCentreDeCouts(req.body.idCentreDeCout);
         
         res.sendStatus(201);
     } catch (error) {
@@ -352,7 +352,7 @@ exports.addOperation = async (req, res)=>{
 
 exports.updateOperation = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 CENTRE_COUTS_OPERATIONS
             SET
@@ -374,7 +374,7 @@ exports.updateOperation = async (req, res)=>{
             idPersonne: req.body.idPersonne || null,
         });
         
-        await fonctionsMetiers.calculerTotalCentreDeCouts(req.body.idCentreDeCout);
+        await circuitCommandes.calculerTotalCentreDeCouts(req.body.idCentreDeCout);
         
         res.sendStatus(201);
     } catch (error) {
@@ -385,7 +385,7 @@ exports.updateOperation = async (req, res)=>{
 
 exports.centreCoutsOperationsDelete = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.centreCoutsOperationsDelete(req.verifyJWTandProfile.idPersonne , req.body.idOperations);
+        const deleteResult = await suppressionsCommandes.centreCoutsOperationsDelete(req.verifyJWTandProfile.idPersonne , req.body.idOperations);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);
@@ -396,7 +396,7 @@ exports.centreCoutsOperationsDelete = async (req, res)=>{
 //GESTIONNAIRES
 exports.addGerant = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             INSERT INTO
                 CENTRE_COUTS_PERSONNES
             SET
@@ -422,7 +422,7 @@ exports.addGerant = async (req, res)=>{
 
 exports.updateGerant = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 CENTRE_COUTS_PERSONNES
             SET
@@ -449,7 +449,7 @@ exports.updateGerant = async (req, res)=>{
 
 exports.centreCoutsGerantDelete = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.centreCoutsGerantDelete(req.verifyJWTandProfile.idPersonne , req.body.idGerant);
+        const deleteResult = await suppressionsCommandes.centreCoutsGerantDelete(req.verifyJWTandProfile.idPersonne , req.body.idGerant);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);
@@ -474,7 +474,7 @@ exports.integrerCommande = async (req, res)=>{
         });
         commande = commande[0]
 
-        const result = await db.query(`
+        await db.query(`
             INSERT INTO
                 CENTRE_COUTS_OPERATIONS
             SET
@@ -494,7 +494,7 @@ exports.integrerCommande = async (req, res)=>{
             idCommande: req.body.idCommande || null,
         });
 
-        const updateCMD = await db.query(`
+        await db.query(`
             UPDATE
                 COMMANDES
             SET
@@ -505,7 +505,7 @@ exports.integrerCommande = async (req, res)=>{
             idCommande: req.body.idCommande || null,
         });
         
-        await fonctionsMetiers.calculerTotalCentreDeCouts(req.body.idCentreDeCout);
+        await circuitCommandes.calculerTotalCentreDeCouts(req.body.idCentreDeCout);
         
         res.sendStatus(201);
     } catch (error) {
@@ -516,7 +516,7 @@ exports.integrerCommande = async (req, res)=>{
 
 exports.refuserCommande = async (req, res)=>{
     try {
-        const updateCMD = await db.query(`
+        await db.query(`
             UPDATE
                 COMMANDES
             SET
@@ -527,7 +527,7 @@ exports.refuserCommande = async (req, res)=>{
             idCommande: req.body.idCommande || null,
         });
         
-        await fonctionsMetiers.calculerTotalCentreDeCouts(req.body.idCentreDeCout);
+        await circuitCommandes.calculerTotalCentreDeCouts(req.body.idCentreDeCout);
         
         res.sendStatus(201);
     } catch (error) {
@@ -538,7 +538,7 @@ exports.refuserCommande = async (req, res)=>{
 
 exports.recyclerCommande = async (req, res)=>{
     try {
-        const updateCMD = await db.query(`
+        await db.query(`
             UPDATE
                 COMMANDES
             SET
@@ -549,7 +549,7 @@ exports.recyclerCommande = async (req, res)=>{
             idCommande: req.body.idCommande || null,
         });
         
-        await fonctionsMetiers.calculerTotalCentreDeCouts(req.body.idCentreDeCout);
+        await circuitCommandes.calculerTotalCentreDeCouts(req.body.idCentreDeCout);
         
         res.sendStatus(201);
     } catch (error) {
@@ -562,7 +562,7 @@ exports.recyclerCommande = async (req, res)=>{
 // Extension prise dans le nom d'origine et vérifiée sur liste, taille limitée, nom généré (helpers/secureUpload.js)
 exports.uploadCDCAttachedMulter = secureUpload.documentUpload('uploads/centresCouts', 'cdc');
 
-exports.uploadCentreCoutsAttached = async (req, res, next)=>{
+exports.uploadCentreCoutsAttached = async (req, res)=>{
     try {
         // Fichier supprimé si l'enregistrement en base échoue
         const newFileToDB = await secureUpload.enregistrerOuSupprimer(req.file, () => db.query(
@@ -587,7 +587,7 @@ exports.uploadCentreCoutsAttached = async (req, res, next)=>{
     }
 }
 
-exports.updateMetaDataCentreCouts = async (req, res, next)=>{
+exports.updateMetaDataCentreCouts = async (req, res)=>{
     try {
         const document = await db.query(
             `SELECT
@@ -600,7 +600,7 @@ exports.updateMetaDataCentreCouts = async (req, res, next)=>{
             idDocCouts : req.body.idDocCouts,
         });
 
-        const update = await db.query(
+        await db.query(
             `UPDATE
                 DOCUMENTS_CENTRE_COUTS
             SET
@@ -627,7 +627,7 @@ exports.updateMetaDataCentreCouts = async (req, res, next)=>{
 
 exports.dropCentreCoutsDocument = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.centreCoutsDocDelete(req.verifyJWTandProfile.idPersonne , req.body.idDocCouts);
+        const deleteResult = await suppressionsCommandes.centreCoutsDocDelete(req.verifyJWTandProfile.idPersonne , req.body.idDocCouts);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);
@@ -680,7 +680,7 @@ exports.genererExport = async (req, res)=>{
 
         let fileName = Date.now() + '-' + require('crypto').randomBytes(8).toString('hex') + '-ExportCDC.xlsx';
 
-        const saveFile = await workbook.xlsx.writeFile('temp/'+fileName);
+        await workbook.xlsx.writeFile('temp/'+fileName);
 
         res.send({fileName: fileName});
     } catch (error) {

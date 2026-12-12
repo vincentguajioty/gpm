@@ -1,8 +1,15 @@
 /* -------------------------------------------------------------------------- */
 /*                                  Position                                  */
 /* -------------------------------------------------------------------------- */
+@use '../../config' as *;
 .container,
-.container-fluid {
+.container-fluid,
+// Écrits explicitement : les @extend .container-fluid de Bootstrap ne s’appliquent plus à ce module
+.container-sm,
+.container-md,
+.container-lg,
+.container-xl,
+.container-xxl {
   position: relative;
 }
 .all-0 {

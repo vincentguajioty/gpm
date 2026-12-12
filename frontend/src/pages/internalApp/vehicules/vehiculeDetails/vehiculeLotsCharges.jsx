@@ -52,7 +52,7 @@ const VehiculeLotsCharges = ({ lots }) => {
                         <tbody>
                             {lots.map((lot) => {
                                 return (
-                                    <tr>
+                                    <tr key={lot.idLot}>
                                         <td>{lot.libelleLot}</td>
                                         <td>
                                             <IconButton

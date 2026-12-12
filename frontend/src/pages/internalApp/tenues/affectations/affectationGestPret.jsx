@@ -4,7 +4,7 @@ import FalconCloseButton from 'components/common/FalconCloseButton';
 import IconButton from 'components/common/IconButton';
 import dayjs from 'helpers/dates';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { affectationsTenuesPretRep } from 'helpers/yupValidationSchema';
 
@@ -17,8 +17,8 @@ setDefaultLocale('fr');
 import { Axios } from 'helpers/axios';
 import { nl2br } from 'helpers/nl2br';
 
-const AffectationGestionPret = ({ idTenue, tenue, setPageNeedsRefresh }) => {
-    const [isLoading, setLoading] = useState(false);
+const AffectationGestionPret = ({ idTenue, tenue, recharger }) => {
+    const [isLoading, setIsLoading] = useState(false);
     const [showPretModal, setShowPretModal] = useState(false);
 
     const {
@@ -27,14 +27,16 @@ const AffectationGestionPret = ({ idTenue, tenue, setPageNeedsRefresh }) => {
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(affectationsTenuesPretRep),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
 
     const handleClosePretModal = () => {
         setShowPretModal(false);
-        setLoading(false);
+        setIsLoading(false);
         reset();
     };
     const handleShowPretModal = () => {
@@ -47,7 +49,7 @@ const AffectationGestionPret = ({ idTenue, tenue, setPageNeedsRefresh }) => {
 
     const enregistrerReponse = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/tenues/reponseDemandePret', {
                 idTenue: idTenue,
@@ -58,9 +60,9 @@ const AffectationGestionPret = ({ idTenue, tenue, setPageNeedsRefresh }) => {
                 decompteStock: data.decompteStock,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
             handleClosePretModal();
-            setLoading(false);
+            setIsLoading(false);
             reset();
         } catch (e) {
             console.log(e);
@@ -107,16 +109,17 @@ const AffectationGestionPret = ({ idTenue, tenue, setPageNeedsRefresh }) => {
                             <ButtonGroup>
                                 <ToggleButton
                                     key="ok"
-                                    id="ok"
+                                    id="reponseOk"
                                     variant={
-                                        watch('reponseBinaire') === true
+                                        valeurs.reponseBinaire === true
                                             ? 'success'
                                             : 'outline-success'
                                     }
-                                    name="radio"
+                                    name="reponseBinaire"
+                                    type="radio"
                                     value={true}
-                                    checked={watch('reponseBinaire') === true}
-                                    onClick={() => {
+                                    checked={valeurs.reponseBinaire === true}
+                                    onChange={() => {
                                         setValue('reponseBinaire', true);
                                     }}
                                     size="sm"
@@ -125,16 +128,17 @@ const AffectationGestionPret = ({ idTenue, tenue, setPageNeedsRefresh }) => {
                                 </ToggleButton>
                                 <ToggleButton
                                     key="ko"
-                                    id="ko"
+                                    id="reponseKo"
                                     variant={
-                                        watch('reponseBinaire') === false
+                                        valeurs.reponseBinaire === false
                                             ? 'danger'
                                             : 'outline-danger'
                                     }
-                                    name="radio"
+                                    name="reponseBinaire"
+                                    type="radio"
                                     value={false}
-                                    checked={watch('reponseBinaire') === false}
-                                    onClick={() => {
+                                    checked={valeurs.reponseBinaire === false}
+                                    onChange={() => {
                                         setValue('reponseBinaire', false);
                                     }}
                                     size="sm"
@@ -164,7 +168,7 @@ const AffectationGestionPret = ({ idTenue, tenue, setPageNeedsRefresh }) => {
                                 <Col md={6}>
                                     <Form.Label>Confirmez la date de début de prêt:</Form.Label>
                                     <DatePicker
-                                        selected={watch('dateAffectation')}
+                                        selected={valeurs.dateAffectation}
                                         onChange={(date) => setValue('dateAffectation', date)}
                                         formatWeekDay={(day) => day.slice(0, 3)}
                                         className="form-control"
@@ -181,7 +185,7 @@ const AffectationGestionPret = ({ idTenue, tenue, setPageNeedsRefresh }) => {
                                 <Col md={6}>
                                     <Form.Label>Confirmez la date de fin de prêt:</Form.Label>
                                     <DatePicker
-                                        selected={watch('dateRetour')}
+                                        selected={valeurs.dateRetour}
                                         onChange={(date) => setValue('dateRetour', date)}
                                         formatWeekDay={(day) => day.slice(0, 3)}
                                         className="form-control"
@@ -198,21 +202,22 @@ const AffectationGestionPret = ({ idTenue, tenue, setPageNeedsRefresh }) => {
                             </Row>
                         </Form.Group>
 
-                        {watch('reponseBinaire') === true ? (
+                        {valeurs.reponseBinaire === true ? (
                             <Form.Group className="mb-1">
                                 <ButtonGroup>
                                     <ToggleButton
                                         key="ok"
-                                        id="ok"
+                                        id="decompteOk"
                                         variant={
-                                            watch('decompteStock') === true
+                                            valeurs.decompteStock === true
                                                 ? 'success'
                                                 : 'outline-success'
                                         }
-                                        name="radio"
+                                        name="decompteStock"
+                                        type="radio"
                                         value={true}
-                                        checked={watch('decompteStock') === true}
-                                        onClick={() => {
+                                        checked={valeurs.decompteStock === true}
+                                        onChange={() => {
                                             setValue('decompteStock', true);
                                         }}
                                         size="sm"
@@ -221,16 +226,17 @@ const AffectationGestionPret = ({ idTenue, tenue, setPageNeedsRefresh }) => {
                                     </ToggleButton>
                                     <ToggleButton
                                         key="ko"
-                                        id="ko"
+                                        id="decompteKo"
                                         variant={
-                                            watch('decompteStock') === false
+                                            valeurs.decompteStock === false
                                                 ? 'warning'
                                                 : 'outline-warning'
                                         }
-                                        name="radio"
+                                        name="decompteStock"
+                                        type="radio"
                                         value={false}
-                                        checked={watch('decompteStock') === false}
-                                        onClick={() => {
+                                        checked={valeurs.decompteStock === false}
+                                        onChange={() => {
                                             setValue('decompteStock', false);
                                         }}
                                         size="sm"

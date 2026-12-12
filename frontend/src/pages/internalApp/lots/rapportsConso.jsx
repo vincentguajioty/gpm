@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Alert, Card, Accordion } from 'react-bootstrap';
 import PageHeader from 'components/common/PageHeader';
 import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
@@ -12,31 +13,24 @@ import RapportsConsoOneAccordion from './rapportsConso/oneRapportAccordion';
 const RapportsConso = () => {
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [rapports, setRapports] = useState([]);
-    const [pageNeedsRefresh, setPageNeedsRefesh] = useState(false);
 
-    const initPage = async () => {
+    const initPage = useCallback(async (estActif = () => true) => {
         try {
             if (ConfigurationService.config['consommation_benevoles'] == true) {
                 const getFromDB = await Axios.get('/consommations/getAllConso');
                 setRapports(getFromDB.data);
+            }
+            if (!estActif()) {
+                return;
             }
 
             setReadyToDisplay(true);
         } catch (error) {
             console.log(error);
         }
-    };
-
-    useEffect(() => {
-        initPage();
     }, []);
 
-    useEffect(() => {
-        if (pageNeedsRefresh) {
-            setPageNeedsRefesh(false);
-            initPage();
-        }
-    }, [pageNeedsRefresh]);
+    const { recharger } = useChargement(initPage);
 
     return (
         <>
@@ -70,8 +64,9 @@ const RapportsConso = () => {
                                     {rapports.map((conso) => {
                                         return (
                                             <RapportsConsoOneAccordion
+                                                key={conso.idConsommation}
                                                 idConsommation={conso.idConsommation}
-                                                setPageNeedsRefesh={setPageNeedsRefesh}
+                                                recharger={recharger}
                                             />
                                         );
                                     })}

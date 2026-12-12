@@ -2,7 +2,8 @@ const db = require('./db');
 const mariadb = require('mariadb');
 const fs = require('fs');
 const logger = require('./winstonLogger');
-const fonctionsMetiers = require('./helpers/fonctionsMetiers');
+const comptesUtilisateurs = require('./helpers/comptesUtilisateurs');
+const circuitCommandes = require('./helpers/circuitCommandes');
 
 const BACKEND_VERSION = '17.0';
 
@@ -363,8 +364,8 @@ const majDB = async () => {
                 finalResult = finalResult && await majDB();
                 logger.debug(finalResult);
 
-                await fonctionsMetiers.calculerTousTotauxCommandes();
-                await fonctionsMetiers.calculerTousTotauxCentreDeCouts();
+                await circuitCommandes.calculerTousTotauxCommandes();
+                await circuitCommandes.calculerTousTotauxCentreDeCouts();
             break;
 
             case '15.0':
@@ -423,7 +424,7 @@ const majDB = async () => {
                 logger.debug(finalResult);
             break;
 
-            case '15.7':
+            case '15.7': {
                 logger.info('Version 15.7 détectée - Upgrade à la version suivante')
                 update = await runDBScript('./dbScripts/update16.0-1.sql');
                 logger.debug(update);
@@ -493,11 +494,12 @@ const majDB = async () => {
                 update = await runDBScript('./dbScripts/update16.0-2.sql');
                 logger.debug(update);
 
-                await fonctionsMetiers.deconnecterToutLeMonde();
+                await comptesUtilisateurs.deconnecterToutLeMonde();
 
                 finalResult = finalResult && await majDB();
                 logger.debug(finalResult);
             break;
+            }
 
             case '16.0':
                 logger.info('Version 16.0 détectée - Upgrade à la version suivante')
@@ -550,7 +552,6 @@ const majDB = async () => {
             default:
                 logger.error('Erreur sur l\'analyse de la version');
                 return false;
-            break;
         }
 
         logger.info('Fin des mises à jour de version');

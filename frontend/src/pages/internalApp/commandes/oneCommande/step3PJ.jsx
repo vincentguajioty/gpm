@@ -11,17 +11,11 @@ import HabilitationService from 'services/habilitationsService';
 import { Axios } from 'helpers/axios';
 import { AxiosUpload } from 'helpers/axiosFileUpload';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { commandeStep3PJCheck } from 'helpers/yupValidationSchema';
 
-const OneCommandeStep3PJ = ({
-    idCommande,
-    commande,
-    forceReadOnly,
-    avoidDelete,
-    setPageNeedsRefresh,
-}) => {
+const OneCommandeStep3PJ = ({ idCommande, commande, forceReadOnly, avoidDelete, recharger }) => {
     const colonnes = [
         {
             accessorKey: 'nomDocCommande',
@@ -99,7 +93,7 @@ const OneCommandeStep3PJ = ({
 
     /* FORM */
     const [showOffCanevas, setShowOffCanevas] = useState(false);
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const [file, setFile] = useState(null);
 
     const {
@@ -108,16 +102,18 @@ const OneCommandeStep3PJ = ({
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(commandeStep3PJCheck),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
 
     const [typesDocuments, setTypesDocuments] = useState([]);
     const handleCloseOffCanevas = () => {
         setShowOffCanevas(false);
         reset();
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowOffCanevas = async () => {
         const types = await Axios.get('/select/getTypesDocuments');
@@ -133,7 +129,7 @@ const OneCommandeStep3PJ = ({
 
     const ajouterModifier = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             if (file != null) {
                 let formData = new FormData();
@@ -153,14 +149,14 @@ const OneCommandeStep3PJ = ({
                     dateDocCommande: data.dateDocCommande,
                 });
 
-                setPageNeedsRefresh(true);
+                recharger();
                 handleCloseOffCanevas();
                 reset();
             } else {
                 console.log('Aucun fichier chargé');
             }
 
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -244,7 +240,7 @@ const OneCommandeStep3PJ = ({
             await Axios.post('/commandes/dropCommandesDocument', {
                 idDocCommande: idDocCommande,
             });
-            setPageNeedsRefresh(true);
+            recharger();
         } catch (error) {
             console.error(error);
         }
@@ -277,7 +273,7 @@ const OneCommandeStep3PJ = ({
                                 type="text"
                                 name="nomDocCommande"
                                 id="nomDocCommande"
-                                value={watch('nomDocCommande')}
+                                value={valeurs.nomDocCommande}
                                 {...register('nomDocCommande')}
                             />
                             <small className="text-danger">{errors.nomDocCommande?.message}</small>
@@ -296,7 +292,7 @@ const OneCommandeStep3PJ = ({
                                 placeholder="Aucun type selectionné"
                                 options={typesDocuments}
                                 value={typesDocuments.find(
-                                    (c) => c.value === watch('idTypeDocument'),
+                                    (c) => c.value === valeurs.idTypeDocument,
                                 )}
                                 onChange={(val) =>
                                     val != null

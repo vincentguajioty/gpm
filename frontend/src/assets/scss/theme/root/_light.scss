@@ -1,3 +1,7 @@
+@use 'sass:color';
+@use 'sass:map';
+@use 'sass:math';
+@use '../../config' as *;
 :root,
 :root.light,
 :root .light {
@@ -5,9 +9,8 @@
     --#{$prefix}#{$color}: #{$value};
     /* ------------------------------ Colored Link ------------------------------ */
     --#{$prefix}colored-link-hover-color-#{$color}: #{if(
-        color-contrast($value) == $color-contrast-light,
-        shade-color($value, $link-shade-percentage),
-        tint-color($value, $link-shade-percentage)
+        sass(color-contrast($value) == $color-contrast-light): shade-color($value, $link-shade-percentage);
+        else: tint-color($value, $link-shade-percentage)
       )};
   }
 
@@ -15,9 +18,8 @@
     --#{$prefix}gray-#{$color}: #{$value};
     /* ------------------------------ Colored Link ------------------------------ */
     --#{$prefix}colored-link-hover-color-#{$color}: #{if(
-        color-contrast($value) == $color-contrast-light,
-        shade-color($value, $link-shade-percentage),
-        tint-color($value, $link-shade-percentage)
+        sass(color-contrast($value) == $color-contrast-light): shade-color($value, $link-shade-percentage);
+        else: tint-color($value, $link-shade-percentage)
       )};
   }
 
@@ -36,8 +38,8 @@
   @each $color, $value in $brand-colors-rgb {
     --#{$prefix}#{$color}-rgb: #{$value};
   }
-  --#{$prefix}dark-rgb: #{to-rgb(map-get($theme-colors, 'dark'))};
-  --#{$prefix}light-rgb: #{to-rgb(map-get($theme-colors, 'light'))};
+  --#{$prefix}dark-rgb: #{to-rgb(map.get($theme-colors, 'dark'))};
+  --#{$prefix}light-rgb: #{to-rgb(map.get($theme-colors, 'light'))};
 
   /* --------------------------- Top nav height ---------------------------- */
   --#{$prefix}top-nav-height: 4.3125rem;
@@ -49,7 +51,7 @@
 
   /* -------------------------------- Border ------------------------------- */
   --#{$prefix}global-border-style: solid;
-  --#{$prefix}border-color: #{map-get($grays, '300')};
+  --#{$prefix}border-color: #{map.get($grays, '300')};
   --#{$prefix}btn-disabled-border-color: transparent;
 
   /* ------------------------------ Reveal Button ----------------------------- */
@@ -71,14 +73,14 @@
   --#{$prefix}btn-falcon-hover-box-shadow: #{0 0 0 1px rgba(43, 45, 80, 0.1),
     0 2px 5px 0 rgba(43, 45, 80, 0.1), 0 3px 9px 0 rgba(43, 45, 80, 0.08),
     0 1px 1.5px 0 rgba($black, 0.08), 0 1px 2px 0 rgba($black, 0.08)};
-  --#{$prefix}btn-falcon-default-color: #{map-get($grays, '800')};
+  --#{$prefix}btn-falcon-default-color: #{map.get($grays, '800')};
   --#{$prefix}btn-falcon-default-hover-color: #{shift-color(
-      map-get($grays, '800'),
+      map.get($grays, '800'),
       17%
     )};
   --#{$prefix}btn-falcon-default-active-background: #{shade-color($white, 10%)};
   --#{$prefix}btn-falcon-default-active-border: #{shift-color(
-      map-get($grays, '800'),
+      map.get($grays, '800'),
       17%
     )};
 
@@ -150,24 +152,24 @@
     )};
   --#{$prefix}btn-link-color: #{$btn-link-color};
   --#{$prefix}btn-link-hover-color: #{$link-hover-color};
-  --#{$prefix}btn-disabled-color: #{map-get($grays, '600')};
+  --#{$prefix}btn-disabled-color: #{map.get($grays, '600')};
 
   /* ---------------------------------- Form ---------------------------------- */
   --#{$prefix}input-bg: #{$white};
-  --#{$prefix}input-color: #{map-get($grays, '900')};
-  --#{$prefix}input-border-color: #{map-get($grays, '300')};
+  --#{$prefix}input-color: #{map.get($grays, '900')};
+  --#{$prefix}input-border-color: #{map.get($grays, '300')};
   --#{$prefix}input-focus-border-color: #{tint-color($component-active-bg, 50%)};
 
   --#{$prefix}input-focus-color: #{$input-color};
 
-  --#{$prefix}input-placeholder-color: #{map-get($grays, '400')};
+  --#{$prefix}input-placeholder-color: #{map.get($grays, '400')};
   --#{$prefix}input-plaintext-color: #{$input-plaintext-color};
 
   --#{$prefix}form-check-label-color: #{$form-check-label-color};
 
   --#{$prefix}form-check-input-bg: #{$form-check-input-bg};
   --#{$prefix}form-check-input-border: #{$form-check-input-border};
-  --#{$prefix}form-check-input-border-color: #{map-get($grays, '400')};
+  --#{$prefix}form-check-input-border-color: #{map.get($grays, '400')};
 
   --#{$prefix}form-check-input-checked-color: #{$component-active-color};
   --#{$prefix}form-check-input-checked-bg-color: #{$component-active-bg};
@@ -178,29 +180,29 @@
   --#{$prefix}form-check-input-indeterminate-border-color: #{$form-check-input-indeterminate-bg-color};
 
   --#{$prefix}input-group-addon-color: #{$input-border-color};
-  --#{$prefix}input-group-addon-bg: #{map-get($grays, '200')};
+  --#{$prefix}input-group-addon-bg: #{map.get($grays, '200')};
   --#{$prefix}input-group-addon-border-color: #{$input-border-color};
 
   --#{$prefix}form-select-color: #{$input-color};
-  --#{$prefix}form-select-disabled-color: #{map-get($grays, '600')};
+  --#{$prefix}form-select-disabled-color: #{map.get($grays, '600')};
   --#{$prefix}form-select-bg: #{$input-bg};
-  --#{$prefix}form-select-disabled-bg: #{map-get($grays, '200')};
-  --#{$prefix}form-select-indicator-color: #{map-get($grays, '800')};
+  --#{$prefix}form-select-disabled-bg: #{map.get($grays, '200')};
+  --#{$prefix}form-select-indicator-color: #{map.get($grays, '800')};
   --#{$prefix}form-select-focus-box-shadow: #{0 0 0 $form-select-focus-width
     $input-btn-focus-color};
 
   --#{$prefix}form-select-border-color: #{$input-border-color};
   --#{$prefix}form-select-focus-border-color: #{$input-focus-border-color};
 
-  --#{$prefix}form-range-track-bg: #{map-get($grays, '300')};
+  --#{$prefix}form-range-track-bg: #{map.get($grays, '300')};
   --#{$prefix}form-range-track-box-shadow: #{$box-shadow-inset};
 
   --#{$prefix}form-range-thumb-bg: #{$component-active-bg};
   --#{$prefix}form-range-thumb-box-shadow: #{0 0.1rem 0.25remrgba ($black, 0.1)};
   --#{$prefix}form-range-thumb-focus-box-shadow: #{0 0 0 1px $body-bg,
     $input-focus-box-shadow};
-  --#{$prefix}form-range-thumb-active-bg: #{lighten($component-active-bg, 35%)};
-  --#{$prefix}form-range-thumb-disabled-bg: #{map-get($grays, '500')};
+  --#{$prefix}form-range-thumb-active-bg: #{adjust-lightness($component-active-bg, 35%)};
+  --#{$prefix}form-range-thumb-disabled-bg: #{map.get($grays, '500')};
 
   --#{$prefix}form-file-focus-border-color: #{$input-focus-border-color};
   --#{$prefix}form-file-focus-box-shadow: #{$input-focus-box-shadow};
@@ -213,8 +215,8 @@
   --#{$prefix}form-file-box-shadow: #{$input-box-shadow};
   --#{$prefix}form-file-button-bg: #{$input-group-addon-bg};
 
-  --#{$prefix}form-feedback-valid-color: #{map-get($theme-colors, 'success')};
-  --#{$prefix}form-feedback-invalid-color: #{map-get($theme-colors, 'danger')};
+  --#{$prefix}form-feedback-valid-color: #{map.get($theme-colors, 'success')};
+  --#{$prefix}form-feedback-invalid-color: #{map.get($theme-colors, 'danger')};
 
   --#{$prefix}form-feedback-icon-valid-color: var(
     --#{$prefix}form-feedback-valid-color
@@ -226,17 +228,17 @@
   /* ----------------------------------- Nav //Ntr ---------------------------------- */
   --#{$prefix}nav-link-color: null;
   --#{$prefix}nav-link-hover-color: null;
-  --#{$prefix}nav-link-disabled-color: #{map-get($grays, '600')};
+  --#{$prefix}nav-link-disabled-color: #{map.get($grays, '600')};
 
-  --#{$prefix}nav-tabs-border-color: #{map-get($grays, '300')};
-  --#{$prefix}nav-tabs-link-hover-border-color: #{map-get($grays, '200')
-    map-get($grays, '200') $nav-tabs-border-color};
-  --#{$prefix}nav-tabs-link-active-color: #{map-get($grays, '700')};
+  --#{$prefix}nav-tabs-border-color: #{map.get($grays, '300')};
+  --#{$prefix}nav-tabs-link-hover-border-color: #{map.get($grays, '200')
+    map.get($grays, '200') $nav-tabs-border-color};
+  --#{$prefix}nav-tabs-link-active-color: #{map.get($grays, '700')};
   --#{$prefix}nav-tabs-link-active-bg: #{$body-bg};
-  --#{$prefix}nav-tabs-link-active-border-color: #{map-get($grays, '300')
-    map-get($grays, '300') $nav-tabs-link-active-bg};
+  --#{$prefix}nav-tabs-link-active-border-color: #{map.get($grays, '300')
+    map.get($grays, '300') $nav-tabs-link-active-bg};
 
-  --#{$prefix}bg-navbar-glass: #{rgba(map-get($grays, '200'), 0.96)}; // *
+  --#{$prefix}bg-navbar-glass: #{rgba(map.get($grays, '200'), 0.96)}; // *
   --#{$prefix}nav-pills-link-active-color: #{$component-active-color};
   --#{$prefix}nav-pills-link-active-bg: #{$component-active-bg};
 
@@ -253,8 +255,8 @@
   --#{$prefix}navbar-light-disabled-color: #{rgba($black, 0.3)};
   --#{$prefix}navbar-light-toggler-border-color: #{rgba($black, 0.1)};
 
-  --#{$prefix}navbar-light-brand-color: #{map-get($theme-colors, 'primary')};
-  --#{$prefix}navbar-dark-brand-color: #{map-get($theme-colors, 'primary')};
+  --#{$prefix}navbar-light-brand-color: #{map.get($theme-colors, 'primary')};
+  --#{$prefix}navbar-dark-brand-color: #{map.get($theme-colors, 'primary')};
 
   /* -------------------------------------------------------------------------- */
   /*                               Navbar Vertical                              */
@@ -306,8 +308,8 @@
 
   /* -------------------------------- Dropdown--------------------------------- */
 
-  --#{$prefix}dropdown-dark-color: #{map-get($grays, '300')};
-  --#{$prefix}dropdown-dark-bg: #{map-get($grays, '800')};
+  --#{$prefix}dropdown-dark-color: #{map.get($grays, '300')};
+  --#{$prefix}dropdown-dark-bg: #{map.get($grays, '800')};
   --#{$prefix}dropdown-dark-border-color: #{$dropdown-border-color};
   --#{$prefix}dropdown-dark-divider-bg: #{$dropdown-divider-bg};
   --#{$prefix}dropdown-dark-box-shadow: null;
@@ -316,39 +318,39 @@
   --#{$prefix}dropdown-dark-link-hover-bg: #{rgba($white, 0.15)};
   --#{$prefix}dropdown-dark-link-active-color: #{$dropdown-link-active-color};
   --#{$prefix}dropdown-dark-link-active-bg: #{$dropdown-link-active-bg};
-  --#{$prefix}dropdown-dark-link-disabled-color: #{map-get($grays, '500')};
-  --#{$prefix}dropdown-dark-header-color: #{map-get($grays, '500')};
+  --#{$prefix}dropdown-dark-link-disabled-color: #{map.get($grays, '500')};
+  --#{$prefix}dropdown-dark-header-color: #{map.get($grays, '500')};
 
   // --------------------------- nav dropdown ------------------------------------
-  --#{$prefix}nav-dropdown-link-hover-bg: #{map-get($grays, '200')};
+  --#{$prefix}nav-dropdown-link-hover-bg: #{map.get($grays, '200')};
 
   /* --------------------------------- Avarar --------------------------------- */
   --#{$prefix}avatar-status-border-color: #{$white};
-  --#{$prefix}avatar-name-bg: #{map-get($grays, '900')};
-  --#{$prefix}avatar-button-bg: #{map-get($grays, '400')};
-  --#{$prefix}avatar-button-hover-bg: #{map-get($grays, '500')};
+  --#{$prefix}avatar-name-bg: #{map.get($grays, '900')};
+  --#{$prefix}avatar-button-bg: #{map.get($grays, '400')};
+  --#{$prefix}avatar-button-hover-bg: #{map.get($grays, '500')};
 
   /* --------------------------------- Email --------------------------------- */
-  --#{$prefix}email-row-actions-bg: #{map-get($grays, '200')};
+  --#{$prefix}email-row-actions-bg: #{map.get($grays, '200')};
 
   /* ------------------------------ Notification ------------------------------ */
-  --#{$prefix}notification-bg: #{map-get($grays, 'white')};
-  --#{$prefix}notification-title-bg: #{map-get($grays, '100')};
-  --#{$prefix}notification-unread-bg: #{map-get($grays, '200')};
-  --#{$prefix}notification-unread-hover-bg: #{darken(map-get($grays, '200'), 5%)};
-  --#{$prefix}notification-indicator-border-color: #{map-get($grays, '200')};
+  --#{$prefix}notification-bg: #{map.get($grays, 'white')};
+  --#{$prefix}notification-title-bg: #{map.get($grays, '100')};
+  --#{$prefix}notification-unread-bg: #{map.get($grays, '200')};
+  --#{$prefix}notification-unread-hover-bg: #{adjust-lightness(map.get($grays, '200'), -5%)};
+  --#{$prefix}notification-indicator-border-color: #{map.get($grays, '200')};
 
   /* --------------------------------- Kanban --------------------------------- */
-  --#{$prefix}kanban-bg: #{map-get($grays, '100')};
+  --#{$prefix}kanban-bg: #{map.get($grays, '100')};
   --#{$prefix}kanban-header-bg: var(--#{$prefix}kanban-bg);
-  --#{$prefix}kanban-item-bg: #{map-get($grays, 'white')};
-  --#{$prefix}kanban-item-color: #{map-get($grays, '900')};
-  --#{$prefix}kanban-btn-add-hover-bg: #{map-get($grays, '200')};
-  --#{$prefix}kanban-draggable-source-dragging-bg: #{map-get($grays, '200')};
-  --#{$prefix}kanban-bg-attachment-bg: #{map-get($grays, '300')};
-  --#{$prefix}kanban-footer-color: #{map-get($grays, '600')};
-  --#{$prefix}kanban-nav-link-card-details-color: #{map-get($grays, '700')};
-  --#{$prefix}kanban-nav-link-card-details-hover-bg: #{map-get($grays, '200')};
+  --#{$prefix}kanban-item-bg: #{map.get($grays, 'white')};
+  --#{$prefix}kanban-item-color: #{map.get($grays, '900')};
+  --#{$prefix}kanban-btn-add-hover-bg: #{map.get($grays, '200')};
+  --#{$prefix}kanban-draggable-source-dragging-bg: #{map.get($grays, '200')};
+  --#{$prefix}kanban-bg-attachment-bg: #{map.get($grays, '300')};
+  --#{$prefix}kanban-footer-color: #{map.get($grays, '600')};
+  --#{$prefix}kanban-nav-link-card-details-color: #{map.get($grays, '700')};
+  --#{$prefix}kanban-nav-link-card-details-hover-bg: #{map.get($grays, '200')};
 
   /* --------------------------- Gradient Background -------------------------- */
   --#{$prefix}bg-shape-bg: #4695ff;
@@ -364,8 +366,8 @@
   --#{$prefix}modal-shape-header-bg: #4494ff;
 
   /* ------------------------------ Full Calendar ----------------------------- */
-  --fc-button-bg-color: #{map-get($grays, '900')};
-  --fc-button-border-color: #{map-get($grays, '900')};
+  --fc-button-bg-color: #{map.get($grays, '900')};
+  --fc-button-border-color: #{map.get($grays, '900')};
   --fc-button-hover-bg-color: #{$dark};
   --fc-button-hover-border-color: #{$dark};
   --fc-button-active-bg-color: #{$dark};
@@ -374,7 +376,7 @@
 
   /* -------------------------- React Datepicker ------------------------------- */
   --#{$prefix}react-datepicker-bg: #{$white};
-  --#{$prefix}react-datepicker-header-bg: #{map-get($grays, '200')};
+  --#{$prefix}react-datepicker-header-bg: #{map.get($grays, '200')};
 
   /* -------------------------------- Flatpickr ------------------------------- */
   --#{$prefix}leaflet-bar-bg: #{$white};
@@ -383,10 +385,10 @@
   /* --------------------------------- Choices -------------------------------- */
   --#{$prefix}choices-item-selectable-highlighted-bg: #{$white};
   --#{$prefix}choices-item-has-no-choices-bg: #{$white};
-  --#{$prefix}bg-choices-close-button: #{map-get($grays, '200')};
+  --#{$prefix}bg-choices-close-button: #{map.get($grays, '200')};
 
   /* --------------------------------- Recat Select -------------------------------- */
-  --#{$prefix}react-select-indicator-bg: #{map-get($grays, '300')};
+  --#{$prefix}react-select-indicator-bg: #{map.get($grays, '300')};
 
   /* -------------------------------- Thumbnail ------------------------------- */
   --#{$prefix}thumbnail-bg: #{$white};
@@ -426,7 +428,7 @@
 
   /* ------------------------------- Hover Background ------------------------------ */
   @each $color, $value in $grays {
-    --#{$prefix}hover-bg-#{$color}: #{map-get($grays, $color)};
+    --#{$prefix}hover-bg-#{$color}: #{map.get($grays, $color)};
   }
 
   /* ------------------------------- Custom disabled button ------------------------------ */
@@ -442,9 +444,9 @@
   --#{$prefix}divider-content-bg: #{$card-bg};
 
   /* ------------------------------- Mixed ------------------------------ */
-  --#{$prefix}text-muted: #{map-get($grays, '600')};
+  --#{$prefix}text-muted: #{map.get($grays, '600')};
 
-  --#{$prefix}blockquote-footer-color: #{map-get($grays, '600')};
+  --#{$prefix}blockquote-footer-color: #{map.get($grays, '600')};
 
   --#{$prefix}hr-color: var(--#{$prefix}border-color); // Review
   --#{$prefix}hr-opacity: 0.25;
@@ -455,19 +457,19 @@
 
   --#{$prefix}transparent-50: #{rgba($white, 0.5)};
 
-  --#{$prefix}body-bg: #{map-get($grays, '200')};
-  --#{$prefix}body-color: #{map-get($grays, '700')};
-  --#{$prefix}headings-color: #{map-get($grays, '900')};
-  --#{$prefix}heading-color: #{map-get($grays, '900')}; // Ntr
+  --#{$prefix}body-bg: #{map.get($grays, '200')};
+  --#{$prefix}body-color: #{map.get($grays, '700')};
+  --#{$prefix}headings-color: #{map.get($grays, '900')};
+  --#{$prefix}heading-color: #{map.get($grays, '900')}; // Ntr
 
-  --#{$prefix}link-color: #{map-get($theme-colors, 'primary')};
+  --#{$prefix}link-color: #{map.get($theme-colors, 'primary')};
   --#{$prefix}link-hover-color: #{shift-color(
-      map-get($theme-colors, 'primary'),
+      map.get($theme-colors, 'primary'),
       $link-shade-percentage
     )};
 
-  --#{$prefix}component-active-color: #{map-get($theme-colors, 'white')};
-  --#{$prefix}component-active-bg: #{map-get($theme-colors, 'primary')};
+  --#{$prefix}component-active-color: #{map.get($theme-colors, 'white')};
+  --#{$prefix}component-active-bg: #{map.get($theme-colors, 'primary')};
 
   /* -------------------------------- Accordion -------------------------------- */
 
@@ -531,8 +533,8 @@
   }
   .list-group {
     --#{$prefix}list-group-bg: #{$white};
-    --#{$prefix}list-group-action-hover-color: #{map-get($grays, '700')};
-    --#{$prefix}list-group-action-hover-bg: #{map-get($grays, '100')};
+    --#{$prefix}list-group-action-hover-color: #{map.get($grays, '700')};
+    --#{$prefix}list-group-action-hover-bg: #{map.get($grays, '100')};
     // -- new 5.2 -----
     --#{$prefix}list-group-disabled-bg: #{$white};
   }
@@ -548,49 +550,49 @@
     .table-#{$color} {
       --#{$prefix}table-bg: #{$value};
       --#{$prefix}table-color: #{color-contrast(
-          opaque(map-get($grays, '200'), $value)
+          opaque(map.get($grays, '200'), $value)
         )};
-      --#{$prefix}table-hover-bg: #{mix(
-          color-contrast(opaque(map-get($grays, '200'), $value)),
+      --#{$prefix}table-hover-bg: #{color.mix(
+          color-contrast(opaque(map.get($grays, '200'), $value)),
           $value,
-          percentage($table-hover-bg-factor)
+          math.percentage($table-hover-bg-factor)
         )};
       --#{$prefix}table-hover-color: #{color-contrast(
-          mix(
-            color-contrast(opaque(map-get($grays, '200'), $value)),
+          color.mix(
+            color-contrast(opaque(map.get($grays, '200'), $value)),
             $value,
-            percentage($table-hover-bg-factor)
+            math.percentage($table-hover-bg-factor)
           )
         )};
-      --#{$prefix}table-striped-bg: #{mix(
-          color-contrast(opaque(map-get($grays, '200'), $value)),
+      --#{$prefix}table-striped-bg: #{color.mix(
+          color-contrast(opaque(map.get($grays, '200'), $value)),
           $value,
-          percentage($table-striped-bg-factor)
+          math.percentage($table-striped-bg-factor)
         )};
       --#{$prefix}table-striped-color: #{color-contrast(
-          mix(
-            color-contrast(opaque(map-get($grays, '200'), $value)),
+          color.mix(
+            color-contrast(opaque(map.get($grays, '200'), $value)),
             $value,
-            percentage($table-striped-bg-factor)
+            math.percentage($table-striped-bg-factor)
           )
         )};
-      --#{$prefix}table-active-bg: #{mix(
-          color-contrast(opaque(map-get($grays, '200'), $value)),
+      --#{$prefix}table-active-bg: #{color.mix(
+          color-contrast(opaque(map.get($grays, '200'), $value)),
           $value,
-          percentage($table-active-bg-factor)
+          math.percentage($table-active-bg-factor)
         )};
       --#{$prefix}table-active-color: #{color-contrast(
-          mix(
-            color-contrast(opaque(map-get($grays, '200'), $value)),
+          color.mix(
+            color-contrast(opaque(map.get($grays, '200'), $value)),
             $value,
-            percentage($table-active-bg-factor)
+            math.percentage($table-active-bg-factor)
           )
         )};
       --#{$prefix}table-border-color: #{rgba(
-          mix(
-            color-contrast(opaque(map-get($grays, '200'), $value)),
+          color.mix(
+            color-contrast(opaque(map.get($grays, '200'), $value)),
             $value,
-            percentage($table-border-factor)
+            math.percentage($table-border-factor)
           ),
           0.05
         )};

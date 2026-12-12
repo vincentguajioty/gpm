@@ -9,12 +9,12 @@ import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
 import { Axios } from 'helpers/axios';
 
 const OneCentreExport = ({ idCentreDeCout }) => {
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const [downloadGenerated, setDownloadGenerated] = useState(false);
 
     const requestExport = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             let fileRequest = await Axios.post('/centresCouts/genererExport', {
                 idCentreDeCout: idCentreDeCout,
@@ -45,7 +45,7 @@ const OneCentreExport = ({ idCentreDeCout }) => {
             URL.revokeObjectURL(href);
 
             setDownloadGenerated(true);
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }

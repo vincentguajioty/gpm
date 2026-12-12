@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { useParams } from 'react-router';
 import { Row, Col, Card, Tabs, Tab, Alert } from 'react-bootstrap';
 import PageHeader from 'components/common/PageHeader';
@@ -13,29 +14,26 @@ import ReservesMaterielsTable from '../materiels/materielsTable';
 const ConteneurDetails = () => {
     let { idConteneur } = useParams();
     const [readyToDisplay, setReadyToDisplay] = useState(false);
-    const [pageNeedsRefresh, setPageNeedsRefresh] = useState(false);
 
     const [conteneur, setConteneur] = useState([]);
-    const initPage = async () => {
-        try {
-            const getData = await Axios.post('/reserves/getOneConteneur', {
-                idConteneur: idConteneur,
-            });
-            setConteneur(getData.data);
-            setReadyToDisplay(true);
-        } catch (error) {
-            console.log(error);
-        }
-    };
-    useEffect(() => {
-        initPage();
-    }, []);
-    useEffect(() => {
-        if (pageNeedsRefresh) {
-            setPageNeedsRefresh(false);
-            initPage();
-        }
-    }, [pageNeedsRefresh]);
+    const initPage = useCallback(
+        async (estActif = () => true) => {
+            try {
+                const getData = await Axios.post('/reserves/getOneConteneur', {
+                    idConteneur: idConteneur,
+                });
+                if (!estActif()) {
+                    return;
+                }
+                setConteneur(getData.data);
+                setReadyToDisplay(true);
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        [idConteneur],
+    );
+    const { recharger } = useChargement(initPage);
 
     if (readyToDisplay) {
         return (
@@ -57,7 +55,7 @@ const ConteneurDetails = () => {
                     <Col md={4}>
                         <ConteneurProprietes
                             conteneur={conteneur}
-                            setPageNeedsRefresh={setPageNeedsRefresh}
+                            recharger={recharger}
                         />
                     </Col>
                     <Col md={8}>
@@ -83,7 +81,7 @@ const ConteneurDetails = () => {
                                         idConteneur={idConteneur}
                                         inventaireEnCours={conteneur.conteneur.inventaireEnCours}
                                         inventaires={conteneur.inventaires}
-                                        setPageNeedsRefresh={setPageNeedsRefresh}
+                                        recharger={recharger}
                                     />
                                 </Tab>
                             </Tabs>

@@ -1,3 +1,5 @@
+@use 'sass:color';
+@use 'sass:math';
 // .alert{
 //   --#{$prefix}alert-border: var(--#{$prefix}border-width)  var(--#{$prefix}border-style)  var(--#{$prefix}alert-border-color);
 // }
@@ -6,6 +8,7 @@
 // Base styles
 //
 
+@use '../config' as *;
 .alert {
     // scss-docs-start alert-css-vars
     --#{$prefix}alert-bg: transparent;
@@ -68,7 +71,7 @@
     $alert-color: shift-color($value, $alert-color-scale);
   
     @if (contrast-ratio($alert-background, $alert-color) < $min-contrast-ratio) {
-      $alert-color: mix($value, color-contrast($alert-background), abs($alert-color-scale));
+      $alert-color: color.mix($value, color-contrast($alert-background), math.abs($alert-color-scale));
     }
     .alert-#{$state} {
       @include alert-variant($alert-background, $alert-border, $alert-color, $state);

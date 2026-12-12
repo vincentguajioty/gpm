@@ -1,5 +1,7 @@
+@use 'sass:map';
 // Used in E-commerce checkout page
 
+@use '../config' as *;
 .radio-select .form-check-label {
   cursor: pointer;
 }
@@ -8,11 +10,11 @@
   color: var(--#{$prefix}gray-500);
   transition: $transition-base;
   display: block;
-  padding: map_get($spacers, 3);
+  padding: map.get($spacers, 3);
   font-weight: $font-weight-normal;
   border-radius: $border-radius;
-  font-size: map_get($font-sizes, -1);
-  margin-top: map_get($spacers, 2);
+  font-size: map.get($font-sizes, -1);
+  margin-top: map.get($spacers, 2);
 }
 .radio-select-link {
   color: inherit;

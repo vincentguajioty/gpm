@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, Fragment } from 'react';
 import { Row, Col, Form, Table, Modal, Button } from 'react-bootstrap';
 import IconButton from 'components/common/IconButton';
 import Select from 'react-select';
@@ -6,7 +6,7 @@ import Select from 'react-select';
 import HabilitationService from 'services/habilitationsService';
 import { Axios } from 'helpers/axios';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { maintenanceReguliere } from 'helpers/yupValidationSchema';
 
@@ -21,21 +21,23 @@ const VehiculeMaintenancesRegulieresForm = ({
     maintenance,
     idVehiculeHealth = 0,
     maintenancesRegulieresAlertes = [],
-    setPageNeedsRefresh,
+    recharger,
     buttonSize,
 }) => {
     const [showEditModal, setShowEditModal] = useState(false);
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const {
         register,
         handleSubmit,
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(maintenanceReguliere),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
     const [personnes, setPersonnes] = useState([]);
     const [checks, setChecks] = useState([]);
     const [remainingChecks, setRemainingChecks] = useState([]);
@@ -45,7 +47,7 @@ const VehiculeMaintenancesRegulieresForm = ({
         setChecks([]);
         setRemainingChecks([]);
         reset();
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowEditModal = async () => {
         if (idVehiculeHealth > 0) {
@@ -74,7 +76,7 @@ const VehiculeMaintenancesRegulieresForm = ({
     };
     const ajouterModifierEntree = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             if (idVehiculeHealth > 0) {
                 await Axios.post('/vehicules/updateMaintenanceReguliere', {
@@ -96,8 +98,8 @@ const VehiculeMaintenancesRegulieresForm = ({
             }
 
             handleCloseEditModal();
-            setPageNeedsRefresh(true);
-            setLoading(false);
+            recharger();
+            setIsLoading(false);
         } catch (error) {
             console.error(error);
         }
@@ -194,7 +196,7 @@ const VehiculeMaintenancesRegulieresForm = ({
                                 <Form.Group className="mb-3">
                                     <Form.Label>Date</Form.Label>
                                     <DatePicker
-                                        selected={watch('dateHealth')}
+                                        selected={valeurs.dateHealth}
                                         onChange={(date) => setValue('dateHealth', date)}
                                         formatWeekDay={(day) => day.slice(0, 3)}
                                         className="form-control"
@@ -235,7 +237,7 @@ const VehiculeMaintenancesRegulieresForm = ({
                                         placeholder="Aucune personne selectionnée"
                                         options={personnes}
                                         value={personnes.find(
-                                            (c) => c.value === watch('idPersonne'),
+                                            (c) => c.value === valeurs.idPersonne,
                                         )}
                                         onChange={(val) =>
                                             val != null
@@ -267,7 +269,7 @@ const VehiculeMaintenancesRegulieresForm = ({
                                         }
                                     }
                                     return (
-                                        <>
+                                        <Fragment key={remaining.idHealthType}>
                                             <IconButton
                                                 size="sm"
                                                 className="me-1 mb-1"
@@ -280,7 +282,7 @@ const VehiculeMaintenancesRegulieresForm = ({
                                                 {label}
                                             </IconButton>
                                             <br />
-                                        </>
+                                        </Fragment>
                                     );
                                 })}
                             </Col>
@@ -302,7 +304,7 @@ const VehiculeMaintenancesRegulieresForm = ({
                                     <tbody>
                                         {checks.map((check, i) => {
                                             return (
-                                                <tr>
+                                                <tr key={check.idHealthType}>
                                                     <td>
                                                         <Form.Select
                                                             size="sm"

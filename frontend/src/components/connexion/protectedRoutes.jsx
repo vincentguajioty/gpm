@@ -1,20 +1,11 @@
-import { useEffect, useState } from 'react';
 import { Navigate, Outlet } from 'react-router';
 
 import HabilitationService from 'services/habilitationsService';
 
+// Accès réservé aux utilisateurs connectés, vérifié à chaque rendu (avant : vérifié dans un effet, après un premier
+// rendu de la page demandée, qui partait alors sans jeton)
 const ProtectedRoutes = () => {
-    const [isAuth, setIsAuth] = useState(true);
-
-    useEffect(() => {
-        if (!HabilitationService.token) {
-            setIsAuth(false);
-        } else {
-            setIsAuth(true);
-        }
-    }, []);
-
-    return isAuth ? <Outlet /> : <Navigate to="/" />;
+    return HabilitationService.token ? <Outlet /> : <Navigate to="/" />;
 };
 
 export default ProtectedRoutes;

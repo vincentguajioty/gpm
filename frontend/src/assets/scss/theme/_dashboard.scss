@@ -1,6 +1,8 @@
+@use 'sass:map';
 /*-----------------------------------------------
 |   Dashboard
 -----------------------------------------------*/
+@use '../config' as *;
 .file-thumbnail {
   height: 2.25rem;
   width: 2.25rem;
@@ -11,14 +13,14 @@
   height: 0.625rem;
   border-radius: 50%;
   // display: inline-block;
-  margin-right: map_get($spacers, 2);
+  margin-right: map.get($spacers, 2);
 }
 .small-dot {
   width: 0.375rem;
   height: 0.375rem;
   border-radius: 50%;
   display: inline-block;
-  margin-left: map_get($spacers, 2);
+  margin-left: map.get($spacers, 2);
 }
 
 /*-----------------------------------------------
@@ -96,7 +98,7 @@
 .tab-active-caret {
   .nav-link {
     color: var(--#{$prefix}gray-600) !important;
-    font-size: map-get($font-sizes, '-1') !important;
+    font-size: map.get($font-sizes, '-1') !important;
     font-weight: $font-weight-medium !important;
     font-family: $font-family-sans-serif !important;
     &.active {

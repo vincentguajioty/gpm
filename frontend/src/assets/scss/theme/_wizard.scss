@@ -1,4 +1,6 @@
+@use 'sass:map';
 // Wizard
+@use '../config' as *;
 .theme-wizard {
   .nav-link {
     display: flex;
@@ -85,7 +87,7 @@
   }
   .nav-item-circle-parent {
     position: relative;
-    padding: 0 map-get($spacers, 3);
+    padding: 0 map.get($spacers, 3);
   }
   .nav-item-circle {
     margin: 0 auto;

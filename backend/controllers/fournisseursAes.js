@@ -96,11 +96,11 @@ exports.initKey = async (req, res, next)=>{
 
         if(await checkIfFeatureIsSetup())
         {
-            logger.debug("checkIfFeatureIsSetup a retourné "+ checkEnabled);
+            logger.debug("checkIfFeatureIsSetup a retourné true");
             return res.json({featureEnabled: true, message:"La fonctionnalité est déjà configurée"});
         }
         
-        const changeEncryptionConfig = await db.query(`
+        await db.query(`
             UPDATE
                 CONFIG
             SET
@@ -122,7 +122,7 @@ exports.updateAesKey = async (req, res, next) => {
         const oldKey = req.aesKey;
         const newKey = req.body.aesKey;
         
-        const changeEncryptionFournisseur = await db.query(`
+        await db.query(`
             UPDATE
                 FOURNISSEURS
             SET
@@ -133,7 +133,7 @@ exports.updateAesKey = async (req, res, next) => {
             }
         );
 
-        const changeEncryptionConfig = await db.query(`
+        await db.query(`
             UPDATE
                 CONFIG
             SET
@@ -150,13 +150,13 @@ exports.updateAesKey = async (req, res, next) => {
     }
 }
 
-exports.updateFournisseurAesData = async (req, res, next) => {
+exports.updateFournisseurAesData = async (req, res) => {
     try {
         const checkKey = await checkIfKeyIsValid(req.aesKey);
 
         if(checkKey)
         {
-            const changeEncryptionFournisseur = await db.query(`
+            await db.query(`
                 UPDATE
                     FOURNISSEURS
                 SET
@@ -183,9 +183,9 @@ exports.updateFournisseurAesData = async (req, res, next) => {
     }
 }
 
-exports.disableAesAndDelete = async (req, res, next) => {
+exports.disableAesAndDelete = async (req, res) => {
     try {
-        const changeEncryptionFournisseur = await db.query(`
+        await db.query(`
             UPDATE
                 FOURNISSEURS
             SET
@@ -193,7 +193,7 @@ exports.disableAesAndDelete = async (req, res, next) => {
             ;`
         );
 
-        const changeEncryptionConfig = await db.query(`
+        await db.query(`
             UPDATE
                 CONFIG
             SET

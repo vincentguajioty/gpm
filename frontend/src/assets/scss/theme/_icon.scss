@@ -1,5 +1,7 @@
+@use 'sass:map';
 // Font Awesome 7 donne par défaut à toutes les icônes une largeur fixe (1,25em) : on revient à leur largeur propre,
 // comme avec les versions 5 et 6 (les classes .fa-fw et les piles .fa-stack gardent leur largeur fixe).
+@use '../config' as *;
 :root {
   --fa-width: auto;
 }
@@ -10,7 +12,7 @@
 .icon-group {
   display: flex;
   .icon-item:not(:last-child) {
-    margin-right: map_get($spacers, 2);
+    margin-right: map.get($spacers, 2);
   }
 }
 .icon-item {
@@ -63,7 +65,7 @@
   border-width: 2px;
   border-style: solid;
   margin: 0 auto;
-  margin-bottom: map_get($spacers, 3);
+  margin-bottom: map.get($spacers, 3);
 }
 
 @each $color, $value in $icon-circle-colors {

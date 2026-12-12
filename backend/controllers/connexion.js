@@ -3,7 +3,8 @@ const crypto = require('crypto');
 const mfa = require('../helpers/mfa');
 const jwt = require('jsonwebtoken');
 const logger = require('../winstonLogger');
-const fonctionsMetiers = require('../helpers/fonctionsMetiers');
+const comptesUtilisateurs = require('../helpers/comptesUtilisateurs');
+const circuitCommandes = require('../helpers/circuitCommandes');
 const fonctionsLDAP = require('../helpers/fonctionsLDAP');
 const fonctionsAuthentification = require('../helpers/fonctionsAuthentification');
 const fonctionsMail = require('../helpers/fonctionsMail');
@@ -28,7 +29,7 @@ const ouvrirSession = async (req, res, identifiant, idPersonne, nouvelUtilisateu
         nouvelUtilisateur ? {disclaimerAccept: false} : {},
     );
     logger.info('Connexion en succès de ' + identifiant, {idPersonne: ligne.idPersonne, identifiant: ligne.identifiant});
-    await fonctionsMetiers.updateLastConnexion(ligne.idPersonne);
+    await comptesUtilisateurs.updateLastConnexion(ligne.idPersonne);
     return res.json(reponse);
 }
 
@@ -273,7 +274,7 @@ exports.pwdReinitRequest = async (req, res)=>{
 
 // Fin de la réinitialisation par le lien reçu par mail : l'utilisateur choisit son nouveau mot de passe. Le lien est
 // consommé une seule fois (avant : le mot de passe devenait l'identifiant)
-exports.pwdReinitValidate = async (req, res, next)=>{
+exports.pwdReinitValidate = async (req, res)=>{
     try {
         const tokenReset = req.body.token;
         if(typeof tokenReset !== 'string' || tokenReset.length == 0)
@@ -334,7 +335,7 @@ exports.pwdReinitValidate = async (req, res, next)=>{
             motDePasse : await fonctionsAuthentification.hacherMotDePasse(nouveau),
             idPersonne : resetRequest[0].idPersonne,
         });
-        await fonctionsMetiers.deconnecterUtilisateur(resetRequest[0].idPersonne);
+        await comptesUtilisateurs.deconnecterUtilisateur(resetRequest[0].idPersonne);
         logger.info('Mot de passe réinitialisé par lien', {idPersonne: resetRequest[0].idPersonne});
 
         await fonctionsMail.registerToMailQueue({
@@ -376,7 +377,7 @@ exports.pwdReinitAdmin = async (req, res)=>{
             idPersonne : getUser[0].idPersonne,
         });
         await db.query('DELETE FROM RESETPASSWORD WHERE idPersonne = :idPersonne;', {idPersonne : getUser[0].idPersonne});
-        await fonctionsMetiers.deconnecterUtilisateur(getUser[0].idPersonne);
+        await comptesUtilisateurs.deconnecterUtilisateur(getUser[0].idPersonne);
         logger.info('Mot de passe réinitialisé par un administrateur', {idPersonne: getUser[0].idPersonne, par: req.verifyJWTandProfile.idPersonne});
 
         return res.json({handleResult: 'reussite', motDePasseProvisoire: motDePasseProvisoire});
@@ -402,7 +403,7 @@ exports.refreshToken = async (req, res)=>{
         {
             return res.status(401).json({auth: false, message: "You failed to authenticate with your token"});
         }
-        await fonctionsMetiers.updateLastConnexion(reponse.habilitations.idPersonne);
+        await comptesUtilisateurs.updateLastConnexion(reponse.habilitations.idPersonne);
         res.json(reponse);
     } catch (error) {
         logger.error(error);
@@ -454,7 +455,7 @@ exports.updatePassword = async (req, res) => {
         });
 
         logger.info('Modification du mot de passe avec succès pour ' + idPersonne, {idPersonne: idPersonne});
-        await fonctionsMetiers.deconnecterUtilisateur(idPersonne);
+        await comptesUtilisateurs.deconnecterUtilisateur(idPersonne);
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
@@ -511,7 +512,7 @@ exports.getCGU = async (req, res) => {
 
 exports.acceptCGU = async (req, res) => {
     try {
-        let results = await db.query(
+        await db.query(
             `UPDATE
                 PERSONNE_REFERENTE
             SET
@@ -522,7 +523,7 @@ exports.acceptCGU = async (req, res) => {
         {
             idPersonne : req.verifyJWTandProfile.idPersonne
         });
-        await fonctionsMetiers.deconnecterUtilisateur(req.verifyJWTandProfile.idPersonne);
+        await comptesUtilisateurs.deconnecterUtilisateur(req.verifyJWTandProfile.idPersonne);
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
@@ -630,7 +631,7 @@ exports.blackListSession = async (req, res) => {
 
 // Connexion d'un administrateur (droit delegation) au compte d'un autre utilisateur. La session garde l'administrateur :
 // ses droits sont revérifiés à chaque renouvellement, et sa déconnexion forcée ferme aussi la délégation.
-exports.delegate = async (req, res, next)=>{
+exports.delegate = async (req, res)=>{
     try {
         if(req.verifyJWTandProfile.tokenDelegationActive)
         {
@@ -660,7 +661,7 @@ exports.delegate = async (req, res, next)=>{
             tokenDelegationInitialIdPersonne: delegant.idPersonne,
             tokenDelegationInitialIdentifiant: delegant.identifiant,
         });
-        await fonctionsMetiers.updateLastConnexion(ligne.idPersonne);
+        await comptesUtilisateurs.updateLastConnexion(ligne.idPersonne);
         res.json(reponse);
     } catch (error) {
         logger.error(error);
@@ -668,7 +669,7 @@ exports.delegate = async (req, res, next)=>{
     }
 }
 
-exports.contactDeveloppeur = async (req, res, next)=>{
+exports.contactDeveloppeur = async (req, res)=>{
     try {
         let otherContent = req.body.messageFromFront;
 
@@ -699,7 +700,7 @@ exports.contactDeveloppeur = async (req, res, next)=>{
     }
 }
 
-exports.getIndividualHomePageDetails = async (req, res, next)=>{
+exports.getIndividualHomePageDetails = async (req, res)=>{
     try {
         let personne = await db.query(`
             SELECT
@@ -785,7 +786,7 @@ exports.getIndividualHomePageDetails = async (req, res, next)=>{
         let commandesAValider = false;
         for(const cmd of allCmdPending)
         {
-            let valideursCmd = await fonctionsMetiers.getValideurs(cmd.idCommande);
+            let valideursCmd = await circuitCommandes.getValideurs(cmd.idCommande);
             for(const valideur of valideursCmd)
             {
                 if(valideur.idPersonne == req.verifyJWTandProfile.idPersonne){
@@ -832,7 +833,7 @@ exports.getIndividualHomePageDetails = async (req, res, next)=>{
     }
 }
 
-exports.getHomeCheckList = async (req, res, next)=>{
+exports.getHomeCheckList = async (req, res)=>{
     try {
         let personne = await db.query(`
             SELECT

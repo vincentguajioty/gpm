@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState } from 'react';
+import { use, useEffect, useRef, useState } from 'react';
 import { Navbar, Nav } from 'react-bootstrap';
 import classNames from 'classnames';
 import AppContext from 'context/Context';
@@ -12,7 +12,7 @@ const NavbarTop = () => {
     const {
         config: { showBurgerMenu, navbarPosition, navbarCollapsed },
         setConfig,
-    } = useContext(AppContext);
+    } = use(AppContext);
 
     const { pathname } = useLocation();
     const isChat = pathname.includes('chat');

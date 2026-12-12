@@ -4,13 +4,13 @@ import IconButton from 'components/common/IconButton';
 
 import { Axios } from 'helpers/axios';
 
-const UtilisateurMFA = ({ personne, setPageNeedsRefresh }) => {
+const UtilisateurMFA = ({ personne, recharger }) => {
     const disableMFA = async () => {
         try {
             await Axios.post('settingsUtilisateurs/disableMfa', {
                 idPersonne: personne.idPersonne,
             });
-            setPageNeedsRefresh(true);
+            recharger();
         } catch (error) {
             console.log(error);
         }

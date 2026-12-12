@@ -1,3 +1,4 @@
+@use 'sass:map';
 //*-----------------------------------------------
 //|   Color System
 //-----------------------------------------------*/
@@ -104,7 +105,7 @@ $theme-dark-colors: (
   'info': $info,
   'warning': $warning,
   'danger': $danger,
-  'light': rgba(map-get($dark-grays, '200'), 0.25),
+  'light': rgba(map.get($dark-grays, '200'), 0.25),
   //TODO
   'dark': $light
 ) !default;

@@ -7,10 +7,7 @@ import HabilitationService from 'services/habilitationsService';
 
 import AffectationGestionRemplacement from './affectationGestRempl';
 
-const AffectationsAvecDemandeRemplacement = ({
-    affectationsFiltered = [],
-    setPageNeedsRefresh,
-}) => {
+const AffectationsAvecDemandeRemplacement = ({ affectationsFiltered = [], recharger }) => {
     const colonnesForDetailedDisplay = [
         {
             accessorKey: 'nomPrenomExterne',
@@ -47,7 +44,7 @@ const AffectationsAvecDemandeRemplacement = ({
                                 <AffectationGestionRemplacement
                                     idTenue={row.original.idTenue}
                                     tenue={row.original}
-                                    setPageNeedsRefresh={setPageNeedsRefresh}
+                                    recharger={recharger}
                                 />
                                 <br />
                             </>

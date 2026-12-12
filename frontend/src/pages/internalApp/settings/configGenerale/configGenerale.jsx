@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import PageHeader from 'components/common/PageHeader';
 import { Card, Tabs, Tab } from 'react-bootstrap';
 import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
@@ -14,14 +15,16 @@ import { Axios } from 'helpers/axios';
 
 const ConfigGenerale = () => {
     const [readyToDisplay, setReadyToDisplay] = useState(false);
-    const [pageNeedsRefresh, setPageNeedsRefresh] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
 
     const [config, setConfig] = useState([]);
 
-    const initPage = async () => {
+    const initPage = useCallback(async (estActif = () => true) => {
         try {
             const getConfig = await Axios.get('/settingsTechniques/getConfigForAdmin');
+            if (!estActif()) {
+                return;
+            }
             setConfig(getConfig.data);
 
             setReadyToDisplay(true);
@@ -29,17 +32,11 @@ const ConfigGenerale = () => {
         } catch (error) {
             console.log(error);
         }
-    };
-
-    useEffect(() => {
-        initPage();
     }, []);
-    useEffect(() => {
-        if (pageNeedsRefresh) {
-            setPageNeedsRefresh(false);
-            location.reload();
-        }
-    }, [pageNeedsRefresh]);
+
+    useChargement(initPage);
+    // Rechargement complet de la page après un enregistrement (comportement d'origine)
+    const rechargerPage = () => location.reload();
 
     return (
         <>
@@ -63,7 +60,7 @@ const ConfigGenerale = () => {
                             >
                                 <ConfigGeneraleTabGeneral
                                     config={config.general}
-                                    setPageNeedsRefresh={setPageNeedsRefresh}
+                                    recharger={rechargerPage}
                                     isLoading={isLoading}
                                     setIsLoading={setIsLoading}
                                 />
@@ -75,7 +72,7 @@ const ConfigGenerale = () => {
                             >
                                 <ConfigGeneraleTabCNIL
                                     config={config.cnil}
-                                    setPageNeedsRefresh={setPageNeedsRefresh}
+                                    recharger={rechargerPage}
                                     isLoading={isLoading}
                                     setIsLoading={setIsLoading}
                                 />
@@ -87,7 +84,7 @@ const ConfigGenerale = () => {
                             >
                                 <ConfigGeneraleTabAES
                                     config={config.aes}
-                                    setPageNeedsRefresh={setPageNeedsRefresh}
+                                    recharger={rechargerPage}
                                     isLoading={isLoading}
                                     setIsLoading={setIsLoading}
                                 />
@@ -99,7 +96,7 @@ const ConfigGenerale = () => {
                             >
                                 <ConfigGeneraleTabNotifs
                                     config={config.notifcmd}
-                                    setPageNeedsRefresh={setPageNeedsRefresh}
+                                    recharger={rechargerPage}
                                     isLoading={isLoading}
                                     setIsLoading={setIsLoading}
                                 />
@@ -111,7 +108,7 @@ const ConfigGenerale = () => {
                             >
                                 <ConfigGeneraleTabReglesCmd
                                     reglesCmd={config.reglesCmd}
-                                    setPageNeedsRefresh={setPageNeedsRefresh}
+                                    recharger={rechargerPage}
                                     isLoading={isLoading}
                                     setIsLoading={setIsLoading}
                                 />
@@ -123,7 +120,7 @@ const ConfigGenerale = () => {
                             >
                                 <ConfigGeneraleTabAlertes
                                     config={config.alertesbenevoles}
-                                    setPageNeedsRefresh={setPageNeedsRefresh}
+                                    recharger={rechargerPage}
                                     isLoading={isLoading}
                                     setIsLoading={setIsLoading}
                                 />

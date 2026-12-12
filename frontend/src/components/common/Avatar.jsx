@@ -1,7 +1,6 @@
 import { isIterableArray } from 'helpers/utils';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Flex from './Flex';
-import classNames from 'classnames';
 
 const Avatar = ({
     size = 'xl',
@@ -82,18 +81,6 @@ const Avatar = ({
     };
 
     return <div className={classNames}>{getAvatar()}</div>;
-};
-
-export const AvatarGroup = ({ children, dense, className }) => {
-    return (
-        <div
-            className={classNames(className, 'avatar-group', {
-                'avatar-group-dense': dense,
-            })}
-        >
-            {children}
-        </div>
-    );
 };
 
 export default Avatar;

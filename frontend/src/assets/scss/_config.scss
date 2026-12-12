@@ -1,0 +1,25 @@
+// Configuration du thème : fonctions, variables, maps et mixins de Bootstrap et du thème Falcon (aucun CSS produit).
+// Bootstrap 5.2 n'est pas écrit en modules Sass : ses sources sont chargées ici par @import, entrelacées avec nos
+// définitions, qui surchargent ses variables (déclarées avant elles, Bootstrap utilisant !default). Les autres feuilles
+// chargent ce module par @use '…/config' as *. Avec Bootstrap 6 (modules Sass), ce fichier deviendra une configuration
+// @use 'bootstrap/scss/…' with (…).
+@import 'bootstrap/scss/functions';
+@import 'theme/functions';
+
+@import 'user-variables';
+@import 'theme/colors';
+@import 'theme/variables';
+@import 'bootstrap/scss/variables';
+
+@import 'theme/maps';
+@import 'bootstrap/scss/maps';
+
+@import 'bootstrap/scss/mixins';
+@import 'theme/mixins/hover-focus';
+@import 'theme/mixins/navbar-vertical';
+@import 'theme/mixins/button';
+@import 'theme/mixins/alert';
+@import 'theme/mixins/list-group';
+
+@import 'theme/utilities';
+@import 'bootstrap/scss/utilities';

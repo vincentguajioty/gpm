@@ -34,7 +34,7 @@ const CentresDeCoursFilter = ({ centresArray, setCentresArrayFiltered }) => {
         }
 
         setCentresArrayFiltered(tempArray);
-    }, [centresArray, displayEnCours, displayFutur, displayClos]);
+    }, [centresArray, displayEnCours, displayFutur, displayClos, setCentresArrayFiltered]);
 
     return (
         <>
@@ -42,7 +42,7 @@ const CentresDeCoursFilter = ({ centresArray, setCentresArrayFiltered }) => {
                 id="displayEnCours"
                 name="displayEnCours"
                 checked={displayEnCours}
-                onClick={() => {
+                onChange={() => {
                     setDisplayEnCours(!displayEnCours);
                 }}
                 type="switch"
@@ -52,7 +52,7 @@ const CentresDeCoursFilter = ({ centresArray, setCentresArrayFiltered }) => {
                 id="displayFutur"
                 name="displayFutur"
                 checked={displayFutur}
-                onClick={() => {
+                onChange={() => {
                     setDisplayFutur(!displayFutur);
                 }}
                 type="switch"
@@ -62,7 +62,7 @@ const CentresDeCoursFilter = ({ centresArray, setCentresArrayFiltered }) => {
                 id="displayClos"
                 name="displayClos"
                 checked={displayClos}
-                onClick={() => {
+                onChange={() => {
                     setDisplayClos(!displayClos);
                 }}
                 type="switch"

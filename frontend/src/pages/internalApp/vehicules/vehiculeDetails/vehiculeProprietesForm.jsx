@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Button, Form, Table } from 'react-bootstrap';
 import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
 import Select from 'react-select';
@@ -11,22 +12,25 @@ setDefaultLocale('fr');
 
 import { Axios } from 'helpers/axios';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { vehiculeUpdateForm } from 'helpers/yupValidationSchema';
 
-const VehiculeProprietesForm = ({ vehicule, setModeEdition, setPageNeedsRefresh }) => {
+const VehiculeProprietesForm = ({ vehicule, setModeEdition, recharger }) => {
     //formulaire d'ajout
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const {
         register,
         handleSubmit,
         formState: { errors },
         setValue,
-        watch,
+        control,
+        getValues,
     } = useForm({
         resolver: yupResolver(vehiculeUpdateForm),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
 
     const [lieux, setLieux] = useState([]);
     const [vehiculesType, setVehiculesType] = useState([]);
@@ -36,78 +40,100 @@ const VehiculeProprietesForm = ({ vehicule, setModeEdition, setPageNeedsRefresh 
     const [carburants, setCarburants] = useState([]);
     const [pneumatiques, setPneumatiques] = useState([]);
 
-    const loadForm = async () => {
-        try {
-            setLoading(true);
+    const loadForm = useCallback(
+        async (estActif = () => true) => {
+            try {
+                setIsLoading(true);
 
-            let getData = await Axios.get('/select/getLieux');
-            setLieux(getData.data);
+                let getData = await Axios.get('/select/getLieux');
+                if (!estActif()) {
+                    return;
+                }
+                setLieux(getData.data);
 
-            getData = await Axios.get('/select/getTypesVehicules');
-            setVehiculesType(getData.data);
+                getData = await Axios.get('/select/getTypesVehicules');
+                if (!estActif()) {
+                    return;
+                }
+                setVehiculesType(getData.data);
 
-            getData = await Axios.get('/select/getNotificationsEnabled');
-            setNotifications(getData.data);
+                getData = await Axios.get('/select/getNotificationsEnabled');
+                if (!estActif()) {
+                    return;
+                }
+                setNotifications(getData.data);
 
-            getData = await Axios.get('/select/getActivePersonnes');
-            setPersonnes(getData.data);
+                getData = await Axios.get('/select/getActivePersonnes');
+                if (!estActif()) {
+                    return;
+                }
+                setPersonnes(getData.data);
 
-            getData = await Axios.get('/select/getEtatsVehicules');
-            setVehiculesEtat(getData.data);
+                getData = await Axios.get('/select/getEtatsVehicules');
+                if (!estActif()) {
+                    return;
+                }
+                setVehiculesEtat(getData.data);
 
-            getData = await Axios.get('/select/getCarburants');
-            setCarburants(getData.data);
+                getData = await Axios.get('/select/getCarburants');
+                if (!estActif()) {
+                    return;
+                }
+                setCarburants(getData.data);
 
-            getData = await Axios.get('/select/getPneumatiques');
-            setPneumatiques(getData.data);
+                getData = await Axios.get('/select/getPneumatiques');
+                if (!estActif()) {
+                    return;
+                }
+                setPneumatiques(getData.data);
 
-            setValue('libelleVehicule', vehicule.libelleVehicule);
-            setValue('immatriculation', vehicule.immatriculation);
-            setValue('marqueModele', vehicule.marqueModele);
-            setValue('idLieu', vehicule.idLieu);
-            setValue('nbPlaces', vehicule.nbPlaces);
-            setValue('dimensions', vehicule.dimensions);
-            setValue('idVehiculesType', vehicule.idVehiculesType);
-            setValue('idNotificationEnabled', vehicule.idNotificationEnabled);
-            setValue('idResponsable', vehicule.idResponsable);
-            setValue('dateAchat', vehicule.dateAchat ? new Date(vehicule.dateAchat) : null);
-            setValue('assuranceNumero', vehicule.assuranceNumero);
-            setValue('climatisation', vehicule.climatisation);
-            setValue('signaletiqueOrange', vehicule.signaletiqueOrange);
-            setValue('signaletiqueBleue', vehicule.signaletiqueBleue);
-            setValue('signaletique2tons', vehicule.signaletique2tons);
-            setValue('signaletique3tons', vehicule.signaletique3tons);
-            setValue('pmv', vehicule.pmv);
-            setValue('fleche', vehicule.fleche);
-            setValue('nbCones', vehicule.nbCones);
-            setValue('poidsVehicule', vehicule.poidsVehicule);
-            setValue('priseAlimentation220', vehicule.priseAlimentation220);
-            setValue('remarquesVehicule', vehicule.remarquesVehicule);
-            setValue('idVehiculesEtat', vehicule.idVehiculesEtat);
-            setValue('idCarburant', vehicule.idCarburant);
-            setValue('idPneumatiqueAvant', vehicule.idPneumatiqueAvant);
-            setValue('idPneumatiqueArriere', vehicule.idPneumatiqueArriere);
-            setValue('dimensionPneuAvant', vehicule.dimensionPneuAvant);
-            setValue('dimensionPneuArriere', vehicule.dimensionPneuArriere);
-            setValue('pressionPneuAvant', vehicule.pressionPneuAvant);
-            setValue('pressionPneuArriere', vehicule.pressionPneuArriere);
-            setValue('affichageSyntheseDesinfections', vehicule.affichageSyntheseDesinfections);
-            setValue('affichageSyntheseHealth', vehicule.affichageSyntheseHealth);
-            setValue('dispoBenevoles', vehicule.dispoBenevoles == true ? true : false);
+                setValue('libelleVehicule', vehicule.libelleVehicule);
+                setValue('immatriculation', vehicule.immatriculation);
+                setValue('marqueModele', vehicule.marqueModele);
+                setValue('idLieu', vehicule.idLieu);
+                setValue('nbPlaces', vehicule.nbPlaces);
+                setValue('dimensions', vehicule.dimensions);
+                setValue('idVehiculesType', vehicule.idVehiculesType);
+                setValue('idNotificationEnabled', vehicule.idNotificationEnabled);
+                setValue('idResponsable', vehicule.idResponsable);
+                setValue('dateAchat', vehicule.dateAchat ? new Date(vehicule.dateAchat) : null);
+                setValue('assuranceNumero', vehicule.assuranceNumero);
+                setValue('climatisation', vehicule.climatisation);
+                setValue('signaletiqueOrange', vehicule.signaletiqueOrange);
+                setValue('signaletiqueBleue', vehicule.signaletiqueBleue);
+                setValue('signaletique2tons', vehicule.signaletique2tons);
+                setValue('signaletique3tons', vehicule.signaletique3tons);
+                setValue('pmv', vehicule.pmv);
+                setValue('fleche', vehicule.fleche);
+                setValue('nbCones', vehicule.nbCones);
+                setValue('poidsVehicule', vehicule.poidsVehicule);
+                setValue('priseAlimentation220', vehicule.priseAlimentation220);
+                setValue('remarquesVehicule', vehicule.remarquesVehicule);
+                setValue('idVehiculesEtat', vehicule.idVehiculesEtat);
+                setValue('idCarburant', vehicule.idCarburant);
+                setValue('idPneumatiqueAvant', vehicule.idPneumatiqueAvant);
+                setValue('idPneumatiqueArriere', vehicule.idPneumatiqueArriere);
+                setValue('dimensionPneuAvant', vehicule.dimensionPneuAvant);
+                setValue('dimensionPneuArriere', vehicule.dimensionPneuArriere);
+                setValue('pressionPneuAvant', vehicule.pressionPneuAvant);
+                setValue('pressionPneuArriere', vehicule.pressionPneuArriere);
+                setValue('affichageSyntheseDesinfections', vehicule.affichageSyntheseDesinfections);
+                setValue('affichageSyntheseHealth', vehicule.affichageSyntheseHealth);
+                setValue('dispoBenevoles', vehicule.dispoBenevoles == true ? true : false);
 
-            setLoading(false);
-        } catch (error) {
-            console.log(error);
-        }
-    };
+                setIsLoading(false);
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        [setValue, vehicule],
+    );
 
-    useEffect(() => {
-        loadForm();
-    }, []);
+    useChargement(loadForm);
 
     const updateVehicule = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/vehicules/updateVehicule', {
                 idVehicule: vehicule.idVehicule,
@@ -146,9 +172,9 @@ const VehiculeProprietesForm = ({ vehicule, setModeEdition, setPageNeedsRefresh 
                 dispoBenevoles: data.dispoBenevoles,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
             setModeEdition(false);
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.error(error);
         }
@@ -220,7 +246,7 @@ const VehiculeProprietesForm = ({ vehicule, setModeEdition, setPageNeedsRefresh 
                                 placeholder="Aucun état selectionné"
                                 options={vehiculesEtat}
                                 value={vehiculesEtat.find(
-                                    (c) => c.value === watch('idVehiculesEtat'),
+                                    (c) => c.value === valeurs.idVehiculesEtat,
                                 )}
                                 onChange={(val) =>
                                     val != null
@@ -250,7 +276,7 @@ const VehiculeProprietesForm = ({ vehicule, setModeEdition, setPageNeedsRefresh 
                                 isDisabled={isLoading}
                                 placeholder="Aucun carburant selectionné"
                                 options={carburants}
-                                value={carburants.find((c) => c.value === watch('idCarburant'))}
+                                value={carburants.find((c) => c.value === valeurs.idCarburant)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValue('idCarburant', val.value)
@@ -298,7 +324,7 @@ const VehiculeProprietesForm = ({ vehicule, setModeEdition, setPageNeedsRefresh 
                                 placeholder="Aucun type selectionné"
                                 options={vehiculesType}
                                 value={vehiculesType.find(
-                                    (c) => c.value === watch('idVehiculesType'),
+                                    (c) => c.value === valeurs.idVehiculesType,
                                 )}
                                 onChange={(val) =>
                                     val != null
@@ -329,7 +355,7 @@ const VehiculeProprietesForm = ({ vehicule, setModeEdition, setPageNeedsRefresh 
                                 placeholder="Aucune notification selectionnée"
                                 options={notifications}
                                 value={notifications.find(
-                                    (c) => c.value === watch('idNotificationEnabled'),
+                                    (c) => c.value === valeurs.idNotificationEnabled,
                                 )}
                                 onChange={(val) =>
                                     val != null
@@ -361,7 +387,7 @@ const VehiculeProprietesForm = ({ vehicule, setModeEdition, setPageNeedsRefresh 
                                 isDisabled={isLoading}
                                 placeholder="Aucun lieu selectionné"
                                 options={lieux}
-                                value={lieux.find((c) => c.value === watch('idLieu'))}
+                                value={lieux.find((c) => c.value === valeurs.idLieu)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValue('idLieu', val.value)
@@ -448,7 +474,7 @@ const VehiculeProprietesForm = ({ vehicule, setModeEdition, setPageNeedsRefresh 
                                 isDisabled={isLoading}
                                 placeholder="Aucune personne selectionnée"
                                 options={personnes}
-                                value={personnes.find((c) => c.value === watch('idResponsable'))}
+                                value={personnes.find((c) => c.value === valeurs.idResponsable)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValue('idResponsable', val.value)
@@ -467,7 +493,7 @@ const VehiculeProprietesForm = ({ vehicule, setModeEdition, setPageNeedsRefresh 
                         </td>
                         <td>
                             <DatePicker
-                                selected={watch('dateAchat')}
+                                selected={valeurs.dateAchat}
                                 onChange={(date) => setValue('dateAchat', date)}
                                 formatWeekDay={(day) => day.slice(0, 3)}
                                 className="form-control"
@@ -509,11 +535,11 @@ const VehiculeProprietesForm = ({ vehicule, setModeEdition, setPageNeedsRefresh 
                                 name="priseAlimentation220"
                                 label="Prise d'alimentation 220V"
                                 type="switch"
-                                checked={watch('priseAlimentation220')}
-                                onClick={() => {
+                                checked={!!valeurs.priseAlimentation220}
+                                onChange={() => {
                                     setValue(
                                         'priseAlimentation220',
-                                        !watch('priseAlimentation220'),
+                                        !getValues('priseAlimentation220'),
                                     );
                                 }}
                             />
@@ -525,9 +551,9 @@ const VehiculeProprietesForm = ({ vehicule, setModeEdition, setPageNeedsRefresh 
                                 name="climatisation"
                                 label="Climatisation"
                                 type="switch"
-                                checked={watch('climatisation')}
-                                onClick={() => {
-                                    setValue('climatisation', !watch('climatisation'));
+                                checked={!!valeurs.climatisation}
+                                onChange={() => {
+                                    setValue('climatisation', !getValues('climatisation'));
                                 }}
                             />
                             <small className="text-danger">{errors.climatisation?.message}</small>
@@ -536,9 +562,12 @@ const VehiculeProprietesForm = ({ vehicule, setModeEdition, setPageNeedsRefresh 
                                 name="signaletiqueOrange"
                                 label="Feux oranges"
                                 type="switch"
-                                checked={watch('signaletiqueOrange')}
-                                onClick={() => {
-                                    setValue('signaletiqueOrange', !watch('signaletiqueOrange'));
+                                checked={!!valeurs.signaletiqueOrange}
+                                onChange={() => {
+                                    setValue(
+                                        'signaletiqueOrange',
+                                        !getValues('signaletiqueOrange'),
+                                    );
                                 }}
                             />
                             <small className="text-danger">
@@ -549,9 +578,9 @@ const VehiculeProprietesForm = ({ vehicule, setModeEdition, setPageNeedsRefresh 
                                 name="signaletiqueBleue"
                                 label="Feux bleus"
                                 type="switch"
-                                checked={watch('signaletiqueBleue')}
-                                onClick={() => {
-                                    setValue('signaletiqueBleue', !watch('signaletiqueBleue'));
+                                checked={!!valeurs.signaletiqueBleue}
+                                onChange={() => {
+                                    setValue('signaletiqueBleue', !getValues('signaletiqueBleue'));
                                 }}
                             />
                             <small className="text-danger">
@@ -562,9 +591,9 @@ const VehiculeProprietesForm = ({ vehicule, setModeEdition, setPageNeedsRefresh 
                                 name="signaletique2tons"
                                 label="Sirène 2 tons 2 temps"
                                 type="switch"
-                                checked={watch('signaletique2tons')}
-                                onClick={() => {
-                                    setValue('signaletique2tons', !watch('signaletique2tons'));
+                                checked={!!valeurs.signaletique2tons}
+                                onChange={() => {
+                                    setValue('signaletique2tons', !getValues('signaletique2tons'));
                                 }}
                             />
                             <small className="text-danger">
@@ -575,9 +604,9 @@ const VehiculeProprietesForm = ({ vehicule, setModeEdition, setPageNeedsRefresh 
                                 name="signaletique3tons"
                                 label="Sirène 2 tons 3 temps"
                                 type="switch"
-                                checked={watch('signaletique3tons')}
-                                onClick={() => {
-                                    setValue('signaletique3tons', !watch('signaletique3tons'));
+                                checked={!!valeurs.signaletique3tons}
+                                onChange={() => {
+                                    setValue('signaletique3tons', !getValues('signaletique3tons'));
                                 }}
                             />
                             <small className="text-danger">
@@ -588,9 +617,9 @@ const VehiculeProprietesForm = ({ vehicule, setModeEdition, setPageNeedsRefresh 
                                 name="pmv"
                                 label="PMV"
                                 type="switch"
-                                checked={watch('pmv')}
-                                onClick={() => {
-                                    setValue('pmv', !watch('pmv'));
+                                checked={!!valeurs.pmv}
+                                onChange={() => {
+                                    setValue('pmv', !getValues('pmv'));
                                 }}
                             />
                             <small className="text-danger">{errors.pmv?.message}</small>
@@ -599,9 +628,9 @@ const VehiculeProprietesForm = ({ vehicule, setModeEdition, setPageNeedsRefresh 
                                 name="fleche"
                                 label="Flèche/Triflash"
                                 type="switch"
-                                checked={watch('fleche')}
-                                onClick={() => {
-                                    setValue('fleche', !watch('fleche'));
+                                checked={!!valeurs.fleche}
+                                onChange={() => {
+                                    setValue('fleche', !getValues('fleche'));
                                 }}
                             />
                             <small className="text-danger">{errors.fleche?.message}</small>
@@ -639,7 +668,7 @@ const VehiculeProprietesForm = ({ vehicule, setModeEdition, setPageNeedsRefresh 
                                 placeholder="Aucun type selectionné"
                                 options={pneumatiques}
                                 value={pneumatiques.find(
-                                    (c) => c.value === watch('idPneumatiqueAvant'),
+                                    (c) => c.value === valeurs.idPneumatiqueAvant,
                                 )}
                                 onChange={(val) =>
                                     val != null
@@ -698,7 +727,7 @@ const VehiculeProprietesForm = ({ vehicule, setModeEdition, setPageNeedsRefresh 
                                 placeholder="Aucun type selectionné"
                                 options={pneumatiques}
                                 value={pneumatiques.find(
-                                    (c) => c.value === watch('idPneumatiqueArriere'),
+                                    (c) => c.value === valeurs.idPneumatiqueArriere,
                                 )}
                                 onChange={(val) =>
                                     val != null
@@ -749,11 +778,11 @@ const VehiculeProprietesForm = ({ vehicule, setModeEdition, setPageNeedsRefresh 
                                 name="affichageSyntheseDesinfections"
                                 label="Afficher le véhicule sur la synthèse des désinfections"
                                 type="switch"
-                                checked={watch('affichageSyntheseDesinfections')}
-                                onClick={() => {
+                                checked={!!valeurs.affichageSyntheseDesinfections}
+                                onChange={() => {
                                     setValue(
                                         'affichageSyntheseDesinfections',
-                                        !watch('affichageSyntheseDesinfections'),
+                                        !getValues('affichageSyntheseDesinfections'),
                                     );
                                 }}
                             />
@@ -765,11 +794,11 @@ const VehiculeProprietesForm = ({ vehicule, setModeEdition, setPageNeedsRefresh 
                                 name="affichageSyntheseHealth"
                                 label="Afficher le véhicule sur la synthèse des maintenances techniques"
                                 type="switch"
-                                checked={watch('affichageSyntheseHealth')}
-                                onClick={() => {
+                                checked={!!valeurs.affichageSyntheseHealth}
+                                onChange={() => {
                                     setValue(
                                         'affichageSyntheseHealth',
-                                        !watch('affichageSyntheseHealth'),
+                                        !getValues('affichageSyntheseHealth'),
                                     );
                                 }}
                             />
@@ -791,9 +820,9 @@ const VehiculeProprietesForm = ({ vehicule, setModeEdition, setPageNeedsRefresh 
                                 name="dispoBenevoles"
                                 label="Incidents"
                                 type="switch"
-                                checked={watch('dispoBenevoles')}
-                                onClick={() => {
-                                    setValue('dispoBenevoles', !watch('dispoBenevoles'));
+                                checked={!!valeurs.dispoBenevoles}
+                                onChange={() => {
+                                    setValue('dispoBenevoles', !getValues('dispoBenevoles'));
                                 }}
                             />
                             <small className="text-danger">{errors.dispoBenevoles?.message}</small>

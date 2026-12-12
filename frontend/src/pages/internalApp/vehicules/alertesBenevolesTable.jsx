@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Dropdown, DropdownButton, Modal, Button, Form } from 'react-bootstrap';
 import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
 import dayjs from 'helpers/dates';
@@ -10,14 +11,14 @@ import Select from 'react-select';
 import { Axios } from 'helpers/axios';
 import HabilitationService from 'services/habilitationsService';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { alerteVehiculeAffectation } from 'helpers/yupValidationSchema';
 import { nl2br } from 'helpers/nl2br';
 
 const AlertesBenevolesVehiculesTable = ({
     idVehicule = 0,
-    setPageNeedsRefresh = null,
+    recharger = null,
     filterForHomePage = false,
     boxTitle = null,
     displayNomDeclarant = true,
@@ -30,35 +31,41 @@ const AlertesBenevolesVehiculesTable = ({
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [alertes, setAlertes] = useState([]);
 
-    const initTable = async () => {
-        try {
-            const getData = await Axios.post('/vehicules/getVehiculesAlertes', {
-                idVehicule: idVehicule,
-            });
+    const initTable = useCallback(
+        async (estActif = () => true) => {
+            try {
+                const getData = await Axios.post('/vehicules/getVehiculesAlertes', {
+                    idVehicule: idVehicule,
+                });
+                if (!estActif()) {
+                    return;
+                }
 
-            if (filterForHomePage == true) {
-                setAlertes(
-                    getData.data.filter(
-                        (alerte) =>
-                            alerte.idVehiculesAlertesEtat == 1 ||
-                            (alerte.idTraitant == HabilitationService.habilitations.idPersonne &&
-                                alerte.idVehiculesAlertesEtat == 2) ||
-                            (alerte.idTraitant == HabilitationService.habilitations.idPersonne &&
-                                alerte.idVehiculesAlertesEtat == 3),
-                    ),
-                );
-            } else {
-                setAlertes(getData.data);
+                if (filterForHomePage == true) {
+                    setAlertes(
+                        getData.data.filter(
+                            (alerte) =>
+                                alerte.idVehiculesAlertesEtat == 1 ||
+                                (alerte.idTraitant ==
+                                    HabilitationService.habilitations.idPersonne &&
+                                    alerte.idVehiculesAlertesEtat == 2) ||
+                                (alerte.idTraitant ==
+                                    HabilitationService.habilitations.idPersonne &&
+                                    alerte.idVehiculesAlertesEtat == 3),
+                        ),
+                    );
+                } else {
+                    setAlertes(getData.data);
+                }
+
+                setReadyToDisplay(true);
+            } catch (error) {
+                console.log(error);
             }
-
-            setReadyToDisplay(true);
-        } catch (error) {
-            console.log(error);
-        }
-    };
-    useEffect(() => {
-        initTable();
-    }, []);
+        },
+        [idVehicule, filterForHomePage],
+    );
+    useChargement(initTable);
 
     const colonnes = [
         {
@@ -250,8 +257,8 @@ const AlertesBenevolesVehiculesTable = ({
                 idVehiculesAlertesEtat: 4,
             });
             initTable();
-            if (setPageNeedsRefresh != null) {
-                setPageNeedsRefresh(true);
+            if (recharger != null) {
+                recharger();
             }
         } catch (error) {
             console.log(error);
@@ -286,8 +293,8 @@ const AlertesBenevolesVehiculesTable = ({
                 idVehiculesAlertesEtat: 5,
             });
             initTable();
-            if (setPageNeedsRefresh != null) {
-                setPageNeedsRefresh(true);
+            if (recharger != null) {
+                recharger();
             }
         } catch (error) {
             console.log(error);
@@ -297,19 +304,21 @@ const AlertesBenevolesVehiculesTable = ({
     /* DELETE */
     const [showAffectModal, setShowAffectModal] = useState(false);
     const [affectModalIdAlerte, setAffectModalIdAlerte] = useState();
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const {
         handleSubmit,
         formState: { errors },
         setValue,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(alerteVehiculeAffectation),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
     const handleCloseAffectModal = () => {
         setAffectModalIdAlerte();
         setShowAffectModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const [personnes, setPersonnes] = useState([]);
     const handleShowAffectModal = async (id) => {
@@ -350,7 +359,7 @@ const AlertesBenevolesVehiculesTable = ({
                                 isDisabled={isLoading}
                                 placeholder="Aucune personne selectionnée"
                                 options={personnes}
-                                value={personnes.find((c) => c.value === watch('idTraitant'))}
+                                value={personnes.find((c) => c.value === valeurs.idTraitant)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValue('idTraitant', val.value)

@@ -1,6 +1,7 @@
 const db = require('../db');
-const fonctionsMetiers = require('../helpers/fonctionsMetiers');
-const fonctionsDelete = require('../helpers/fonctionsDelete');
+const comptesUtilisateurs = require('../helpers/comptesUtilisateurs');
+const tachesPlanifiees = require('../helpers/tachesPlanifiees');
+const suppressionsAdministration = require('../helpers/suppressionsAdministration');
 const mfa = require('../helpers/mfa');
 const logger = require('../winstonLogger');
 const fonctionsAuthentification = require('../helpers/fonctionsAuthentification');
@@ -13,7 +14,7 @@ const retirerSecrets = (utilisateur) => {
     return utilisateur;
 };
 
-exports.getAllUsers = async (req, res, next)=>{
+exports.getAllUsers = async (req, res)=>{
     try {
         let result = await db.query(`
             SELECT
@@ -52,7 +53,7 @@ exports.getAllUsers = async (req, res, next)=>{
     }
 }
 
-exports.getOneUser = async (req, res, next)=>{
+exports.getOneUser = async (req, res)=>{
     try {
         let result = await db.query(`
             SELECT
@@ -144,7 +145,7 @@ exports.getOneUser = async (req, res, next)=>{
     }
 }
 
-exports.getProfilsOneUser = async (req, res, next)=>{
+exports.getProfilsOneUser = async (req, res)=>{
     try {
         const result = await db.query(`
             SELECT
@@ -170,7 +171,7 @@ exports.getProfilsOneUser = async (req, res, next)=>{
 }
 
 // Activation du MFA : pour soi uniquement (compte du jeton). Avant : idPersonne de la requête, sans contrôle
-exports.getMfaUrl = async (req, res, next)=>{
+exports.getMfaUrl = async (req, res)=>{
     try {
         const utilisateur = await db.query(
             'SELECT * FROM PERSONNE_REFERENTE WHERE idPersonne = :idPersonne;',
@@ -185,7 +186,7 @@ exports.getMfaUrl = async (req, res, next)=>{
         else
         {
             const formattedKey = mfa.genererSecret();
-            const saveKey = await db.query(
+            await db.query(
                 'UPDATE PERSONNE_REFERENTE SET mfaSecret = :mfaSecret WHERE idPersonne = :idPersonne;',
             {
                 mfaSecret : formattedKey,
@@ -202,7 +203,7 @@ exports.getMfaUrl = async (req, res, next)=>{
     }
 }
 
-exports.enableMfa = async (req, res, next)=>{
+exports.enableMfa = async (req, res)=>{
     try {
         const idPersonne = req.verifyJWTandProfile.idPersonne;
         const utilisateur = await db.query(
@@ -213,12 +214,12 @@ exports.enableMfa = async (req, res, next)=>{
 
         if(mfa.codeValide(utilisateur[0].mfaSecret, req.body.confirmation))
         {
-            const update = await db.query(
+            await db.query(
                 'UPDATE PERSONNE_REFERENTE SET mfaEnabled = true WHERE idPersonne = :idPersonne;',
             {
                 idPersonne : idPersonne,
             });
-            await fonctionsMetiers.deconnecterUtilisateur(idPersonne);
+            await comptesUtilisateurs.deconnecterUtilisateur(idPersonne);
             res.sendStatus(201);
         }
         else
@@ -231,14 +232,14 @@ exports.enableMfa = async (req, res, next)=>{
     }
 }
 
-exports.disableMfa = async (req, res, next)=>{
+exports.disableMfa = async (req, res)=>{
     try {
-        const update = await db.query(
+        await db.query(
             'UPDATE PERSONNE_REFERENTE SET mfaEnabled = false, mfaSecret = null WHERE idPersonne = :idPersonne;',
         {
             idPersonne : req.body.idPersonne,
         });
-        await fonctionsMetiers.deconnecterUtilisateur(req.body.idPersonne);
+        await comptesUtilisateurs.deconnecterUtilisateur(req.body.idPersonne);
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
@@ -246,9 +247,9 @@ exports.disableMfa = async (req, res, next)=>{
     }
 }
 
-exports.updateMonCompte = async (req, res, next)=>{
+exports.updateMonCompte = async (req, res)=>{
     try {
-        const utilisateur = await db.query(`
+        await db.query(`
             UPDATE
                 PERSONNE_REFERENTE
             SET
@@ -320,7 +321,7 @@ exports.updateMonCompte = async (req, res, next)=>{
             conf_indicateur12Accueil: req.body.data.conf_indicateur12Accueil ? true : false,
         });
 
-        const cleanQuery = await db.query(`
+        await db.query(`
             DELETE FROM
                 NOTIFICATIONS_ABONNEMENTS
             WHERE
@@ -331,7 +332,7 @@ exports.updateMonCompte = async (req, res, next)=>{
 
         for(const entry of req.body.data.abonnementsNotificationsJournalieres)
         {
-            const insertQuery = await db.query(`
+            await db.query(`
                 INSERT INTO
                     NOTIFICATIONS_ABONNEMENTS
                 SET
@@ -343,9 +344,9 @@ exports.updateMonCompte = async (req, res, next)=>{
             });
         }
 
-        await fonctionsMetiers.notificationsMAJpersonne();
-        await fonctionsMetiers.majIndicateursPersonne(req.body.idPersonne, true);
-        await fonctionsMetiers.majNotificationsPersonne(req.body.idPersonne, true);
+        await tachesPlanifiees.notificationsMAJpersonne();
+        await comptesUtilisateurs.majIndicateursPersonne(req.body.idPersonne, true);
+        await comptesUtilisateurs.majNotificationsPersonne(req.body.idPersonne, true);
 
         res.sendStatus(201);
     } catch (error) {
@@ -354,7 +355,7 @@ exports.updateMonCompte = async (req, res, next)=>{
     }
 }
 
-exports.addUser = async (req, res, next)=>{
+exports.addUser = async (req, res)=>{
     try {
         const utilisateur = await db.query(`
             INSERT INTO
@@ -416,14 +417,14 @@ exports.addUser = async (req, res, next)=>{
     }
 }
 
-exports.unlinkAD = async (req, res, next)=>{
+exports.unlinkAD = async (req, res)=>{
     try {
-        const update = await db.query(
+        await db.query(
             'UPDATE PERSONNE_REFERENTE SET isActiveDirectory = false WHERE idPersonne = :idPersonne;',
         {
             idPersonne : req.body.idPersonne,
         });
-        await fonctionsMetiers.deconnecterUtilisateur(req.body.idPersonne);
+        await comptesUtilisateurs.deconnecterUtilisateur(req.body.idPersonne);
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
@@ -431,15 +432,15 @@ exports.unlinkAD = async (req, res, next)=>{
     }
 }
 
-exports.linkAD = async (req, res, next)=>{
+exports.linkAD = async (req, res)=>{
     try {
-        const update = await db.query(
+        await db.query(
             'UPDATE PERSONNE_REFERENTE SET isActiveDirectory = true WHERE idPersonne = :idPersonne;',
         {
             idPersonne : req.body.idPersonne,
         });
-        await fonctionsMetiers.majLdapOneUser(req.body.idPersonne);
-        await fonctionsMetiers.deconnecterUtilisateur(req.body.idPersonne);
+        await comptesUtilisateurs.majLdapOneUser(req.body.idPersonne);
+        await comptesUtilisateurs.deconnecterUtilisateur(req.body.idPersonne);
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
@@ -447,16 +448,16 @@ exports.linkAD = async (req, res, next)=>{
     }
 }
 
-exports.updateProfils = async (req, res, next)=>{
+exports.updateProfils = async (req, res)=>{
     try {
-        let clean = await db.query(`
+        await db.query(`
             DELETE FROM PROFILS_PERSONNES WHERE idPersonne = :idPersonne;
         `,
         {
             idPersonne : req.body.idPersonne,
         });
         for (const entry of req.body.profils) {
-            const add = await db.query(`
+            await db.query(`
                 INSERT INTO PROFILS_PERSONNES SET idPersonne = :idPersonne, idProfil = :idProfil;
             `,
             {
@@ -465,11 +466,11 @@ exports.updateProfils = async (req, res, next)=>{
             });
         }
         
-        await fonctionsMetiers.majIndicateursPersonne(req.body.idPersonne, true);
-        await fonctionsMetiers.majNotificationsPersonne(req.body.idPersonne, true);
-        await fonctionsMetiers.majValideursPersonne(true);
+        await comptesUtilisateurs.majIndicateursPersonne(req.body.idPersonne, true);
+        await comptesUtilisateurs.majNotificationsPersonne(req.body.idPersonne, true);
+        await comptesUtilisateurs.majValideursPersonne(true);
 
-        await fonctionsMetiers.deconnecterUtilisateur(req.body.idPersonne);
+        await comptesUtilisateurs.deconnecterUtilisateur(req.body.idPersonne);
         
         res.sendStatus(201);
     } catch (error) {
@@ -478,9 +479,9 @@ exports.updateProfils = async (req, res, next)=>{
     }
 }
 
-exports.anonymiserUser = async (req, res, next)=>{
+exports.anonymiserUser = async (req, res)=>{
     try {
-        await fonctionsMetiers.cnilAnonyme(req.body.idPersonne);
+        await comptesUtilisateurs.cnilAnonyme(req.body.idPersonne);
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
@@ -488,9 +489,9 @@ exports.anonymiserUser = async (req, res, next)=>{
     }
 }
 
-exports.deleteUser = async (req, res, next)=>{
+exports.deleteUser = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.annuaireDelete(req.verifyJWTandProfile.idPersonne , req.body.idPersonne);
+        const deleteResult = await suppressionsAdministration.annuaireDelete(req.verifyJWTandProfile.idPersonne , req.body.idPersonne);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);

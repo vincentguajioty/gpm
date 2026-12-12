@@ -1,227 +1,228 @@
-import { useState, useEffect } from 'react';
+import { useCallback, useState } from 'react';
 import FalconComponentCard from 'components/common/FalconComponentCard';
 import { Form, Button, Row, Col } from 'react-bootstrap';
 import Select from 'react-select';
 
 import { Axios } from 'helpers/axios';
+import useChargement from 'hooks/useChargement';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { userInfoForm } from 'helpers/yupValidationSchema';
 
-const UserInfo = ({ idPersonne, pageNeedsRefresh }) => {
-    const [isLoading, setLoading] = useState(false);
+// Notifications et indicateurs proposés, selon les droits de l'utilisateur
+const notificationsDisponibles = [
+    {
+        config: 'notif_lots_manquants',
+        label: 'Matériels manquants (lots)',
+        profilNeeded: 'lots_lecture',
+    },
+    {
+        config: 'notif_lots_peremptions',
+        label: 'Matériels périmés (lots)',
+        profilNeeded: 'lots_lecture',
+    },
+    {
+        config: 'notif_lots_inventaires',
+        label: 'Inventaires (lots)',
+        profilNeeded: 'lots_lecture',
+    },
+    {
+        config: 'notif_lots_conformites',
+        label: 'Lots non conformes',
+        profilNeeded: 'lots_lecture',
+    },
+    {
+        config: 'notif_reserves_manquants',
+        label: 'Matériels manquants (réserve)',
+        profilNeeded: 'reserve_lecture',
+    },
+    {
+        config: 'notif_reserves_peremptions',
+        label: 'Matériels périmés (réserve)',
+        profilNeeded: 'reserve_lecture',
+    },
+    {
+        config: 'notif_reserves_inventaires',
+        label: 'Inventaires (réserve)',
+        profilNeeded: 'reserve_lecture',
+    },
+    {
+        config: 'notif_vehicules_desinfections',
+        label: 'Désinfections véhicules',
+        profilNeeded: 'desinfections_lecture',
+    },
+    {
+        config: 'notif_vehicules_health',
+        label: 'Maintenance régulière des véhicules',
+        profilNeeded: 'vehiculeHealth_lecture',
+    },
+    { config: 'notif_tenues_stock', label: 'Stock des tenues', profilNeeded: 'tenues_lecture' },
+    {
+        config: 'notif_tenues_retours',
+        label: 'Non retour de tenues',
+        profilNeeded: 'tenues_lecture',
+    },
+    {
+        config: 'notif_benevoles_lots',
+        label: 'Alertes de bénévoles sur les lots',
+        profilNeeded: 'alertesBenevolesLots_lecture',
+    },
+    {
+        config: 'notif_benevoles_vehicules',
+        label: 'Alertes de bénévoles sur les véhicules',
+        profilNeeded: 'alertesBenevolesVehicules_lecture',
+    },
+    {
+        config: 'notif_benevoles_vhf',
+        label: 'Alertes de bénévoles sur les transmissions',
+        profilNeeded: 'alertesBenevolesVHF_lecture',
+    },
+    {
+        config: 'notif_benevoles_tenues',
+        label: 'Interractions bénévoles sur leur tenue',
+        profilNeeded: 'tenues_lecture',
+    },
+    {
+        config: 'notif_consommations_lots',
+        label: 'Rapports de consommations',
+        profilNeeded: 'lots_lecture',
+    },
+];
+
+const indicateursDisponibles = [
+    {
+        config: 'conf_indicateur1Accueil',
+        label: 'Matériels périmés (lots)',
+        profilNeeded: 'lots_lecture',
+    },
+    {
+        config: 'conf_indicateur2Accueil',
+        label: 'Matériels manquants (lots)',
+        profilNeeded: 'lots_lecture',
+    },
+    {
+        config: 'conf_indicateur3Accueil',
+        label: "Lots en attente d'inventaire",
+        profilNeeded: 'lots_lecture',
+    },
+    {
+        config: 'conf_indicateur4Accueil',
+        label: 'Lots non conformes',
+        profilNeeded: 'lots_lecture',
+    },
+    {
+        config: 'conf_indicateur5Accueil',
+        label: 'Matériels périmés (réserve)',
+        profilNeeded: 'reserve_lecture',
+    },
+    {
+        config: 'conf_indicateur6Accueil',
+        label: 'Matériels manquants (réserve)',
+        profilNeeded: 'reserve_lecture',
+    },
+    {
+        config: 'conf_indicateur9Accueil',
+        label: 'Stock des tenues',
+        profilNeeded: 'tenues_lecture',
+    },
+    {
+        config: 'conf_indicateur10Accueil',
+        label: 'Non retour de tenues',
+        profilNeeded: 'tenues_lecture',
+    },
+    {
+        config: 'conf_indicateur11Accueil',
+        label: 'Désinfections des véhicules',
+        profilNeeded: 'desinfections_lecture',
+    },
+    {
+        config: 'conf_indicateur12Accueil',
+        label: 'Maintenance régulière des véhicules',
+        profilNeeded: 'vehiculeHealth_lecture',
+    },
+];
+
+const UserInfo = ({ idPersonne }) => {
+    const [isLoading, setIsLoading] = useState(false);
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [personne, setPersonne] = useState([]);
-    const [conditionsNotif, setConditionsNotifs] = useState([]);
-
-    const notificationsDisponibles = [
-        {
-            config: 'notif_lots_manquants',
-            label: 'Matériels manquants (lots)',
-            profilNeeded: 'lots_lecture',
-        },
-        {
-            config: 'notif_lots_peremptions',
-            label: 'Matériels périmés (lots)',
-            profilNeeded: 'lots_lecture',
-        },
-        {
-            config: 'notif_lots_inventaires',
-            label: 'Inventaires (lots)',
-            profilNeeded: 'lots_lecture',
-        },
-        {
-            config: 'notif_lots_conformites',
-            label: 'Lots non conformes',
-            profilNeeded: 'lots_lecture',
-        },
-        {
-            config: 'notif_reserves_manquants',
-            label: 'Matériels manquants (réserve)',
-            profilNeeded: 'reserve_lecture',
-        },
-        {
-            config: 'notif_reserves_peremptions',
-            label: 'Matériels périmés (réserve)',
-            profilNeeded: 'reserve_lecture',
-        },
-        {
-            config: 'notif_reserves_inventaires',
-            label: 'Inventaires (réserve)',
-            profilNeeded: 'reserve_lecture',
-        },
-        {
-            config: 'notif_vehicules_desinfections',
-            label: 'Désinfections véhicules',
-            profilNeeded: 'desinfections_lecture',
-        },
-        {
-            config: 'notif_vehicules_health',
-            label: 'Maintenance régulière des véhicules',
-            profilNeeded: 'vehiculeHealth_lecture',
-        },
-        { config: 'notif_tenues_stock', label: 'Stock des tenues', profilNeeded: 'tenues_lecture' },
-        {
-            config: 'notif_tenues_retours',
-            label: 'Non retour de tenues',
-            profilNeeded: 'tenues_lecture',
-        },
-        {
-            config: 'notif_benevoles_lots',
-            label: 'Alertes de bénévoles sur les lots',
-            profilNeeded: 'alertesBenevolesLots_lecture',
-        },
-        {
-            config: 'notif_benevoles_vehicules',
-            label: 'Alertes de bénévoles sur les véhicules',
-            profilNeeded: 'alertesBenevolesVehicules_lecture',
-        },
-        {
-            config: 'notif_benevoles_vhf',
-            label: 'Alertes de bénévoles sur les transmissions',
-            profilNeeded: 'alertesBenevolesVHF_lecture',
-        },
-        {
-            config: 'notif_benevoles_tenues',
-            label: 'Interractions bénévoles sur leur tenue',
-            profilNeeded: 'tenues_lecture',
-        },
-        {
-            config: 'notif_consommations_lots',
-            label: 'Rapports de consommations',
-            profilNeeded: 'lots_lecture',
-        },
-    ];
-
-    const indicateursDisponibles = [
-        {
-            config: 'conf_indicateur1Accueil',
-            label: 'Matériels périmés (lots)',
-            profilNeeded: 'lots_lecture',
-        },
-        {
-            config: 'conf_indicateur2Accueil',
-            label: 'Matériels manquants (lots)',
-            profilNeeded: 'lots_lecture',
-        },
-        {
-            config: 'conf_indicateur3Accueil',
-            label: "Lots en attente d'inventaire",
-            profilNeeded: 'lots_lecture',
-        },
-        {
-            config: 'conf_indicateur4Accueil',
-            label: 'Lots non conformes',
-            profilNeeded: 'lots_lecture',
-        },
-        {
-            config: 'conf_indicateur5Accueil',
-            label: 'Matériels périmés (réserve)',
-            profilNeeded: 'reserve_lecture',
-        },
-        {
-            config: 'conf_indicateur6Accueil',
-            label: 'Matériels manquants (réserve)',
-            profilNeeded: 'reserve_lecture',
-        },
-        {
-            config: 'conf_indicateur9Accueil',
-            label: 'Stock des tenues',
-            profilNeeded: 'tenues_lecture',
-        },
-        {
-            config: 'conf_indicateur10Accueil',
-            label: 'Non retour de tenues',
-            profilNeeded: 'tenues_lecture',
-        },
-        {
-            config: 'conf_indicateur11Accueil',
-            label: 'Désinfections des véhicules',
-            profilNeeded: 'desinfections_lecture',
-        },
-        {
-            config: 'conf_indicateur12Accueil',
-            label: 'Maintenance régulière des véhicules',
-            profilNeeded: 'vehiculeHealth_lecture',
-        },
-    ];
+    const [conditionsNotif, setConditionsNotif] = useState([]);
 
     const {
         register,
         handleSubmit,
         formState: { errors },
         setValue,
-        watch,
+        control,
+        getValues,
     } = useForm({
         resolver: yupResolver(userInfoForm),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control: control });
 
-    const initValue = async () => {
-        try {
-            const getNotificationsConditions = await Axios.get(
-                '/select/getNotificationsConditions',
-            );
-            setConditionsNotifs(getNotificationsConditions.data);
+    const initValue = useCallback(
+        async (estActif = () => true) => {
+            try {
+                const getNotificationsConditions = await Axios.get(
+                    '/select/getNotificationsConditions',
+                );
+                if (!estActif()) return;
+                setConditionsNotif(getNotificationsConditions.data);
 
-            const response = await Axios.post('/settingsUtilisateurs/getOneUser', {
-                idPersonne: idPersonne,
-            });
-            setPersonne(response.data[0]);
+                const response = await Axios.post('/settingsUtilisateurs/getOneUser', {
+                    idPersonne: idPersonne,
+                });
+                if (!estActif()) return;
+                setPersonne(response.data[0]);
 
-            setValue('nomPersonne', response.data[0].nomPersonne);
-            setValue('prenomPersonne', response.data[0].prenomPersonne);
-            setValue('mailPersonne', response.data[0].mailPersonne);
-            setValue('telPersonne', response.data[0].telPersonne);
-            setValue('fonction', response.data[0].fonction);
-            setValue(
-                'abonnementsNotificationsJournalieres',
-                response.data[0].abonnementsNotificationsJournalieres,
-            );
+                setValue('nomPersonne', response.data[0].nomPersonne);
+                setValue('prenomPersonne', response.data[0].prenomPersonne);
+                setValue('mailPersonne', response.data[0].mailPersonne);
+                setValue('telPersonne', response.data[0].telPersonne);
+                setValue('fonction', response.data[0].fonction);
+                setValue(
+                    'abonnementsNotificationsJournalieres',
+                    response.data[0].abonnementsNotificationsJournalieres,
+                );
 
-            for (const notif of notificationsDisponibles) {
-                setValue(notif.config, response.data[0][notif.config]);
+                for (const notif of notificationsDisponibles) {
+                    setValue(notif.config, response.data[0][notif.config]);
+                }
+
+                for (const indicateur of indicateursDisponibles) {
+                    setValue(indicateur.config, response.data[0][indicateur.config]);
+                }
+
+                if (response.data[0].mailPersonne == null || response.data[0].mailPersonne == '') {
+                    setValue('desincriptionMail', true);
+                }
+
+                setReadyToDisplay(true);
+            } catch (error) {
+                console.log(error);
             }
-
-            for (const indicateur of indicateursDisponibles) {
-                setValue(indicateur.config, response.data[0][indicateur.config]);
-            }
-
-            if (response.data[0].mailPersonne == null || response.data[0].mailPersonne == '') {
-                setValue('desincriptionMail', true);
-            }
-
-            setReadyToDisplay(true);
-        } catch (error) {
-            console.log(error);
-        }
-    };
+        },
+        [idPersonne, setValue],
+    );
+    const { recharger } = useChargement(initValue);
 
     const save = async (data) => {
-        setLoading(true);
+        setIsLoading(true);
         try {
             await Axios.post('settingsUtilisateurs/updateMonCompte', {
                 idPersonne: idPersonne,
                 data: data,
             });
 
-            initValue();
+            recharger();
 
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }
     };
-
-    useEffect(() => {
-        initValue();
-    }, []);
-
-    useEffect(() => {
-        if (pageNeedsRefresh) {
-            initValue();
-        }
-    }, [pageNeedsRefresh]);
 
     return (
         <>
@@ -283,16 +284,17 @@ const UserInfo = ({ idPersonne, pageNeedsRefresh }) => {
                                         {indicateursDisponibles.map((indicateur) => {
                                             return (
                                                 <Form.Check
+                                                    key={indicateur.config}
                                                     type="switch"
                                                     id={indicateur.config}
                                                     name={indicateur.config}
                                                     label={indicateur.label}
-                                                    checked={watch(indicateur.config)}
+                                                    checked={!!valeurs[indicateur.config]}
                                                     disabled={!personne[indicateur.profilNeeded]}
-                                                    onClick={() => {
+                                                    onChange={() => {
                                                         setValue(
                                                             indicateur.config,
-                                                            !watch(indicateur.config),
+                                                            !getValues(indicateur.config),
                                                         );
                                                     }}
                                                 />
@@ -309,23 +311,23 @@ const UserInfo = ({ idPersonne, pageNeedsRefresh }) => {
                                             id="desincriptionMail"
                                             name="desincriptionMail"
                                             label="Je ne souhaite pas recevoir de notifications par email"
-                                            checked={watch('desincriptionMail')}
-                                            onClick={() => {
+                                            checked={!!valeurs.desincriptionMail}
+                                            onChange={() => {
                                                 setValue(
                                                     'desincriptionMail',
-                                                    !watch('desincriptionMail'),
+                                                    !getValues('desincriptionMail'),
                                                 );
                                                 setValue('mailPersonne', null);
                                             }}
                                         />
-                                        {!watch('desincriptionMail') ? (
+                                        {!valeurs.desincriptionMail ? (
                                             <>
                                                 <Form.Control
                                                     type="email"
                                                     name="mailPersonne"
                                                     id="mailPersonne"
                                                     {...register('mailPersonne')}
-                                                    disabled={watch('desincriptionMail')}
+                                                    disabled={valeurs.desincriptionMail}
                                                 />
                                                 <small className="text-danger">
                                                     {errors.mailPersonne?.message}
@@ -346,9 +348,9 @@ const UserInfo = ({ idPersonne, pageNeedsRefresh }) => {
                                                     isSearchable={true}
                                                     isMulti
                                                     classNamePrefix="react-select"
-                                                    value={watch(
-                                                        'abonnementsNotificationsJournalieres',
-                                                    )}
+                                                    value={
+                                                        valeurs.abonnementsNotificationsJournalieres
+                                                    }
                                                     onChange={(selected) =>
                                                         setValue(
                                                             'abonnementsNotificationsJournalieres',
@@ -367,16 +369,17 @@ const UserInfo = ({ idPersonne, pageNeedsRefresh }) => {
                                                 {notificationsDisponibles.map((notif) => {
                                                     return (
                                                         <Form.Check
+                                                            key={notif.config}
                                                             type="switch"
                                                             id={notif.config}
                                                             name={notif.config}
                                                             label={notif.label}
-                                                            checked={watch(notif.config)}
+                                                            checked={!!valeurs[notif.config]}
                                                             disabled={!personne[notif.profilNeeded]}
-                                                            onClick={() => {
+                                                            onChange={() => {
                                                                 setValue(
                                                                     notif.config,
-                                                                    !watch(notif.config),
+                                                                    !getValues(notif.config),
                                                                 );
                                                             }}
                                                         />

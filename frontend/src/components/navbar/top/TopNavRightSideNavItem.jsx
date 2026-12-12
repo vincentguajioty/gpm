@@ -2,7 +2,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import IconButton from 'components/common/IconButton';
 import ProfileDropdown from 'components/navbar/top/ProfileDropdown';
 import AppContext from 'context/Context';
-import { useContext } from 'react';
+import { use } from 'react';
 import { Nav, OverlayTrigger, Tooltip } from 'react-bootstrap';
 
 import HabilitationService from 'services/habilitationsService';
@@ -12,7 +12,7 @@ const TopNavRightSideNavItem = () => {
     const {
         config: { isDark, isRTL },
         setConfig,
-    } = useContext(AppContext);
+    } = use(AppContext);
 
     const backToInitialSession = async () => {
         await fermerSessionDeleguee();

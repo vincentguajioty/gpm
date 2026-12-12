@@ -12,11 +12,11 @@ import { itemCommandesDelete } from 'helpers/deleteModalWarningContent';
 import { Axios } from 'helpers/axios';
 import HabilitationService from 'services/habilitationsService';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { commandeStep2ContenuCheck } from 'helpers/yupValidationSchema';
 
-const OneCommandeStep2Contenu = ({ idCommande, commande, forceReadOnly, setPageNeedsRefresh }) => {
+const OneCommandeStep2Contenu = ({ idCommande, commande, forceReadOnly, recharger }) => {
     const colonnes = [
         {
             accessorKey: 'libelleMateriel',
@@ -113,17 +113,20 @@ const OneCommandeStep2Contenu = ({ idCommande, commande, forceReadOnly, setPageN
     /*offcanevas edit*/
     const [showOffCanevas, setShowOffCanevas] = useState(false);
     const [offCanevasIdCommandeMateriel, setOffCanevasIdCommandeMateriel] = useState(false);
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const {
         register,
         handleSubmit,
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
+        getValues,
     } = useForm({
         resolver: yupResolver(commandeStep2ContenuCheck),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
     const [autoCalcul, setAutoCalcul] = useState(true);
     const [catalogueParFournisseurs, setCatalogueParFournisseurs] = useState([]);
 
@@ -131,12 +134,12 @@ const OneCommandeStep2Contenu = ({ idCommande, commande, forceReadOnly, setPageN
         setShowOffCanevas(false);
         reset();
         setOffCanevasIdCommandeMateriel();
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowOffCanevas = async (id) => {
         try {
             setOffCanevasIdCommandeMateriel(id);
-            setLoading(true);
+            setIsLoading(true);
             setShowOffCanevas(true);
 
             if (id > 0) {
@@ -189,7 +192,7 @@ const OneCommandeStep2Contenu = ({ idCommande, commande, forceReadOnly, setPageN
                 ]);
             }
 
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -197,7 +200,7 @@ const OneCommandeStep2Contenu = ({ idCommande, commande, forceReadOnly, setPageN
 
     const ajouterModifierItem = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             if (offCanevasIdCommandeMateriel > 0) {
                 await Axios.post('/commandes/updateMateriels', {
@@ -226,54 +229,43 @@ const OneCommandeStep2Contenu = ({ idCommande, commande, forceReadOnly, setPageN
                 });
             }
 
-            setPageNeedsRefresh(true);
+            recharger();
             handleCloseOffCanevas();
         } catch (error) {
             console.log(error);
         }
     };
 
+    // Prix TTC recalculé quand le prix HT ou la taxe change, si le calcul automatique est actif (avant : deux effets
+    // identiques, un par champ)
     useEffect(() => {
-        if (autoCalcul && watch('prixProduitHT') && watch('prixProduitHT') != null) {
-            if (watch('taxeProduit') && watch('taxeProduit') != null) {
-                let prixProduitHT = Number(watch('prixProduitHT'));
-                let taxeProduit = Number(watch('taxeProduit'));
-                let prixProduitTTC = prixProduitHT + prixProduitHT * (taxeProduit / 100);
-                prixProduitTTC = Math.round(prixProduitTTC * 100) / 100;
-                setValue('prixProduitTTC', prixProduitTTC);
-            }
+        if (autoCalcul && valeurs.prixProduitHT && valeurs.taxeProduit) {
+            let prixProduitHT = Number(valeurs.prixProduitHT);
+            let taxeProduit = Number(valeurs.taxeProduit);
+            let prixProduitTTC = prixProduitHT + prixProduitHT * (taxeProduit / 100);
+            prixProduitTTC = Math.round(prixProduitTTC * 100) / 100;
+            setValue('prixProduitTTC', prixProduitTTC);
         }
-    }, [watch('prixProduitHT')]);
-    useEffect(() => {
-        if (autoCalcul && watch('taxeProduit') && watch('taxeProduit') != null) {
-            if (watch('prixProduitHT') && watch('prixProduitHT') != null) {
-                let prixProduitHT = Number(watch('prixProduitHT'));
-                let taxeProduit = Number(watch('taxeProduit'));
-                let prixProduitTTC = prixProduitHT + prixProduitHT * (taxeProduit / 100);
-                prixProduitTTC = Math.round(prixProduitTTC * 100) / 100;
-                setValue('prixProduitTTC', prixProduitTTC);
-            }
-        }
-    }, [watch('taxeProduit')]);
+    }, [valeurs.prixProduitHT, valeurs.taxeProduit, autoCalcul, setValue]);
 
     useEffect(() => {
         setValue(
             'referenceProduitFournisseurNeeded',
-            watch('idMaterielCatalogue') > 0 ? false : true,
+            getValues('idMaterielCatalogue') > 0 ? false : true,
         );
-        if (!watch('idMaterielCatalogue') || watch('idMaterielCatalogue') == null) {
+        if (!getValues('idMaterielCatalogue') || getValues('idMaterielCatalogue') == null) {
             if (
-                watch('referenceProduitFournisseur') == null ||
-                watch('referenceProduitFournisseur') == ''
+                getValues('referenceProduitFournisseur') == null ||
+                getValues('referenceProduitFournisseur') == ''
             ) {
                 setValue('referenceProduitFournisseur', 'Frais de port');
             }
         } else {
-            if (watch('referenceProduitFournisseur') == 'Frais de port') {
+            if (getValues('referenceProduitFournisseur') == 'Frais de port') {
                 setValue('referenceProduitFournisseur', null);
             }
         }
-    }, [watch('idMaterielCatalogue')]);
+    }, [valeurs.idMaterielCatalogue, getValues, setValue]);
 
     /* DELETE */
     const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -282,7 +274,7 @@ const OneCommandeStep2Contenu = ({ idCommande, commande, forceReadOnly, setPageN
     const handleCloseDeleteModal = () => {
         setDeleteModalIdCommandeMateriel();
         setShowDeleteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDeleteModal = (id) => {
         setDeleteModalIdCommandeMateriel(id);
@@ -291,16 +283,16 @@ const OneCommandeStep2Contenu = ({ idCommande, commande, forceReadOnly, setPageN
 
     const supprimerEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/commandes/removeMateriels', {
                 idCommandeMateriel: deleteModalIdCommandeMateriel,
                 idCommande: idCommande,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
             handleCloseDeleteModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }
@@ -335,7 +327,7 @@ const OneCommandeStep2Contenu = ({ idCommande, commande, forceReadOnly, setPageN
                                 options={catalogueParFournisseurs}
                                 value={findOptionForSelect(
                                     catalogueParFournisseurs,
-                                    watch('idMaterielCatalogue'),
+                                    valeurs.idMaterielCatalogue,
                                 )}
                                 onChange={(val) =>
                                     val != null
@@ -455,8 +447,8 @@ const OneCommandeStep2Contenu = ({ idCommande, commande, forceReadOnly, setPageN
                                         type="number"
                                         value={
                                             Math.round(
-                                                Number(watch('prixProduitTTC')) *
-                                                    Number(watch('quantiteCommande')) *
+                                                Number(valeurs.prixProduitTTC) *
+                                                    Number(valeurs.quantiteCommande) *
                                                     100,
                                             ) / 100 || null
                                         }
@@ -471,7 +463,7 @@ const OneCommandeStep2Contenu = ({ idCommande, commande, forceReadOnly, setPageN
                                     name="autoCalcul"
                                     label="Calculs automatiques"
                                     checked={autoCalcul}
-                                    onClick={() => {
+                                    onChange={() => {
                                         setAutoCalcul(!autoCalcul);
                                     }}
                                 />

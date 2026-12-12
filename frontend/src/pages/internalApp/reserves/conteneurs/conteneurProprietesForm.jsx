@@ -1,11 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Button, Form, Table } from 'react-bootstrap';
 import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
 import Select from 'react-select';
 
 import { Axios } from 'helpers/axios';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { conteneursUpdateForm } from 'helpers/yupValidationSchema';
 
@@ -15,56 +16,59 @@ import fr from 'date-fns/locale/fr';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
-const ConteneurProprietesForm = ({ conteneur, setModeEdition, setPageNeedsRefresh }) => {
+const ConteneurProprietesForm = ({ conteneur, setModeEdition, recharger }) => {
     //formulaire d'ajout
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const {
         register,
         handleSubmit,
         formState: { errors },
         setValue,
-        watch,
+        control,
+        getValues,
     } = useForm({
         resolver: yupResolver(conteneursUpdateForm),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
 
     const [lieux, setLieux] = useState([]);
-    const [, setPersonnes] = useState([]);
 
-    const loadForm = async () => {
-        try {
-            setLoading(true);
+    const loadForm = useCallback(
+        async (estActif = () => true) => {
+            try {
+                setIsLoading(true);
 
-            let getData = await Axios.get('/select/getLieux');
-            setLieux(getData.data);
+                const getData = await Axios.get('/select/getLieux');
+                if (!estActif()) {
+                    return;
+                }
+                setLieux(getData.data);
 
-            getData = await Axios.get('/select/getActivePersonnes');
-            setPersonnes(getData.data);
+                setValue('idLieu', conteneur.idLieu);
+                setValue('libelleConteneur', conteneur.libelleConteneur);
+                setValue(
+                    'dateDernierInventaire',
+                    conteneur.dateDernierInventaire != null
+                        ? new Date(conteneur.dateDernierInventaire)
+                        : null,
+                );
+                setValue('frequenceInventaire', conteneur.frequenceInventaire);
+                setValue('dispoBenevoles', conteneur.dispoBenevoles ? true : false);
 
-            setValue('idLieu', conteneur.idLieu);
-            setValue('libelleConteneur', conteneur.libelleConteneur);
-            setValue(
-                'dateDernierInventaire',
-                conteneur.dateDernierInventaire != null
-                    ? new Date(conteneur.dateDernierInventaire)
-                    : null,
-            );
-            setValue('frequenceInventaire', conteneur.frequenceInventaire);
-            setValue('dispoBenevoles', conteneur.dispoBenevoles ? true : false);
+                setIsLoading(false);
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        [setValue, conteneur],
+    );
 
-            setLoading(false);
-        } catch (error) {
-            console.log(error);
-        }
-    };
-
-    useEffect(() => {
-        loadForm();
-    }, []);
+    useChargement(loadForm);
 
     const updateConteneur = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/reserves/updateConteneur', {
                 idConteneur: conteneur.idConteneur,
@@ -75,9 +79,9 @@ const ConteneurProprietesForm = ({ conteneur, setModeEdition, setPageNeedsRefres
                 dispoBenevoles: data.dispoBenevoles,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
             setModeEdition(false);
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.error(error);
         }
@@ -132,7 +136,7 @@ const ConteneurProprietesForm = ({ conteneur, setModeEdition, setPageNeedsRefres
                                 isDisabled={isLoading}
                                 placeholder="Aucun lieu selectionné"
                                 options={lieux}
-                                value={lieux.find((c) => c.value === watch('idLieu'))}
+                                value={lieux.find((c) => c.value === valeurs.idLieu)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValue('idLieu', val.value)
@@ -151,7 +155,7 @@ const ConteneurProprietesForm = ({ conteneur, setModeEdition, setPageNeedsRefres
                         </td>
                         <td>
                             <DatePicker
-                                selected={watch('dateDernierInventaire')}
+                                selected={valeurs.dateDernierInventaire}
                                 onChange={(date) => setValue('dateDernierInventaire', date)}
                                 formatWeekDay={(day) => day.slice(0, 3)}
                                 className="form-control"
@@ -198,9 +202,9 @@ const ConteneurProprietesForm = ({ conteneur, setModeEdition, setPageNeedsRefres
                                 name="dispoBenevoles"
                                 label="Réappro de consommables"
                                 type="switch"
-                                checked={watch('dispoBenevoles')}
-                                onClick={() => {
-                                    setValue('dispoBenevoles', !watch('dispoBenevoles'));
+                                checked={!!valeurs.dispoBenevoles}
+                                onChange={() => {
+                                    setValue('dispoBenevoles', !getValues('dispoBenevoles'));
                                 }}
                             />
                             <small className="text-danger">{errors.dispoBenevoles?.message}</small>

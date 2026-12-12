@@ -1,3 +1,4 @@
+@use '../config' as *;
 .card-view-height {
   @include media-breakpoint-between(md, lg) {
     height: 7.25rem;
@@ -87,7 +88,9 @@
       span {
         color: var(--#{$prefix}primary) !important;
       }
-      h6 {
+      // .h6 écrit explicitement : le @extend h6 de Bootstrap ne s’applique plus à ce module
+      h6,
+      .h6 {
         color: var(--#{$prefix}gray-900) !important;
       }
     }

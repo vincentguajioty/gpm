@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router';
 import FalconComponentCard from 'components/common/FalconComponentCard';
 import { Form, Button, Alert } from 'react-bootstrap';
@@ -6,38 +6,40 @@ import Select from 'react-select';
 import IconButton from 'components/common/IconButton';
 
 import { Axios } from 'helpers/axios';
+import useChargement from 'hooks/useChargement';
 import HabilitationService from 'services/habilitationsService';
 import { fermerSessionDeleguee } from 'helpers/delegation';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 
 function sleep(ms) {
     return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-const UtilisateurAccess = ({ personne, setPageNeedsRefresh }) => {
+const UtilisateurAccess = ({ personne, recharger }) => {
+    const { handleSubmit, setValue, control } = useForm();
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
+
     const [profils, setProfils] = useState([]);
-    const initPage = async () => {
-        try {
+    // Rechargé avec la fiche : après recharger(), le parent fournit une nouvelle personne
+    const charger = useCallback(
+        async (estActif = () => true) => {
             const getData = await Axios.get('/profils/getProfils');
+            if (!estActif()) return;
             setProfils(getData.data);
             setValue('profils', personne.profils);
-        } catch (error) {
-            console.log(error);
-        }
-    };
-    useEffect(() => {
-        setResetFeedBack();
-        initPage();
-    }, []);
+        },
+        [personne.profils, setValue],
+    );
+    useChargement(charger);
 
     const unlinkAD = async () => {
         try {
             await Axios.post('settingsUtilisateurs/unlinkAD', {
                 idPersonne: personne.idPersonne,
             });
-            setPageNeedsRefresh(true);
-            initPage();
+            recharger();
         } catch (error) {
             console.log(error);
         }
@@ -48,8 +50,7 @@ const UtilisateurAccess = ({ personne, setPageNeedsRefresh }) => {
             await Axios.post('settingsUtilisateurs/linkAD', {
                 idPersonne: personne.idPersonne,
             });
-            setPageNeedsRefresh(true);
-            initPage();
+            recharger();
         } catch (error) {
             console.log(error);
         }
@@ -109,7 +110,6 @@ const UtilisateurAccess = ({ personne, setPageNeedsRefresh }) => {
         }
     };
 
-    const { handleSubmit, setValue, watch } = useForm();
     const updateProfils = async (data) => {
         try {
             await Axios.post('settingsUtilisateurs/updateProfils', {
@@ -117,7 +117,7 @@ const UtilisateurAccess = ({ personne, setPageNeedsRefresh }) => {
                 profils: data.profils,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
         } catch (error) {
             console.log(error);
         }
@@ -180,7 +180,7 @@ const UtilisateurAccess = ({ personne, setPageNeedsRefresh }) => {
                                     options={profils}
                                     isMulti
                                     classNamePrefix="react-select"
-                                    value={watch('profils')}
+                                    value={valeurs.profils}
                                     onChange={(selected) => setValue('profils', selected)}
                                     isDisabled={true}
                                 />
@@ -227,7 +227,7 @@ const UtilisateurAccess = ({ personne, setPageNeedsRefresh }) => {
                                         options={profils}
                                         isMulti
                                         classNamePrefix="react-select"
-                                        value={watch('profils')}
+                                        value={valeurs.profils}
                                         onChange={(selected) => setValue('profils', selected)}
                                     />
                                 </Form.Group>

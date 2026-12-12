@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Offcanvas, Button, Form, Modal, Table, Row, Col } from 'react-bootstrap';
 import FalconCloseButton from 'components/common/FalconCloseButton';
 import FalconComponentCard from 'components/common/FalconComponentCard';
@@ -14,17 +15,17 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import HabilitationService from 'services/habilitationsService';
 import { Axios } from 'helpers/axios';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { catalogueForm, catalogueMergeForm } from 'helpers/yupValidationSchema';
 import { nl2br } from 'helpers/nl2br';
 
 const CatalogueExport = () => {
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const requestExport = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             let fileRequest = await Axios.get('/settingsMetiers/genererExportCatalogueMateriel');
 
@@ -52,7 +53,7 @@ const CatalogueExport = () => {
             document.body.removeChild(link);
             URL.revokeObjectURL(href);
 
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -77,19 +78,13 @@ const ComparaisonDeuxItems = ({
     idMaterielCatalogueKEEP = null,
     catalogueEnrichi = [],
 }) => {
-    const [elementDelete, setElementDelete] = useState();
-    const [elementKeep, setElementKeep] = useState();
-
-    useEffect(() => {
-        let tempElement = catalogueEnrichi.filter(
-            (item) => item.idMaterielCatalogue == idMaterielCatalogueDELETE,
-        );
-        setElementDelete(tempElement[0]);
-        tempElement = catalogueEnrichi.filter(
-            (item) => item.idMaterielCatalogue == idMaterielCatalogueKEEP,
-        );
-        setElementKeep(tempElement[0]);
-    }, [idMaterielCatalogueDELETE, idMaterielCatalogueKEEP]);
+    // Matériels comparés, retrouvés dans le catalogue (avant : états recopiés dans un effet)
+    const elementDelete = catalogueEnrichi.find(
+        (item) => item.idMaterielCatalogue == idMaterielCatalogueDELETE,
+    );
+    const elementKeep = catalogueEnrichi.find(
+        (item) => item.idMaterielCatalogue == idMaterielCatalogueKEEP,
+    );
 
     if (
         idMaterielCatalogueDELETE != null &&
@@ -311,94 +306,6 @@ const ComparaisonDeuxItems = ({
     }
 };
 
-// Filtre du catalogue désactivé (son usage est commenté dans Catalogue) : conservé pour une réactivation
-// eslint-disable-next-line no-unused-vars
-const FilterCatalogue = ({
-    categories = [],
-    modules = [
-        { value: 'modules_ope', label: 'Opérationnel' },
-        { value: 'modules_tenues', label: 'Tenues' },
-        { value: 'modules_vhf', label: 'Transmissions' },
-        { value: 'modules_vehicules', label: 'Véhicules' },
-    ],
-    catalogue = [],
-    setCatalogueFiltered,
-}) => {
-    const { setValue, watch } = useForm({
-        resolver: yupResolver(),
-    });
-
-    useEffect(() => {
-        for (const module of modules) {
-            setValue(`mod-` + module.value, true);
-        }
-
-        for (const cat of categories) {
-            setValue(`cat-` + cat.value, false);
-        }
-    }, []);
-
-    useEffect(() => {
-        let tempArray = [];
-
-        for (const module of modules) {
-            if (watch(`mod-` + module.value) == true) {
-                for (const item of catalogue.filter((item) => item[module.value] == true)) {
-                    tempArray.push(item);
-                }
-            }
-        }
-
-        for (const cat of categories) {
-            if (watch(`cat-` + cat.value) == true) {
-                for (const item of catalogue.filter((item) => item.idCategorie == cat.value)) {
-                    tempArray.push(item);
-                }
-            }
-        }
-        console.log('ici');
-        setCatalogueFiltered(tempArray);
-    }, []);
-
-    return (
-        <>
-            <p>
-                <u>Filtrer par module ou par catégorie:</u>
-            </p>
-
-            {modules.map((module) => {
-                return (
-                    <Form.Check
-                        id={`mod-` + module.value}
-                        name={module.label}
-                        checked={watch(`mod-` + module.value)}
-                        onClick={() => {
-                            setValue(`mod-` + module.value, !watch(`mod-` + module.value));
-                        }}
-                        type="switch"
-                        label={module.label}
-                    />
-                );
-            })}
-            <hr />
-            {categories.map((cat) => {
-                return (
-                    <Form.Check
-                        id={`cat-` + cat.value}
-                        name={cat.label}
-                        checked={watch(`cat-` + cat.value)}
-                        onClick={() => {
-                            setValue(`cat-` + cat.value, !watch(`cat-` + cat.value));
-                        }}
-                        type="switch"
-                        label={cat.label}
-                    />
-                );
-            })}
-        </>
-    );
-};
-
 const Catalogue = () => {
     /*PAGE BASICS*/
     const [readyToDisplay, setReadyToDisplay] = useState(false);
@@ -407,27 +314,34 @@ const Catalogue = () => {
     const [categories, setCategories] = useState([]);
     const [fournisseurs, setFournisseurs] = useState([]);
 
-    const initTable = async () => {
+    const initTable = useCallback(async (estActif = () => true) => {
         try {
             let getFromDb = await Axios.get('/settingsMetiers/getCatalogueMateriel');
+            if (!estActif()) {
+                return;
+            }
             setCatalogue(getFromDb.data);
             setCatalogueFiltered(getFromDb.data);
 
             getFromDb = await Axios.get('/select/getCategoriesMateriels');
+            if (!estActif()) {
+                return;
+            }
             setCategories(getFromDb.data);
 
             getFromDb = await Axios.get('/select/getFournisseurs');
+            if (!estActif()) {
+                return;
+            }
             setFournisseurs(getFromDb.data);
 
             setReadyToDisplay(true);
         } catch (error) {
             console.log(error);
         }
-    };
-
-    useEffect(() => {
-        initTable();
     }, []);
+
+    useChargement(initTable);
 
     /* TABLE FOR DISPLAY */
     const colonnes = [
@@ -585,22 +499,25 @@ const Catalogue = () => {
     /* FORM */
     const [showOffCanevas, setShowOffCanevas] = useState(false);
     const [offCanevasIdMaterielCatalogue, setOffCanevasIdMaterielCatalogue] = useState();
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const {
         register,
         handleSubmit,
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
+        getValues,
     } = useForm({
         resolver: yupResolver(catalogueForm),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control: control });
     const handleCloseOffCanevas = () => {
         setShowOffCanevas(false);
         setOffCanevasIdMaterielCatalogue();
         reset();
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowOffCanevas = async (idMaterielCatalogue) => {
         try {
@@ -656,7 +573,7 @@ const Catalogue = () => {
     };
     const ajouterModifierEntree = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             if (offCanevasIdMaterielCatalogue > 0) {
                 await Axios.post('/settingsMetiers/updateCatalogueMateriel', {
@@ -713,7 +630,7 @@ const Catalogue = () => {
 
             handleCloseOffCanevas();
             initTable();
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.error(error);
         }
@@ -726,7 +643,7 @@ const Catalogue = () => {
     const handleCloseDeleteModal = () => {
         setDeleteModalIdMaterielCatalogue();
         setShowDeleteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDeleteModal = (id) => {
         setDeleteModalIdMaterielCatalogue(id);
@@ -735,7 +652,7 @@ const Catalogue = () => {
 
     const supprimerEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/settingsMetiers/deleteCatalogueMateriel', {
                 idMaterielCatalogue: deleteModalIdMaterielCatalogue,
@@ -743,7 +660,7 @@ const Catalogue = () => {
 
             initTable();
             handleCloseDeleteModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }
@@ -758,14 +675,17 @@ const Catalogue = () => {
         formState: { errors: errorsMerge },
         setValue: setValueMerge,
         reset: resetMerge,
-        watch: watchMerge,
+        control: controlMerge,
+        getValues: getValuesMerge,
     } = useForm({
         resolver: yupResolver(catalogueMergeForm),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeursMerge = useWatch({ control: controlMerge });
 
     const handleCloseMergeModal = () => {
         setShowMergeModal(false);
-        setLoading(false);
+        setIsLoading(false);
         resetMerge();
         setCatalogueEnrichi([]);
         setWarningMergeAccepted(false);
@@ -773,12 +693,12 @@ const Catalogue = () => {
     const handleShowMergeModal = async () => {
         try {
             setShowMergeModal(true);
-            setLoading(true);
+            setIsLoading(true);
 
             let getFromDb = await Axios.get('/settingsMetiers/getCatalogueEnrichi');
             setCatalogueEnrichi(getFromDb.data);
 
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }
@@ -786,7 +706,7 @@ const Catalogue = () => {
 
     const mergeCatalogue = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/settingsMetiers/mergeCatalogueItems', {
                 idMaterielCatalogueDELETE: data.idMaterielCatalogueDELETE,
@@ -795,19 +715,26 @@ const Catalogue = () => {
 
             initTable();
             handleCloseMergeModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }
     };
 
     useEffect(() => {
-        if (watchMerge('idMaterielCatalogueDELETE') == watchMerge('idMaterielCatalogueKEEP')) {
+        if (
+            getValuesMerge('idMaterielCatalogueDELETE') == getValuesMerge('idMaterielCatalogueKEEP')
+        ) {
             setValueMerge('alerteISO', true);
         } else {
             setValueMerge('alerteISO', false);
         }
-    }, [watchMerge('idMaterielCatalogueDELETE'), watchMerge('idMaterielCatalogueKEEP')]);
+    }, [
+        valeursMerge.idMaterielCatalogueDELETE,
+        valeursMerge.idMaterielCatalogueKEEP,
+        getValuesMerge,
+        setValueMerge,
+    ]);
 
     /* RENDER */
     return readyToDisplay ? (
@@ -988,7 +915,7 @@ const Catalogue = () => {
                                                     value={catalogueEnrichi.find(
                                                         (c) =>
                                                             c.value ===
-                                                            watchMerge('idMaterielCatalogueDELETE'),
+                                                            valeursMerge.idMaterielCatalogueDELETE,
                                                     )}
                                                     onChange={(val) =>
                                                         val != null
@@ -1030,7 +957,7 @@ const Catalogue = () => {
                                                     value={catalogueEnrichi.find(
                                                         (c) =>
                                                             c.value ===
-                                                            watchMerge('idMaterielCatalogueKEEP'),
+                                                            valeursMerge.idMaterielCatalogueKEEP,
                                                     )}
                                                     onChange={(val) =>
                                                         val != null
@@ -1054,12 +981,12 @@ const Catalogue = () => {
                                     <Form.Label>Comparaison:</Form.Label>
 
                                     <ComparaisonDeuxItems
-                                        idMaterielCatalogueDELETE={watchMerge(
-                                            'idMaterielCatalogueDELETE',
-                                        )}
-                                        idMaterielCatalogueKEEP={watchMerge(
-                                            'idMaterielCatalogueKEEP',
-                                        )}
+                                        idMaterielCatalogueDELETE={
+                                            valeursMerge.idMaterielCatalogueDELETE
+                                        }
+                                        idMaterielCatalogueKEEP={
+                                            valeursMerge.idMaterielCatalogueKEEP
+                                        }
                                         catalogueEnrichi={catalogueEnrichi}
                                     />
 
@@ -1114,8 +1041,8 @@ const Catalogue = () => {
                                     id={`radio-modules_ope`}
                                     label="Opérationnel"
                                     name="radio"
-                                    checked={watch('module') == 'modules_ope'}
-                                    onClick={() => setValue('module', 'modules_ope')}
+                                    checked={valeurs.module == 'modules_ope'}
+                                    onChange={() => setValue('module', 'modules_ope')}
                                 />
                                 <Form.Check
                                     key="modules_vehicules"
@@ -1123,8 +1050,8 @@ const Catalogue = () => {
                                     id={`radio-modules_vehicules`}
                                     label="Véhicules"
                                     name="radio"
-                                    checked={watch('module') == 'modules_vehicules'}
-                                    onClick={() => setValue('module', 'modules_vehicules')}
+                                    checked={valeurs.module == 'modules_vehicules'}
+                                    onChange={() => setValue('module', 'modules_vehicules')}
                                 />
                                 <Form.Check
                                     key="modules_tenues"
@@ -1132,8 +1059,8 @@ const Catalogue = () => {
                                     id={`radio-modules_tenues`}
                                     label="Tenues"
                                     name="radio"
-                                    checked={watch('module') == 'modules_tenues'}
-                                    onClick={() => setValue('module', 'modules_tenues')}
+                                    checked={valeurs.module == 'modules_tenues'}
+                                    onChange={() => setValue('module', 'modules_tenues')}
                                 />
                                 <Form.Check
                                     key="modules_vhf"
@@ -1141,8 +1068,8 @@ const Catalogue = () => {
                                     id={`radio-modules_vhf`}
                                     label="Transmissions"
                                     name="radio"
-                                    checked={watch('module') == 'modules_vhf'}
-                                    onClick={() => setValue('module', 'modules_vhf')}
+                                    checked={valeurs.module == 'modules_vhf'}
+                                    onChange={() => setValue('module', 'modules_vhf')}
                                 />
                                 <small className="text-danger">{errors.module?.message}</small>
                             </Form.Group>
@@ -1172,7 +1099,7 @@ const Catalogue = () => {
                                 isDisabled={isLoading}
                                 placeholder="Aucune catégorie selectionnée"
                                 options={categories}
-                                value={categories.find((c) => c.value === watch('idCategorie'))}
+                                value={categories.find((c) => c.value === valeurs.idCategorie)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValue('idCategorie', val.value)
@@ -1213,15 +1140,15 @@ const Catalogue = () => {
                                 id="sterilite"
                                 name="sterilite"
                                 label="Une date de péremption est obligatoire pour ce matériel"
-                                checked={watch('sterilite')}
-                                onClick={() => {
-                                    setValue('sterilite', !watch('sterilite'));
+                                checked={!!valeurs.sterilite}
+                                onChange={() => {
+                                    setValue('sterilite', !getValues('sterilite'));
                                 }}
                             />
                             <small className="text-danger">{errors.sterilite?.message}</small>
-                            {watch('sterilite') ? (
+                            {valeurs.sterilite ? (
                                 <>
-                                    {watch('module') == 'modules_ope' ? (
+                                    {valeurs.module == 'modules_ope' ? (
                                         <>
                                             <Form.Label>
                                                 Anticipation de la péremption dans les lots (jours)
@@ -1256,7 +1183,7 @@ const Catalogue = () => {
                                         </>
                                     ) : null}
 
-                                    {watch('module') == 'modules_vehicules' ? (
+                                    {valeurs.module == 'modules_vehicules' ? (
                                         <>
                                             <Form.Label>
                                                 Anticipation de la péremption pour les véhicules
@@ -1276,7 +1203,7 @@ const Catalogue = () => {
                                         </>
                                     ) : null}
 
-                                    {watch('module') == 'modules_tenues' ? (
+                                    {valeurs.module == 'modules_tenues' ? (
                                         <>
                                             <Form.Label>
                                                 Anticipation de la péremption pour les tenues
@@ -1296,7 +1223,7 @@ const Catalogue = () => {
                                         </>
                                     ) : null}
 
-                                    {watch('module') == 'modules_vhf' ? (
+                                    {valeurs.module == 'modules_vhf' ? (
                                         <>
                                             <Form.Label>
                                                 Anticipation de la péremption pour les transmissions
@@ -1332,7 +1259,7 @@ const Catalogue = () => {
                                 isDisabled={isLoading}
                                 placeholder="Aucun fournisseur selectionné"
                                 options={fournisseurs}
-                                value={fournisseurs.find((c) => c.value === watch('idFournisseur'))}
+                                value={fournisseurs.find((c) => c.value === valeurs.idFournisseur)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValue('idFournisseur', val.value)
@@ -1342,7 +1269,7 @@ const Catalogue = () => {
                             <small className="text-danger">{errors.idFournisseur?.message}</small>
                         </Form.Group>
 
-                        {watch('module') == 'modules_ope' ? (
+                        {valeurs.module == 'modules_ope' ? (
                             <Form.Group className="mb-3">
                                 <Form.Label>Accessible hors connexion</Form.Label>
                                 <Form.Check
@@ -1350,11 +1277,11 @@ const Catalogue = () => {
                                     id="disponibleBenevolesConso"
                                     name="disponibleBenevolesConso"
                                     label="Matériel disponible pour les rapports de consommation"
-                                    checked={watch('disponibleBenevolesConso')}
-                                    onClick={() => {
+                                    checked={!!valeurs.disponibleBenevolesConso}
+                                    onChange={() => {
                                         setValue(
                                             'disponibleBenevolesConso',
-                                            !watch('disponibleBenevolesConso'),
+                                            !getValues('disponibleBenevolesConso'),
                                         );
                                     }}
                                 />
@@ -1364,7 +1291,7 @@ const Catalogue = () => {
                             </Form.Group>
                         ) : null}
 
-                        {watch('module') == 'modules_tenues' ? (
+                        {valeurs.module == 'modules_tenues' ? (
                             <Form.Group className="mb-3">
                                 <Form.Label>Accessible hors connexion</Form.Label>
                                 <Form.Check
@@ -1372,11 +1299,11 @@ const Catalogue = () => {
                                     id="disponibleBenevolesConso"
                                     name="disponibleBenevolesConso"
                                     label="Matériel disponible pour les demandes de prêts"
-                                    checked={watch('disponibleBenevolesConso')}
-                                    onClick={() => {
+                                    checked={!!valeurs.disponibleBenevolesConso}
+                                    onChange={() => {
                                         setValue(
                                             'disponibleBenevolesConso',
-                                            !watch('disponibleBenevolesConso'),
+                                            !getValues('disponibleBenevolesConso'),
                                         );
                                     }}
                                 />
@@ -1423,15 +1350,6 @@ const Catalogue = () => {
                     noLight
                 >
                     <Row>
-                        {/* <Col md={2}>
-                                <FilterCatalogue
-                                    categories={categories}
-                                    catalogue={catalogue}
-                                    setCatalogueFiltered={setCatalogueFiltered}
-                                />
-                            </Col> */}
-
-                        {/* <Col md={10}> */}
                         <Col md={12}>
                             <GPMtable
                                 columns={colonnes}

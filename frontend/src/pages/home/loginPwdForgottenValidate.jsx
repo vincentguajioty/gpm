@@ -1,9 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useCallback, useState } from 'react';
 import { Form, Button } from 'react-bootstrap';
 import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
 import IconAlert from 'components/common/IconAlert';
 
 import { Axios } from 'helpers/axios';
+import useChargement from 'hooks/useChargement';
 
 // Fin de la réinitialisation par le lien reçu par mail : l'utilisateur choisit son nouveau mot de passe (avant : le
 // mot de passe devenait l'identifiant). Le lien ne sert qu'une fois.
@@ -12,25 +13,29 @@ const LoginPwdForgottenValidate = ({ token }) => {
     const [nouveauMotDePasse, setNouveauMotDePasse] = useState('');
     const [confirmation, setConfirmation] = useState('');
     const [message, setMessage] = useState('');
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
-    const envoyer = async (motDePasse) => {
-        try {
-            const response = await Axios.post('pwdReinitValidate', {
-                token: token,
-                nouveauMotDePasse: motDePasse,
-            });
-            setMessage(response.data.message || '');
-            setDisplayOption(response.data.handleResult);
-        } catch (error) {
-            setDisplayOption('erreur');
-            console.log(error);
-        }
-    };
-
-    useEffect(() => {
-        envoyer(undefined);
-    }, []);
+    // Sans mot de passe, vérifie seulement le lien (à l'ouverture) ; avec, enregistre le nouveau mot de passe
+    const envoyer = useCallback(
+        async (motDePasse, estActif = () => true) => {
+            try {
+                const response = await Axios.post('pwdReinitValidate', {
+                    token: token,
+                    nouveauMotDePasse: motDePasse,
+                });
+                if (!estActif()) return;
+                setMessage(response.data.message || '');
+                setDisplayOption(response.data.handleResult);
+            } catch (error) {
+                if (!estActif()) return;
+                setDisplayOption('erreur');
+                console.log(error);
+            }
+        },
+        [token],
+    );
+    const verifierLien = useCallback((estActif) => envoyer(undefined, estActif), [envoyer]);
+    useChargement(verifierLien);
 
     const valider = async (e) => {
         e.preventDefault();
@@ -38,9 +43,9 @@ const LoginPwdForgottenValidate = ({ token }) => {
             setMessage('Les mots de passe ne correspondent pas');
             return;
         }
-        setLoading(true);
+        setIsLoading(true);
         await envoyer(nouveauMotDePasse);
-        setLoading(false);
+        setIsLoading(false);
     };
 
     switch (displayOption) {

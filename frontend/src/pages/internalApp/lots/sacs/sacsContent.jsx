@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { ButtonGroup, ToggleButton, Row, Col, Form, Button, Modal } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
@@ -10,7 +11,7 @@ import HabilitationService from 'services/habilitationsService';
 
 import MaterielsTable from '../materiels/materielsTable';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { emplacementsFormSchema } from 'helpers/yupValidationSchema';
 import CodesBarreModal from 'components/widgets/CodeBarreModal';
@@ -27,37 +28,46 @@ const SacsContent = ({
     const [sacs, setSacs] = useState([]);
 
     const [showEdit, setShowEdit] = useState(false);
-    const [isLoading, setLoading] = useState(true);
+    const [isLoading, setIsLoading] = useState(true);
     const {
         register,
         handleSubmit,
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(emplacementsFormSchema),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
 
-    const getEmplacements = async () => {
-        try {
-            const getData = await Axios.post('/sacs/getEmplacementsOneSac', {
-                idSac: idSac,
-            });
-            setEmplacements(getData.data);
+    const getEmplacements = useCallback(
+        async (estActif = () => true) => {
+            try {
+                const getData = await Axios.post('/sacs/getEmplacementsOneSac', {
+                    idSac: idSac,
+                });
+                if (!estActif()) {
+                    return;
+                }
+                setEmplacements(getData.data);
 
-            let getForForm = await Axios.get('/select/getSacsFull');
-            setSacs(getForForm.data);
+                let getForForm = await Axios.get('/select/getSacsFull');
+                if (!estActif()) {
+                    return;
+                }
+                setSacs(getForForm.data);
 
-            setLoading(false);
-        } catch (error) {
-            console.log(error);
-        }
-    };
+                setIsLoading(false);
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        [idSac],
+    );
 
-    useEffect(() => {
-        getEmplacements();
-    }, []);
+    useChargement(getEmplacements);
 
     useEffect(() => {
         if (idEmplacement == 0 || idEmplacement == null) {
@@ -73,11 +83,11 @@ const SacsContent = ({
         if (lockIdSac > 0) {
             setValue('idSac', lockIdSac);
         }
-    }, [idEmplacement]);
+    }, [idEmplacement, emplacements, idSac, lockIdSac, reset, setValue]);
 
     const ajouterModifierEntree = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             if (idEmplacement > 0) {
                 await Axios.post('/sacs/updateEmplacement', {
@@ -96,7 +106,7 @@ const SacsContent = ({
                 setIdEmplacement(response.data.idEmplacement);
             }
 
-            setLoading(false);
+            setIsLoading(false);
             setShowEdit(false);
         } catch (error) {
             console.error(error);
@@ -106,7 +116,7 @@ const SacsContent = ({
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const handleCloseDeleteModal = () => {
         setShowDeleteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDeleteModal = () => {
         setShowDeleteModal(true);
@@ -114,7 +124,7 @@ const SacsContent = ({
 
     const supprimerEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/sacs/emplacementDelete', {
                 idEmplacement: idEmplacement,
@@ -125,7 +135,7 @@ const SacsContent = ({
             reset();
             getEmplacements();
             handleCloseDeleteModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }
@@ -189,7 +199,7 @@ const SacsContent = ({
                                 {emplacements.map((empl, idx) => (
                                     <ToggleButton
                                         key={empl.idEmplacement}
-                                        id={`radio-${idx + 1}`}
+                                        id={`radio-${idSac}-${idx + 1}`}
                                         variant={
                                             idEmplacement === empl.idEmplacement
                                                 ? 'info'
@@ -198,7 +208,7 @@ const SacsContent = ({
                                         name="radio"
                                         value={idEmplacement}
                                         checked={idEmplacement === empl.idEmplacement}
-                                        onClick={() => {
+                                        onChange={() => {
                                             toggleButtonGroup(empl.idEmplacement);
                                         }}
                                         size="sm"
@@ -211,12 +221,12 @@ const SacsContent = ({
                                 {idEmplacement != 0 ? (
                                     <ToggleButton
                                         key="add"
-                                        id={`radio-a`}
+                                        id={`radio-${idSac}-a`}
                                         variant="outline-success"
                                         name="radio"
                                         value="0"
                                         checked={idEmplacement === 0}
-                                        onClick={() => {
+                                        onChange={() => {
                                             toggleButtonGroup(0);
                                         }}
                                         size="sm"
@@ -231,12 +241,12 @@ const SacsContent = ({
                                 {idEmplacement != null && idEmplacement != 0 ? (
                                     <ToggleButton
                                         key="edit"
-                                        id={`radio-e`}
+                                        id={`radio-${idSac}-e`}
                                         variant={showEdit == true ? 'warning' : 'outline-warning'}
                                         name="radio"
                                         value="0"
                                         checked={showEdit == true}
-                                        onClick={() => toggleShowEdit()}
+                                        onChange={() => toggleShowEdit()}
                                         size="sm"
                                         disabled={
                                             inventaireEnCours ||
@@ -302,7 +312,7 @@ const SacsContent = ({
                                         placeholder="Aucun sac selectionné"
                                         options={sacs}
                                         isOptionDisabled={(option) => option.inventaireEnCours}
-                                        value={sacs.find((c) => c.value === watch('idSac'))}
+                                        value={sacs.find((c) => c.value === valeurs.idSac)}
                                         onChange={(val) =>
                                             val != null
                                                 ? setValue('idSac', val.value)

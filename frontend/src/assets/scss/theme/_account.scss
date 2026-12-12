@@ -1,6 +1,8 @@
+@use 'sass:map';
 /*-----------------------------------------------
 |   Cover and profile image
 -----------------------------------------------*/
+@use '../config' as *;
 .avatar-profile {
   position: absolute;
   bottom: 0;
@@ -23,11 +25,11 @@
   position: absolute;
   top: 0;
   left: 0;
-  padding: map_get($spacers, 1) map_get($spacers, 2);
-  margin-left: map_get($spacers, 3);
-  margin-top: map_get($spacers, 3);
+  padding: map.get($spacers, 1) map.get($spacers, 2);
+  margin-left: map.get($spacers, 3);
+  margin-top: map.get($spacers, 3);
   border-radius: $border-radius;
-  font-size: map_get($font-sizes, "-1");
+  font-size: map.get($font-sizes, "-1");
   color: $white;
   border: 1px solid $border-color;
   box-shadow: $box-shadow-sm;

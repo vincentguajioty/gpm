@@ -1,9 +1,11 @@
+@use 'sass:map';
 /*-----------------------------------------------
 |   Dropdowns
 -----------------------------------------------*/
 
+@use '../config' as *;
 .dropdown-menu {
-  font-size: map_get($font-sizes, '-1');
+  font-size: map.get($font-sizes, '-1');
   border-radius: $border-radius-lg;
   box-shadow: $dropdown-box-shadow;
 }
@@ -11,7 +13,7 @@
 .dropdown-header {
   padding: $dropdown-item-padding-y $dropdown-item-padding-x;
   text-transform: uppercase;
-  font-size: map-get($font-sizes, '-2');
+  font-size: map.get($font-sizes, '-2');
   font-weight: $font-weight-semi-bold;
   letter-spacing: 0.04em;
   font-family: $font-family-sans-serif;

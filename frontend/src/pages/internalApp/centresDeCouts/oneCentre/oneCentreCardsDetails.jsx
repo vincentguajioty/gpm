@@ -5,7 +5,10 @@ const OneCentreCardsDetails = ({ data }) => {
         <Row className="g-3 font-sans-serif">
             {data.map((section) => {
                 return (
-                    <div className="rounded-3 border p-3">
+                    <div
+                        key={section.sectionName}
+                        className="rounded-3 border p-3"
+                    >
                         <div className="d-flex align-items-center mb-4">
                             <span
                                 className={`dot bg-${section.color} bg-opacity-${section.colorOpacity}`}

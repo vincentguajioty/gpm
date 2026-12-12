@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import { Tabs, Tab } from 'react-bootstrap';
 
 import HabilitationService from 'services/habilitationsService';
@@ -11,33 +10,14 @@ import OneCommandePJ from './oneCentrePJ';
 import OneCentreExport from './oneCentreExport';
 import SoftBadge from 'components/common/SoftBadge';
 
-const OneCentreTabs = ({ idCentreDeCout, centre, setPageNeedsRefresh }) => {
-    const [tabInReadOnly, setTabInReadOnly] = useState(true);
-    const [mesDroits, setMesDroits] = useState(false);
-
-    const checkIfUserCanEdit = () => {
-        setTabInReadOnly(true);
-        setMesDroits(false);
-
-        let gestionnaireSelected = centre.gestionnaires.filter(
-            (personne) => personne.idPersonne == HabilitationService.habilitations.idPersonne,
-        );
-        if (gestionnaireSelected.length == 1) {
-            gestionnaireSelected = gestionnaireSelected[0];
-            setMesDroits(gestionnaireSelected);
-            if (gestionnaireSelected.actif == true) {
-                setTabInReadOnly(false);
-            }
-        }
-    };
-
-    useEffect(() => {
-        checkIfUserCanEdit();
-    }, []);
-
-    useEffect(() => {
-        checkIfUserCanEdit();
-    }, [centre]);
+const OneCentreTabs = ({ idCentreDeCout, centre, recharger }) => {
+    // Droits de l'utilisateur connecté sur ce centre, déduits de la liste des gestionnaires (avant : états recopiés
+    // dans deux effets)
+    const gestionnaireSelected = centre.gestionnaires.filter(
+        (personne) => personne.idPersonne == HabilitationService.habilitations.idPersonne,
+    );
+    const mesDroits = gestionnaireSelected.length == 1 ? gestionnaireSelected[0] : false;
+    const tabInReadOnly = !(mesDroits && mesDroits.actif == true);
 
     return (
         <Tabs
@@ -52,7 +32,7 @@ const OneCentreTabs = ({ idCentreDeCout, centre, setPageNeedsRefresh }) => {
                 <OneCentreLivre
                     idCentreDeCout={idCentreDeCout}
                     centre={centre}
-                    setPageNeedsRefresh={setPageNeedsRefresh}
+                    recharger={recharger}
                     tabInReadOnly={tabInReadOnly}
                     mesDroits={mesDroits}
                 />
@@ -77,7 +57,7 @@ const OneCentreTabs = ({ idCentreDeCout, centre, setPageNeedsRefresh }) => {
                 <OneCentreCommandesAIntegrer
                     idCentreDeCout={idCentreDeCout}
                     commandes={centre.commandesAIntegrer}
-                    setPageNeedsRefresh={setPageNeedsRefresh}
+                    recharger={recharger}
                     tabInReadOnly={tabInReadOnly}
                 />
             </Tab>
@@ -101,7 +81,7 @@ const OneCentreTabs = ({ idCentreDeCout, centre, setPageNeedsRefresh }) => {
                 <OneCentreCommandesRefusees
                     idCentreDeCout={idCentreDeCout}
                     commandes={centre.commandesRefusees}
-                    setPageNeedsRefresh={setPageNeedsRefresh}
+                    recharger={recharger}
                     tabInReadOnly={tabInReadOnly}
                 />
             </Tab>
@@ -113,7 +93,7 @@ const OneCentreTabs = ({ idCentreDeCout, centre, setPageNeedsRefresh }) => {
                 <OneCommandePJ
                     idCentreDeCout={idCentreDeCout}
                     documents={centre.documents}
-                    setPageNeedsRefresh={setPageNeedsRefresh}
+                    recharger={recharger}
                 />
             </Tab>
             <Tab
@@ -124,7 +104,7 @@ const OneCentreTabs = ({ idCentreDeCout, centre, setPageNeedsRefresh }) => {
                 <OneCentreProprietes
                     idCentreDeCout={idCentreDeCout}
                     centre={centre}
-                    setPageNeedsRefresh={setPageNeedsRefresh}
+                    recharger={recharger}
                 />
             </Tab>
             <Tab

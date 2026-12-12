@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Button, Modal, ListGroup } from 'react-bootstrap';
 import FalconCloseButton from 'components/common/FalconCloseButton';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -12,18 +13,19 @@ import { Axios } from 'helpers/axios';
 const CheckList = () => {
     const [checkListItems, setCheckListItems] = useState([]);
 
-    const initPage = async () => {
+    const initPage = useCallback(async (estActif = () => true) => {
         try {
             let getData = await Axios.get('/getHomeCheckList');
+            if (!estActif()) {
+                return;
+            }
             setCheckListItems(getData.data);
         } catch (error) {
             console.log(error);
         }
-    };
-
-    useEffect(() => {
-        initPage();
     }, []);
+
+    useChargement(initPage);
 
     //Modal de détails
     const [showDetailsModal, setShowDetailsModal] = useState(false);
@@ -43,6 +45,7 @@ const CheckList = () => {
                 {checkListItems.map((item) => {
                     return (
                         <ListGroup.Item
+                            key={item.config}
                             variant={item.nbAlertes > 0 ? 'warning' : 'success'}
                             onClick={() => {
                                 handleShowDetailsModal(item.alertes);
@@ -103,7 +106,7 @@ const CheckList = () => {
                                         ? (listeItem += ' > ')
                                         : null;
                                 }
-                                return <li>{listeItem}</li>;
+                                return <li key={listeItem}>{listeItem}</li>;
                             })}
                         </ul>
                     )}

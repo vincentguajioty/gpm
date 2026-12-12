@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, Fragment } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Offcanvas, Button, Form } from 'react-bootstrap';
 import GPMtable from 'components/gpmTable/gpmTable';
@@ -6,7 +6,7 @@ import dayjs from 'helpers/dates';
 import IconButton from 'components/common/IconButton';
 import SoftBadge from 'components/common/SoftBadge';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { centresCoutsAddForm } from 'helpers/yupValidationSchema';
 
@@ -79,7 +79,7 @@ const CentresDeCoutsTable = ({ centresArrayFiltered }) => {
                 const value = getValue();
                 return value.map((personne) => {
                     return (
-                        <>
+                        <Fragment key={personne.idPersonne}>
                             <SoftBadge
                                 className="me-1 mb-1"
                                 bg={personne.actif ? 'success' : 'secondary'}
@@ -87,7 +87,7 @@ const CentresDeCoutsTable = ({ centresArrayFiltered }) => {
                                 {personne.identifiant}
                             </SoftBadge>
                             <br />
-                        </>
+                        </Fragment>
                     );
                 });
             },
@@ -126,17 +126,19 @@ const CentresDeCoutsTable = ({ centresArrayFiltered }) => {
 
     //Add offCanevas
     const [showOffCanevas, setShowOffCanevas] = useState(false);
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const {
         register,
         handleSubmit,
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(centresCoutsAddForm),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
     const handleShowOffCanevas = () => {
         setShowOffCanevas(true);
     };
@@ -148,7 +150,7 @@ const CentresDeCoutsTable = ({ centresArrayFiltered }) => {
     const navigate = useNavigate();
     const ajouterCentre = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             const response = await Axios.post('/centresCouts/addCentre', {
                 libelleCentreDecout: data.libelleCentreDecout,
@@ -161,7 +163,7 @@ const CentresDeCoutsTable = ({ centresArrayFiltered }) => {
             navigate('/couts/' + idTarget);
 
             handleCloseOffCanevas();
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -195,7 +197,7 @@ const CentresDeCoutsTable = ({ centresArrayFiltered }) => {
                         <Form.Group className="mb-3">
                             <Form.Label>Ouverture du centre</Form.Label>
                             <DatePicker
-                                selected={watch('dateOuverture')}
+                                selected={valeurs.dateOuverture}
                                 onChange={(date) => setValue('dateOuverture', date)}
                                 formatWeekDay={(day) => day.slice(0, 3)}
                                 className="form-control"
@@ -209,7 +211,7 @@ const CentresDeCoutsTable = ({ centresArrayFiltered }) => {
                         <Form.Group className="mb-3">
                             <Form.Label>Fermeture du centre</Form.Label>
                             <DatePicker
-                                selected={watch('dateFermeture')}
+                                selected={valeurs.dateFermeture}
                                 onChange={(date) => setValue('dateFermeture', date)}
                                 formatWeekDay={(day) => day.slice(0, 3)}
                                 className="form-control"

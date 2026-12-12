@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Form, Button, Modal, Alert } from 'react-bootstrap';
 import FalconCloseButton from 'components/common/FalconCloseButton';
 import FalconComponentCard from 'components/common/FalconComponentCard';
@@ -9,7 +10,7 @@ import { lotsConsommationsDelete } from 'helpers/deleteModalWarningContent';
 
 import { Axios } from 'helpers/axios';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { consommationPubliqueModificationMateriel } from 'helpers/yupValidationSchema';
 
@@ -57,29 +58,31 @@ const AfficherConsommable = ({ socket, idConsommation, consommation }) => {
         },
     ];
 
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const [catalogue, setCatalogue] = useState([]);
     const [lots, setLots] = useState([]);
 
-    const initPage = async () => {
+    const initPage = useCallback(async (estActif = () => true) => {
         try {
-            setLoading(true);
-
             let getForSelect = await Axios.get('/select/getPublicCatalogueMateriel');
+            if (!estActif()) {
+                return;
+            }
             setCatalogue(getForSelect.data);
 
             getForSelect = await Axios.get('/select/getLotsPublics');
+            if (!estActif()) {
+                return;
+            }
             setLots(getForSelect.data);
-
-            setLoading(false);
         } catch (error) {
             console.log(error);
         }
-    };
-
-    useEffect(() => {
-        initPage();
     }, []);
+
+    const { chargementInitial } = useChargement(initPage);
+    // Boutons bloqués pendant le premier chargement et pendant un enregistrement
+    const enAttente = isLoading || chargementInitial;
 
     /* UPDATE */
     const [showUpdateModal, setShowUpdateModal] = useState(false);
@@ -91,15 +94,17 @@ const AfficherConsommable = ({ socket, idConsommation, consommation }) => {
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(consommationPubliqueModificationMateriel),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
 
     const handleCloseUpdateModal = () => {
         setUpdateModalIdConsommationMateriel();
         setShowUpdateModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowUpdateModal = (id) => {
         setUpdateModalIdConsommationMateriel(id);
@@ -113,7 +118,7 @@ const AfficherConsommable = ({ socket, idConsommation, consommation }) => {
 
     const updateConso = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await socket.emit('consommation_updateElement', {
                 idConsommation: idConsommation,
@@ -125,7 +130,7 @@ const AfficherConsommable = ({ socket, idConsommation, consommation }) => {
 
             handleCloseUpdateModal();
             reset();
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -138,7 +143,7 @@ const AfficherConsommable = ({ socket, idConsommation, consommation }) => {
     const handleCloseDeleteModal = () => {
         setDeleteModalIdConsommationMateriel();
         setShowDeleteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDeleteModal = (id) => {
         setDeleteModalIdConsommationMateriel(id);
@@ -147,7 +152,7 @@ const AfficherConsommable = ({ socket, idConsommation, consommation }) => {
 
     const supprimerEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await socket.emit('consommation_deleteElement', {
                 idConsommationMateriel: deleteModalIdConsommationMateriel,
@@ -155,7 +160,7 @@ const AfficherConsommable = ({ socket, idConsommation, consommation }) => {
             });
 
             handleCloseDeleteModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }
@@ -166,7 +171,7 @@ const AfficherConsommable = ({ socket, idConsommation, consommation }) => {
     const [commentaire, setCommentaire] = useState();
     const handleCloseFinishModal = () => {
         setShowFinishModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowFinishModal = () => {
         setShowFinishModal(true);
@@ -174,7 +179,7 @@ const AfficherConsommable = ({ socket, idConsommation, consommation }) => {
 
     const finirLaConso = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await socket.emit('consommation_terminerSaisie', {
                 idConsommation: idConsommation,
@@ -208,9 +213,9 @@ const AfficherConsommable = ({ socket, idConsommation, consommation }) => {
                     <Button
                         variant="danger"
                         onClick={supprimerEntree}
-                        disabled={isLoading}
+                        disabled={enAttente}
                     >
-                        {isLoading ? 'Patientez...' : 'Supprimer'}
+                        {enAttente ? 'Patientez...' : 'Supprimer'}
                     </Button>
                 </Modal.Footer>
             </Modal>
@@ -254,9 +259,9 @@ const AfficherConsommable = ({ socket, idConsommation, consommation }) => {
                     <Button
                         variant="success"
                         onClick={finirLaConso}
-                        disabled={isLoading}
+                        disabled={enAttente}
                     >
-                        {isLoading ? 'Patientez...' : 'Valider'}
+                        {enAttente ? 'Patientez...' : 'Valider'}
                     </Button>
                 </Modal.Footer>
             </Modal>
@@ -287,7 +292,7 @@ const AfficherConsommable = ({ socket, idConsommation, consommation }) => {
                                 placeholder="Aucun élément selectionné"
                                 options={catalogue}
                                 value={catalogue.find(
-                                    (c) => c.value === watch('idMaterielCatalogue'),
+                                    (c) => c.value === valeurs.idMaterielCatalogue,
                                 )}
                                 onChange={(val) =>
                                     val != null
@@ -309,10 +314,10 @@ const AfficherConsommable = ({ socket, idConsommation, consommation }) => {
                                 closeMenuOnSelect={true}
                                 isClearable={true}
                                 isSearchable={true}
-                                isDisabled={isLoading}
+                                isDisabled={enAttente}
                                 placeholder="Aucun emplacement selectionné"
                                 options={lots}
-                                value={lots.find((c) => c.value === watch('idLot'))}
+                                value={lots.find((c) => c.value === valeurs.idLot)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValue('idLot', val.value)
@@ -341,9 +346,9 @@ const AfficherConsommable = ({ socket, idConsommation, consommation }) => {
                                 variant="primary"
                                 className="me-2 mb-1"
                                 type="submit"
-                                disabled={isLoading}
+                                disabled={enAttente}
                             >
-                                {isLoading ? 'Patientez...' : 'Modifier'}
+                                {enAttente ? 'Patientez...' : 'Modifier'}
                             </Button>
                         </div>
                     </Form>
@@ -371,9 +376,9 @@ const AfficherConsommable = ({ socket, idConsommation, consommation }) => {
                             variant="primary"
                             className="me-2 mb-1"
                             onClick={handleShowFinishModal}
-                            disabled={isLoading}
+                            disabled={enAttente}
                         >
-                            {isLoading
+                            {enAttente
                                 ? 'Patientez...'
                                 : 'Evènement terminé, passer au reconditionnement'}
                         </Button>

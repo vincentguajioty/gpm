@@ -1,13 +1,14 @@
-import { useState, useEffect } from 'react';
+import { useCallback, useState } from 'react';
 import { Form, Button, Modal, Alert } from 'react-bootstrap';
 import FalconCloseButton from 'components/common/FalconCloseButton';
 import FalconComponentCard from 'components/common/FalconComponentCard';
 import GPMtable from 'components/gpmTable/gpmTable';
 
 import { Axios } from 'helpers/axios';
+import useChargement from 'hooks/useChargement';
 
 const GestionReappro = ({ socket, idConsommation, consommation }) => {
-    const [isLoading, setLoading] = useState(true);
+    const [isLoading, setIsLoading] = useState(false);
     const [conteneurs, setConteneurs] = useState([]);
 
     const colonnes = [
@@ -16,72 +17,14 @@ const GestionReappro = ({ socket, idConsommation, consommation }) => {
         { accessorKey: 'quantiteConsommation', header: 'Quantité' },
         { accessorKey: 'reconditionnement', header: 'Reconditionnement' },
     ];
-    const [lignes, setLignes] = useState([]);
-    const initTableau = async (conteneursFromDB) => {
-        let conteneurListe =
-            conteneursFromDB != null && conteneursFromDB.length > 0 ? conteneursFromDB : conteneurs;
-
-        let tempTable = [];
-        for (const item of consommation.elements) {
-            tempTable.push({
-                libelleLot: item.libelleLot,
-                libelleMateriel: item.libelleMateriel,
-                quantiteConsommation: item.quantiteConsommation,
-                reconditionnement: (
-                    <>
-                        <Form.Select
-                            size="sm"
-                            value={item.idConteneur || 0}
-                            onChange={(e) => {
-                                updateReconditionnementState(
-                                    item.idConsommationMateriel,
-                                    e.target.value || null,
-                                );
-                            }}
-                        >
-                            <option
-                                key="0"
-                                value="0"
-                            >
-                                --- Reconditionnement impossible ---
-                            </option>
-                            {conteneurListe.map((item) => {
-                                return (
-                                    <option
-                                        key={item.value}
-                                        value={item.value}
-                                    >
-                                        {item.label}
-                                    </option>
-                                );
-                            })}
-                        </Form.Select>
-                    </>
-                ),
-            });
+    // Conteneurs publics proposés pour le reconditionnement
+    const chargerConteneurs = useCallback(async (estActif = () => true) => {
+        const reponse = await Axios.get('/select/getConteneursPublics');
+        if (estActif()) {
+            setConteneurs(reponse.data);
         }
-        setLignes(tempTable);
-
-        setLoading(false);
-    };
-    useEffect(() => {
-        initTableau();
-    }, [consommation]);
-
-    const initPage = async () => {
-        try {
-            let conteneurs = await Axios.get('/select/getConteneursPublics');
-            setConteneurs(conteneurs.data);
-
-            await initTableau(conteneurs.data);
-        } catch (error) {
-            console.log(error);
-        }
-    };
-
-    useEffect(() => {
-        initPage();
     }, []);
+    const { chargementInitial } = useChargement(chargerConteneurs);
 
     const updateReconditionnementState = async (idConsommationMateriel, idConteneur) => {
         try {
@@ -95,12 +38,53 @@ const GestionReappro = ({ socket, idConsommation, consommation }) => {
         }
     };
 
+    // Lignes du tableau, construites à chaque rendu à partir de la consommation, une fois les conteneurs chargés
+    // (avant : état recopié dans deux effets)
+    const lignes = chargementInitial
+        ? []
+        : consommation.elements.map((item) => ({
+              libelleLot: item.libelleLot,
+              libelleMateriel: item.libelleMateriel,
+              quantiteConsommation: item.quantiteConsommation,
+              reconditionnement: (
+                  <>
+                      <Form.Select
+                          size="sm"
+                          value={item.idConteneur || 0}
+                          onChange={(e) => {
+                              updateReconditionnementState(
+                                  item.idConsommationMateriel,
+                                  e.target.value || null,
+                              );
+                          }}
+                      >
+                          <option
+                              key="0"
+                              value="0"
+                          >
+                              --- Reconditionnement impossible ---
+                          </option>
+                          {conteneurs.map((item) => {
+                              return (
+                                  <option
+                                      key={item.value}
+                                      value={item.value}
+                                  >
+                                      {item.label}
+                                  </option>
+                              );
+                          })}
+                      </Form.Select>
+                  </>
+              ),
+          }));
+
     /* FIN CONSOMMATION */
     const [showFinishModal, setShowFinishModal] = useState(false);
     const [commentaire, setCommentaire] = useState();
     const handleCloseFinishModal = () => {
         setShowFinishModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowFinishModal = () => {
         setShowFinishModal(true);
@@ -109,7 +93,7 @@ const GestionReappro = ({ socket, idConsommation, consommation }) => {
 
     const finirLaConso = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await socket.emit('consommation_terminerReconditionnement', {
                 idConsommation: idConsommation,
@@ -181,9 +165,9 @@ const GestionReappro = ({ socket, idConsommation, consommation }) => {
                             variant="primary"
                             className="me-2 mb-1"
                             onClick={handleShowFinishModal}
-                            disabled={isLoading}
+                            disabled={isLoading || chargementInitial}
                         >
-                            {isLoading
+                            {isLoading || chargementInitial
                                 ? 'Patientez...'
                                 : "Reconditionnement terminé, envoyer à l'équipe logistique"}
                         </Button>

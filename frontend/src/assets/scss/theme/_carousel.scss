@@ -1,8 +1,10 @@
+@use 'sass:map';
 
 /* -------------------------------------------------------------------------- */
 /*                             Bootstrap Carousel                             */
 /* -------------------------------------------------------------------------- */
 
+@use '../config' as *;
 .theme-slider{
   @include hover-focus{
     .carousel-control-next,
@@ -28,9 +30,9 @@
     }
   }
   .carousel-control-prev{
-    left: map_get($spacers, 2);
+    left: map.get($spacers, 2);
   }
   .carousel-control-next{
-    right: map_get($spacers, 2);
+    right: map.get($spacers, 2);
   }
 }

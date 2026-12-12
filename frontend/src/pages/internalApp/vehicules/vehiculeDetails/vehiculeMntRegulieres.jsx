@@ -19,7 +19,7 @@ const VehiculeMaintenancesRegulieres = ({
     vehiculeNotification,
     maintenancesRegulieres,
     maintenancesRegulieresAlertes,
-    setPageNeedsRefresh,
+    recharger,
 }) => {
     const colonnes = [
         {
@@ -50,7 +50,7 @@ const VehiculeMaintenancesRegulieres = ({
                             <tbody>
                                 {value.map((verif) => {
                                     return (
-                                        <tr>
+                                        <tr key={verif.idHealthType}>
                                             <td>{verif.libelleHealthType}</td>
                                             <td>{nl2br(verif.remarquesCheck)}</td>
                                         </tr>
@@ -78,7 +78,7 @@ const VehiculeMaintenancesRegulieres = ({
                                 maintenance={row.original}
                                 idVehiculeHealth={row.original.idVehiculeHealth}
                                 maintenancesRegulieresAlertes={maintenancesRegulieresAlertes}
-                                setPageNeedsRefresh={setPageNeedsRefresh}
+                                recharger={recharger}
                             />
                         ) : null}
 
@@ -102,11 +102,11 @@ const VehiculeMaintenancesRegulieres = ({
     /* DELETE */
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [deleteModalIdVehiculeHealth, setDeleteModalIdVehiculeHealth] = useState();
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const handleCloseDeleteModal = () => {
         setDeleteModalIdVehiculeHealth();
         setShowDeleteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDeleteModal = (id) => {
         setDeleteModalIdVehiculeHealth(id);
@@ -115,15 +115,15 @@ const VehiculeMaintenancesRegulieres = ({
 
     const supprimerEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/vehicules/deleteMaintenanceReguliere', {
                 idVehiculeHealth: deleteModalIdVehiculeHealth,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
             handleCloseDeleteModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }
@@ -135,6 +135,7 @@ const VehiculeMaintenancesRegulieres = ({
                 {maintenancesRegulieresAlertes.map((alerte) => {
                     return (
                         <SoftBadge
+                            key={alerte.idHealthType}
                             className="fs--1 me-1 mb-1"
                             bg={alerte.isInAlert ? 'danger' : 'success'}
                         >
@@ -182,7 +183,7 @@ const VehiculeMaintenancesRegulieres = ({
                                 idVehicule={idVehicule}
                                 idVehiculeHealth={'0'}
                                 maintenancesRegulieresAlertes={maintenancesRegulieresAlertes}
-                                setPageNeedsRefresh={setPageNeedsRefresh}
+                                recharger={recharger}
                                 buttonSize={'large'}
                             />
                         ) : (
@@ -194,7 +195,7 @@ const VehiculeMaintenancesRegulieres = ({
                                 idVehicule={idVehicule}
                                 vehiculeNotification={vehiculeNotification}
                                 maintenancesRegulieresAlertes={maintenancesRegulieresAlertes}
-                                setPageNeedsRefresh={setPageNeedsRefresh}
+                                recharger={recharger}
                             />
                         ) : (
                             ''

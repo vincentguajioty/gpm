@@ -3,8 +3,9 @@ const jwt = require('jsonwebtoken');
 const logger = require('../winstonLogger');
 const dayjs = require('dayjs');
 const fonctionsAuthentification = require('../helpers/fonctionsAuthentification');
-const fonctionsMetiers = require('../helpers/fonctionsMetiers');
-const fonctionsDelete = require('../helpers/fonctionsDelete');
+const comptesUtilisateurs = require('../helpers/comptesUtilisateurs');
+const conformite = require('../helpers/conformite');
+const suppressionsStock = require('../helpers/suppressionsStock');
 
 exports.authenticateForAM = async (req, res)=>{
     try {
@@ -23,6 +24,7 @@ exports.authenticateForAM = async (req, res)=>{
         );
         selectedUser = selectedUser[0];
 
+        let checkAuthentication;
         if(req.verifyJWTandProfile.isActiveDirectory && process.env.LDAP_ENABLED == "1")
         {
             checkAuthentication = await fonctionsAuthentification.ldapUserLogin(req.verifyJWTandProfile.identifiant, req.body.motDePasse);
@@ -248,10 +250,10 @@ exports.action11 = async (req, res) => {
         `);
         for(const item of dbQuery)
         {
-            await fonctionsDelete.materielsDelete(req.verifyJWTandProfile.idPersonne, item.idElement);
+            await suppressionsStock.materielsDelete(req.verifyJWTandProfile.idPersonne, item.idElement);
         }
 
-        await fonctionsMetiers.checkAllConf();
+        await conformite.checkAllConf();
 
         logger.info("Fin de l'action massive action11");
         res.sendStatus(201);
@@ -266,11 +268,11 @@ exports.action12 = async (req, res) => {
     try {
         logger.info("Lancement de l'action massive action12");
         
-        let dbQuery = await db.query(`
+        await db.query(`
             UPDATE MATERIEL_ELEMENT SET peremption = Null;
         `);
 
-        await fonctionsMetiers.checkAllConf();
+        await conformite.checkAllConf();
 
         logger.info("Fin de l'action massive action12");
         res.sendStatus(201);
@@ -285,11 +287,11 @@ exports.action13 = async (req, res) => {
     try {
         logger.info("Lancement de l'action massive action13");
         
-        let dbQuery = await db.query(`
+        await db.query(`
             UPDATE MATERIEL_ELEMENT SET quantiteAlerte = quantite - 1;
         `);
 
-        await fonctionsMetiers.checkAllConf();
+        await conformite.checkAllConf();
 
         logger.info("Fin de l'action massive action13");
         res.sendStatus(201);
@@ -309,10 +311,10 @@ exports.action21 = async (req, res) => {
         `);
         for(const item of dbQuery)
         {
-            await fonctionsDelete.emplacementsDelete(req.verifyJWTandProfile.idPersonne, item.idEmplacement);
+            await suppressionsStock.emplacementsDelete(req.verifyJWTandProfile.idPersonne, item.idEmplacement);
         }
 
-        await fonctionsMetiers.checkAllConf();
+        await conformite.checkAllConf();
 
         logger.info("Fin de l'action massive action21");
         res.sendStatus(201);
@@ -345,10 +347,10 @@ exports.action22 = async (req, res) => {
         `);
         for(const item of dbQuery)
         {
-            await fonctionsDelete.emplacementsDelete(req.verifyJWTandProfile.idPersonne, item.idEmplacement);
+            await suppressionsStock.emplacementsDelete(req.verifyJWTandProfile.idPersonne, item.idEmplacement);
         }
 
-        await fonctionsMetiers.checkAllConf();
+        await conformite.checkAllConf();
 
         logger.info("Fin de l'action massive action22");
         res.sendStatus(201);
@@ -368,10 +370,10 @@ exports.action31 = async (req, res) => {
         `);
         for(const item of dbQuery)
         {
-            await fonctionsDelete.sacsDelete(req.verifyJWTandProfile.idPersonne, item.idSac);
+            await suppressionsStock.sacsDelete(req.verifyJWTandProfile.idPersonne, item.idSac);
         }
 
-        await fonctionsMetiers.checkAllConf();
+        await conformite.checkAllConf();
 
         logger.info("Fin de l'action massive action31");
         res.sendStatus(201);
@@ -404,10 +406,10 @@ exports.action32 = async (req, res) => {
         `);
         for(const item of dbQuery)
         {
-            await fonctionsDelete.sacsDelete(req.verifyJWTandProfile.idPersonne, item.idSac);
+            await suppressionsStock.sacsDelete(req.verifyJWTandProfile.idPersonne, item.idSac);
         }
 
-        await fonctionsMetiers.checkAllConf();
+        await conformite.checkAllConf();
 
         logger.info("Fin de l'action massive action32");
         res.sendStatus(201);
@@ -441,13 +443,13 @@ exports.action33 = async (req, res) => {
                 });
                 for(const materiel of materiels)
                 {
-                    await fonctionsDelete.materielsDelete(req.verifyJWTandProfile.idPersonne, materiel.idElement);
+                    await suppressionsStock.materielsDelete(req.verifyJWTandProfile.idPersonne, materiel.idElement);
                 }
 
-                await fonctionsDelete.emplacementsDelete(req.verifyJWTandProfile.idPersonne, emplacement.idEmplacement);
+                await suppressionsStock.emplacementsDelete(req.verifyJWTandProfile.idPersonne, emplacement.idEmplacement);
             }
 
-            await fonctionsDelete.sacsDelete(req.verifyJWTandProfile.idPersonne, sac.idSac);
+            await suppressionsStock.sacsDelete(req.verifyJWTandProfile.idPersonne, sac.idSac);
         }
 
         logger.info("Fin de l'action massive action33");
@@ -481,7 +483,7 @@ exports.action41 = async (req, res) => {
         `);
         for(const item of dbQuery)
         {
-            await fonctionsDelete.lotsDelete(req.verifyJWTandProfile.idPersonne, item.idLot);
+            await suppressionsStock.lotsDelete(req.verifyJWTandProfile.idPersonne, item.idLot);
         }
 
         logger.info("Fin de l'action massive action41");
@@ -497,7 +499,7 @@ exports.action51 = async (req, res) => {
     try {
         logger.info("Lancement de l'action massive action51");
         
-        await fonctionsMetiers.cleanPersonnesExternes();
+        await comptesUtilisateurs.cleanPersonnesExternes();
 
         logger.info("Fin de l'action massive action51");
         res.sendStatus(201);

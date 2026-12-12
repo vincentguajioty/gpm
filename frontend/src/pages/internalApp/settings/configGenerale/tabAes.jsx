@@ -9,12 +9,12 @@ import AesFournisseursChangeKey from '../aesFournisseurs/aesFournisseursChangeKe
 import AesFournisseursDisable from '../aesFournisseurs/aesFournisseursDisable';
 import AesFournisseursInitKey from '../aesFournisseurs/aesFournisseursInitKey';
 
-const ConfigGeneraleTabAES = ({ config, setPageNeedsRefresh, isLoading, setIsLoading }) => {
+const ConfigGeneraleTabAES = ({ config, recharger, isLoading, setIsLoading }) => {
     return (
         <>
             {config.aesFournisseurTemoin == null ? (
                 <AesFournisseursInitKey
-                    setPageNeedsRefresh={setPageNeedsRefresh}
+                    recharger={recharger}
                     isLoading={isLoading}
                     setIsLoading={setIsLoading}
                 />
@@ -27,20 +27,20 @@ const ConfigGeneraleTabAES = ({ config, setPageNeedsRefresh, isLoading, setIsLoa
                         PLATEFORME.
                     </Alert>
                     <AesFournisseursChangeKey
-                        setPageNeedsRefresh={setPageNeedsRefresh}
+                        recharger={recharger}
                         isLoading={isLoading}
                         setIsLoading={setIsLoading}
                     />
                     <AesFournisseursDisable
-                        setPageNeedsRefresh={setPageNeedsRefresh}
+                        recharger={recharger}
                         isLoading={isLoading}
                         setIsLoading={setIsLoading}
                     />
-                    <AesFournisseursLock setPageNeedsRefresh={setPageNeedsRefresh} />
+                    <AesFournisseursLock recharger={recharger} />
                 </>
             ) : (
                 <AesFournisseursUnlock
-                    setPageNeedsRefresh={setPageNeedsRefresh}
+                    recharger={recharger}
                     isLoading={isLoading}
                     setIsLoading={setIsLoading}
                 />

@@ -1,41 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Row, Col, Table, Form, Button } from 'react-bootstrap';
 import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
 
 import { Axios } from 'helpers/axios';
+import useChargement from 'hooks/useChargement';
 
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { referentielUpdateForm } from 'helpers/yupValidationSchema';
 
-const ReferentielContenuForm = ({ referentiel, setPageNeedsRefresh }) => {
+const ReferentielContenuForm = ({ referentiel, recharger }) => {
     const [formReady, setFormReady] = useState(false);
     const [catalogue, setCatalogue] = useState([]);
 
-    const initForm = async () => {
-        try {
-            const getData = await Axios.post('/referentiels/getCatalogueForReferentielForm', {
-                idTypeLot: referentiel.idTypeLot,
-            });
-            setCatalogue(getData.data);
-
-            setValue('libelleTypeLot', referentiel.libelleTypeLot);
-
-            setFormReady(true);
-        } catch (error) {
-            console.log(error);
-        }
-    };
-
-    useEffect(() => {
-        initForm();
-    }, []);
-    useEffect(() => {
-        initForm();
-    }, [referentiel]);
-
     //form
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const {
         register,
         handleSubmit,
@@ -44,6 +23,23 @@ const ReferentielContenuForm = ({ referentiel, setPageNeedsRefresh }) => {
     } = useForm({
         resolver: yupResolver(referentielUpdateForm),
     });
+
+    // Rechargé à chaque nouveau référentiel fourni par le parent (après recharger())
+    const initForm = useCallback(
+        async (estActif = () => true) => {
+            const getData = await Axios.post('/referentiels/getCatalogueForReferentielForm', {
+                idTypeLot: referentiel.idTypeLot,
+            });
+            if (!estActif()) return;
+            setCatalogue(getData.data);
+
+            setValue('libelleTypeLot', referentiel.libelleTypeLot);
+
+            setFormReady(true);
+        },
+        [referentiel, setValue],
+    );
+    useChargement(initForm);
 
     const updateValueForQtt = (i, newValue) => {
         let tempArray = catalogue.map((item, j) =>
@@ -66,7 +62,7 @@ const ReferentielContenuForm = ({ referentiel, setPageNeedsRefresh }) => {
 
     const enregistrerModifs = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
             setFormReady(false);
 
             await Axios.post('/referentiels/updateReferentiel', {
@@ -75,8 +71,8 @@ const ReferentielContenuForm = ({ referentiel, setPageNeedsRefresh }) => {
                 catalogue: catalogue.filter((item) => item.quantiteReferentiel > 0),
             });
 
-            setPageNeedsRefresh(true);
-            setLoading(false);
+            recharger();
+            setIsLoading(false);
         } catch (error) {
             console.error(error);
         }
@@ -123,7 +119,7 @@ const ReferentielContenuForm = ({ referentiel, setPageNeedsRefresh }) => {
                             <tbody>
                                 {catalogue.map((item, i) => {
                                     return (
-                                        <tr>
+                                        <tr key={item.idMaterielCatalogue}>
                                             <td>{item.libelleCategorie}</td>
                                             <td>{item.libelleMateriel}</td>
                                             <td>

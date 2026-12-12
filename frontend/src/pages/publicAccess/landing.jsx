@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { useNavigate, Navigate } from 'react-router';
 import { Row, Col, Alert } from 'react-bootstrap';
 import HabilitationService from 'services/habilitationsService';
@@ -21,14 +22,17 @@ const Landing = () => {
 
     const [messagesGeneraux, setMessagesGeneraux] = useState([]);
 
-    const initPage = async () => {
+    const initPage = useCallback(async (estActif = () => true) => {
         try {
             let getMessages = await Axios.get('/messagesGeneraux/getMessagesPublics');
+            if (!estActif()) {
+                return;
+            }
             setMessagesGeneraux(getMessages.data);
         } catch (error) {
             console.log(error);
         }
-    };
+    }, []);
 
     const goIncident = () => {
         navigate('/incidentPublic');
@@ -43,9 +47,7 @@ const Landing = () => {
         navigate(HabilitationService.habilitations ? '/home' : '/login');
     };
 
-    useEffect(() => {
-        initPage();
-    }, []);
+    useChargement(initPage);
 
     if (ConfigurationService.config) {
         if (ConfigurationService.config.maintenance) {
@@ -101,7 +103,10 @@ const Landing = () => {
                         >
                             {messagesGeneraux.map((message) => {
                                 return (
-                                    <Alert variant={message.couleurMessageType}>
+                                    <Alert
+                                        key={message.idMessage}
+                                        variant={message.couleurMessageType}
+                                    >
                                         {nl2br(message.corpsMessage)}
                                     </Alert>
                                 );

@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Card, Row, Col, Accordion } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import FalconComponentCard from 'components/common/FalconComponentCard';
@@ -17,20 +18,21 @@ const CentresDeCouts = () => {
     const [centresArray, setCentresArray] = useState([]);
     const [centresArrayFiltered, setCentresArrayFiltered] = useState([]);
 
-    const initPage = async () => {
+    const initPage = useCallback(async (estActif = () => true) => {
         try {
             const getCentres = await Axios.get('/centresCouts/getCentres');
+            if (!estActif()) {
+                return;
+            }
             setCentresArray(getCentres.data);
 
             setPageReady(true);
         } catch (error) {
             console.log(error);
         }
-    };
-
-    useEffect(() => {
-        initPage();
     }, []);
+
+    useChargement(initPage);
 
     return (
         <>

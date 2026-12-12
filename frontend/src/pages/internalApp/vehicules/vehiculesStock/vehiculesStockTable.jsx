@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
 import SoftBadge from 'components/common/SoftBadge';
 import GPMtable from 'components/gpmTable/gpmTable';
@@ -21,32 +22,28 @@ const VehiculesStockTable = ({
     displayActions = true,
     hideAddButton = false,
 }) => {
-    const [pageNeedsRefresh, setPageNeedsRefresh] = useState(false);
-
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [materiels, setMateriels] = useState([]);
 
-    const initPage = async () => {
+    const initPage = useCallback(async (estActif = () => true) => {
         try {
             const getData = await Axios.get('/vehicules/getAllVehiculesStock');
+            if (!estActif()) {
+                return;
+            }
             setMateriels(getData.data);
 
             setReadyToDisplay(true);
         } catch (error) {
             console.log(error);
         }
-    };
-
-    useEffect(() => {
-        initPage();
     }, []);
-    useEffect(() => {
-        if (pageNeedsRefresh) {
-            setPageNeedsRefresh(false);
-            setReadyToDisplay(false);
-            initPage();
-        }
-    }, [pageNeedsRefresh]);
+
+    const { recharger } = useChargement(initPage);
+    const rechargerPage = () => {
+        setReadyToDisplay(false);
+        recharger();
+    };
 
     const colonnes = [
         {
@@ -112,13 +109,13 @@ const VehiculesStockTable = ({
                             <VehiculesStockForm
                                 idVehiculesStock={row.original.idVehiculesStock}
                                 element={row.original}
-                                setPageNeedsRefresh={setPageNeedsRefresh}
+                                recharger={rechargerPage}
                             />
                         ) : null}
                         {HabilitationService.habilitations['vehicules_suppression'] ? (
                             <VehiculesStockDeleteModal
                                 idVehiculesStock={row.original.idVehiculesStock}
-                                setPageNeedsRefresh={setPageNeedsRefresh}
+                                recharger={rechargerPage}
                             />
                         ) : null}
                     </>
@@ -136,7 +133,7 @@ const VehiculesStockTable = ({
                     topButtonShow={!hideAddButton}
                     topButton={
                         HabilitationService.habilitations['vehicules_ajout'] ? (
-                            <VehiculesStockForm setPageNeedsRefresh={setPageNeedsRefresh} />
+                            <VehiculesStockForm recharger={rechargerPage} />
                         ) : null
                     }
                 />

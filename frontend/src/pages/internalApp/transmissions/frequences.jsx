@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Offcanvas, Button, Form, FloatingLabel, Modal } from 'react-bootstrap';
 import FalconCloseButton from 'components/common/FalconCloseButton';
 import FalconComponentCard from 'components/common/FalconComponentCard';
@@ -16,7 +17,7 @@ import FrequencesAttached from './frequencesAttached';
 
 import { Axios } from 'helpers/axios';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { frequencesForm } from 'helpers/yupValidationSchema';
 
@@ -24,20 +25,21 @@ const Frequences = () => {
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [canaux, setCanaux] = useState([]);
 
-    const initPage = async () => {
+    const initPage = useCallback(async (estActif = () => true) => {
         try {
             const getData = await Axios.get('/vhf/getFrequences');
+            if (!estActif()) {
+                return;
+            }
             setCanaux(getData.data);
 
             setReadyToDisplay(true);
         } catch (error) {
             console.log(error);
         }
-    };
-
-    useEffect(() => {
-        initPage();
     }, []);
+
+    useChargement(initPage);
 
     const colonnes = [
         {
@@ -160,23 +162,25 @@ const Frequences = () => {
     //formulaire d'ajout
     const [showOffCanevas, setShowOffCanevas] = useState(false);
     const [offCanevasIdVhfCanal, setOffCanevasIdVhfCanal] = useState();
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const {
         register,
         handleSubmit,
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(frequencesForm),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
     const [technologies, setTechnologies] = useState([]);
     const handleCloseOffCanevas = () => {
         setShowOffCanevas(false);
         setOffCanevasIdVhfCanal();
         reset();
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowOffCanevas = async (id) => {
         setOffCanevasIdVhfCanal(id);
@@ -205,7 +209,7 @@ const Frequences = () => {
     };
     const ajouterModifierEntree = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             if (offCanevasIdVhfCanal > 0) {
                 await Axios.post('/vhf/updatecanal', {
@@ -244,7 +248,7 @@ const Frequences = () => {
 
             handleCloseOffCanevas();
             initPage();
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.error(error);
         }
@@ -257,7 +261,7 @@ const Frequences = () => {
     const handleCloseDeleteModal = () => {
         setDeleteModalIdVhfCanal();
         setShowDeleteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDeleteModal = (id) => {
         setDeleteModalIdVhfCanal(id);
@@ -266,7 +270,7 @@ const Frequences = () => {
 
     const supprimerEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/vhf/deleteCanal', {
                 idVhfCanal: deleteModalIdVhfCanal,
@@ -274,7 +278,7 @@ const Frequences = () => {
 
             initPage();
             handleCloseDeleteModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }
@@ -324,7 +328,7 @@ const Frequences = () => {
                                 isDisabled={isLoading}
                                 placeholder="Aucune technologie selectionnée"
                                 options={technologies}
-                                value={technologies.find((c) => c.value === watch('idVhfTechno'))}
+                                value={technologies.find((c) => c.value === valeurs.idVhfTechno)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValue('idVhfTechno', val.value)
@@ -337,7 +341,7 @@ const Frequences = () => {
                         <Form.Group className="mb-3">
                             <Form.Label>Réception</Form.Label>
                             <FloatingLabel
-                                controlId="floatingInput"
+                                controlId="rxFreq"
                                 label="Fréquence"
                                 className="mb-3"
                             >
@@ -347,13 +351,12 @@ const Frequences = () => {
                                     min="0"
                                     step="0.00001"
                                     name="rxFreq"
-                                    id="rxFreq"
                                     {...register('rxFreq')}
                                 />
                                 <small className="text-danger">{errors.rxFreq?.message}</small>
                             </FloatingLabel>
                             <FloatingLabel
-                                controlId="floatingInput"
+                                controlId="rxCtcss"
                                 label="CTCSS"
                                 className="mb-3"
                             >
@@ -363,7 +366,6 @@ const Frequences = () => {
                                     min="0"
                                     step="0.00001"
                                     name="rxCtcss"
-                                    id="rxCtcss"
                                     {...register('rxCtcss')}
                                 />
                                 <small className="text-danger">{errors.rxCtcss?.message}</small>
@@ -373,7 +375,7 @@ const Frequences = () => {
                         <Form.Group className="mb-3">
                             <Form.Label>Emission</Form.Label>
                             <FloatingLabel
-                                controlId="floatingInput"
+                                controlId="txFreq"
                                 label="Fréquence"
                                 className="mb-3"
                             >
@@ -383,13 +385,12 @@ const Frequences = () => {
                                     min="0"
                                     step="0.00001"
                                     name="txFreq"
-                                    id="txFreq"
                                     {...register('txFreq')}
                                 />
                                 <small className="text-danger">{errors.txFreq?.message}</small>
                             </FloatingLabel>
                             <FloatingLabel
-                                controlId="floatingInput"
+                                controlId="txCtcss"
                                 label="CTCSS"
                                 className="mb-3"
                             >
@@ -399,13 +400,12 @@ const Frequences = () => {
                                     min="0"
                                     step="0.00001"
                                     name="txCtcss"
-                                    id="txCtcss"
                                     {...register('txCtcss')}
                                 />
                                 <small className="text-danger">{errors.txCtcss?.message}</small>
                             </FloatingLabel>
                             <FloatingLabel
-                                controlId="floatingInput"
+                                controlId="txPower"
                                 label="Puissance"
                                 className="mb-3"
                             >
@@ -415,7 +415,6 @@ const Frequences = () => {
                                     min="0"
                                     step="0.01"
                                     name="txPower"
-                                    id="txPower"
                                     {...register('txPower')}
                                 />
                                 <small className="text-danger">{errors.txPower?.message}</small>
@@ -425,7 +424,7 @@ const Frequences = () => {
                         <Form.Group className="mb-3">
                             <Form.Label>Fréquence porteuse</Form.Label>
                             <FloatingLabel
-                                controlId="floatingInput"
+                                controlId="appelSelectifPorteuse"
                                 label="Fréquence porteuse de l'appel selectif"
                                 className="mb-3"
                             >
@@ -435,7 +434,6 @@ const Frequences = () => {
                                     min="0"
                                     step="0.00001"
                                     name="appelSelectifPorteuse"
-                                    id="appelSelectifPorteuse"
                                     {...register('appelSelectifPorteuse')}
                                 />
                                 <small className="text-danger">
@@ -443,7 +441,7 @@ const Frequences = () => {
                                 </small>
                             </FloatingLabel>
                             <FloatingLabel
-                                controlId="floatingInput"
+                                controlId="appelSelectifCode"
                                 label="Code d'appel selectif"
                                 className="mb-3"
                             >
@@ -451,7 +449,6 @@ const Frequences = () => {
                                     size="sm"
                                     type="text"
                                     name="appelSelectifCode"
-                                    id="appelSelectifCode"
                                     {...register('appelSelectifCode')}
                                 />
                                 <small className="text-danger">
@@ -459,7 +456,7 @@ const Frequences = () => {
                                 </small>
                             </FloatingLabel>
                             <FloatingLabel
-                                controlId="floatingInput"
+                                controlId="niveauCtcss"
                                 label="CTCSS de la porteuse"
                                 className="mb-3"
                             >
@@ -469,13 +466,12 @@ const Frequences = () => {
                                     min="0"
                                     step="0.00001"
                                     name="niveauCtcss"
-                                    id="niveauCtcss"
                                     {...register('niveauCtcss')}
                                 />
                                 <small className="text-danger">{errors.niveauCtcss?.message}</small>
                             </FloatingLabel>
                             <FloatingLabel
-                                controlId="floatingInput"
+                                controlId="let"
                                 label="Let"
                                 className="mb-3"
                             >
@@ -484,13 +480,12 @@ const Frequences = () => {
                                     type="number"
                                     step="1"
                                     name="let"
-                                    id="let"
                                     {...register('let')}
                                 />
                                 <small className="text-danger">{errors.let?.message}</small>
                             </FloatingLabel>
                             <FloatingLabel
-                                controlId="floatingInput"
+                                controlId="notone"
                                 label="NoTone"
                                 className="mb-3"
                             >
@@ -499,7 +494,6 @@ const Frequences = () => {
                                     type="number"
                                     step="1"
                                     name="notone"
-                                    id="notone"
                                     {...register('notone')}
                                 />
                                 <small className="text-danger">{errors.notone?.message}</small>

@@ -1,3 +1,4 @@
+@use 'sass:map';
 /* -------------------------------------------------------------------------- */
 /*                               Settings Panel                               */
 /* -------------------------------------------------------------------------- */
@@ -73,6 +74,7 @@
 |   Settings Panel
 -----------------------------------------------*/
 
+@use '../config' as *;
 .settings-panel-header {
   min-height: 4.3125rem;
   position: relative;
@@ -110,7 +112,7 @@
     opacity: 0.75;
     padding-top: 0.75rem;
     margin-top: 0;
-    margin-right: map_get($spacers, 1);
+    margin-right: map.get($spacers, 1);
     outline: 0;
     @include hover-focus {
       &:not(:disabled),
@@ -190,11 +192,11 @@
 }
 
 .btn-theme-default {
-  margin-right: map_get($spacers, 2);
+  margin-right: map.get($spacers, 2);
   box-shadow: none;
 }
 .btn-theme-dark {
-  margin-left: map_get($spacers, 2);
+  margin-left: map.get($spacers, 2);
 }
 
 .btn-group-navbar-style {
@@ -241,7 +243,9 @@
     .bg-soft-primary {
       background-color: transparent !important;
     }
-    small {
+    // .small écrit explicitement : le @extend small de Bootstrap ne s’applique plus à ce module
+    small,
+    .small {
       display: none;
     }
   }

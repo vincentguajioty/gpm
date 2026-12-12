@@ -1,6 +1,6 @@
 const db = require('../db');
 const logger = require('../winstonLogger');
-const fonctionsDelete = require('../helpers/fonctionsDelete');
+const suppressionsStock = require('../helpers/suppressionsStock');
 
 exports.getReservesMateriels = async (req, res)=>{
     try {
@@ -63,7 +63,7 @@ exports.getOneReservesMateriel = async (req, res)=>{
 
 exports.addReservesMateriels = async (req, res)=>{
     try {
-        let insert = await db.query(`
+        await db.query(`
             INSERT INTO
                 RESERVES_MATERIEL
             SET
@@ -97,7 +97,7 @@ exports.addReservesMateriels = async (req, res)=>{
 
 exports.updateReservesMateriels = async (req, res)=>{
     try {
-        let update = await db.query(`
+        await db.query(`
             UPDATE
                 RESERVES_MATERIEL
             SET
@@ -134,7 +134,7 @@ exports.updateReservesMateriels = async (req, res)=>{
 
 exports.materielsReservesDelete = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.reserveMaterielDelete(req.verifyJWTandProfile.idPersonne , req.body.idReserveElement);
+        const deleteResult = await suppressionsStock.reserveMaterielDelete(req.verifyJWTandProfile.idPersonne , req.body.idReserveElement);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);

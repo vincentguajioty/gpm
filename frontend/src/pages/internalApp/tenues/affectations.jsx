@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
 import PageHeader from 'components/common/PageHeader';
 
@@ -14,37 +15,38 @@ const AffectationsTenues = () => {
     const [catalogue, setCatalogue] = useState([]);
     const [personnesExternes, setPersonnesExternes] = useState([]);
 
-    const [pageNeedsRefresh, setPageNeedsRefresh] = useState(false);
-
-    const initPage = async () => {
+    const initPage = useCallback(async (estActif = () => true) => {
         try {
             let getData = await Axios.get('/tenues/getAffectations');
+            if (!estActif()) {
+                return;
+            }
             setAffectations(getData.data);
             getData = await Axios.get('/tenues/getAffectationsRow');
+            if (!estActif()) {
+                return;
+            }
             setAffectationsRow(getData.data);
 
             getData = await Axios.get('/select/getCatalogueMaterielTenues');
+            if (!estActif()) {
+                return;
+            }
             setCatalogue(getData.data);
 
             getData = await Axios.get('/tenues/getPersonnesSuggested');
+            if (!estActif()) {
+                return;
+            }
             setPersonnesExternes(getData.data);
 
             setReadyToDisplay(true);
         } catch (error) {
             console.log(error);
         }
-    };
-
-    useEffect(() => {
-        initPage();
     }, []);
 
-    useEffect(() => {
-        if (pageNeedsRefresh) {
-            setPageNeedsRefresh(false);
-            initPage();
-        }
-    }, [pageNeedsRefresh]);
+    const { recharger } = useChargement(initPage);
 
     return (
         <>
@@ -60,7 +62,7 @@ const AffectationsTenues = () => {
                     affectationsRow={affectationsRow}
                     catalogue={catalogue}
                     personnesExternes={personnesExternes}
-                    setPageNeedsRefresh={setPageNeedsRefresh}
+                    recharger={recharger}
                 />
             ) : (
                 <LoaderInfiniteLoop />

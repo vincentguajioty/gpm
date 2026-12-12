@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
 import SoftBadge from 'components/common/SoftBadge';
 import GPMtable from 'components/gpmTable/gpmTable';
@@ -28,38 +29,33 @@ const MaterielsTable = ({
     filterIdEmplacement = null,
     hideAddButton = false,
 }) => {
-    const [pageNeedsRefresh, setPageNeedsRefresh] = useState(false);
-
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [materiels, setMateriels] = useState([]);
 
-    const initPage = async () => {
-        try {
-            const getData = await Axios.post('/materiels/getMateriels', {
-                filterIdEmplacement: filterIdEmplacement,
-            });
-            setMateriels(getData.data);
+    const initPage = useCallback(
+        async (estActif = () => true) => {
+            try {
+                const getData = await Axios.post('/materiels/getMateriels', {
+                    filterIdEmplacement: filterIdEmplacement,
+                });
+                if (!estActif()) {
+                    return;
+                }
+                setMateriels(getData.data);
 
-            setReadyToDisplay(true);
-        } catch (error) {
-            console.log(error);
-        }
-    };
+                setReadyToDisplay(true);
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        [filterIdEmplacement],
+    );
 
-    useEffect(() => {
-        initPage();
-    }, []);
-    useEffect(() => {
+    const { chargementInitial, recharger } = useChargement(initPage);
+    const rechargerPage = () => {
         setReadyToDisplay(false);
-        initPage();
-    }, [filterIdEmplacement]);
-    useEffect(() => {
-        if (pageNeedsRefresh) {
-            setPageNeedsRefresh(false);
-            setReadyToDisplay(false);
-            initPage();
-        }
-    }, [pageNeedsRefresh]);
+        recharger();
+    };
 
     const colonnes = [
         {
@@ -174,20 +170,20 @@ const MaterielsTable = ({
                                 {HabilitationService.habilitations['reserve_ReserveVersLot'] ? (
                                     <TransfertsMaterielsOpe
                                         idElement={row.original.idElement}
-                                        setPageNeedsRefresh={setPageNeedsRefresh}
+                                        recharger={rechargerPage}
                                     />
                                 ) : null}
                                 {HabilitationService.habilitations['materiel_modification'] ? (
                                     <MaterielsForm
                                         idElement={row.original.idElement}
                                         element={row.original}
-                                        setPageNeedsRefresh={setPageNeedsRefresh}
+                                        recharger={rechargerPage}
                                     />
                                 ) : null}
                                 {HabilitationService.habilitations['materiel_suppression'] ? (
                                     <MaterielsDeleteModal
                                         idElement={row.original.idElement}
-                                        setPageNeedsRefresh={setPageNeedsRefresh}
+                                        recharger={rechargerPage}
                                     />
                                 ) : null}
                             </>
@@ -200,7 +196,7 @@ const MaterielsTable = ({
 
     return (
         <>
-            {readyToDisplay ? (
+            {readyToDisplay && !chargementInitial ? (
                 <GPMtable
                     columns={colonnes}
                     data={materiels}
@@ -208,7 +204,7 @@ const MaterielsTable = ({
                     topButton={
                         HabilitationService.habilitations['materiel_ajout'] ? (
                             <MaterielsForm
-                                setPageNeedsRefresh={setPageNeedsRefresh}
+                                recharger={rechargerPage}
                                 idEmplacement={filterIdEmplacement}
                             />
                         ) : null

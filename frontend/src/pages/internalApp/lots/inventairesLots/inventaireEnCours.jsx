@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { useParams } from 'react-router';
 import { Row, Col, Alert } from 'react-bootstrap';
 import PageHeader from 'components/common/PageHeader';
@@ -27,47 +28,63 @@ const LotInventaireEnCours = () => {
 
     const [socket, setSocket] = useState(undefined);
 
-    const initPageFirstCharge = async () => {
-        try {
-            const getInventaireDetails = await Axios.post('/lots/getOneInventaireForDisplay', {
-                idInventaire: idInventaire,
-            });
-            setDetailsInventaire(getInventaireDetails.data.inventaire);
-            setIsClosed(!getInventaireDetails.data.inventaire.inventaireEnCours);
-
-            const getArbo = await Axios.post('/lots/getArborescenceSacs', {
-                idInventaire: idInventaire,
-            });
-            setArborescenceSacs(getArbo.data);
-
-            const getInventaireElements = await Axios.post(
-                '/lots/getAllElementsInventaireEnCours',
-                {
+    const initPageFirstCharge = useCallback(
+        async (estActif = () => true) => {
+            try {
+                const getInventaireDetails = await Axios.post('/lots/getOneInventaireForDisplay', {
                     idInventaire: idInventaire,
-                },
-            );
-            setInventaireElements(getInventaireElements.data);
+                });
+                if (!estActif()) {
+                    return;
+                }
+                setDetailsInventaire(getInventaireDetails.data.inventaire);
+                setIsClosed(!getInventaireDetails.data.inventaire.inventaireEnCours);
 
-            const getCatalogueCodeBarres = await Axios.get('/select/getCodesBarreCatalogue');
-            setCatalogueCodesBarres(getCatalogueCodeBarres.data);
+                const getArbo = await Axios.post('/lots/getArborescenceSacs', {
+                    idInventaire: idInventaire,
+                });
+                if (!estActif()) {
+                    return;
+                }
+                setArborescenceSacs(getArbo.data);
 
-            setReadyToDisplay(true);
+                const getInventaireElements = await Axios.post(
+                    '/lots/getAllElementsInventaireEnCours',
+                    {
+                        idInventaire: idInventaire,
+                    },
+                );
+                if (!estActif()) {
+                    return;
+                }
+                setInventaireElements(getInventaireElements.data);
 
-            const tempSocket = socketIO.connect(window.__ENV__.APP_BACKEND_URL, {
-                withCredentials: true,
-                extraHeaders: {
-                    token: HabilitationService.token,
-                },
-            });
-            await tempSocket.emit('lot_inventaire_join', 'lot-' + idInventaire);
-            setSocket(tempSocket);
-        } catch (error) {
-            console.log(error);
-        }
-    };
-    useEffect(() => {
-        initPageFirstCharge();
-    }, []);
+                const getCatalogueCodeBarres = await Axios.get('/select/getCodesBarreCatalogue');
+                if (!estActif()) {
+                    return;
+                }
+                setCatalogueCodesBarres(getCatalogueCodeBarres.data);
+
+                setReadyToDisplay(true);
+
+                const tempSocket = socketIO.connect(window.__ENV__.APP_BACKEND_URL, {
+                    withCredentials: true,
+                    extraHeaders: {
+                        token: HabilitationService.token,
+                    },
+                });
+                await tempSocket.emit('lot_inventaire_join', 'lot-' + idInventaire);
+                if (!estActif()) {
+                    return;
+                }
+                setSocket(tempSocket);
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        [idInventaire],
+    );
+    useChargement(initPageFirstCharge);
 
     useEffect(() => {
         if (socket) {

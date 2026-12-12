@@ -1,10 +1,20 @@
 import { useEffect, useState } from 'react';
 
+/**
+ * Feuilles du thème selon le sens d'écriture (`theme.css`/`user.css` ou leur version `.rtl`, chargées depuis
+ * `public/css`) et classe `dark` sur `<html>` selon le mode nuit. Utilisé une fois, par `Main.jsx`.
+ *
+ * @param {boolean} isRTL Écriture de droite à gauche.
+ * @param {boolean} isDark Mode nuit.
+ * @param {Function} configDispatch Répartiteur de la configuration du thème (action `REFRESH` au changement de mode).
+ * @returns {{isLoaded: boolean}} `isLoaded` : la feuille du sens courant est chargée.
+ */
 const useToggleStylesheet = (isRTL, isDark, configDispatch) => {
-    const [isLoaded, setIsLoaded] = useState(false);
+    // Sens d'écriture (RTL ou non) pour lequel la feuille du thème est chargée : à chaque changement de sens, la page
+    // attend le chargement de la nouvelle feuille (état dérivé, repris de Neptune et suiviMSC)
+    const [sensCharge, setSensCharge] = useState(null);
 
     useEffect(() => {
-        setIsLoaded(false);
         Array.from(document.getElementsByClassName('theme-stylesheet')).forEach((link) =>
             link.remove(),
         );
@@ -21,7 +31,7 @@ const useToggleStylesheet = (isRTL, isDark, configDispatch) => {
         userLink.className = 'theme-stylesheet';
 
         link.onload = () => {
-            setIsLoaded(true);
+            setSensCharge(isRTL);
         };
 
         document.getElementsByTagName('head')[0].appendChild(link);
@@ -34,9 +44,9 @@ const useToggleStylesheet = (isRTL, isDark, configDispatch) => {
         configDispatch({
             type: 'REFRESH',
         });
-    }, [isDark]);
+    }, [isDark, configDispatch]);
 
-    return { isLoaded };
+    return { isLoaded: sensCharge === isRTL };
 };
 
 export default useToggleStylesheet;

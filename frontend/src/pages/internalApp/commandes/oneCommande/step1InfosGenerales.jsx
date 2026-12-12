@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { useNavigate } from 'react-router';
 import { Button, Form, Row, Col, Modal } from 'react-bootstrap';
 import FalconCloseButton from 'components/common/FalconCloseButton';
@@ -11,29 +12,25 @@ import { commandesDelete } from 'helpers/deleteModalWarningContent';
 import { Axios } from 'helpers/axios';
 import HabilitationService from 'services/habilitationsService';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { commandeStep1InfosGeneralesCheck } from 'helpers/yupValidationSchema';
 
-const OneCommandeStep1InfosGenerales = ({
-    idCommande,
-    commande,
-    forceReadOnly,
-    setPageNeedsRefresh,
-}) => {
+const OneCommandeStep1InfosGenerales = ({ idCommande, commande, forceReadOnly, recharger }) => {
     const {
         register,
         handleSubmit,
         formState: { errors },
         setValue,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(commandeStep1InfosGeneralesCheck),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
 
     const [readyToDisplay, setReadyToDisplay] = useState(false);
-    const [isLoading, setLoading] = useState(false);
-    const [readOnly, setReadOnly] = useState(true);
+    const [isLoading, setIsLoading] = useState(false);
 
     const [tousUsers, setTousUsers] = useState([]);
     const [tousUsersActifs, setTousUsersActifs] = useState([]);
@@ -43,66 +40,80 @@ const OneCommandeStep1InfosGenerales = ({
     const [centresCouts, setCentresCouts] = useState([]);
     const [lieux, setLieux] = useState([]);
 
-    const initView = async () => {
-        try {
-            setValue('nomCommande', commande.detailsCommande.nomCommande);
-            setValue('idEtat', commande.detailsCommande.idEtat);
-            setValue('idCentreDeCout', commande.detailsCommande.idCentreDeCout);
-            setValue('idFournisseur', commande.detailsCommande.idFournisseur);
-            setValue('idLieuLivraison', commande.detailsCommande.idLieuLivraison);
-            setValue('dateCreation', new Date(commande.detailsCommande.dateCreation));
-            setValue(
-                'dateCloture',
-                commande.detailsCommande.dateCloture
-                    ? new Date(commande.detailsCommande.dateCloture)
-                    : null,
-            );
-            setValue('remarquesGenerales', commande.detailsCommande.remarquesGenerales);
+    const initView = useCallback(
+        async (estActif = () => true) => {
+            try {
+                setValue('nomCommande', commande.detailsCommande.nomCommande);
+                setValue('idEtat', commande.detailsCommande.idEtat);
+                setValue('idCentreDeCout', commande.detailsCommande.idCentreDeCout);
+                setValue('idFournisseur', commande.detailsCommande.idFournisseur);
+                setValue('idLieuLivraison', commande.detailsCommande.idLieuLivraison);
+                setValue('dateCreation', new Date(commande.detailsCommande.dateCreation));
+                setValue(
+                    'dateCloture',
+                    commande.detailsCommande.dateCloture
+                        ? new Date(commande.detailsCommande.dateCloture)
+                        : null,
+                );
+                setValue('remarquesGenerales', commande.detailsCommande.remarquesGenerales);
 
-            setValue('idDemandeur', commande.demandeurs);
-            setValue('idObservateur', commande.observateurs);
-            setValue('idAffectee', commande.affectees);
+                setValue('idDemandeur', commande.demandeurs);
+                setValue('idObservateur', commande.observateurs);
+                setValue('idAffectee', commande.affectees);
 
-            let getData = await Axios.get('/select/getPersonnes');
-            setTousUsers(getData.data);
-            getData = await Axios.get('/select/getActivePersonnes');
-            setTousUsersActifs(getData.data);
-            getData = await Axios.get('/select/getActivePersonnesForCmdAffectation');
-            setUsersAffectation(getData.data);
-            getData = await Axios.get('/select/getFournisseurs');
-            setFournisseurs(getData.data);
-            getData = await Axios.get('/select/getEtatsCommandes');
-            setEtats(getData.data);
-            getData = await Axios.get('/select/getCentresCouts');
-            setCentresCouts(getData.data);
-            getData = await Axios.get('/select/getLieux');
-            setLieux(getData.data);
+                let getData = await Axios.get('/select/getPersonnes');
+                if (!estActif()) {
+                    return;
+                }
+                setTousUsers(getData.data);
+                getData = await Axios.get('/select/getActivePersonnes');
+                if (!estActif()) {
+                    return;
+                }
+                setTousUsersActifs(getData.data);
+                getData = await Axios.get('/select/getActivePersonnesForCmdAffectation');
+                if (!estActif()) {
+                    return;
+                }
+                setUsersAffectation(getData.data);
+                getData = await Axios.get('/select/getFournisseurs');
+                if (!estActif()) {
+                    return;
+                }
+                setFournisseurs(getData.data);
+                getData = await Axios.get('/select/getEtatsCommandes');
+                if (!estActif()) {
+                    return;
+                }
+                setEtats(getData.data);
+                getData = await Axios.get('/select/getCentresCouts');
+                if (!estActif()) {
+                    return;
+                }
+                setCentresCouts(getData.data);
+                getData = await Axios.get('/select/getLieux');
+                if (!estActif()) {
+                    return;
+                }
+                setLieux(getData.data);
 
-            setReadyToDisplay(true);
-        } catch (error) {
-            console.log(error);
-        }
-    };
+                setReadyToDisplay(true);
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        [setValue, commande],
+    );
 
-    const calculateReadOnly = () => {
-        if (forceReadOnly || isLoading) {
-            setReadOnly(true);
-        } else {
-            setReadOnly(!HabilitationService.habilitations.commande_ajout);
-        }
-    };
+    // Lecture seule imposée, enregistrement en cours ou droit d'ajout absent (avant : état recopié dans un effet)
+    const readOnly =
+        forceReadOnly || isLoading || !HabilitationService.habilitations.commande_ajout;
 
-    useEffect(() => {
-        initView();
-    }, [commande]);
-
-    useEffect(() => {
-        calculateReadOnly();
-    }, [commande, forceReadOnly, isLoading]);
+    useChargement(initView);
 
     const saveForm = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/commandes/updateInfoGenerales', {
                 idCommande: idCommande,
@@ -116,8 +127,8 @@ const OneCommandeStep1InfosGenerales = ({
                 idAffectee: data.idAffectee,
             });
 
-            setPageNeedsRefresh(true);
-            setLoading(false);
+            recharger();
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -127,20 +138,20 @@ const OneCommandeStep1InfosGenerales = ({
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const handleCloseDeleteModal = () => {
         setShowDeleteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDeleteModal = () => {
         setShowDeleteModal(true);
     };
     const abandonnerCommande = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/commandes/abandonnerCommande', {
                 idCommande: idCommande,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
             handleCloseDeleteModal();
         } catch (error) {
             console.log(error);
@@ -149,7 +160,7 @@ const OneCommandeStep1InfosGenerales = ({
     const navigate = useNavigate();
     const supprimerCommande = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/commandes/commandesDelete', {
                 idCommande: idCommande,
@@ -197,7 +208,7 @@ const OneCommandeStep1InfosGenerales = ({
                                     placeholder="Aucun fournisseur"
                                     options={fournisseurs}
                                     value={fournisseurs.find(
-                                        (c) => c.value === watch('idFournisseur'),
+                                        (c) => c.value === valeurs.idFournisseur,
                                     )}
                                     onChange={(val) =>
                                         val != null
@@ -221,7 +232,7 @@ const OneCommandeStep1InfosGenerales = ({
                                     closeMenuOnSelect={true}
                                     isDisabled={true}
                                     options={etats}
-                                    value={etats.find((c) => c.value === watch('idEtat'))}
+                                    value={etats.find((c) => c.value === valeurs.idEtat)}
                                     onChange={(val) =>
                                         val != null
                                             ? setValue('idEtat', val.value)
@@ -248,7 +259,7 @@ const OneCommandeStep1InfosGenerales = ({
                                     isDisabled={readOnly}
                                     placeholder="Aucun demandeur"
                                     options={!readOnly ? tousUsersActifs : tousUsers}
-                                    value={watch('idDemandeur')}
+                                    value={valeurs.idDemandeur}
                                     onChange={(selected) => setValue('idDemandeur', selected)}
                                     isMulti
                                 />
@@ -269,7 +280,7 @@ const OneCommandeStep1InfosGenerales = ({
                                     isDisabled={readOnly}
                                     placeholder="Aucune personne affectée"
                                     options={!readOnly ? tousUsersActifs : usersAffectation}
-                                    value={watch('idAffectee')}
+                                    value={valeurs.idAffectee}
                                     onChange={(selected) => setValue('idAffectee', selected)}
                                     isMulti
                                 />
@@ -290,7 +301,7 @@ const OneCommandeStep1InfosGenerales = ({
                                     isDisabled={readOnly}
                                     placeholder="Aucun observateur à notifier"
                                     options={!readOnly ? tousUsersActifs : tousUsers}
-                                    value={watch('idObservateur')}
+                                    value={valeurs.idObservateur}
                                     onChange={(selected) => setValue('idObservateur', selected)}
                                     isMulti
                                 />
@@ -335,7 +346,7 @@ const OneCommandeStep1InfosGenerales = ({
                                     options={centresCouts}
                                     value={findOptionForSelect(
                                         centresCouts,
-                                        watch('idCentreDeCout'),
+                                        valeurs.idCentreDeCout,
                                     )}
                                     onChange={(val) =>
                                         val != null
@@ -362,7 +373,7 @@ const OneCommandeStep1InfosGenerales = ({
                                     isDisabled={readOnly}
                                     placeholder="Aucun lieu selectionné"
                                     options={lieux}
-                                    value={lieux.find((c) => c.value === watch('idLieuLivraison'))}
+                                    value={lieux.find((c) => c.value === valeurs.idLieuLivraison)}
                                     onChange={(val) =>
                                         val != null
                                             ? setValue('idLieuLivraison', val.value)

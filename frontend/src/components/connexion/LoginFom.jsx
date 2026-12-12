@@ -19,7 +19,7 @@ const LoginForm = ({ hasLabel = false }) => {
     const [redirectToCGU, setRedirectToCGU] = useState(false);
     const [erreurDeConnexion, setErreurDeConnexion] = useState(false);
     // Champ MFA affiché quand le serveur le demande, une fois le mot de passe validé
-    const [showFMA, setShowMFA] = useState(false);
+    const [showFMA, setShowFMA] = useState(false);
     // Mot de passe provisoire : le serveur demande d'en choisir un nouveau avant d'ouvrir la session
     const [changementMotDePasse, setChangementMotDePasse] = useState(false);
     const [nouveauMotDePasse, setNouveauMotDePasse] = useState('');
@@ -59,7 +59,7 @@ const LoginForm = ({ hasLabel = false }) => {
             if (response.data.auth !== true) {
                 setLoginStatus(false);
                 if (response.data.mfaRequis) {
-                    setShowMFA(true);
+                    setShowFMA(true);
                     setMessageServeur(response.data.message || '');
                 } else if (response.data.changementMotDePasse) {
                     setChangementMotDePasse(true);
@@ -179,7 +179,7 @@ const LoginForm = ({ hasLabel = false }) => {
                         name="seSouvenir"
                         label="Rester connecté"
                         checked={seSouvenir}
-                        onClick={() => {
+                        onChange={() => {
                             setSeSouvenir(!seSouvenir);
                         }}
                     />

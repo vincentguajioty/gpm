@@ -18,7 +18,7 @@ const VehiculeDesinfections = ({
     vehiculeNotification,
     desinfections,
     desinfectionsAlertes,
-    setPageNeedsRefresh,
+    recharger,
 }) => {
     const colonnes = [
         {
@@ -48,7 +48,7 @@ const VehiculeDesinfections = ({
                                 idVehicule={idVehicule}
                                 desinfection={row.original}
                                 idVehiculesDesinfection={row.original.idVehiculesDesinfection}
-                                setPageNeedsRefresh={setPageNeedsRefresh}
+                                recharger={recharger}
                             />
                         ) : null}
 
@@ -72,12 +72,12 @@ const VehiculeDesinfections = ({
     /* DELETE */
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [deleteModalIdVehiculesDesinfection, setDeleteModalIdVehiculesDesinfection] = useState();
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const handleCloseDeleteModal = () => {
         setDeleteModalIdVehiculesDesinfection();
         setShowDeleteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDeleteModal = (id) => {
         setDeleteModalIdVehiculesDesinfection(id);
@@ -86,15 +86,15 @@ const VehiculeDesinfections = ({
 
     const supprimerEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/vehicules/deleteDesinfection', {
                 idVehiculesDesinfection: deleteModalIdVehiculesDesinfection,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
             handleCloseDeleteModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }
@@ -106,6 +106,7 @@ const VehiculeDesinfections = ({
                 {desinfectionsAlertes.map((alerte) => {
                     return (
                         <SoftBadge
+                            key={alerte.idVehiculesDesinfectionsType}
                             className="fs--1 me-1 mb-1"
                             bg={alerte.isInAlert ? 'danger' : 'success'}
                         >
@@ -152,7 +153,7 @@ const VehiculeDesinfections = ({
                             <VehiculeDesinfectionsForm
                                 idVehicule={idVehicule}
                                 idVehiculesDesinfection={0}
-                                setPageNeedsRefresh={setPageNeedsRefresh}
+                                recharger={recharger}
                                 buttonSize="large"
                             />
                         ) : (
@@ -164,7 +165,7 @@ const VehiculeDesinfections = ({
                                 idVehicule={idVehicule}
                                 vehiculeNotification={vehiculeNotification}
                                 desinfectionsAlertes={desinfectionsAlertes}
-                                setPageNeedsRefresh={setPageNeedsRefresh}
+                                recharger={recharger}
                             />
                         ) : (
                             ''

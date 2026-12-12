@@ -1,4 +1,5 @@
-import { useContext, useEffect, useRef, useState } from 'react';
+import { use, useEffect, useRef, useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Button, Card, Col, OverlayTrigger, Row, Tooltip, Modal } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import FullCalendar from '@fullcalendar/react';
@@ -44,7 +45,7 @@ const EventModalMediaContent = ({ icon, heading, content, children }) => (
 const CalendarEventModal = ({ setIsOpenEventModal, isOpenEventModal, modalEventContent }) => {
     const {
         config: { isDark },
-    } = useContext(AppContext);
+    } = use(AppContext);
 
     const handleClose = () => {
         setIsOpenEventModal(!isOpenEventModal);
@@ -105,8 +106,8 @@ const CalendarEventModal = ({ setIsOpenEventModal, isOpenEventModal, modalEventC
                         heading="Schedule"
                     >
                         <ul className="list-unstyled timeline mb-0">
-                            {schedules.map((schedule, index) => (
-                                <li key={index}>{schedule.title}</li>
+                            {schedules.map((schedule) => (
+                                <li key={schedule.title}>{schedule.title}</li>
                             ))}
                         </ul>
                     </EventModalMediaContent>
@@ -133,7 +134,6 @@ const CalendarEventModal = ({ setIsOpenEventModal, isOpenEventModal, modalEventC
 };
 
 const CalendrierGeneral = ({
-    pageNeedsRefresh = false,
     peremptionsLots = false,
     peremptionsReserves = false,
     inventairesPassesLots = false,
@@ -161,363 +161,452 @@ const CalendrierGeneral = ({
     const [modalEventContent, setModalEventContent] = useState({});
     const [events, setEvents] = useState([]);
 
-    const getCalendarEvents = async () => {
-        try {
-            let getData;
-            let tempArray = [];
-            if (peremptionsLots == true && HabilitationService.habilitations.materiel_lecture) {
-                getData = await Axios.get('/calendrier/peremptionsLots');
-                for (const item of getData.data) {
-                    tempArray.push({
-                        id: 'peremptionsLots-' + item.idElement,
-                        title: 'Peremption dans un lot opérationnel',
-                        start: item.peremption,
-                        description: item.libelleMateriel,
-                        className: 'bg-soft-warning',
-                        location:
-                            item.libelleLot +
-                            ' > ' +
-                            item.libelleSac +
-                            ' > ' +
-                            item.libelleEmplacement,
-                        allDay: true,
-                        textForLink: item.libelleLot,
-                        linkTarget: '/lots/' + item.idLot,
-                    });
+    const getCalendarEvents = useCallback(
+        async (estActif = () => true) => {
+            try {
+                let getData;
+                let tempArray = [];
+                if (peremptionsLots == true && HabilitationService.habilitations.materiel_lecture) {
+                    getData = await Axios.get('/calendrier/peremptionsLots');
+                    for (const item of getData.data) {
+                        tempArray.push({
+                            id: 'peremptionsLots-' + item.idElement,
+                            title: 'Peremption dans un lot opérationnel',
+                            start: item.peremption,
+                            description: item.libelleMateriel,
+                            className: 'bg-soft-warning',
+                            location:
+                                item.libelleLot +
+                                ' > ' +
+                                item.libelleSac +
+                                ' > ' +
+                                item.libelleEmplacement,
+                            allDay: true,
+                            textForLink: item.libelleLot,
+                            linkTarget: '/lots/' + item.idLot,
+                        });
+                    }
                 }
-            }
-            if (peremptionsReserves == true && HabilitationService.habilitations.reserve_lecture) {
-                getData = await Axios.get('/calendrier/peremptionsReserves');
-                for (const item of getData.data) {
-                    tempArray.push({
-                        id: 'peremptionsReserves-' + item.idReserveElement,
-                        title: 'Peremption dans une réserve',
-                        start: item.peremptionReserve,
-                        description: item.libelleMateriel,
-                        className: 'bg-soft-warning',
-                        location: item.libelleConteneur,
-                        allDay: true,
-                        textForLink: item.libelleConteneur,
-                        linkTarget: '/reservesConteneurs/' + item.idConteneur,
-                    });
+                if (!estActif()) {
+                    return;
                 }
-            }
-            if (inventairesPassesLots == true && HabilitationService.habilitations.lots_lecture) {
-                getData = await Axios.get('/calendrier/inventairesPassesLots');
-                for (const item of getData.data) {
-                    tempArray.push({
-                        id: 'inventairesPassesLots-' + item.idInventaire,
-                        title: 'Inventaire de lot terminé',
-                        start: item.dateInventaire,
-                        description: item.commentairesInventaire,
-                        className: 'bg-soft-success',
-                        location: item.libelleLot,
-                        organizer: item.prenomPersonne + ' ' + item.nomPersonne,
-                        allDay: true,
-                        textForLink: "Accéder à l'inventaire",
-                        linkTarget: '/lots/' + item.idLot,
-                    });
+                if (
+                    peremptionsReserves == true &&
+                    HabilitationService.habilitations.reserve_lecture
+                ) {
+                    getData = await Axios.get('/calendrier/peremptionsReserves');
+                    for (const item of getData.data) {
+                        tempArray.push({
+                            id: 'peremptionsReserves-' + item.idReserveElement,
+                            title: 'Peremption dans une réserve',
+                            start: item.peremptionReserve,
+                            description: item.libelleMateriel,
+                            className: 'bg-soft-warning',
+                            location: item.libelleConteneur,
+                            allDay: true,
+                            textForLink: item.libelleConteneur,
+                            linkTarget: '/reservesConteneurs/' + item.idConteneur,
+                        });
+                    }
                 }
-            }
-            if (
-                inventairesPassesReserves == true &&
-                HabilitationService.habilitations.reserve_lecture
-            ) {
-                getData = await Axios.get('/calendrier/inventairesPassesReserves');
-                for (const item of getData.data) {
-                    tempArray.push({
-                        id: 'inventairesPassesReserves-' + item.idReserveInventaire,
-                        title: 'Inventaire de réserve terminé',
-                        start: item.dateInventaire,
-                        description: item.commentairesInventaire,
-                        className: 'bg-soft-success',
-                        location: item.libelleConteneur,
-                        organizer: item.prenomPersonne + ' ' + item.nomPersonne,
-                        allDay: true,
-                        textForLink: "Accéder à l'inventaire",
-                        linkTarget: '/reservesConteneurs/' + item.idConteneur,
-                    });
+                if (!estActif()) {
+                    return;
                 }
-            }
-            if (inventairesFutursLots == true && HabilitationService.habilitations.lots_lecture) {
-                getData = await Axios.get('/calendrier/inventairesFutursLots');
-                for (const item of getData.data) {
-                    tempArray.push({
-                        id: 'inventairesFutursLots-' + item.idLot,
-                        title: 'Inventaire de lot à faire',
-                        start: item.nextInventaire,
-                        className: 'bg-soft-primary',
-                        location: item.libelleLot,
-                        allDay: true,
-                        textForLink: item.libelleLot,
-                        linkTarget: '/lots/' + item.idLot,
-                    });
+                if (
+                    inventairesPassesLots == true &&
+                    HabilitationService.habilitations.lots_lecture
+                ) {
+                    getData = await Axios.get('/calendrier/inventairesPassesLots');
+                    for (const item of getData.data) {
+                        tempArray.push({
+                            id: 'inventairesPassesLots-' + item.idInventaire,
+                            title: 'Inventaire de lot terminé',
+                            start: item.dateInventaire,
+                            description: item.commentairesInventaire,
+                            className: 'bg-soft-success',
+                            location: item.libelleLot,
+                            organizer: item.prenomPersonne + ' ' + item.nomPersonne,
+                            allDay: true,
+                            textForLink: "Accéder à l'inventaire",
+                            linkTarget: '/lots/' + item.idLot,
+                        });
+                    }
                 }
-            }
-            if (
-                inventairesFutursReserves == true &&
-                HabilitationService.habilitations.reserve_lecture
-            ) {
-                getData = await Axios.get('/calendrier/inventairesFutursReserves');
-                for (const item of getData.data) {
-                    tempArray.push({
-                        id: 'inventairesFutursReserves-' + item.idConteneur,
-                        title: 'Inventaire de réserve à faire',
-                        start: item.nextInventaire,
-                        className: 'bg-soft-primary',
-                        location: item.libelleConteneur,
-                        allDay: true,
-                        textForLink: item.libelleConteneur,
-                        linkTarget: '/reservesConteneurs/' + item.idConteneur,
-                    });
+                if (!estActif()) {
+                    return;
                 }
-            }
-            if (commandesLivraisons == true && HabilitationService.habilitations.commande_lecture) {
-                getData = await Axios.get('/calendrier/commandesLivraisons');
-                for (const item of getData.data) {
-                    tempArray.push({
-                        id: 'commandesLivraisons-' + item.idCommande,
-                        title: "Livraison prévue d'une commande",
-                        start: item.dateLivraisonPrevue,
-                        end: item.dateLivraisonPrevue,
-                        description: item.nomCommande,
-                        className: 'bg-soft-info',
-                        location: item.libelleLieu,
-                        organizer: item.nomFournisseur,
-                        textForLink: 'Accéder à la commande',
-                        linkTarget: '/commandes/' + item.idCommande,
-                    });
+                if (
+                    inventairesPassesReserves == true &&
+                    HabilitationService.habilitations.reserve_lecture
+                ) {
+                    getData = await Axios.get('/calendrier/inventairesPassesReserves');
+                    for (const item of getData.data) {
+                        tempArray.push({
+                            id: 'inventairesPassesReserves-' + item.idReserveInventaire,
+                            title: 'Inventaire de réserve terminé',
+                            start: item.dateInventaire,
+                            description: item.commentairesInventaire,
+                            className: 'bg-soft-success',
+                            location: item.libelleConteneur,
+                            organizer: item.prenomPersonne + ' ' + item.nomPersonne,
+                            allDay: true,
+                            textForLink: "Accéder à l'inventaire",
+                            linkTarget: '/reservesConteneurs/' + item.idConteneur,
+                        });
+                    }
                 }
-            }
-            if (
-                vehiculesMntPonctuelles == true &&
-                HabilitationService.habilitations.vehicules_lecture
-            ) {
-                getData = await Axios.get('/calendrier/vehiculesMntPonctuelles');
-                for (const item of getData.data) {
-                    tempArray.push({
-                        id: 'vehiculesMntPonctuelles-' + item.idMaintenance,
-                        title: 'Maintenance ponctuelle',
-                        start: item.dateMaintenance,
-                        description: item.detailsMaintenance,
-                        className: 'bg-soft-success',
-                        location: item.libelleVehicule,
-                        organizer: item.prenomPersonne + ' ' + item.nomPersonne,
-                        allDay: true,
-                        textForLink: item.libelleVehicule,
-                        linkTarget: '/vehicules/' + item.idVehicule,
-                    });
+                if (!estActif()) {
+                    return;
                 }
-            }
-            if (
-                vehiculesMntRegPassees == true &&
-                HabilitationService.habilitations.vehiculeHealth_lecture
-            ) {
-                getData = await Axios.get('/calendrier/vehiculesMntRegPassees');
-                for (const item of getData.data) {
-                    tempArray.push({
-                        id: 'vehiculesMntRegPassees-' + item.idVehiculeHealth,
-                        title: 'Maintenance régulière terminée',
-                        start: item.dateHealth,
-                        description: (
-                            <>
-                                {item.contenu.map((content) => {
-                                    return content.libelleHealthType + '; ';
-                                })}
-                            </>
-                        ),
-                        className: 'bg-soft-success',
-                        location: item.libelleVehicule,
-                        organizer: item.prenomPersonne + ' ' + item.nomPersonne,
-                        allDay: true,
-                        textForLink: item.libelleVehicule,
-                        linkTarget: '/vehicules/' + item.idVehicule,
-                    });
+                if (
+                    inventairesFutursLots == true &&
+                    HabilitationService.habilitations.lots_lecture
+                ) {
+                    getData = await Axios.get('/calendrier/inventairesFutursLots');
+                    for (const item of getData.data) {
+                        tempArray.push({
+                            id: 'inventairesFutursLots-' + item.idLot,
+                            title: 'Inventaire de lot à faire',
+                            start: item.nextInventaire,
+                            className: 'bg-soft-primary',
+                            location: item.libelleLot,
+                            allDay: true,
+                            textForLink: item.libelleLot,
+                            linkTarget: '/lots/' + item.idLot,
+                        });
+                    }
                 }
-            }
-            if (
-                vehiculesMntRegFutures == true &&
-                HabilitationService.habilitations.vehiculeHealth_lecture
-            ) {
-                getData = await Axios.get('/calendrier/vehiculesMntRegFutures');
-                for (const item of getData.data) {
-                    tempArray.push({
-                        id: 'vehiculesMntRegFutures-' + item.idHealthAlerte,
-                        title: 'Maintenance régulière à faire',
-                        start: item.nextHealth,
-                        description: item.libelleHealthType,
-                        className: 'bg-soft-primary',
-                        location: item.libelleVehicule,
-                        allDay: true,
-                        textForLink: item.libelleVehicule,
-                        linkTarget: '/vehicules/' + item.idVehicule,
-                    });
+                if (!estActif()) {
+                    return;
                 }
-            }
-            if (
-                vehiculesDesinfectionsPassees == true &&
-                HabilitationService.habilitations.desinfections_lecture
-            ) {
-                getData = await Axios.get('/calendrier/vehiculesDesinfectionsPassees');
-                for (const item of getData.data) {
-                    tempArray.push({
-                        id: 'vehiculesDesinfectionsPassees-' + item.idVehiculesDesinfection,
-                        title: 'Désinfection terminée',
-                        start: item.dateDesinfection,
-                        description: item.libelleVehiculesDesinfectionsType,
-                        className: 'bg-soft-success',
-                        location: item.libelleVehicule,
-                        organizer: item.prenomPersonne + ' ' + item.nomPersonne,
-                        allDay: true,
-                        textForLink: item.libelleVehicule,
-                        linkTarget: '/vehicules/' + item.idVehicule,
-                    });
+                if (
+                    inventairesFutursReserves == true &&
+                    HabilitationService.habilitations.reserve_lecture
+                ) {
+                    getData = await Axios.get('/calendrier/inventairesFutursReserves');
+                    for (const item of getData.data) {
+                        tempArray.push({
+                            id: 'inventairesFutursReserves-' + item.idConteneur,
+                            title: 'Inventaire de réserve à faire',
+                            start: item.nextInventaire,
+                            className: 'bg-soft-primary',
+                            location: item.libelleConteneur,
+                            allDay: true,
+                            textForLink: item.libelleConteneur,
+                            linkTarget: '/reservesConteneurs/' + item.idConteneur,
+                        });
+                    }
                 }
-            }
-            if (
-                vehiculesDesinfectionsFutures == true &&
-                HabilitationService.habilitations.desinfections_lecture
-            ) {
-                getData = await Axios.get('/calendrier/vehiculesDesinfectionsFutures');
-                for (const item of getData.data) {
-                    tempArray.push({
-                        id: 'vehiculesDesinfectionsFutures-' + item.idDesinfectionsAlerte,
-                        title: 'Désinfection à faire',
-                        start: item.nextDesinfection,
-                        description: item.libelleVehiculesDesinfectionsType,
-                        className: 'bg-soft-primary',
-                        location: item.libelleVehicule,
-                        allDay: true,
-                        textForLink: item.libelleVehicule,
-                        linkTarget: '/vehicules/' + item.idVehicule,
-                    });
+                if (!estActif()) {
+                    return;
                 }
-            }
-            if (tenuesAffectations == true && HabilitationService.habilitations.tenues_lecture) {
-                getData = await Axios.get('/calendrier/tenuesAffectations');
-                for (const item of getData.data) {
-                    tempArray.push({
-                        id: 'tenuesAffectations-' + item.idTenue,
-                        title: "Affectation d'une tenue",
-                        start: item.dateAffectation,
-                        description: item.libelleMateriel,
-                        className: 'bg-soft-info',
-                        location: item.nomPrenomExterne
-                            ? item.nomPrenomExterne
-                            : item.prenomPersonne + ' ' + item.nomPersonne,
-                        allDay: true,
-                        textForLink: 'Accès aux affectations',
-                        linkTarget: '/tenuesAffectation',
-                    });
+                if (
+                    commandesLivraisons == true &&
+                    HabilitationService.habilitations.commande_lecture
+                ) {
+                    getData = await Axios.get('/calendrier/commandesLivraisons');
+                    for (const item of getData.data) {
+                        tempArray.push({
+                            id: 'commandesLivraisons-' + item.idCommande,
+                            title: "Livraison prévue d'une commande",
+                            start: item.dateLivraisonPrevue,
+                            end: item.dateLivraisonPrevue,
+                            description: item.nomCommande,
+                            className: 'bg-soft-info',
+                            location: item.libelleLieu,
+                            organizer: item.nomFournisseur,
+                            textForLink: 'Accéder à la commande',
+                            linkTarget: '/commandes/' + item.idCommande,
+                        });
+                    }
                 }
-            }
-            if (tenuesRetours == true && HabilitationService.habilitations.tenues_lecture) {
-                getData = await Axios.get('/calendrier/tenuesRetours');
-                for (const item of getData.data) {
-                    tempArray.push({
-                        id: 'tenuesRetours-' + item.idTenue,
-                        title: "Retour d'une tenue",
-                        start: item.dateRetour,
-                        description: item.libelleMateriel,
-                        className: 'bg-soft-info',
-                        location: item.nomPrenomExterne
-                            ? item.nomPrenomExterne
-                            : item.prenomPersonne + ' ' + item.nomPersonne,
-                        allDay: true,
-                        textForLink: 'Accès aux affectations',
-                        linkTarget: '/tenuesAffectation',
-                    });
+                if (!estActif()) {
+                    return;
                 }
-            }
-            if (cautionsEmissions == true && HabilitationService.habilitations.cautions_lecture) {
-                getData = await Axios.get('/calendrier/cautionsEmissions');
-                for (const item of getData.data) {
-                    tempArray.push({
-                        id: 'cautionsEmissions-' + item.idCaution,
-                        title: "Versement d'une caution",
-                        start: item.dateEmissionCaution,
-                        description: item.detailsMoyenPaiement,
-                        className: 'bg-soft-info',
-                        location:
-                            item.nomPrenomExterne != null
+                if (
+                    vehiculesMntPonctuelles == true &&
+                    HabilitationService.habilitations.vehicules_lecture
+                ) {
+                    getData = await Axios.get('/calendrier/vehiculesMntPonctuelles');
+                    for (const item of getData.data) {
+                        tempArray.push({
+                            id: 'vehiculesMntPonctuelles-' + item.idMaintenance,
+                            title: 'Maintenance ponctuelle',
+                            start: item.dateMaintenance,
+                            description: item.detailsMaintenance,
+                            className: 'bg-soft-success',
+                            location: item.libelleVehicule,
+                            organizer: item.prenomPersonne + ' ' + item.nomPersonne,
+                            allDay: true,
+                            textForLink: item.libelleVehicule,
+                            linkTarget: '/vehicules/' + item.idVehicule,
+                        });
+                    }
+                }
+                if (!estActif()) {
+                    return;
+                }
+                if (
+                    vehiculesMntRegPassees == true &&
+                    HabilitationService.habilitations.vehiculeHealth_lecture
+                ) {
+                    getData = await Axios.get('/calendrier/vehiculesMntRegPassees');
+                    for (const item of getData.data) {
+                        tempArray.push({
+                            id: 'vehiculesMntRegPassees-' + item.idVehiculeHealth,
+                            title: 'Maintenance régulière terminée',
+                            start: item.dateHealth,
+                            description: (
+                                <>
+                                    {item.contenu.map((content) => {
+                                        return content.libelleHealthType + '; ';
+                                    })}
+                                </>
+                            ),
+                            className: 'bg-soft-success',
+                            location: item.libelleVehicule,
+                            organizer: item.prenomPersonne + ' ' + item.nomPersonne,
+                            allDay: true,
+                            textForLink: item.libelleVehicule,
+                            linkTarget: '/vehicules/' + item.idVehicule,
+                        });
+                    }
+                }
+                if (!estActif()) {
+                    return;
+                }
+                if (
+                    vehiculesMntRegFutures == true &&
+                    HabilitationService.habilitations.vehiculeHealth_lecture
+                ) {
+                    getData = await Axios.get('/calendrier/vehiculesMntRegFutures');
+                    for (const item of getData.data) {
+                        tempArray.push({
+                            id: 'vehiculesMntRegFutures-' + item.idHealthAlerte,
+                            title: 'Maintenance régulière à faire',
+                            start: item.nextHealth,
+                            description: item.libelleHealthType,
+                            className: 'bg-soft-primary',
+                            location: item.libelleVehicule,
+                            allDay: true,
+                            textForLink: item.libelleVehicule,
+                            linkTarget: '/vehicules/' + item.idVehicule,
+                        });
+                    }
+                }
+                if (!estActif()) {
+                    return;
+                }
+                if (
+                    vehiculesDesinfectionsPassees == true &&
+                    HabilitationService.habilitations.desinfections_lecture
+                ) {
+                    getData = await Axios.get('/calendrier/vehiculesDesinfectionsPassees');
+                    for (const item of getData.data) {
+                        tempArray.push({
+                            id: 'vehiculesDesinfectionsPassees-' + item.idVehiculesDesinfection,
+                            title: 'Désinfection terminée',
+                            start: item.dateDesinfection,
+                            description: item.libelleVehiculesDesinfectionsType,
+                            className: 'bg-soft-success',
+                            location: item.libelleVehicule,
+                            organizer: item.prenomPersonne + ' ' + item.nomPersonne,
+                            allDay: true,
+                            textForLink: item.libelleVehicule,
+                            linkTarget: '/vehicules/' + item.idVehicule,
+                        });
+                    }
+                }
+                if (!estActif()) {
+                    return;
+                }
+                if (
+                    vehiculesDesinfectionsFutures == true &&
+                    HabilitationService.habilitations.desinfections_lecture
+                ) {
+                    getData = await Axios.get('/calendrier/vehiculesDesinfectionsFutures');
+                    for (const item of getData.data) {
+                        tempArray.push({
+                            id: 'vehiculesDesinfectionsFutures-' + item.idDesinfectionsAlerte,
+                            title: 'Désinfection à faire',
+                            start: item.nextDesinfection,
+                            description: item.libelleVehiculesDesinfectionsType,
+                            className: 'bg-soft-primary',
+                            location: item.libelleVehicule,
+                            allDay: true,
+                            textForLink: item.libelleVehicule,
+                            linkTarget: '/vehicules/' + item.idVehicule,
+                        });
+                    }
+                }
+                if (!estActif()) {
+                    return;
+                }
+                if (
+                    tenuesAffectations == true &&
+                    HabilitationService.habilitations.tenues_lecture
+                ) {
+                    getData = await Axios.get('/calendrier/tenuesAffectations');
+                    for (const item of getData.data) {
+                        tempArray.push({
+                            id: 'tenuesAffectations-' + item.idTenue,
+                            title: "Affectation d'une tenue",
+                            start: item.dateAffectation,
+                            description: item.libelleMateriel,
+                            className: 'bg-soft-info',
+                            location: item.nomPrenomExterne
                                 ? item.nomPrenomExterne
-                                : item.prenomPersonne != null
-                                  ? item.prenomPersonne + ' ' + item.nomPersonne
-                                  : 'Aucune personne renseignée',
-                        allDay: true,
-                        textForLink: 'Accès aux cautions',
-                        linkTarget: '/tenuesCautions',
-                    });
+                                : item.prenomPersonne + ' ' + item.nomPersonne,
+                            allDay: true,
+                            textForLink: 'Accès aux affectations',
+                            linkTarget: '/tenuesAffectation',
+                        });
+                    }
                 }
-            }
-            if (cautionsExpirations == true && HabilitationService.habilitations.cautions_lecture) {
-                getData = await Axios.get('/calendrier/cautionsExpirations');
-                for (const item of getData.data) {
-                    tempArray.push({
-                        id: 'cautionsExpirations-' + item.idCaution,
-                        title: "Fin de validité d'une caution",
-                        start: item.dateExpirationCaution,
-                        description: item.detailsMoyenPaiement,
-                        className: 'bg-soft-info',
-                        location:
-                            item.nomPrenomExterne != null
+                if (!estActif()) {
+                    return;
+                }
+                if (tenuesRetours == true && HabilitationService.habilitations.tenues_lecture) {
+                    getData = await Axios.get('/calendrier/tenuesRetours');
+                    for (const item of getData.data) {
+                        tempArray.push({
+                            id: 'tenuesRetours-' + item.idTenue,
+                            title: "Retour d'une tenue",
+                            start: item.dateRetour,
+                            description: item.libelleMateriel,
+                            className: 'bg-soft-info',
+                            location: item.nomPrenomExterne
                                 ? item.nomPrenomExterne
-                                : item.prenomPersonne != null
-                                  ? item.prenomPersonne + ' ' + item.nomPersonne
-                                  : 'Aucune personne renseignée',
-                        allDay: true,
-                        textForLink: 'Accès aux cautions',
-                        linkTarget: '/tenuesCautions',
-                    });
+                                : item.prenomPersonne + ' ' + item.nomPersonne,
+                            allDay: true,
+                            textForLink: 'Accès aux affectations',
+                            linkTarget: '/tenuesAffectation',
+                        });
+                    }
                 }
-            }
-            if (toDoListOwn == true && HabilitationService.habilitations.connexion_connexion) {
-                getData = await Axios.get('/calendrier/toDoListOwn');
-                for (const item of getData.data) {
-                    tempArray.push({
-                        id: 'toDoListOwn-' + item.idTache,
-                        title: item.titre,
-                        start: item.dateExecution,
-                        description: item.details,
-                        className: 'bg-soft-dark',
-                        organizer: item.prenomPersonne + ' ' + item.nomPersonne,
-                        allDay: true,
-                        textForLink: 'Accéder aux ToDoList',
-                        linkTarget: '/teamToDoList',
-                    });
+                if (!estActif()) {
+                    return;
                 }
-            }
-            if (toDoListAll == true && HabilitationService.habilitations.todolist_lecture) {
-                getData = await Axios.get('/calendrier/toDoListAll');
-                for (const item of getData.data) {
-                    tempArray.push({
-                        id: 'toDoListAll-' + item.idTache,
-                        title: item.titre,
-                        start: item.dateExecution,
-                        description: item.details,
-                        className: 'bg-soft-dark',
-                        organizer: item.prenomPersonne + ' ' + item.nomPersonne,
-                        allDay: true,
-                        textForLink: 'Accéder aux ToDoList',
-                        linkTarget: '/teamToDoList',
-                    });
+                if (
+                    cautionsEmissions == true &&
+                    HabilitationService.habilitations.cautions_lecture
+                ) {
+                    getData = await Axios.get('/calendrier/cautionsEmissions');
+                    for (const item of getData.data) {
+                        tempArray.push({
+                            id: 'cautionsEmissions-' + item.idCaution,
+                            title: "Versement d'une caution",
+                            start: item.dateEmissionCaution,
+                            description: item.detailsMoyenPaiement,
+                            className: 'bg-soft-info',
+                            location:
+                                item.nomPrenomExterne != null
+                                    ? item.nomPrenomExterne
+                                    : item.prenomPersonne != null
+                                      ? item.prenomPersonne + ' ' + item.nomPersonne
+                                      : 'Aucune personne renseignée',
+                            allDay: true,
+                            textForLink: 'Accès aux cautions',
+                            linkTarget: '/tenuesCautions',
+                        });
+                    }
                 }
-            }
+                if (!estActif()) {
+                    return;
+                }
+                if (
+                    cautionsExpirations == true &&
+                    HabilitationService.habilitations.cautions_lecture
+                ) {
+                    getData = await Axios.get('/calendrier/cautionsExpirations');
+                    for (const item of getData.data) {
+                        tempArray.push({
+                            id: 'cautionsExpirations-' + item.idCaution,
+                            title: "Fin de validité d'une caution",
+                            start: item.dateExpirationCaution,
+                            description: item.detailsMoyenPaiement,
+                            className: 'bg-soft-info',
+                            location:
+                                item.nomPrenomExterne != null
+                                    ? item.nomPrenomExterne
+                                    : item.prenomPersonne != null
+                                      ? item.prenomPersonne + ' ' + item.nomPersonne
+                                      : 'Aucune personne renseignée',
+                            allDay: true,
+                            textForLink: 'Accès aux cautions',
+                            linkTarget: '/tenuesCautions',
+                        });
+                    }
+                }
+                if (!estActif()) {
+                    return;
+                }
+                if (toDoListOwn == true && HabilitationService.habilitations.connexion_connexion) {
+                    getData = await Axios.get('/calendrier/toDoListOwn');
+                    for (const item of getData.data) {
+                        tempArray.push({
+                            id: 'toDoListOwn-' + item.idTache,
+                            title: item.titre,
+                            start: item.dateExecution,
+                            description: item.details,
+                            className: 'bg-soft-dark',
+                            organizer: item.prenomPersonne + ' ' + item.nomPersonne,
+                            allDay: true,
+                            textForLink: 'Accéder aux ToDoList',
+                            linkTarget: '/teamToDoList',
+                        });
+                    }
+                }
+                if (!estActif()) {
+                    return;
+                }
+                if (toDoListAll == true && HabilitationService.habilitations.todolist_lecture) {
+                    getData = await Axios.get('/calendrier/toDoListAll');
+                    for (const item of getData.data) {
+                        tempArray.push({
+                            id: 'toDoListAll-' + item.idTache,
+                            title: item.titre,
+                            start: item.dateExecution,
+                            description: item.details,
+                            className: 'bg-soft-dark',
+                            organizer: item.prenomPersonne + ' ' + item.nomPersonne,
+                            allDay: true,
+                            textForLink: 'Accéder aux ToDoList',
+                            linkTarget: '/teamToDoList',
+                        });
+                    }
+                }
+                if (!estActif()) {
+                    return;
+                }
 
-            setEvents(tempArray);
-        } catch (error) {
-            console.log(error);
-        }
-    };
-    useEffect(() => {
-        getCalendarEvents();
-    }, []);
-    useEffect(() => {
-        if (pageNeedsRefresh == true) {
-            getCalendarEvents();
-        }
-    }, [pageNeedsRefresh]);
-
+                setEvents(tempArray);
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        [
+            peremptionsLots,
+            peremptionsReserves,
+            inventairesPassesLots,
+            inventairesPassesReserves,
+            inventairesFutursLots,
+            inventairesFutursReserves,
+            commandesLivraisons,
+            vehiculesMntPonctuelles,
+            vehiculesMntRegPassees,
+            vehiculesMntRegFutures,
+            vehiculesDesinfectionsPassees,
+            vehiculesDesinfectionsFutures,
+            tenuesAffectations,
+            tenuesRetours,
+            cautionsEmissions,
+            cautionsExpirations,
+            toDoListOwn,
+            toDoListAll,
+        ],
+    );
+    useChargement(getCalendarEvents);
     const eventTimeFormat = {
         hour: 'numeric',
         minute: '2-digit',

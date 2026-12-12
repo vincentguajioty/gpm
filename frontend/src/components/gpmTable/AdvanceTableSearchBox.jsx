@@ -18,14 +18,14 @@ const DELAI_RECHERCHE_MS = 200;
 const AdvanceTableSearchBox = ({ placeholder = 'Recherche ...', className }) => {
     const table = useTableauContext();
     const [value, setValue] = useState(table.state.globalFilter || '');
-    const minuterie = useRef();
+    const minuterieRef = useRef();
 
     // Minuterie annulée si le tableau disparaît avant la fin du délai
-    useEffect(() => () => clearTimeout(minuterie.current), []);
+    useEffect(() => () => clearTimeout(minuterieRef.current), []);
 
     const onChange = (saisie) => {
-        clearTimeout(minuterie.current);
-        minuterie.current = setTimeout(
+        clearTimeout(minuterieRef.current);
+        minuterieRef.current = setTimeout(
             () => table.setGlobalFilter(saisie || undefined),
             DELAI_RECHERCHE_MS,
         );

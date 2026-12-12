@@ -22,11 +22,11 @@ const InventaireParcoursManuel = ({
 
     /* DELETE */
     const [showDeleteModal, setShowDeleteModal] = useState(false);
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const handleCloseDeleteModal = () => {
         setShowDeleteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDeleteModal = () => {
         setShowDeleteModal(true);
@@ -34,14 +34,14 @@ const InventaireParcoursManuel = ({
 
     const supprimerEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             const response = await Axios.post('/reserves/reserveInventaireCancel', {
                 idReserveInventaire: idReserveInventaire,
             });
 
             handleCloseDeleteModal();
-            setLoading(false);
+            setIsLoading(false);
 
             let idTarget = response.data.idConteneur;
             navigate('/reservesConteneurs/' + idTarget);
@@ -55,7 +55,7 @@ const InventaireParcoursManuel = ({
     const [commentaire, setCommentaire] = useState();
     const handleCloseValidateModal = () => {
         setShowValidateModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowValidateModal = () => {
         setShowValidateModal(true);

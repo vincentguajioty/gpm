@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, Fragment, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Accordion, Alert, Button, Card } from 'react-bootstrap';
 import dayjs from 'helpers/dates';
 import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
@@ -12,34 +13,26 @@ import TenuesPretPublic from './demanderPret';
 import TenuesEchangePublic from './demanderEchange';
 
 const TenuesAfficherPublic = () => {
-    const [pageNeedsRefresh, setPageNeedsRefresh] = useState(false);
-
     const [pageReady, setPageReady] = useState(false);
     const [externesAvecDetails, setExternesAvecDetails] = useState([]);
 
-    const initPage = async () => {
+    const initPage = useCallback(async (estActif = () => true) => {
         try {
             let getFromDb = await Axios.post('/tenuesPublic/getTenuesDetailsPublic', {
                 publicToken: TenuesPublicService.tenuesPublicToken,
             });
+            if (!estActif()) {
+                return;
+            }
 
             setExternesAvecDetails(getFromDb.data);
             setPageReady(true);
         } catch (error) {
             console.log(error);
         }
-    };
-
-    useEffect(() => {
-        initPage();
     }, []);
 
-    useEffect(() => {
-        if (pageNeedsRefresh) {
-            setPageNeedsRefresh(false);
-            initPage();
-        }
-    }, [pageNeedsRefresh]);
+    const { recharger } = useChargement(initPage);
 
     const [isLoading, setIsLoading] = useState(false);
     const quitterPage = async () => {
@@ -65,7 +58,7 @@ const TenuesAfficherPublic = () => {
                         <Accordion>
                             {externesAvecDetails.map((externe) => {
                                 return (
-                                    <>
+                                    <Fragment key={externe.idExterne}>
                                         <Accordion.Item
                                             eventKey={externe.idExterne}
                                             flush="true"
@@ -84,7 +77,7 @@ const TenuesAfficherPublic = () => {
                                                                 {externe.tenuesWarning.map(
                                                                     (tenue) => {
                                                                         return (
-                                                                            <li>
+                                                                            <li key={tenue.idTenue}>
                                                                                 {
                                                                                     tenue.libelleMateriel
                                                                                 }
@@ -122,15 +115,11 @@ const TenuesAfficherPublic = () => {
                                                     <>
                                                         <TenuesPretPublic
                                                             externe={externe}
-                                                            setPageNeedsRefresh={
-                                                                setPageNeedsRefresh
-                                                            }
+                                                            recharger={recharger}
                                                         />
                                                         <TenuesEchangePublic
                                                             externe={externe}
-                                                            setPageNeedsRefresh={
-                                                                setPageNeedsRefresh
-                                                            }
+                                                            recharger={recharger}
                                                         />
                                                         {externe.tenues.filter(
                                                             (ten) =>
@@ -153,7 +142,11 @@ const TenuesAfficherPublic = () => {
                                                                         )
                                                                         .map((tenue) => {
                                                                             return (
-                                                                                <li>
+                                                                                <li
+                                                                                    key={
+                                                                                        tenue.idTenue
+                                                                                    }
+                                                                                >
                                                                                     {
                                                                                         tenue.libelleMateriel
                                                                                     }
@@ -203,7 +196,11 @@ const TenuesAfficherPublic = () => {
                                                                         )
                                                                         .map((tenue) => {
                                                                             return (
-                                                                                <li>
+                                                                                <li
+                                                                                    key={
+                                                                                        tenue.idTenue
+                                                                                    }
+                                                                                >
                                                                                     {
                                                                                         tenue.libelleMateriel
                                                                                     }
@@ -237,7 +234,7 @@ const TenuesAfficherPublic = () => {
                                                                     )
                                                                     .map((tenue) => {
                                                                         return (
-                                                                            <li>
+                                                                            <li key={tenue.idTenue}>
                                                                                 {
                                                                                     tenue.libelleMateriel
                                                                                 }
@@ -287,7 +284,7 @@ const TenuesAfficherPublic = () => {
                                                         <ul>
                                                             {externe.cautions.map((caution) => {
                                                                 return (
-                                                                    <li>
+                                                                    <li key={caution.idCaution}>
                                                                         {
                                                                             caution.detailsMoyenPaiement
                                                                         }{' '}
@@ -312,7 +309,7 @@ const TenuesAfficherPublic = () => {
                                                 ) : null}
                                             </Accordion.Body>
                                         </Accordion.Item>
-                                    </>
+                                    </Fragment>
                                 );
                             })}
                         </Accordion>

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Link } from 'react-router';
 
 import GPMtable from 'components/gpmTable/gpmTable';
@@ -10,7 +11,6 @@ import { Axios } from 'helpers/axios';
 
 const CommandesTableHomePage = () => {
     const [commandes, setCommandes] = useState([]);
-    const [pageNeedsRefresh, setPageNeedsRefresh] = useState(false);
 
     const colonnes = [
         {
@@ -80,21 +80,24 @@ const CommandesTableHomePage = () => {
         },
     ];
 
-    const initPage = async () => {
+    const initPage = useCallback(async (estActif = () => true) => {
         try {
             let getData = await Axios.get('/commandes/getCommandesToApprouveOnePerson');
+            if (!estActif()) {
+                return;
+            }
             setCommandes(getData.data);
         } catch (error) {
             console.log(error);
         }
-    };
+    }, []);
 
     const rejeter = async (idCommande) => {
         try {
             await Axios.post('/commandes/rejeterCommande', {
                 idCommande: idCommande,
             });
-            setPageNeedsRefresh(true);
+            recharger();
         } catch (error) {
             console.log(error);
         }
@@ -105,22 +108,13 @@ const CommandesTableHomePage = () => {
             await Axios.post('/commandes/approuverCommande', {
                 idCommande: idCommande,
             });
-            setPageNeedsRefresh(true);
+            recharger();
         } catch (error) {
             console.log(error);
         }
     };
 
-    useEffect(() => {
-        initPage();
-    }, []);
-
-    useEffect(() => {
-        if (pageNeedsRefresh) {
-            setPageNeedsRefresh(false);
-            initPage();
-        }
-    }, [pageNeedsRefresh]);
+    const { recharger } = useChargement(initPage);
 
     return (
         <>

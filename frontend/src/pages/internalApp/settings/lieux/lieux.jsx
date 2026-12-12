@@ -72,7 +72,10 @@ const LieuxSettings = () => {
                 {listeParametres.map((param) => {
                     if (HabilitationService.habilitations[param.profilGet]) {
                         return (
-                            <Col md={12}>
+                            <Col
+                                key={param.cardTitle}
+                                md={12}
+                            >
                                 <SettingsMetierCRUD parametre={param} />
                             </Col>
                         );

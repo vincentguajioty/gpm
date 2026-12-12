@@ -1,6 +1,6 @@
 const db = require('../db');
 const logger = require('../winstonLogger');
-const fonctionsMetiers = require('../helpers/fonctionsMetiers');
+const comptesUtilisateurs = require('../helpers/comptesUtilisateurs');
 
 exports.getConfigForAdmin = async (req, res) => {
     try {
@@ -115,7 +115,7 @@ exports.getConfigForAdmin = async (req, res) => {
 
 exports.saveGlobalConfig = async (req, res) => {
     try {
-        const general = await db.query(
+        await db.query(
             `UPDATE
                 CONFIG
             SET
@@ -141,7 +141,7 @@ exports.saveGlobalConfig = async (req, res) => {
 
 exports.saveCnilConfig = async (req, res) => {
     try {
-        const cnil = await db.query(
+        await db.query(
             `UPDATE
                 CONFIG
             SET
@@ -152,14 +152,14 @@ exports.saveCnilConfig = async (req, res) => {
             cnilDisclaimer : req.body.cnilDisclaimer || null,
         });
 
-        const resetUsers = await db.query(
+        await db.query(
             `UPDATE
                 PERSONNE_REFERENTE
             SET 
                 disclaimerAccept = Null
         `);
 
-        await fonctionsMetiers.deconnecterToutLeMonde();
+        await comptesUtilisateurs.deconnecterToutLeMonde();
 
         res.sendStatus(201);
     } catch (error) {
@@ -170,7 +170,7 @@ exports.saveCnilConfig = async (req, res) => {
 
 exports.saveAlertesConfig = async (req, res) => {
     try {
-        const cnil = await db.query(
+        await db.query(
             `UPDATE
                 CONFIG
             SET
@@ -198,7 +198,7 @@ exports.saveAlertesConfig = async (req, res) => {
 
 exports.saveNotifsCommandesConfig = async (req, res) => {
     try {
-        const cnil = await db.query(
+        await db.query(
             `UPDATE
                 CONFIG
             SET
@@ -309,7 +309,7 @@ exports.getMailQueue = async (req, res) => {
 
 exports.addOneCmdContrainte = async (req, res) => {
     try {
-        const general = await db.query(`
+        await db.query(`
             INSERT INTO
                 COMMANDES_CONTRAINTES
             SET
@@ -371,7 +371,7 @@ exports.addOneCmdContrainte = async (req, res) => {
 
 exports.dropOneCmdContrainte = async (req, res) => {
     try {
-        const general = await db.query(`
+        await db.query(`
             DELETE FROM
                 COMMANDES_CONTRAINTES
             WHERE

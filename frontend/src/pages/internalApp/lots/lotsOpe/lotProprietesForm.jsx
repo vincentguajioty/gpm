@@ -1,11 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Button, Form, Table } from 'react-bootstrap';
 import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
 import Select from 'react-select';
 
 import { Axios } from 'helpers/axios';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { lotsUpdateForm } from 'helpers/yupValidationSchema';
 
@@ -15,18 +16,21 @@ import fr from 'date-fns/locale/fr';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
-const LotProprietesForm = ({ lot, setModeEdition, setPageNeedsRefresh }) => {
+const LotProprietesForm = ({ lot, setModeEdition, recharger }) => {
     //formulaire d'ajout
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const {
         register,
         handleSubmit,
         formState: { errors },
         setValue,
-        watch,
+        control,
+        getValues,
     } = useForm({
         resolver: yupResolver(lotsUpdateForm),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
 
     const [lieux, setLieux] = useState([]);
     const [lotsType, setLotsType] = useState([]);
@@ -35,56 +39,75 @@ const LotProprietesForm = ({ lot, setModeEdition, setPageNeedsRefresh }) => {
     const [lotsEtat, setLotsEtat] = useState([]);
     const [vehicules, setVehicules] = useState([]);
 
-    const loadForm = async () => {
-        try {
-            setLoading(true);
+    const loadForm = useCallback(
+        async (estActif = () => true) => {
+            try {
+                setIsLoading(true);
 
-            let getData = await Axios.get('/select/getLieux');
-            setLieux(getData.data);
+                let getData = await Axios.get('/select/getLieux');
+                if (!estActif()) {
+                    return;
+                }
+                setLieux(getData.data);
 
-            getData = await Axios.get('/select/getTypesLots');
-            setLotsType(getData.data);
+                getData = await Axios.get('/select/getTypesLots');
+                if (!estActif()) {
+                    return;
+                }
+                setLotsType(getData.data);
 
-            getData = await Axios.get('/select/getNotificationsEnabled');
-            setNotifications(getData.data);
+                getData = await Axios.get('/select/getNotificationsEnabled');
+                if (!estActif()) {
+                    return;
+                }
+                setNotifications(getData.data);
 
-            getData = await Axios.get('/select/getActivePersonnes');
-            setPersonnes(getData.data);
+                getData = await Axios.get('/select/getActivePersonnes');
+                if (!estActif()) {
+                    return;
+                }
+                setPersonnes(getData.data);
 
-            getData = await Axios.get('/select/getEtatsLots');
-            setLotsEtat(getData.data);
+                getData = await Axios.get('/select/getEtatsLots');
+                if (!estActif()) {
+                    return;
+                }
+                setLotsEtat(getData.data);
 
-            getData = await Axios.get('/select/getVehicules');
-            setVehicules(getData.data);
+                getData = await Axios.get('/select/getVehicules');
+                if (!estActif()) {
+                    return;
+                }
+                setVehicules(getData.data);
 
-            setValue('libelleLot', lot.libelleLot);
-            setValue('idTypeLot', lot.idTypeLot);
-            setValue('idNotificationEnabled', lot.idNotificationEnabled);
-            setValue('idLieu', lot.idLieu);
-            setValue('idPersonne', lot.idPersonne);
-            setValue(
-                'dateDernierInventaire',
-                lot.dateDernierInventaire != null ? new Date(lot.dateDernierInventaire) : null,
-            );
-            setValue('frequenceInventaire', lot.frequenceInventaire);
-            setValue('commentairesLots', lot.commentairesLots);
-            setValue('idVehicule', lot.idVehicule);
-            setValue('idLotsEtat', lot.idLotsEtat);
-            setValue('dispoBenevoles', lot.dispoBenevoles ? true : false);
+                setValue('libelleLot', lot.libelleLot);
+                setValue('idTypeLot', lot.idTypeLot);
+                setValue('idNotificationEnabled', lot.idNotificationEnabled);
+                setValue('idLieu', lot.idLieu);
+                setValue('idPersonne', lot.idPersonne);
+                setValue(
+                    'dateDernierInventaire',
+                    lot.dateDernierInventaire != null ? new Date(lot.dateDernierInventaire) : null,
+                );
+                setValue('frequenceInventaire', lot.frequenceInventaire);
+                setValue('commentairesLots', lot.commentairesLots);
+                setValue('idVehicule', lot.idVehicule);
+                setValue('idLotsEtat', lot.idLotsEtat);
+                setValue('dispoBenevoles', lot.dispoBenevoles ? true : false);
 
-            setLoading(false);
-        } catch (error) {
-            console.log(error);
-        }
-    };
+                setIsLoading(false);
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        [setValue, lot],
+    );
 
-    useEffect(() => {
-        loadForm();
-    }, []);
+    useChargement(loadForm);
 
     const updateLot = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/lots/updateLot', {
                 idLot: lot.idLot,
@@ -101,9 +124,9 @@ const LotProprietesForm = ({ lot, setModeEdition, setPageNeedsRefresh }) => {
                 dispoBenevoles: data.dispoBenevoles,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
             setModeEdition(false);
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.error(error);
         }
@@ -156,7 +179,7 @@ const LotProprietesForm = ({ lot, setModeEdition, setPageNeedsRefresh }) => {
                                 isDisabled={isLoading}
                                 placeholder="Aucun type/ref selectionné"
                                 options={lotsType}
-                                value={lotsType.find((c) => c.value === watch('idTypeLot'))}
+                                value={lotsType.find((c) => c.value === valeurs.idTypeLot)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValue('idTypeLot', val.value)
@@ -185,7 +208,7 @@ const LotProprietesForm = ({ lot, setModeEdition, setPageNeedsRefresh }) => {
                                 isDisabled={isLoading}
                                 placeholder="Aucun état selectionnée"
                                 options={lotsEtat}
-                                value={lotsEtat.find((c) => c.value === watch('idLotsEtat'))}
+                                value={lotsEtat.find((c) => c.value === valeurs.idLotsEtat)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValue('idLotsEtat', val.value)
@@ -215,7 +238,7 @@ const LotProprietesForm = ({ lot, setModeEdition, setPageNeedsRefresh }) => {
                                 placeholder="Aucune notif selectionnée"
                                 options={notifications}
                                 value={notifications.find(
-                                    (c) => c.value === watch('idNotificationEnabled'),
+                                    (c) => c.value === valeurs.idNotificationEnabled,
                                 )}
                                 onChange={(val) =>
                                     val != null
@@ -247,7 +270,7 @@ const LotProprietesForm = ({ lot, setModeEdition, setPageNeedsRefresh }) => {
                                 isDisabled={isLoading}
                                 placeholder="Aucun lieu selectionné"
                                 options={lieux}
-                                value={lieux.find((c) => c.value === watch('idLieu'))}
+                                value={lieux.find((c) => c.value === valeurs.idLieu)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValue('idLieu', val.value)
@@ -276,7 +299,7 @@ const LotProprietesForm = ({ lot, setModeEdition, setPageNeedsRefresh }) => {
                                 isDisabled={isLoading}
                                 placeholder="Aucun responsable selectionné"
                                 options={personnes}
-                                value={personnes.find((c) => c.value === watch('idPersonne'))}
+                                value={personnes.find((c) => c.value === valeurs.idPersonne)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValue('idPersonne', val.value)
@@ -295,7 +318,7 @@ const LotProprietesForm = ({ lot, setModeEdition, setPageNeedsRefresh }) => {
                         </td>
                         <td>
                             <DatePicker
-                                selected={watch('dateDernierInventaire')}
+                                selected={valeurs.dateDernierInventaire}
                                 onChange={(date) => setValue('dateDernierInventaire', date)}
                                 formatWeekDay={(day) => day.slice(0, 3)}
                                 className="form-control"
@@ -328,7 +351,7 @@ const LotProprietesForm = ({ lot, setModeEdition, setPageNeedsRefresh }) => {
                                 isDisabled={isLoading}
                                 placeholder="Aucun véhicule selectionné"
                                 options={vehicules}
-                                value={vehicules.find((c) => c.value === watch('idVehicule'))}
+                                value={vehicules.find((c) => c.value === valeurs.idVehicule)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValue('idVehicule', val.value)
@@ -371,9 +394,9 @@ const LotProprietesForm = ({ lot, setModeEdition, setPageNeedsRefresh }) => {
                                 name="dispoBenevoles"
                                 label="Rapports de consommation et incidents"
                                 type="switch"
-                                checked={watch('dispoBenevoles')}
-                                onClick={() => {
-                                    setValue('dispoBenevoles', !watch('dispoBenevoles'));
+                                checked={!!valeurs.dispoBenevoles}
+                                onChange={() => {
+                                    setValue('dispoBenevoles', !getValues('dispoBenevoles'));
                                 }}
                             />
                             <small className="text-danger">{errors.dispoBenevoles?.message}</small>

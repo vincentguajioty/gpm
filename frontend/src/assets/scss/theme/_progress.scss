@@ -1,5 +1,6 @@
 // animated progress bar
 
+@use '../config' as *;
 .animated-progress-bar {
   .progress-bar {
     width: var(--#{$prefix}progressbar-width);

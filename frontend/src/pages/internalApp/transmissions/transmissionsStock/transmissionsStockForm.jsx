@@ -5,7 +5,7 @@ import Select from 'react-select';
 
 import { Axios } from 'helpers/axios';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { vhfStockForm } from 'helpers/yupValidationSchema';
 
@@ -15,45 +15,53 @@ import fr from 'date-fns/locale/fr';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
-const TransmissionsStockForm = ({ idVhfStock = 0, element = null, setPageNeedsRefresh }) => {
+const TransmissionsStockForm = ({ idVhfStock = 0, element = null, recharger }) => {
     const [showOffCanevas, setShowOffCanevas] = useState(false);
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const {
         register,
         handleSubmit,
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(vhfStockForm),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
     const handleCloseOffCanevas = () => {
         setShowOffCanevas(false);
         reset();
-        setLoading(false);
+        setIsLoading(false);
     };
     const [catalogue, setCatalogue] = useState([]);
     const [fournisseurs, setFournisseurs] = useState([]);
-    const [lockAnticipation, setLockAnticipation] = useState(false);
     const handleShowOffCanevas = async () => {
         if (idVhfStock > 0) {
-            if (element == null) {
+            // Copie locale : l'élément reçu en propriété n'est pas modifié
+            let elementAModifier = element;
+            if (elementAModifier == null) {
                 let getElement = await Axios.post('/vhf/getOneVhfStock', {
                     idVhfStock: idVhfStock,
                 });
-                element = getElement.data[0];
+                elementAModifier = getElement.data[0];
             }
-            setValue('idMaterielCatalogue', element.idMaterielCatalogue);
-            setValue('idFournisseur', element.idFournisseur);
-            setValue('quantiteVhfStock', element.quantiteVhfStock);
-            setValue('quantiteAlerteVhfStock', element.quantiteAlerteVhfStock);
+            setValue('idMaterielCatalogue', elementAModifier.idMaterielCatalogue);
+            setValue('idFournisseur', elementAModifier.idFournisseur);
+            setValue('quantiteVhfStock', elementAModifier.quantiteVhfStock);
+            setValue('quantiteAlerteVhfStock', elementAModifier.quantiteAlerteVhfStock);
             setValue(
                 'peremptionVhfStock',
-                element.peremptionVhfStock ? new Date(element.peremptionVhfStock) : null,
+                elementAModifier.peremptionVhfStock
+                    ? new Date(elementAModifier.peremptionVhfStock)
+                    : null,
             );
-            setValue('peremptionAnticipationVhfStock', element.peremptionAnticipationVhfStock);
-            setValue('commentairesVhfStock', element.commentairesVhfStock);
+            setValue(
+                'peremptionAnticipationVhfStock',
+                elementAModifier.peremptionAnticipationVhfStock,
+            );
+            setValue('commentairesVhfStock', elementAModifier.commentairesVhfStock);
         }
 
         let getForSelect = await Axios.get('/select/getCatalogueMaterielVhfFull');
@@ -65,7 +73,7 @@ const TransmissionsStockForm = ({ idVhfStock = 0, element = null, setPageNeedsRe
     };
     const ajouterModifierEntree = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             if (idVhfStock > 0) {
                 await Axios.post('/vhf/updateVhfStock', {
@@ -91,32 +99,26 @@ const TransmissionsStockForm = ({ idVhfStock = 0, element = null, setPageNeedsRe
             }
 
             handleCloseOffCanevas();
-            setPageNeedsRefresh(true);
-            setLoading(false);
+            recharger();
+            setIsLoading(false);
         } catch (error) {
             console.error(error);
         }
     };
 
+    // Anticipation imposée par le matériel choisi dans le catalogue : le champ est alors verrouillé (avant : état
+    // recopié dans un effet)
+    const anticipationImposee =
+        valeurs.idMaterielCatalogue > 0
+            ? (catalogue.find((item) => item.value == valeurs.idMaterielCatalogue)
+                  ?.peremptionAnticipationVHF ?? null)
+            : null;
+    const lockAnticipation = !!anticipationImposee;
     useEffect(() => {
-        if (watch('idMaterielCatalogue') > 0 && catalogue.length > 0) {
-            let itemFromCatalogue = catalogue.find(
-                (item) => item.value == watch('idMaterielCatalogue'),
-            );
-            if (
-                itemFromCatalogue.peremptionAnticipationVHF &&
-                itemFromCatalogue.peremptionAnticipationVHF != null
-            ) {
-                setLockAnticipation(true);
-                setValue(
-                    'peremptionAnticipationVhfStock',
-                    itemFromCatalogue.peremptionAnticipationVHF,
-                );
-            } else {
-                setLockAnticipation(false);
-            }
+        if (anticipationImposee) {
+            setValue('peremptionAnticipationVhfStock', anticipationImposee);
         }
-    }, [watch('idMaterielCatalogue'), catalogue]);
+    }, [anticipationImposee, setValue]);
 
     return (
         <>
@@ -167,7 +169,7 @@ const TransmissionsStockForm = ({ idVhfStock = 0, element = null, setPageNeedsRe
                                 placeholder="Aucun élément selectionné"
                                 options={catalogue}
                                 value={catalogue.find(
-                                    (c) => c.value === watch('idMaterielCatalogue'),
+                                    (c) => c.value === valeurs.idMaterielCatalogue,
                                 )}
                                 onChange={(val) =>
                                     val != null
@@ -193,7 +195,7 @@ const TransmissionsStockForm = ({ idVhfStock = 0, element = null, setPageNeedsRe
                                 isDisabled={isLoading}
                                 placeholder="Aucun emplacement selectionné"
                                 options={fournisseurs}
-                                value={fournisseurs.find((c) => c.value === watch('idFournisseur'))}
+                                value={fournisseurs.find((c) => c.value === valeurs.idFournisseur)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValue('idFournisseur', val.value)
@@ -208,7 +210,7 @@ const TransmissionsStockForm = ({ idVhfStock = 0, element = null, setPageNeedsRe
                             <Row>
                                 <Col md={6}>
                                     <FloatingLabel
-                                        controlId="floatingInput"
+                                        controlId="quantiteVhfStock"
                                         label="Quantité présente"
                                         className="mb-3"
                                     >
@@ -218,7 +220,6 @@ const TransmissionsStockForm = ({ idVhfStock = 0, element = null, setPageNeedsRe
                                             min="0"
                                             step="1"
                                             name="quantiteVhfStock"
-                                            id="quantiteVhfStock"
                                             {...register('quantiteVhfStock')}
                                         />
                                         <small className="text-danger">
@@ -228,7 +229,7 @@ const TransmissionsStockForm = ({ idVhfStock = 0, element = null, setPageNeedsRe
                                 </Col>
                                 <Col md={6}>
                                     <FloatingLabel
-                                        controlId="floatingInput"
+                                        controlId="quantiteAlerteVhfStock"
                                         label="Quantité d'alerte"
                                         className="mb-3"
                                     >
@@ -238,7 +239,6 @@ const TransmissionsStockForm = ({ idVhfStock = 0, element = null, setPageNeedsRe
                                             min="0"
                                             step="1"
                                             name="quantiteAlerteVhfStock"
-                                            id="quantiteAlerteVhfStock"
                                             {...register('quantiteAlerteVhfStock')}
                                         />
                                         <small className="text-danger">
@@ -252,7 +252,7 @@ const TransmissionsStockForm = ({ idVhfStock = 0, element = null, setPageNeedsRe
                         <Form.Group className="mb-3">
                             <Form.Label>Date de péremption</Form.Label>
                             <DatePicker
-                                selected={watch('peremptionVhfStock')}
+                                selected={valeurs.peremptionVhfStock}
                                 onChange={(date) => setValue('peremptionVhfStock', date)}
                                 formatWeekDay={(day) => day.slice(0, 3)}
                                 className="form-control"

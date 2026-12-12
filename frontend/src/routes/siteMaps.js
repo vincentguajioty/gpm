@@ -1,7 +1,7 @@
 import ConfigurationService from 'services/configurationService';
 import HabilitationService from 'services/habilitationsService';
 
-export const dashboardRoutes = {
+const dashboardRoutes = {
     label: 'Accueil',
     labelDisable: true,
     children: [
@@ -15,13 +15,13 @@ export const dashboardRoutes = {
     ],
 };
 
-export const modulesRoutes = {
+const modulesRoutes = {
     label: 'Modules',
     labelDisable: false,
     children: [],
 };
 
-export const parametresRoutes = {
+const parametresRoutes = {
     label: 'Paramètres',
     labelDisable: false,
     children: [],

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, Fragment } from 'react';
 
 import GPMtable from 'components/gpmTable/gpmTable';
 import dayjs from 'helpers/dates';
@@ -7,12 +7,7 @@ import SoftBadge from 'components/common/SoftBadge';
 
 import { Axios } from 'helpers/axios';
 
-const OneCentreCommandesAIntegrer = ({
-    idCentreDeCout,
-    commandes,
-    setPageNeedsRefresh,
-    tabInReadOnly,
-}) => {
+const OneCentreCommandesAIntegrer = ({ idCentreDeCout, commandes, recharger, tabInReadOnly }) => {
     const colonnes = [
         {
             accessorKey: 'nomCommande',
@@ -75,7 +70,7 @@ const OneCentreCommandesAIntegrer = ({
                     <>
                         {value.map((affecte) => {
                             return (
-                                <>
+                                <Fragment key={affecte.value}>
                                     <SoftBadge
                                         bg="info"
                                         className="me-1 mb-1"
@@ -83,7 +78,7 @@ const OneCentreCommandesAIntegrer = ({
                                         {affecte.label}
                                     </SoftBadge>
                                     <br />
-                                </>
+                                </Fragment>
                             );
                         })}
                     </>
@@ -129,19 +124,19 @@ const OneCentreCommandesAIntegrer = ({
         },
     ];
 
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const integrerCmd = async (idCommande) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/centresCouts/integrerCommande', {
                 idCommande: idCommande,
                 idCentreDeCout: idCentreDeCout,
             });
 
-            setPageNeedsRefresh(true);
-            setLoading(false);
+            recharger();
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -149,15 +144,15 @@ const OneCentreCommandesAIntegrer = ({
 
     const refuserCmd = async (idCommande) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/centresCouts/refuserCommande', {
                 idCommande: idCommande,
                 idCentreDeCout: idCentreDeCout,
             });
 
-            setPageNeedsRefresh(true);
-            setLoading(false);
+            recharger();
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }

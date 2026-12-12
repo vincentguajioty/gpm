@@ -2,6 +2,7 @@
 /*                                    Badge                                   */
 /* -------------------------------------------------------------------------- */
 
+@use '../config' as *;
 @mixin badge-soft-variant($color) {
   color: var(--#{$prefix}badge-soft-#{$color}-color);
   background-color: var(--#{$prefix}badge-soft-#{$color}-background-color);

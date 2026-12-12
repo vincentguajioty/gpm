@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import AuthCGULayout from 'layouts/AuthCGULayout';
 import IconButton from 'components/common/IconButton';
 import { useNavigate } from 'react-router';
@@ -10,17 +11,18 @@ const LoginCGU = () => {
     const navigate = useNavigate();
 
     const [cgu, setCgu] = useState('');
-    const getCGU = async () => {
+    const getCGU = useCallback(async (estActif = () => true) => {
         try {
             let dbQuery = await Axios.get('/getCGU');
+            if (!estActif()) {
+                return;
+            }
             setCgu(dbQuery.data[0].cnilDisclaimer);
         } catch (error) {
             console.log(error);
         }
-    };
-    useEffect(() => {
-        getCGU();
     }, []);
+    useChargement(getCGU);
 
     const acceptCGU = async () => {
         try {

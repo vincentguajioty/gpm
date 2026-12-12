@@ -8,7 +8,7 @@ import AesFournisseursService from 'services/aesFournisseursService';
 
 import { Axios } from 'helpers/axios';
 
-const AesFournisseursDisable = ({ setPageNeedsRefresh, isLoading, setIsLoading }) => {
+const AesFournisseursDisable = ({ recharger, isLoading, setIsLoading }) => {
     const [showDeleteModal, setShowDeleteModal] = useState(false);
 
     const handleCloseDeleteModal = () => {
@@ -32,7 +32,7 @@ const AesFournisseursDisable = ({ setPageNeedsRefresh, isLoading, setIsLoading }
 
             handleCloseDeleteModal();
             setIsLoading(false);
-            setPageNeedsRefresh(true);
+            recharger();
         } catch (e) {
             console.log(e);
         }

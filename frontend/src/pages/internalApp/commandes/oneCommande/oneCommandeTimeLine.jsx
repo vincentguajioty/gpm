@@ -9,8 +9,8 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { commandeAddComment } from 'helpers/yupValidationSchema';
 
-const OneCommandeTimeLine = ({ idCommande, commande, setPageNeedsRefresh }) => {
-    const [isLoading, setLoading] = useState(false);
+const OneCommandeTimeLine = ({ idCommande, commande, recharger }) => {
+    const [isLoading, setIsLoading] = useState(false);
     const {
         register,
         handleSubmit,
@@ -22,15 +22,15 @@ const OneCommandeTimeLine = ({ idCommande, commande, setPageNeedsRefresh }) => {
 
     const postComment = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/commandes/addComment', {
                 idCommande: idCommande,
                 comment: data.comment,
             });
 
-            setPageNeedsRefresh(true);
-            setLoading(false);
+            recharger();
+            setIsLoading(false);
             reset();
         } catch (error) {
             console.log(error);

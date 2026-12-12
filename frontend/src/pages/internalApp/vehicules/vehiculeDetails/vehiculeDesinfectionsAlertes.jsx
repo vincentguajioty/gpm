@@ -10,20 +10,20 @@ const VehiculeDesinfectionsAlertes = ({
     idVehicule,
     vehiculeNotification,
     desinfectionsAlertes,
-    setPageNeedsRefresh,
+    recharger,
 }) => {
     const [showAlerteModal, setShowAlerteModal] = useState(false);
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const handleCloseAlerteModal = () => {
         setShowAlerteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
 
     const [typesDesinfection, setTypesDesinfection] = useState([]);
     const handleShowAlerteModal = async () => {
         try {
             setShowAlerteModal(true);
-            setLoading(true);
+            setIsLoading(true);
 
             let getData = await Axios.get('/select/getTypesDesinfections');
             for (const desinf of getData.data) {
@@ -39,7 +39,7 @@ const VehiculeDesinfectionsAlertes = ({
 
             setTypesDesinfection(getData.data);
 
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -47,16 +47,16 @@ const VehiculeDesinfectionsAlertes = ({
 
     const enregistrerRecurrences = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/vehicules/updateDesinfectionAlertes', {
                 idVehicule: idVehicule,
                 typesDesinfection: typesDesinfection,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
             handleCloseAlerteModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }
@@ -119,7 +119,7 @@ const VehiculeDesinfectionsAlertes = ({
                             <tbody>
                                 {typesDesinfection.map((type, i) => {
                                     return (
-                                        <tr>
+                                        <tr key={type.value}>
                                             <td>{type.label}</td>
                                             <td>
                                                 {type.frequenceDesinfection > 0 ? (

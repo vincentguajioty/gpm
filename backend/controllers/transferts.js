@@ -1,6 +1,6 @@
 const db = require('../db');
 const logger = require('../winstonLogger');
-const fonctionsMetiers = require('../helpers/fonctionsMetiers');
+const conformite = require('../helpers/conformite');
 
 //Transferts LOTS
 exports.getReservesOpeForOneTransfert = async (req, res)=>{
@@ -76,7 +76,7 @@ exports.opererTransfertReserveLot = async (req, res)=>{
         });
         reserve = reserve[0];
 
-        let incrementerLot = await db.query(`
+        await db.query(`
             UPDATE
                 MATERIEL_ELEMENT
             SET
@@ -88,7 +88,7 @@ exports.opererTransfertReserveLot = async (req, res)=>{
             ajout: req.body.qttTransfert || 0,
         });
         
-        let decrementerReserve = await db.query(`
+        await db.query(`
             UPDATE
                 RESERVES_MATERIEL
             SET
@@ -109,7 +109,7 @@ exports.opererTransfertReserveLot = async (req, res)=>{
                 (new Date(element.peremption) > new Date(reserve.peremptionReserve))
             )
         ){
-            let keepReservePeremp = await db.query(`
+            await db.query(`
                 UPDATE
                     MATERIEL_ELEMENT
                 SET
@@ -124,7 +124,7 @@ exports.opererTransfertReserveLot = async (req, res)=>{
 
         if(parseInt(reserve.quantiteReserve) - parseInt(req.body.qttTransfert) <= 0)
         {
-            let resetPeremptionReserve = await db.query(`
+            await db.query(`
                 UPDATE
                     RESERVES_MATERIEL
                 SET
@@ -138,7 +138,7 @@ exports.opererTransfertReserveLot = async (req, res)=>{
 
         if(element.idLot != null)
         {
-            await fonctionsMetiers.checkOneConf(element.idLot);
+            await conformite.checkOneConf(element.idLot);
         }
 
         res.sendStatus(201);

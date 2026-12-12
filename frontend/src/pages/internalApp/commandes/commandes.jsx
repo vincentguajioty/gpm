@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Card, Row, Col, Accordion } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import FalconComponentCard from 'components/common/FalconComponentCard';
@@ -18,20 +19,21 @@ const Commandes = () => {
     const [commandesArray, setCommandesArray] = useState([]);
     const [commandesArrayFiltered, setCommandesArrayFiltered] = useState([]);
 
-    const initPage = async () => {
+    const initPage = useCallback(async (estActif = () => true) => {
         try {
             const getCommandes = await Axios.get('/commandes/getCommandes');
+            if (!estActif()) {
+                return;
+            }
             setCommandesArray(getCommandes.data);
 
             setPageReady(true);
         } catch (error) {
             console.log(error);
         }
-    };
-
-    useEffect(() => {
-        initPage();
     }, []);
+
+    useChargement(initPage);
 
     return (
         <>

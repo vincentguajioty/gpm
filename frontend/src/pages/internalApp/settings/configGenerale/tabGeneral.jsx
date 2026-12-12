@@ -1,22 +1,25 @@
 import { useEffect } from 'react';
 import { Form, Button } from 'react-bootstrap';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { configGeneraleForm } from 'helpers/yupValidationSchema';
 
 import { Axios } from 'helpers/axios';
 
-const ConfigGeneraleTabGeneral = ({ config, setPageNeedsRefresh, isLoading, setIsLoading }) => {
+const ConfigGeneraleTabGeneral = ({ config, recharger, isLoading, setIsLoading }) => {
     const {
         register,
         handleSubmit,
         formState: { errors },
         setValue,
-        watch,
+        control,
+        getValues,
     } = useForm({
         resolver: yupResolver(configGeneraleForm),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
 
     const modifierEnBase = async (data) => {
         try {
@@ -30,26 +33,20 @@ const ConfigGeneraleTabGeneral = ({ config, setPageNeedsRefresh, isLoading, setI
                 resetPassword: data.resetPassword,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
         } catch (error) {
             console.log(error);
         }
     };
 
-    const initFormData = () => {
+    // Formulaire rempli à l'ouverture puis à chaque nouvelle valeur reçue (avant : fonction appelée par deux effets)
+    useEffect(() => {
         setValue('urlsite', config.urlsite);
         setValue('mailserver', config.mailserver);
         setValue('mailcopy', config.mailcopy);
         setValue('maintenance', config.maintenance);
         setValue('resetPassword', config.resetPassword);
-    };
-
-    useEffect(() => {
-        initFormData();
-    }, []);
-    useEffect(() => {
-        initFormData();
-    }, [config]);
+    }, [config, setValue]);
 
     return (
         <>
@@ -88,10 +85,10 @@ const ConfigGeneraleTabGeneral = ({ config, setPageNeedsRefresh, isLoading, setI
                         type="switch"
                         id="mailcopy"
                         name="mailcopy"
-                        label={"Mettre l'adresse mail en copie (" + watch('mailserver') + ')'}
-                        checked={watch('mailcopy')}
-                        onClick={() => {
-                            setValue('mailcopy', !watch('mailcopy'));
+                        label={"Mettre l'adresse mail en copie (" + valeurs.mailserver + ')'}
+                        checked={!!valeurs.mailcopy}
+                        onChange={() => {
+                            setValue('mailcopy', !getValues('mailcopy'));
                         }}
                     />
                     <small className="text-danger">{errors.mailcopy?.message}</small>
@@ -103,9 +100,9 @@ const ConfigGeneraleTabGeneral = ({ config, setPageNeedsRefresh, isLoading, setI
                         id="maintenance"
                         name="maintenance"
                         label={"Mettre l'application en mode maintenance"}
-                        checked={watch('maintenance')}
-                        onClick={() => {
-                            setValue('maintenance', !watch('maintenance'));
+                        checked={!!valeurs.maintenance}
+                        onChange={() => {
+                            setValue('maintenance', !getValues('maintenance'));
                         }}
                     />
                     <small className="text-danger">{errors.maintenance?.message}</small>
@@ -119,13 +116,13 @@ const ConfigGeneraleTabGeneral = ({ config, setPageNeedsRefresh, isLoading, setI
                         id="resetPassword"
                         name="resetPassword"
                         label={
-                            watch('resetPassword')
+                            valeurs.resetPassword
                                 ? 'Réinitiaisation activée'
                                 : 'Réinitiaisation désactivée'
                         }
-                        checked={watch('resetPassword')}
-                        onClick={() => {
-                            setValue('resetPassword', !watch('resetPassword'));
+                        checked={!!valeurs.resetPassword}
+                        onChange={() => {
+                            setValue('resetPassword', !getValues('resetPassword'));
                         }}
                     />
                     <small className="text-danger">{errors.resetPassword?.message}</small>

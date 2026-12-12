@@ -5,45 +5,49 @@ import Select from 'react-select';
 
 import { Axios } from 'helpers/axios';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { sacsFormSchema } from 'helpers/yupValidationSchema';
 
-const SacsForm = ({ idSac = 0, idLot = null, element = null, setPageNeedsRefresh }) => {
+const SacsForm = ({ idSac = 0, idLot = null, element = null, recharger }) => {
     const [showOffCanevas, setShowOffCanevas] = useState(false);
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const {
         register,
         handleSubmit,
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(sacsFormSchema),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
     const handleCloseOffCanevas = () => {
         setShowOffCanevas(false);
         reset();
-        setLoading(false);
+        setIsLoading(false);
     };
     const [fournisseurs, setFournisseurs] = useState([]);
     const [lots, setLots] = useState([]);
     const handleShowOffCanevas = async () => {
         if (idSac > 0) {
-            if (element == null) {
+            // Copie locale : l'élément reçu en propriété n'est pas modifié
+            let elementAModifier = element;
+            if (elementAModifier == null) {
                 let getElement = await Axios.post('/sacs/getOneSac', {
                     idSac: idSac,
                 });
-                element = getElement.data[0];
+                elementAModifier = getElement.data[0];
             }
 
-            setValue('idSac', element.idSac);
-            setValue('libelleSac', element.libelleSac);
-            setValue('idLot', element.idLot);
-            setValue('taille', element.taille);
-            setValue('couleur', element.couleur);
-            setValue('idFournisseur', element.idFournisseur);
+            setValue('idSac', elementAModifier.idSac);
+            setValue('libelleSac', elementAModifier.libelleSac);
+            setValue('idLot', elementAModifier.idLot);
+            setValue('taille', elementAModifier.taille);
+            setValue('couleur', elementAModifier.couleur);
+            setValue('idFournisseur', elementAModifier.idFournisseur);
         }
 
         if (idLot != null && idLot > 0) {
@@ -59,7 +63,7 @@ const SacsForm = ({ idSac = 0, idLot = null, element = null, setPageNeedsRefresh
     };
     const ajouterModifierEntree = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             if (idSac > 0) {
                 await Axios.post('/sacs/updateSacs', {
@@ -81,8 +85,8 @@ const SacsForm = ({ idSac = 0, idLot = null, element = null, setPageNeedsRefresh
             }
 
             handleCloseOffCanevas();
-            setPageNeedsRefresh(true);
-            setLoading(false);
+            recharger();
+            setIsLoading(false);
         } catch (error) {
             console.error(error);
         }
@@ -149,7 +153,7 @@ const SacsForm = ({ idSac = 0, idLot = null, element = null, setPageNeedsRefresh
                                     placeholder="Aucun lot selectionné"
                                     options={lots}
                                     isOptionDisabled={(option) => option.inventaireEnCours}
-                                    value={lots.find((c) => c.value === watch('idLot'))}
+                                    value={lots.find((c) => c.value === valeurs.idLot)}
                                     onChange={(val) =>
                                         val != null
                                             ? setValue('idLot', val.value)
@@ -173,7 +177,7 @@ const SacsForm = ({ idSac = 0, idLot = null, element = null, setPageNeedsRefresh
                                 isDisabled={isLoading}
                                 placeholder="Aucun emplacement selectionné"
                                 options={fournisseurs}
-                                value={fournisseurs.find((c) => c.value === watch('idFournisseur'))}
+                                value={fournisseurs.find((c) => c.value === valeurs.idFournisseur)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValue('idFournisseur', val.value)

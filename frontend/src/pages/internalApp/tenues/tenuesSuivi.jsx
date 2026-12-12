@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Row, Col } from 'react-bootstrap';
 import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
 import PageHeader from 'components/common/PageHeader';
@@ -14,29 +15,21 @@ const AffectationsSuivi = () => {
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [affectationsRow, setAffectationsRow] = useState([]);
 
-    const [pageNeedsRefresh, setPageNeedsRefresh] = useState(false);
-
-    const initPage = async () => {
+    const initPage = useCallback(async (estActif = () => true) => {
         try {
             let getData = await Axios.get('/tenues/getAffectationsRow');
+            if (!estActif()) {
+                return;
+            }
             setAffectationsRow(getData.data);
 
             setReadyToDisplay(true);
         } catch (error) {
             console.log(error);
         }
-    };
-
-    useEffect(() => {
-        initPage();
     }, []);
 
-    useEffect(() => {
-        if (pageNeedsRefresh) {
-            setPageNeedsRefresh(false);
-            initPage();
-        }
-    }, [pageNeedsRefresh]);
+    const { recharger } = useChargement(initPage);
 
     return (
         <>
@@ -76,7 +69,7 @@ const AffectationsSuivi = () => {
                             affectationsFiltered={affectationsRow.filter(
                                 (affect) => affect.demandeBenevoleRemplacement == true,
                             )}
-                            setPageNeedsRefresh={setPageNeedsRefresh}
+                            recharger={recharger}
                         />
                     </Col>
                     <Col md={4}>
@@ -92,7 +85,7 @@ const AffectationsSuivi = () => {
                             affectationsFiltered={affectationsRow.filter(
                                 (affect) => affect.demandeBenevolePret == true,
                             )}
-                            setPageNeedsRefresh={setPageNeedsRefresh}
+                            recharger={recharger}
                         />
                     </Col>
                 </Row>

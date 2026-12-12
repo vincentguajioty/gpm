@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import FalconComponentCard from 'components/common/FalconComponentCard';
 import ActionButton from 'components/common/ActionButton';
 import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
@@ -18,335 +19,338 @@ const ToDoListTable = ({
     titreBox = 'Taches',
     displayFullDescription = true,
     displayAllActions = true,
-    componentsHaveToReload,
-    setComponentsHaveToReload,
+    versionTaches,
+    rechargerTaches,
 }) => {
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [colonnes, setColonnes] = useState([]);
     const [taches, setTaches] = useState([]);
     const [showAddButton, setShowAddButton] = useState(false);
 
-    const initPage = async () => {
-        try {
-            let getData;
-            switch (filtre) {
-                case 'all':
-                    getData = await Axios.get('todolist/getAllTDL');
-                    setTaches(getData.data);
-                    setColonnes([
-                        {
-                            accessorKey: 'titre',
-                            header: 'Titre',
-                        },
-                        {
-                            accessorKey: 'details',
-                            header: 'Description',
-                            cell: ({ getValue }) => {
-                                const value = getValue();
-                                return nl2br(value);
+    const initPage = useCallback(
+        async (estActif = () => true) => {
+            try {
+                let getData;
+                switch (filtre) {
+                    case 'all':
+                        getData = await Axios.get('todolist/getAllTDL');
+                        setTaches(getData.data);
+                        setColonnes([
+                            {
+                                accessorKey: 'titre',
+                                header: 'Titre',
                             },
-                            isHidden: !displayFullDescription,
-                        },
-                        {
-                            accessorKey: 'dateCreation',
-                            header: 'Crée le',
-                            cell: ({ getValue }) => {
-                                const value = getValue();
-                                return value != null
-                                    ? dayjs(value).format('DD/MM/YYYY HH:mm')
-                                    : null;
+                            {
+                                accessorKey: 'details',
+                                header: 'Description',
+                                cell: ({ getValue }) => {
+                                    const value = getValue();
+                                    return nl2br(value);
+                                },
+                                isHidden: !displayFullDescription,
                             },
-                        },
-                        {
-                            accessorKey: 'dateExecution',
-                            header: 'A faire avant',
-                            cell: ({ getValue }) => {
-                                const value = getValue();
-                                return value != null
-                                    ? dayjs(value).format('DD/MM/YYYY HH:mm')
-                                    : null;
+                            {
+                                accessorKey: 'dateCreation',
+                                header: 'Crée le',
+                                cell: ({ getValue }) => {
+                                    const value = getValue();
+                                    return value != null
+                                        ? dayjs(value).format('DD/MM/YYYY HH:mm')
+                                        : null;
+                                },
                             },
-                        },
-                        {
-                            accessorKey: 'dateCloture',
-                            header: 'Close le',
-                            cell: ({ getValue }) => {
-                                const value = getValue();
-                                return value != null
-                                    ? dayjs(value).format('DD/MM/YYYY HH:mm')
-                                    : null;
+                            {
+                                accessorKey: 'dateExecution',
+                                header: 'A faire avant',
+                                cell: ({ getValue }) => {
+                                    const value = getValue();
+                                    return value != null
+                                        ? dayjs(value).format('DD/MM/YYYY HH:mm')
+                                        : null;
+                                },
                             },
-                        },
-                        {
-                            accessorKey: 'libellePriorite',
-                            header: 'Priorite',
-                            cell: ({ row }) => {
-                                return row.original.idTDLpriorite > 0 ? (
-                                    <SoftBadge bg={row.original.couleurPriorite}>
-                                        {row.original.libellePriorite}
-                                    </SoftBadge>
-                                ) : null;
+                            {
+                                accessorKey: 'dateCloture',
+                                header: 'Close le',
+                                cell: ({ getValue }) => {
+                                    const value = getValue();
+                                    return value != null
+                                        ? dayjs(value).format('DD/MM/YYYY HH:mm')
+                                        : null;
+                                },
                             },
-                        },
-                        {
-                            accessorKey: 'idExecutant',
-                            header: 'Affectée à',
-                            cell: ({ getValue }) => {
-                                const value = getValue();
-                                return (
-                                    <>
-                                        {value.map((personne) => {
-                                            return (
-                                                <SoftBadge
-                                                    bg="secondary"
-                                                    className="me-1"
-                                                >
-                                                    {personne.prenomPersonne} {personne.nomPersonne}
-                                                </SoftBadge>
-                                            );
-                                        })}
-                                    </>
-                                );
+                            {
+                                accessorKey: 'libellePriorite',
+                                header: 'Priorite',
+                                cell: ({ row }) => {
+                                    return row.original.idTDLpriorite > 0 ? (
+                                        <SoftBadge bg={row.original.couleurPriorite}>
+                                            {row.original.libellePriorite}
+                                        </SoftBadge>
+                                    ) : null;
+                                },
                             },
-                        },
-                        {
-                            accessorKey: 'actions',
-                            header: 'Actions',
-                            cell: ({ row }) => {
-                                return (
-                                    <ToDoListForm
-                                        idTache={row.original.idTache}
-                                        isOwnTDL={
-                                            row.original.idExecutant.filter(
-                                                (personne) =>
-                                                    personne.idPersonne ==
-                                                    HabilitationService.habilitations.idPersonne,
-                                            ).length > 0
-                                                ? true
-                                                : false
-                                        }
-                                        isCompleted={
-                                            row.original.dateCloture != null ? true : false
-                                        }
-                                        showResolvedButton={true}
-                                        showEditButton={true}
-                                        showAffectationButton={true}
-                                        showDeleteButton={true}
-                                        setComponentsHaveToReload={setComponentsHaveToReload}
-                                    />
-                                );
+                            {
+                                accessorKey: 'idExecutant',
+                                header: 'Affectée à',
+                                cell: ({ getValue }) => {
+                                    const value = getValue();
+                                    return (
+                                        <>
+                                            {value.map((personne) => {
+                                                return (
+                                                    <SoftBadge
+                                                        key={personne.idPersonne}
+                                                        bg="secondary"
+                                                        className="me-1"
+                                                    >
+                                                        {personne.prenomPersonne}{' '}
+                                                        {personne.nomPersonne}
+                                                    </SoftBadge>
+                                                );
+                                            })}
+                                        </>
+                                    );
+                                },
                             },
-                        },
-                    ]);
-                    setShowAddButton(true);
-                    break;
+                            {
+                                accessorKey: 'actions',
+                                header: 'Actions',
+                                cell: ({ row }) => {
+                                    return (
+                                        <ToDoListForm
+                                            idTache={row.original.idTache}
+                                            isOwnTDL={
+                                                row.original.idExecutant.filter(
+                                                    (personne) =>
+                                                        personne.idPersonne ==
+                                                        HabilitationService.habilitations
+                                                            .idPersonne,
+                                                ).length > 0
+                                                    ? true
+                                                    : false
+                                            }
+                                            isCompleted={
+                                                row.original.dateCloture != null ? true : false
+                                            }
+                                            showResolvedButton={true}
+                                            showEditButton={true}
+                                            showAffectationButton={true}
+                                            showDeleteButton={true}
+                                            rechargerTaches={rechargerTaches}
+                                        />
+                                    );
+                                },
+                            },
+                        ]);
+                        setShowAddButton(true);
+                        break;
 
-                case 'unaffected':
-                    getData = await Axios.get('todolist/getUnaffectedTDL');
-                    setTaches(getData.data);
-                    setColonnes([
-                        {
-                            accessorKey: 'titre',
-                            header: 'Titre',
-                        },
-                        {
-                            accessorKey: 'dateExecution',
-                            header: 'A faire avant',
-                            cell: ({ getValue }) => {
-                                const value = getValue();
-                                return value != null
-                                    ? dayjs(value).format('DD/MM/YYYY HH:mm')
-                                    : null;
+                    case 'unaffected':
+                        getData = await Axios.get('todolist/getUnaffectedTDL');
+                        setTaches(getData.data);
+                        setColonnes([
+                            {
+                                accessorKey: 'titre',
+                                header: 'Titre',
                             },
-                        },
-                        {
-                            accessorKey: 'libellePriorite',
-                            header: 'Priorite',
-                            cell: ({ row }) => {
-                                return row.original.idTDLpriorite > 0 ? (
-                                    <SoftBadge bg={row.original.couleurPriorite}>
-                                        {row.original.libellePriorite}
-                                    </SoftBadge>
-                                ) : null;
+                            {
+                                accessorKey: 'dateExecution',
+                                header: 'A faire avant',
+                                cell: ({ getValue }) => {
+                                    const value = getValue();
+                                    return value != null
+                                        ? dayjs(value).format('DD/MM/YYYY HH:mm')
+                                        : null;
+                                },
                             },
-                        },
-                        {
-                            accessorKey: 'actions',
-                            header: 'Actions',
-                            cell: ({ row }) => {
-                                return (
-                                    <ToDoListForm
-                                        idTache={row.original.idTache}
-                                        isOwnTDL={false}
-                                        isCompleted={
-                                            row.original.dateCloture != null ? true : false
-                                        }
-                                        showResolvedButton={true}
-                                        showEditButton={true}
-                                        showAffectationButton={true}
-                                        showDeleteButton={true}
-                                        setComponentsHaveToReload={setComponentsHaveToReload}
-                                    />
-                                );
+                            {
+                                accessorKey: 'libellePriorite',
+                                header: 'Priorite',
+                                cell: ({ row }) => {
+                                    return row.original.idTDLpriorite > 0 ? (
+                                        <SoftBadge bg={row.original.couleurPriorite}>
+                                            {row.original.libellePriorite}
+                                        </SoftBadge>
+                                    ) : null;
+                                },
                             },
-                        },
-                    ]);
-                    setShowAddButton(true);
-                    break;
+                            {
+                                accessorKey: 'actions',
+                                header: 'Actions',
+                                cell: ({ row }) => {
+                                    return (
+                                        <ToDoListForm
+                                            idTache={row.original.idTache}
+                                            isOwnTDL={false}
+                                            isCompleted={
+                                                row.original.dateCloture != null ? true : false
+                                            }
+                                            showResolvedButton={true}
+                                            showEditButton={true}
+                                            showAffectationButton={true}
+                                            showDeleteButton={true}
+                                            rechargerTaches={rechargerTaches}
+                                        />
+                                    );
+                                },
+                            },
+                        ]);
+                        setShowAddButton(true);
+                        break;
 
-                case 'finished':
-                    getData = await Axios.get('todolist/getClosedTDL');
-                    setTaches(getData.data);
-                    setColonnes([
-                        {
-                            accessorKey: 'titre',
-                            header: 'Titre',
-                        },
-                        {
-                            accessorKey: 'dateCloture',
-                            header: 'Close le',
-                            cell: ({ getValue }) => {
-                                const value = getValue();
-                                return value != null
-                                    ? dayjs(value).format('DD/MM/YYYY HH:mm')
-                                    : null;
+                    case 'finished':
+                        getData = await Axios.get('todolist/getClosedTDL');
+                        setTaches(getData.data);
+                        setColonnes([
+                            {
+                                accessorKey: 'titre',
+                                header: 'Titre',
                             },
-                        },
-                        {
-                            accessorKey: 'libellePriorite',
-                            header: 'Priorite',
-                            cell: ({ row }) => {
-                                return row.original.idTDLpriorite > 0 ? (
-                                    <SoftBadge bg={row.original.couleurPriorite}>
-                                        {row.original.libellePriorite}
-                                    </SoftBadge>
-                                ) : null;
+                            {
+                                accessorKey: 'dateCloture',
+                                header: 'Close le',
+                                cell: ({ getValue }) => {
+                                    const value = getValue();
+                                    return value != null
+                                        ? dayjs(value).format('DD/MM/YYYY HH:mm')
+                                        : null;
+                                },
                             },
-                        },
-                        {
-                            accessorKey: 'actions',
-                            header: 'Actions',
-                            cell: ({ row }) => {
-                                return (
-                                    <ToDoListForm
-                                        idTache={row.original.idTache}
-                                        isOwnTDL={
-                                            row.original.idExecutant.filter(
-                                                (personne) =>
-                                                    personne.idPersonne ==
-                                                    HabilitationService.habilitations.idPersonne,
-                                            ).length > 0
-                                                ? true
-                                                : false
-                                        }
-                                        isCompleted={
-                                            row.original.dateCloture != null ? true : false
-                                        }
-                                        showResolvedButton={true}
-                                        showEditButton={true}
-                                        showAffectationButton={true}
-                                        showDeleteButton={true}
-                                        setComponentsHaveToReload={setComponentsHaveToReload}
-                                    />
-                                );
+                            {
+                                accessorKey: 'libellePriorite',
+                                header: 'Priorite',
+                                cell: ({ row }) => {
+                                    return row.original.idTDLpriorite > 0 ? (
+                                        <SoftBadge bg={row.original.couleurPriorite}>
+                                            {row.original.libellePriorite}
+                                        </SoftBadge>
+                                    ) : null;
+                                },
                             },
-                        },
-                    ]);
-                    setShowAddButton(false);
-                    break;
+                            {
+                                accessorKey: 'actions',
+                                header: 'Actions',
+                                cell: ({ row }) => {
+                                    return (
+                                        <ToDoListForm
+                                            idTache={row.original.idTache}
+                                            isOwnTDL={
+                                                row.original.idExecutant.filter(
+                                                    (personne) =>
+                                                        personne.idPersonne ==
+                                                        HabilitationService.habilitations
+                                                            .idPersonne,
+                                                ).length > 0
+                                                    ? true
+                                                    : false
+                                            }
+                                            isCompleted={
+                                                row.original.dateCloture != null ? true : false
+                                            }
+                                            showResolvedButton={true}
+                                            showEditButton={true}
+                                            showAffectationButton={true}
+                                            showDeleteButton={true}
+                                            rechargerTaches={rechargerTaches}
+                                        />
+                                    );
+                                },
+                            },
+                        ]);
+                        setShowAddButton(false);
+                        break;
 
-                case 'individual':
-                    getData = await Axios.post('todolist/getTDLonePerson', {
-                        idPersonne: idPersonne,
-                    });
-                    setTaches(getData.data);
-                    setColonnes([
-                        {
-                            accessorKey: 'titre',
-                            header: 'Titre',
-                        },
-                        {
-                            accessorKey: 'details',
-                            header: 'Description',
-                            cell: ({ getValue }) => {
-                                const value = getValue();
-                                return nl2br(value);
+                    case 'individual':
+                        getData = await Axios.post('todolist/getTDLonePerson', {
+                            idPersonne: idPersonne,
+                        });
+                        setTaches(getData.data);
+                        setColonnes([
+                            {
+                                accessorKey: 'titre',
+                                header: 'Titre',
                             },
-                            isHidden: !displayFullDescription,
-                        },
-                        {
-                            accessorKey: 'dateExecution',
-                            header: 'A faire avant',
-                            cell: ({ getValue }) => {
-                                const value = getValue();
-                                return value != null
-                                    ? dayjs(value).format('DD/MM/YYYY HH:mm')
-                                    : null;
+                            {
+                                accessorKey: 'details',
+                                header: 'Description',
+                                cell: ({ getValue }) => {
+                                    const value = getValue();
+                                    return nl2br(value);
+                                },
+                                isHidden: !displayFullDescription,
                             },
-                        },
-                        {
-                            accessorKey: 'libellePriorite',
-                            header: 'Priorite',
-                            cell: ({ row }) => {
-                                return row.original.idTDLpriorite > 0 ? (
-                                    <SoftBadge bg={row.original.couleurPriorite}>
-                                        {row.original.libellePriorite}
-                                    </SoftBadge>
-                                ) : null;
+                            {
+                                accessorKey: 'dateExecution',
+                                header: 'A faire avant',
+                                cell: ({ getValue }) => {
+                                    const value = getValue();
+                                    return value != null
+                                        ? dayjs(value).format('DD/MM/YYYY HH:mm')
+                                        : null;
+                                },
                             },
-                        },
-                        {
-                            accessorKey: 'actions',
-                            header: 'Actions',
-                            cell: ({ row }) => {
-                                return (
-                                    <ToDoListForm
-                                        idTache={row.original.idTache}
-                                        isOwnTDL={
-                                            row.original.idExecutant.filter(
-                                                (personne) =>
-                                                    personne.idPersonne ==
-                                                    HabilitationService.habilitations.idPersonne,
-                                            ).length > 0
-                                                ? true
-                                                : false
-                                        }
-                                        isCompleted={
-                                            row.original.dateCloture != null ? true : false
-                                        }
-                                        showResolvedButton={true}
-                                        showEditButton={displayAllActions}
-                                        showAffectationButton={displayAllActions}
-                                        showDeleteButton={displayAllActions}
-                                        setComponentsHaveToReload={setComponentsHaveToReload}
-                                    />
-                                );
+                            {
+                                accessorKey: 'libellePriorite',
+                                header: 'Priorite',
+                                cell: ({ row }) => {
+                                    return row.original.idTDLpriorite > 0 ? (
+                                        <SoftBadge bg={row.original.couleurPriorite}>
+                                            {row.original.libellePriorite}
+                                        </SoftBadge>
+                                    ) : null;
+                                },
                             },
-                        },
-                    ]);
-                    setShowAddButton(false);
-                    break;
+                            {
+                                accessorKey: 'actions',
+                                header: 'Actions',
+                                cell: ({ row }) => {
+                                    return (
+                                        <ToDoListForm
+                                            idTache={row.original.idTache}
+                                            isOwnTDL={
+                                                row.original.idExecutant.filter(
+                                                    (personne) =>
+                                                        personne.idPersonne ==
+                                                        HabilitationService.habilitations
+                                                            .idPersonne,
+                                                ).length > 0
+                                                    ? true
+                                                    : false
+                                            }
+                                            isCompleted={
+                                                row.original.dateCloture != null ? true : false
+                                            }
+                                            showResolvedButton={true}
+                                            showEditButton={displayAllActions}
+                                            showAffectationButton={displayAllActions}
+                                            showDeleteButton={displayAllActions}
+                                            rechargerTaches={rechargerTaches}
+                                        />
+                                    );
+                                },
+                            },
+                        ]);
+                        setShowAddButton(false);
+                        break;
 
-                default:
-                    console.log('Erreur de chargement du composant');
+                    default:
+                        console.log('Erreur de chargement du composant');
+                        return;
+                }
+                if (!estActif()) {
                     return;
+                }
+
+                setReadyToDisplay(true);
+            } catch (error) {
+                console.log(error);
             }
+        },
+        [filtre, displayFullDescription, rechargerTaches, idPersonne, displayAllActions],
+    );
 
-            setReadyToDisplay(true);
-        } catch (error) {
-            console.log(error);
-        }
-    };
-
-    useEffect(() => {
-        initPage();
-    }, []);
-
-    useEffect(() => {
-        if (componentsHaveToReload) {
-            initPage();
-        }
-    }, [componentsHaveToReload]);
+    useChargement(initPage, versionTaches);
 
     return (
         <>
@@ -369,7 +373,7 @@ const ToDoListTable = ({
                                     <ToDoListForm
                                         idTache={0}
                                         showAddButton={true}
-                                        setComponentsHaveToReload={setComponentsHaveToReload}
+                                        rechargerTaches={rechargerTaches}
                                     />
                                 ) : (
                                     <h5>{titreBox}</h5>

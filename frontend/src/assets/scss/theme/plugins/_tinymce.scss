@@ -2,6 +2,12 @@
 |   Tinymce
 -----------------------------------------------*/
 
+@use '../../config' as *;
+// Classes étendues (@extend) : leurs modules doivent être chargés ici
+@use '../../bootstrap';
+@use '../reboot';
+@use '../buttons';
+@use '../mixed';
 .is-invalid {
   .tox.tox-tinymce {
     border: 1px solid var(--#{$prefix}danger) !important;

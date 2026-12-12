@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
 import SoftBadge from 'components/common/SoftBadge';
 import GPMtable from 'components/gpmTable/gpmTable';
@@ -21,33 +22,29 @@ const ReservesMaterielsTable = ({
     displayActions = true,
     filterIdConteneur = null,
 }) => {
-    const [pageNeedsRefresh, setPageNeedsRefresh] = useState(false);
-
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [materiels, setMateriels] = useState([]);
 
-    const initPage = async () => {
-        try {
-            const getData = await Axios.post('/reserves/getReservesMateriels', {
-                filterIdConteneur: filterIdConteneur,
-            });
-            setMateriels(getData.data);
+    const initPage = useCallback(
+        async (estActif = () => true) => {
+            try {
+                const getData = await Axios.post('/reserves/getReservesMateriels', {
+                    filterIdConteneur: filterIdConteneur,
+                });
+                if (!estActif()) {
+                    return;
+                }
+                setMateriels(getData.data);
 
-            setReadyToDisplay(true);
-        } catch (error) {
-            console.log(error);
-        }
-    };
+                setReadyToDisplay(true);
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        [filterIdConteneur],
+    );
 
-    useEffect(() => {
-        initPage();
-    }, []);
-    useEffect(() => {
-        if (pageNeedsRefresh) {
-            setPageNeedsRefresh(false);
-            initPage();
-        }
-    }, [pageNeedsRefresh]);
+    const { recharger } = useChargement(initPage);
 
     const colonnes = [
         {
@@ -136,13 +133,13 @@ const ReservesMaterielsTable = ({
                                     <ReservesMaterielsForm
                                         idReserveElement={row.original.idReserveElement}
                                         element={row.original}
-                                        setPageNeedsRefresh={setPageNeedsRefresh}
+                                        recharger={recharger}
                                     />
                                 ) : null}
                                 {HabilitationService.habilitations['reserve_suppression'] ? (
                                     <ReservesMaterielsDeleteModal
                                         idReserveElement={row.original.idReserveElement}
-                                        setPageNeedsRefresh={setPageNeedsRefresh}
+                                        recharger={recharger}
                                     />
                                 ) : null}
                             </>
@@ -164,7 +161,7 @@ const ReservesMaterielsTable = ({
                         HabilitationService.habilitations['reserve_ajout'] ? (
                             <ReservesMaterielsForm
                                 idConteneur={filterIdConteneur}
-                                setPageNeedsRefresh={setPageNeedsRefresh}
+                                recharger={recharger}
                             />
                         ) : null
                     }

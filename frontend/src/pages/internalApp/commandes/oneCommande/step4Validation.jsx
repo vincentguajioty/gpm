@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, Fragment } from 'react';
 import { Button, Form, Row, Col } from 'react-bootstrap';
 import IconButton from 'components/common/IconButton';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -10,7 +10,7 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { commandeStep4ValidationCheck } from 'helpers/yupValidationSchema';
 
-const Preparation = ({ idCommande, commande, forceReadOnly, setPageNeedsRefresh }) => {
+const Preparation = ({ idCommande, commande, forceReadOnly, recharger }) => {
     let ok =
         commande.verificationContraintes.possiblesMovesTo.filter((move) => move.idEtat == 2)[0]
             .passagePossible && !forceReadOnly;
@@ -20,7 +20,7 @@ const Preparation = ({ idCommande, commande, forceReadOnly, setPageNeedsRefresh 
             await Axios.post('/commandes/demandeValidation', {
                 idCommande: idCommande,
             });
-            setPageNeedsRefresh(true);
+            recharger();
         } catch (error) {
             console.log(error);
         }
@@ -35,7 +35,7 @@ const Preparation = ({ idCommande, commande, forceReadOnly, setPageNeedsRefresh 
                         <br />
                         {commande.verificationContraintes.contraintes.map((ctr) => {
                             return (
-                                <>
+                                <Fragment key={ctr.idContrainte}>
                                     <FontAwesomeIcon
                                         icon={ctr.contrainteRespectee == true ? 'check' : 'ban'}
                                         color={ctr.contrainteRespectee == true ? 'green' : 'red'}
@@ -43,7 +43,7 @@ const Preparation = ({ idCommande, commande, forceReadOnly, setPageNeedsRefresh 
                                     />
                                     {ctr.libelleContrainte}
                                     <br />
-                                </>
+                                </Fragment>
                             );
                         })}
                     </small>
@@ -79,7 +79,7 @@ const Preparation = ({ idCommande, commande, forceReadOnly, setPageNeedsRefresh 
     );
 };
 
-const Arbitrage = ({ idCommande, commande, forceReadOnly, setPageNeedsRefresh }) => {
+const Arbitrage = ({ idCommande, commande, forceReadOnly, recharger }) => {
     let okToAccept =
         commande.verificationContraintes.possiblesMovesTo.filter((move) => move.idEtat == 3)[0]
             ?.passagePossible && !forceReadOnly;
@@ -91,35 +91,26 @@ const Arbitrage = ({ idCommande, commande, forceReadOnly, setPageNeedsRefresh })
         register,
         handleSubmit,
         formState: { errors },
-        setValue,
     } = useForm({
         resolver: yupResolver(commandeStep4ValidationCheck),
+        // Valeurs de la commande, lues une seule fois à l'ouverture (avant : setValue dans un effet au montage)
+        defaultValues: {
+            remarquesValidation: commande.detailsCommande.remarquesValidation,
+        },
     });
 
-    const initView = async () => {
-        try {
-            setValue('remarquesValidation', commande.detailsCommande.remarquesValidation);
-        } catch (error) {
-            console.log(error);
-        }
-    };
-
-    useEffect(() => {
-        initView();
-    }, []);
-
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const saveForm = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/commandes/updateRemarquesValidation', {
                 idCommande: idCommande,
                 remarquesValidation: data.remarquesValidation,
             });
 
-            setPageNeedsRefresh(true);
-            setLoading(false);
+            recharger();
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -130,7 +121,7 @@ const Arbitrage = ({ idCommande, commande, forceReadOnly, setPageNeedsRefresh })
             await Axios.post('/commandes/rejeterCommande', {
                 idCommande: idCommande,
             });
-            setPageNeedsRefresh(true);
+            recharger();
         } catch (error) {
             console.log(error);
         }
@@ -141,7 +132,7 @@ const Arbitrage = ({ idCommande, commande, forceReadOnly, setPageNeedsRefresh })
             await Axios.post('/commandes/approuverCommande', {
                 idCommande: idCommande,
             });
-            setPageNeedsRefresh(true);
+            recharger();
         } catch (error) {
             console.log(error);
         }
@@ -224,7 +215,7 @@ const Arbitrage = ({ idCommande, commande, forceReadOnly, setPageNeedsRefresh })
                                             .filter((ctr) => ctr.idEtatFinal == 1)
                                             .map((ctr) => {
                                                 return (
-                                                    <>
+                                                    <Fragment key={ctr.idContrainte}>
                                                         <FontAwesomeIcon
                                                             icon={
                                                                 ctr.contrainteRespectee == true
@@ -240,7 +231,7 @@ const Arbitrage = ({ idCommande, commande, forceReadOnly, setPageNeedsRefresh })
                                                         />
                                                         {ctr.libelleContrainte}
                                                         <br />
-                                                    </>
+                                                    </Fragment>
                                                 );
                                             })}
                                     </small>
@@ -265,7 +256,7 @@ const Arbitrage = ({ idCommande, commande, forceReadOnly, setPageNeedsRefresh })
                                             .filter((ctr) => ctr.idEtatFinal == 3)
                                             .map((ctr) => {
                                                 return (
-                                                    <>
+                                                    <Fragment key={ctr.idContrainte}>
                                                         <FontAwesomeIcon
                                                             icon={
                                                                 ctr.contrainteRespectee == true
@@ -281,7 +272,7 @@ const Arbitrage = ({ idCommande, commande, forceReadOnly, setPageNeedsRefresh })
                                                         />
                                                         {ctr.libelleContrainte}
                                                         <br />
-                                                    </>
+                                                    </Fragment>
                                                 );
                                             })}
                                     </small>
@@ -295,19 +286,14 @@ const Arbitrage = ({ idCommande, commande, forceReadOnly, setPageNeedsRefresh })
     );
 };
 
-const OneCommandeStep4Validation = ({
-    idCommande,
-    commande,
-    forceReadOnly,
-    setPageNeedsRefresh,
-}) => {
+const OneCommandeStep4Validation = ({ idCommande, commande, forceReadOnly, recharger }) => {
     if (commande.detailsCommande.idEtat == 1) {
         return (
             <Preparation
                 idCommande={idCommande}
                 commande={commande}
                 forceReadOnly={forceReadOnly}
-                setPageNeedsRefresh={setPageNeedsRefresh}
+                recharger={recharger}
             />
         );
     } else {
@@ -316,7 +302,7 @@ const OneCommandeStep4Validation = ({
                 idCommande={idCommande}
                 commande={commande}
                 forceReadOnly={forceReadOnly}
-                setPageNeedsRefresh={setPageNeedsRefresh}
+                recharger={recharger}
             />
         );
     }

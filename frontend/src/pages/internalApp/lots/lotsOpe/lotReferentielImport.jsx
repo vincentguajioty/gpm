@@ -12,16 +12,16 @@ import fr from 'date-fns/locale/fr';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
-const LotReferentielImport = ({ idLot, idTypeLot, setPageNeedsRefresh }) => {
+const LotReferentielImport = ({ idLot, idTypeLot, recharger }) => {
     const [showImportModal, setShowImportModal] = useState(false);
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const [emplacements, setEmplacements] = useState([]);
     const [referentiel, setReferentiel] = useState([]);
     const [importArray, setImportArray] = useState([]);
 
     const handleCloseImportModal = () => {
         setShowImportModal(false);
-        setLoading(false);
+        setIsLoading(false);
 
         setEmplacements([]);
         setReferentiel([]);
@@ -30,7 +30,7 @@ const LotReferentielImport = ({ idLot, idTypeLot, setPageNeedsRefresh }) => {
     const handleShowImportModal = async () => {
         try {
             setShowImportModal(true);
-            setLoading(true);
+            setIsLoading(true);
 
             let getEmplacements = await Axios.get('/select/getEmplacementsFull');
             setEmplacements(getEmplacements.data.filter((emp) => emp.idLot == idLot));
@@ -55,7 +55,7 @@ const LotReferentielImport = ({ idLot, idTypeLot, setPageNeedsRefresh }) => {
 
             setImportArray(tempArray);
 
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -63,16 +63,16 @@ const LotReferentielImport = ({ idLot, idTypeLot, setPageNeedsRefresh }) => {
 
     const lancerImport = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/lots/importRef', {
                 idLot: idLot,
                 importArray: importArray,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
             handleCloseImportModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -164,7 +164,7 @@ const LotReferentielImport = ({ idLot, idTypeLot, setPageNeedsRefresh }) => {
                                 <tbody>
                                     {importArray.map((ligne, i) => {
                                         return (
-                                            <tr>
+                                            <tr key={ligne.idEmplacement}>
                                                 <td>
                                                     {ligne.obligatoire ? (
                                                         <SoftBadge>Obligatoire</SoftBadge>

@@ -1,7 +1,7 @@
 const db = require('../db');
 const logger = require('../winstonLogger');
-const fonctionsMetiers = require('../helpers/fonctionsMetiers');
-const fonctionsDelete = require('../helpers/fonctionsDelete');
+const conformite = require('../helpers/conformite');
+const suppressionsStock = require('../helpers/suppressionsStock');
 
 exports.getReferentiels = async (req, res)=>{
     try {
@@ -12,7 +12,7 @@ exports.getReferentiels = async (req, res)=>{
         for(const referentiel of results)
         {
             let lots = await db.query(
-                'SELECT libelleLot, alerteConfRef FROM LOTS_LOTS WHERE idTypeLot = :idTypeLot ORDER BY libelleLot;',{
+                'SELECT idLot, libelleLot, alerteConfRef FROM LOTS_LOTS WHERE idTypeLot = :idTypeLot ORDER BY libelleLot;',{
                     idTypeLot: referentiel.idTypeLot,
                 }
             );
@@ -38,7 +38,7 @@ exports.getOneReferentiel = async (req, res)=>{
         for(const referentiel of results)
         {
             let lots = await db.query(
-                'SELECT libelleLot, alerteConfRef FROM LOTS_LOTS WHERE idTypeLot = :idTypeLot ORDER BY libelleLot;',{
+                'SELECT idLot, libelleLot, alerteConfRef FROM LOTS_LOTS WHERE idTypeLot = :idTypeLot ORDER BY libelleLot;',{
                     idTypeLot: referentiel.idTypeLot,
                 }
             );
@@ -75,7 +75,7 @@ exports.getOneReferentiel = async (req, res)=>{
 
 exports.addReferentiel = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             INSERT INTO
                 LOTS_TYPES
             SET
@@ -126,7 +126,7 @@ exports.getCatalogueForReferentielForm = async (req, res)=>{
 
 exports.updateReferentiel = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 LOTS_TYPES
             SET
@@ -138,7 +138,7 @@ exports.updateReferentiel = async (req, res)=>{
             idTypeLot : req.body.idTypeLot || null,
         });
 
-        const cleanQuery = await db.query(`
+        await db.query(`
             DELETE FROM
                 REFERENTIELS
             WHERE
@@ -149,7 +149,7 @@ exports.updateReferentiel = async (req, res)=>{
 
         for(const item of req.body.catalogue)
         {
-            const insertQuery = await db.query(`
+            await db.query(`
                 INSERT INTO
                     REFERENTIELS
                 SET
@@ -167,7 +167,7 @@ exports.updateReferentiel = async (req, res)=>{
             });
         }
 
-        await fonctionsMetiers.checkAllConf();
+        await conformite.checkAllConf();
         
         res.sendStatus(201);
     } catch (error) {
@@ -178,7 +178,7 @@ exports.updateReferentiel = async (req, res)=>{
 
 exports.deleteReferentiel = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.referentielsDelete(req.verifyJWTandProfile.idPersonne , req.body.idTypeLot);
+        const deleteResult = await suppressionsStock.referentielsDelete(req.verifyJWTandProfile.idPersonne , req.body.idTypeLot);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);

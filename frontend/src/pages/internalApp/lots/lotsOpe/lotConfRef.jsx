@@ -1,4 +1,3 @@
-import { useState, useEffect } from 'react';
 import { Alert } from 'react-bootstrap';
 import SoftBadge from 'components/common/SoftBadge';
 import dayjs from 'helpers/dates';
@@ -6,8 +5,6 @@ import dayjs from 'helpers/dates';
 import GPMtable from 'components/gpmTable/gpmTable';
 
 const LotConformiteReferentiel = ({ analyseRef }) => {
-    const [nbAlerte, setNbAlerte] = useState();
-
     const analyseOneItem = (item) => {
         let analyse = [];
 
@@ -71,6 +68,7 @@ const LotConformiteReferentiel = ({ analyseRef }) => {
                     analyse.map((alerte) => {
                         return (
                             <SoftBadge
+                                key={alerte.text}
                                 bg={alerte.bg}
                                 className="me-1"
                             >
@@ -83,21 +81,11 @@ const LotConformiteReferentiel = ({ analyseRef }) => {
         },
     ];
 
-    const calculAlertes = () => {
-        let nbAlertesTemp = 0;
-        for (const item of analyseRef) {
-            let analyse = analyseOneItem(item);
-            nbAlertesTemp += analyse.length;
-        }
-        setNbAlerte(nbAlertesTemp);
-    };
-    useEffect(() => {
-        calculAlertes();
-    }, [analyseRef]);
-
-    useEffect(() => {
-        calculAlertes();
-    }, []);
+    // Nombre d'alertes du lot, calculé à partir de l'analyse (avant : état recopié dans deux effets)
+    let nbAlerte = 0;
+    for (const item of analyseRef) {
+        nbAlerte += analyseOneItem(item).length;
+    }
 
     return (
         <GPMtable

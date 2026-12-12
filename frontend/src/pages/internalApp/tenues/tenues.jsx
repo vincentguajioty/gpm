@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Offcanvas, Button, Form, Modal } from 'react-bootstrap';
 import FalconCloseButton from 'components/common/FalconCloseButton';
 import FalconComponentCard from 'components/common/FalconComponentCard';
@@ -15,7 +16,7 @@ import HabilitationService from 'services/habilitationsService';
 
 import { Axios } from 'helpers/axios';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { catalogueTenuesForm } from 'helpers/yupValidationSchema';
 
@@ -23,20 +24,21 @@ const Tenues = () => {
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [catalogue, setCatalogue] = useState([]);
 
-    const initPage = async () => {
+    const initPage = useCallback(async (estActif = () => true) => {
         try {
             const getData = await Axios.get('/tenues/getCatalogue');
+            if (!estActif()) {
+                return;
+            }
             setCatalogue(getData.data);
 
             setReadyToDisplay(true);
         } catch (error) {
             console.log(error);
         }
-    };
-
-    useEffect(() => {
-        initPage();
     }, []);
+
+    useChargement(initPage);
 
     const colonnes = [
         {
@@ -98,24 +100,26 @@ const Tenues = () => {
     //formulaire d'ajout
     const [showOffCanevas, setShowOffCanevas] = useState(false);
     const [offCanevasIdCatalogueTenue, setOffCanevasIdCatalogueTenue] = useState();
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const {
         register,
         handleSubmit,
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(catalogueTenuesForm),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
     const [fournisseurs, setFournisseurs] = useState([]);
     const [catalogueMateriel, setCatalogueMateriel] = useState([]);
     const handleCloseOffCanevas = () => {
         setShowOffCanevas(false);
         setOffCanevasIdCatalogueTenue();
         reset();
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowOffCanevas = async (id) => {
         setOffCanevasIdCatalogueTenue(id);
@@ -137,7 +141,7 @@ const Tenues = () => {
     };
     const ajouterModifierEntree = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             if (offCanevasIdCatalogueTenue > 0) {
                 await Axios.post('/tenues/updateCatalogue', {
@@ -158,7 +162,7 @@ const Tenues = () => {
 
             handleCloseOffCanevas();
             initPage();
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.error(error);
         }
@@ -171,7 +175,7 @@ const Tenues = () => {
     const handleCloseDeleteModal = () => {
         setDeleteModalIdCatalogueTenue();
         setShowDeleteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDeleteModal = (id) => {
         setDeleteModalIdCatalogueTenue(id);
@@ -180,7 +184,7 @@ const Tenues = () => {
 
     const supprimerEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/tenues/deleteCatalogue', {
                 idCatalogueTenue: deleteModalIdCatalogueTenue,
@@ -188,7 +192,7 @@ const Tenues = () => {
 
             initPage();
             handleCloseDeleteModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }
@@ -197,7 +201,7 @@ const Tenues = () => {
     //Export
     const requestExport = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             let fileRequest = await Axios.get('/tenues/exporterCatalogue');
 
@@ -225,7 +229,7 @@ const Tenues = () => {
             document.body.removeChild(link);
             URL.revokeObjectURL(href);
 
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -266,7 +270,7 @@ const Tenues = () => {
                                 placeholder="Aucun élément selectionné"
                                 options={catalogueMateriel}
                                 value={catalogueMateriel.find(
-                                    (c) => c.value === watch('idMaterielCatalogue'),
+                                    (c) => c.value === valeurs.idMaterielCatalogue,
                                 )}
                                 onChange={(val) =>
                                     val != null
@@ -324,7 +328,7 @@ const Tenues = () => {
                                 isDisabled={isLoading}
                                 placeholder="Aucun fournisseur sélectionné"
                                 options={fournisseurs}
-                                value={fournisseurs.find((c) => c.value === watch('idFournisseur'))}
+                                value={fournisseurs.find((c) => c.value === valeurs.idFournisseur)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValue('idFournisseur', val.value)

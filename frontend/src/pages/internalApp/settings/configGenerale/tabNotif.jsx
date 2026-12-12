@@ -7,7 +7,7 @@ import { configNotifCommandesForm } from 'helpers/yupValidationSchema';
 
 import { Axios } from 'helpers/axios';
 
-const ConfigGeneraleTabNotifs = ({ config, setPageNeedsRefresh, isLoading, setIsLoading }) => {
+const ConfigGeneraleTabNotifs = ({ config, recharger, isLoading, setIsLoading }) => {
     const {
         register,
         handleSubmit,
@@ -96,13 +96,14 @@ const ConfigGeneraleTabNotifs = ({ config, setPageNeedsRefresh, isLoading, setIs
                     data.notifications_commandes_observateur_abandon,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
         } catch (error) {
             console.log(error);
         }
     };
 
-    const initFormData = () => {
+    // Formulaire rempli à l'ouverture puis à chaque nouvelle valeur reçue (avant : fonction appelée par deux effets)
+    useEffect(() => {
         setValue(
             'notifications_commandes_demandeur_validation',
             config.notifications_commandes_demandeur_validation,
@@ -251,14 +252,7 @@ const ConfigGeneraleTabNotifs = ({ config, setPageNeedsRefresh, isLoading, setIs
             'notifications_commandes_observateur_abandon',
             config.notifications_commandes_observateur_abandon,
         );
-    };
-
-    useEffect(() => {
-        initFormData();
-    }, []);
-    useEffect(() => {
-        initFormData();
-    }, [config]);
+    }, [config, setValue]);
 
     return (
         <>

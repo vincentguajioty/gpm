@@ -1,4 +1,4 @@
-import { useContext } from 'react';
+import { use } from 'react';
 import { Button, OverlayTrigger, Tooltip } from 'react-bootstrap';
 import AppContext from 'context/Context';
 
@@ -16,7 +16,7 @@ const ToggleButton = () => {
     const {
         config: { isNavbarVerticalCollapsed, isFluid, isRTL },
         setConfig,
-    } = useContext(AppContext);
+    } = use(AppContext);
 
     const handleClick = () => {
         document.getElementsByTagName('html')[0].classList.toggle('navbar-vertical-collapsed');

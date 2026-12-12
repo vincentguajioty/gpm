@@ -131,7 +131,7 @@ const decryptAMToken = () => {
         }
         else
         {
-            jwt.verify(token, process.env.JWT_ACTIONSMASSIVES_TOKEN, async (err, decoded) => {
+            jwt.verify(token, process.env.JWT_ACTIONSMASSIVES_TOKEN, async (err) => {
                 if(err){
                     logger.http('Demande de decodage ActionsMassives avec un mauvais token');
                     res.status(403);

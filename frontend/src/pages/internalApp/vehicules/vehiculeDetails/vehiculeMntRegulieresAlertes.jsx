@@ -10,20 +10,20 @@ const VehiculeMaintenancesRegulieresAlertes = ({
     idVehicule,
     vehiculeNotification,
     maintenancesRegulieresAlertes,
-    setPageNeedsRefresh,
+    recharger,
 }) => {
     const [showAlerteModal, setShowAlerteModal] = useState(false);
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const handleCloseAlerteModal = () => {
         setShowAlerteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
 
     const [typesMaintenance, setTypesMaintenance] = useState([]);
     const handleShowAlerteModal = async () => {
         try {
             setShowAlerteModal(true);
-            setLoading(true);
+            setIsLoading(true);
 
             let getData = await Axios.get('/select/getTypesMaintenancesRegulieresVehicules');
             for (const mnt of getData.data) {
@@ -39,7 +39,7 @@ const VehiculeMaintenancesRegulieresAlertes = ({
 
             setTypesMaintenance(getData.data);
 
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -47,16 +47,16 @@ const VehiculeMaintenancesRegulieresAlertes = ({
 
     const enregistrerRecurrences = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/vehicules/updateMaintenanceReguliereAlertes', {
                 idVehicule: idVehicule,
                 typesMaintenance: typesMaintenance,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
             handleCloseAlerteModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }
@@ -119,7 +119,7 @@ const VehiculeMaintenancesRegulieresAlertes = ({
                             <tbody>
                                 {typesMaintenance.map((type, i) => {
                                     return (
-                                        <tr>
+                                        <tr key={type.value}>
                                             <td>{type.label}</td>
                                             <td>
                                                 {type.frequenceHealth > 0 ? (

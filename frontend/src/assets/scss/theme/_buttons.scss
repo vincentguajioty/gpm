@@ -5,6 +5,9 @@
 /*-----------------------------------------------
 |   Button Reveal
 -----------------------------------------------*/
+@use '../config' as *;
+// Classes étendues (@extend) : leurs modules doivent être chargés ici
+@use '../bootstrap';
 .btn-reveal-trigger {
   @include hover-focus {
     .btn-reveal {

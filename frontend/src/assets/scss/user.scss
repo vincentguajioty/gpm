@@ -1,9 +1,2 @@
-@import 'bootstrap/scss/_functions';
-@import 'theme/functions';
-
-@import 'bootstrap/scss/mixins';
-@import 'theme/mixins';
-
-@import 'user-variables';
-@import 'theme/variables';
-@import 'bootstrap/scss/variables';
+// Styles propres à l'application, compilés dans user.css (chargé après theme.css) : vide pour l'instant
+@use 'config' as *;

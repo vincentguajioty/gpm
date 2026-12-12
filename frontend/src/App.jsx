@@ -1,4 +1,4 @@
-import { useContext, useEffect } from 'react';
+import { use, useEffect } from 'react';
 import { BrowserRouter as Router } from 'react-router';
 
 import { estChrome, estFirefox, estSafari, estWindows } from 'helpers/navigateur';
@@ -11,7 +11,7 @@ const App = () => {
     const HTMLClassList = document.getElementsByTagName('html')[0].classList;
     const {
         config: { navbarPosition },
-    } = useContext(AppContext);
+    } = use(AppContext);
 
     useEffect(() => {
         if (estWindows()) {
@@ -33,7 +33,7 @@ const App = () => {
             HTMLClassList.add('double-top-nav-layout');
         }
         return () => HTMLClassList.remove('double-top-nav-layout');
-    }, [navbarPosition]);
+    }, [navbarPosition, HTMLClassList]);
 
     return (
         <Router>

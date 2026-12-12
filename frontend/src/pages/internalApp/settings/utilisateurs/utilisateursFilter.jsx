@@ -19,7 +19,7 @@ const UtilisateursFilter = ({ personnes, setPersonnesFiltered }) => {
         }
 
         setPersonnesFiltered(tempArray);
-    }, [personnes, filtreConnexion, filtreAnonymisation]);
+    }, [personnes, filtreConnexion, filtreAnonymisation, setPersonnesFiltered]);
 
     return (
         <Accordion className="mb-3">
@@ -39,7 +39,7 @@ const UtilisateursFilter = ({ personnes, setPersonnesFiltered }) => {
                                         id="filtreConnexion"
                                         name="filtreConnexion"
                                         checked={filtreConnexion}
-                                        onClick={() => {
+                                        onChange={() => {
                                             setFiltreConnexion(!filtreConnexion);
                                         }}
                                         type="switch"
@@ -51,7 +51,7 @@ const UtilisateursFilter = ({ personnes, setPersonnesFiltered }) => {
                                         id="filtreAnonymisation"
                                         name="filtreAnonymisation"
                                         checked={filtreAnonymisation}
-                                        onClick={() => {
+                                        onChange={() => {
                                             setFiltreAnonymisation(!filtreAnonymisation);
                                         }}
                                         type="switch"

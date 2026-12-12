@@ -10,11 +10,11 @@ import Select from 'react-select';
 import { Axios } from 'helpers/axios';
 import { AxiosUpload } from 'helpers/axiosFileUpload';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { vehiculeAttachedForm } from 'helpers/yupValidationSchema';
 
-const VehiculeAttached = ({ idVehicule, libelleVehicule, documents, setPageNeedsRefresh }) => {
+const VehiculeAttached = ({ idVehicule, libelleVehicule, documents, recharger }) => {
     const [tableReady, setTableReady] = useState(false);
     const [typesDocuments, setTypesDocuments] = useState([]);
 
@@ -111,10 +111,12 @@ const VehiculeAttached = ({ idVehicule, libelleVehicule, documents, setPageNeeds
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(vehiculeAttachedForm),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
     const [file, setFile] = useState(null);
 
     const onUploadDocument = (e) => {
@@ -145,7 +147,7 @@ const VehiculeAttached = ({ idVehicule, libelleVehicule, documents, setPageNeeds
                 });
 
                 reset();
-                setPageNeedsRefresh(true);
+                recharger();
             } else {
                 console.log('Aucun fichier chargé');
             }
@@ -163,7 +165,7 @@ const VehiculeAttached = ({ idVehicule, libelleVehicule, documents, setPageNeeds
                 idDocVehicules: idDocVehicules,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
         } catch (error) {
             console.error(error);
         }
@@ -304,7 +306,7 @@ const VehiculeAttached = ({ idVehicule, libelleVehicule, documents, setPageNeeds
                                             type="text"
                                             name="nomDocVehicule"
                                             id="nomDocVehicule"
-                                            value={watch('nomDocVehicule')}
+                                            value={valeurs.nomDocVehicule}
                                             {...register('nomDocVehicule')}
                                         />
                                         <small className="text-danger">
@@ -325,7 +327,7 @@ const VehiculeAttached = ({ idVehicule, libelleVehicule, documents, setPageNeeds
                                             placeholder="Aucun type selectionné"
                                             options={typesDocuments}
                                             value={typesDocuments.find(
-                                                (c) => c.value === watch('idTypeDocument'),
+                                                (c) => c.value === valeurs.idTypeDocument,
                                             )}
                                             onChange={(val) =>
                                                 val != null

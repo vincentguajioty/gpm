@@ -2,6 +2,7 @@
 /*                                    Hover                                   */
 /* -------------------------------------------------------------------------- */
 
+@use '../config' as *;
 .hover-actions {
   display: none;
   position: absolute;

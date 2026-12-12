@@ -6,7 +6,7 @@ import Select from 'react-select';
 
 import { Axios } from 'helpers/axios';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { affectationsTenuesForm } from 'helpers/yupValidationSchema';
 
@@ -16,11 +16,14 @@ import fr from 'date-fns/locale/fr';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
+// Valeur par défaut stable (un tableau littéral changerait à chaque rendu et relancerait les effets qui en dépendent)
+const AUCUNE_PERSONNE_EXTERNE = [];
+
 const AffectationForm = ({
     affectationsRow = [],
     catalogue = [],
-    personnesExternes = [],
-    setPageNeedsRefresh,
+    personnesExternes = AUCUNE_PERSONNE_EXTERNE,
+    recharger,
     showAddButton = false,
     showEditButton = false,
     editId = null,
@@ -28,24 +31,26 @@ const AffectationForm = ({
     //formulaire d'ajout
     const [showOffCanevas, setShowOffCanevas] = useState(false);
     const [offCanevasIdTenue, setOffCanevasIdTenue] = useState();
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const {
         register,
         handleSubmit,
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
+        getValues,
     } = useForm({
         resolver: yupResolver(affectationsTenuesForm),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
 
-    const [faculteNotification, setFaculteNotification] = useState(false);
     const handleCloseOffCanevas = () => {
         setShowOffCanevas(false);
         setOffCanevasIdTenue();
         reset();
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowOffCanevas = async (id) => {
         setOffCanevasIdTenue(id);
@@ -74,14 +79,12 @@ const AffectationForm = ({
             setValue('personneConnue', false);
         }
 
-        verifFaculteNotifications();
-
         setValue('initialLoadOver', true);
         setShowOffCanevas(true);
     };
     const ajouterModifierEntree = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             if (offCanevasIdTenue > 0) {
                 await Axios.post('/tenues/updateAffectations', {
@@ -108,39 +111,39 @@ const AffectationForm = ({
             }
 
             handleCloseOffCanevas();
-            setPageNeedsRefresh(true);
-            setLoading(false);
+            recharger();
+            setIsLoading(false);
         } catch (error) {
             console.error(error);
         }
     };
 
-    const verifFaculteNotifications = () => {
-        try {
-            if (
-                watch('dateRetour') != null &&
-                watch('dateRetour') != '' &&
-                watch('mailExterne') != null &&
-                watch('mailExterne') != ''
-            ) {
-                setFaculteNotification(true);
-                if (offCanevasIdTenue == 0) {
-                    setValue('notifPersonne', true);
-                }
-            } else {
-                setFaculteNotification(false);
-                setValue('notifPersonne', false);
+    // Notification possible seulement avec une date de retour et un mail (avant : état recopié dans un effet). Elle
+    // est cochée d'office pour un ajout, décochée quand elle devient impossible.
+    const faculteNotification =
+        valeurs.dateRetour != null &&
+        valeurs.dateRetour != '' &&
+        valeurs.mailExterne != null &&
+        valeurs.mailExterne != '';
+    useEffect(() => {
+        if (faculteNotification) {
+            if (offCanevasIdTenue == 0) {
+                setValue('notifPersonne', true);
             }
-        } catch (error) {
-            console.error(error);
+        } else {
+            setValue('notifPersonne', false);
         }
-    };
+    }, [faculteNotification, valeurs.dateRetour, valeurs.mailExterne, offCanevasIdTenue, setValue]);
 
     useEffect(() => {
-        if (watch('initialLoadOver') && watch('initialLoadOver') == true) {
-            if (watch('idExterne') && watch('idExterne') != null && watch('idExterne') != 0) {
+        if (getValues('initialLoadOver') && getValues('initialLoadOver') == true) {
+            if (
+                getValues('idExterne') &&
+                getValues('idExterne') != null &&
+                getValues('idExterne') != 0
+            ) {
                 let personneSelectionnee = personnesExternes.filter(
-                    (perso) => perso.idExterne == watch('idExterne'),
+                    (perso) => perso.idExterne == getValues('idExterne'),
                 );
                 setValue('nomPrenomExterne', personneSelectionnee[0].nomPrenomExterne || null);
                 setValue('mailExterne', personneSelectionnee[0].mailExterne || null);
@@ -152,21 +155,21 @@ const AffectationForm = ({
                 setValue('mailExterne', null);
             }
         }
-    }, [watch('idExterne')]);
+    }, [valeurs.idExterne, personnesExternes, getValues, setValue]);
 
     useEffect(() => {
-        if (watch('initialLoadOver') && watch('initialLoadOver') == true) {
+        if (getValues('initialLoadOver') && getValues('initialLoadOver') == true) {
             if (
-                watch('nomPrenomExterne') &&
-                watch('nomPrenomExterne') != null &&
-                watch('nomPrenomExterne') != ''
+                getValues('nomPrenomExterne') &&
+                getValues('nomPrenomExterne') != null &&
+                getValues('nomPrenomExterne') != ''
             ) {
                 let personnesChercheesSurNom = personnesExternes.filter(
-                    (perso) => perso.nomPrenomExterne == watch('nomPrenomExterne'),
+                    (perso) => perso.nomPrenomExterne == getValues('nomPrenomExterne'),
                 );
                 if (personnesChercheesSurNom.length > 0) {
                     let personnesChercheesSurMail = personnesChercheesSurNom.filter(
-                        (perso) => perso.mailExterne == watch('mailExterne'),
+                        (perso) => perso.mailExterne == getValues('mailExterne'),
                     );
                     if (personnesChercheesSurMail.length == 1) {
                         setValue('idExterne', personnesChercheesSurMail[0].idExterne);
@@ -181,11 +184,7 @@ const AffectationForm = ({
                 setValue('mailExterne', null);
             }
         }
-    }, [watch('nomPrenomExterne'), watch('mailExterne')]);
-
-    useEffect(() => {
-        verifFaculteNotifications();
-    }, [watch('dateRetour'), watch('mailExterne')]);
+    }, [valeurs.nomPrenomExterne, valeurs.mailExterne, personnesExternes, getValues, setValue]);
 
     return (
         <>
@@ -244,7 +243,7 @@ const AffectationForm = ({
                                 placeholder="Aucun élément selectionné"
                                 options={catalogue}
                                 value={catalogue.find(
-                                    (c) => c.value === watch('idMaterielCatalogue'),
+                                    (c) => c.value === valeurs.idMaterielCatalogue,
                                 )}
                                 onChange={(val) =>
                                     val != null
@@ -259,8 +258,8 @@ const AffectationForm = ({
                         <Form.Group className="mb-3">
                             <Form.Label>
                                 Affecté à{' '}
-                                <SoftBadge bg={watch('personneConnue') ? 'success' : 'warning'}>
-                                    {watch('personneConnue') ? 'Personne connue' : 'Inconnu'}
+                                <SoftBadge bg={valeurs.personneConnue ? 'success' : 'warning'}>
+                                    {valeurs.personneConnue ? 'Personne connue' : 'Inconnu'}
                                 </SoftBadge>
                             </Form.Label>
                             <Select
@@ -274,9 +273,7 @@ const AffectationForm = ({
                                 isDisabled={isLoading}
                                 placeholder="Aucune personne connue selectionnée"
                                 options={personnesExternes}
-                                value={personnesExternes.find(
-                                    (c) => c.value === watch('idExterne'),
-                                )}
+                                value={personnesExternes.find((c) => c.value === valeurs.idExterne)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValue('idExterne', val.value)
@@ -309,7 +306,7 @@ const AffectationForm = ({
                         <Form.Group className="mb-3">
                             <Form.Label>Date d'affectation</Form.Label>
                             <DatePicker
-                                selected={watch('dateAffectation')}
+                                selected={valeurs.dateAffectation}
                                 onChange={(date) => setValue('dateAffectation', date)}
                                 formatWeekDay={(day) => day.slice(0, 3)}
                                 className="form-control"
@@ -323,7 +320,7 @@ const AffectationForm = ({
                         <Form.Group className="mb-3">
                             <Form.Label>Date prévisionnelle de retour</Form.Label>
                             <DatePicker
-                                selected={watch('dateRetour')}
+                                selected={valeurs.dateRetour}
                                 onChange={(date) => setValue('dateRetour', date)}
                                 formatWeekDay={(day) => day.slice(0, 3)}
                                 className="form-control"
@@ -339,9 +336,9 @@ const AffectationForm = ({
                                 name="notifPersonne"
                                 label="Notification régulière à l'utilisateur"
                                 type="switch"
-                                checked={watch('notifPersonne')}
-                                onClick={() => {
-                                    setValue('notifPersonne', !watch('notifPersonne'));
+                                checked={!!valeurs.notifPersonne}
+                                onChange={() => {
+                                    setValue('notifPersonne', !getValues('notifPersonne'));
                                 }}
                                 disabled={!faculteNotification}
                             />

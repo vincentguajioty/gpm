@@ -12,7 +12,7 @@ import { operationCentreCoutsDelete } from 'helpers/deleteModalWarningContent';
 import HabilitationService from 'services/habilitationsService';
 import { Axios } from 'helpers/axios';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { operationLivreDeCompte } from 'helpers/yupValidationSchema';
 
@@ -24,13 +24,7 @@ import { nl2br } from 'helpers/nl2br';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
-const OneCentreLivre = ({
-    idCentreDeCout,
-    centre,
-    setPageNeedsRefresh,
-    tabInReadOnly,
-    mesDroits,
-}) => {
+const OneCentreLivre = ({ idCentreDeCout, centre, recharger, tabInReadOnly, mesDroits }) => {
     const navigate = useNavigate();
     const colonnes = [
         {
@@ -147,22 +141,24 @@ const OneCentreLivre = ({
     /*FORM*/
     const [showOffCanevas, setShowOffCanevas] = useState(false);
     const [offCanevasIdOperations, setOffCanevasIdOperations] = useState(false);
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const {
         register,
         handleSubmit,
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(operationLivreDeCompte),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
     const handleCloseOffCanevas = () => {
         setOffCanevasIdOperations();
         setShowOffCanevas(false);
         reset();
-        setLoading(false);
+        setIsLoading(false);
     };
     const [personnes, setPersonnes] = useState([]);
     const handleShowOffCanevas = async (id) => {
@@ -173,7 +169,7 @@ const OneCentreLivre = ({
 
             setOffCanevasIdOperations(id);
             setShowOffCanevas(true);
-            setLoading(true);
+            setIsLoading(true);
 
             let getForSelect = await Axios.get('/select/getActivePersonnes');
             setPersonnes(getForSelect.data);
@@ -246,14 +242,14 @@ const OneCentreLivre = ({
                 }
             }
 
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
     };
     const ajouterModifierEntree = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             if (offCanevasIdOperations > 0) {
                 await Axios.post('/centresCouts/updateOperation', {
@@ -279,8 +275,8 @@ const OneCentreLivre = ({
             }
 
             handleCloseOffCanevas();
-            setPageNeedsRefresh(true);
-            setLoading(false);
+            recharger();
+            setIsLoading(false);
         } catch (error) {
             console.error(error);
         }
@@ -293,7 +289,7 @@ const OneCentreLivre = ({
     const handleCloseDeleteModal = () => {
         setDeleteModalIdOperations();
         setShowDeleteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDeleteModal = (id) => {
         setDeleteModalIdOperations(id);
@@ -302,16 +298,16 @@ const OneCentreLivre = ({
 
     const supprimerEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/centresCouts/centreCoutsOperationsDelete', {
                 idOperations: deleteModalIdOperations,
                 idCentreDeCout: idCentreDeCout,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
             handleCloseDeleteModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }
@@ -363,7 +359,7 @@ const OneCentreLivre = ({
                         <Form.Group className="mb-3">
                             <Form.Label>Date de la transaction</Form.Label>
                             <DatePicker
-                                selected={watch('dateOperation')}
+                                selected={valeurs.dateOperation}
                                 onChange={(date) => setValue('dateOperation', date)}
                                 formatWeekDay={(day) => day.slice(0, 3)}
                                 className="form-control"
@@ -394,11 +390,11 @@ const OneCentreLivre = ({
                         <Form.Group className="mb-3">
                             <Form.Label>Montants</Form.Label>
                             <FloatingLabel
-                                controlId="floatingInput"
+                                controlId="montantSortant"
                                 label={
                                     'Montant sortant' +
-                                    (watch('montantMaxDepense') != null
-                                        ? ' (Max: ' + watch('montantMaxDepense') + ' €)'
+                                    (valeurs.montantMaxDepense != null
+                                        ? ' (Max: ' + valeurs.montantMaxDepense + ' €)'
                                         : '')
                                 }
                                 className="mb-3"
@@ -408,9 +404,8 @@ const OneCentreLivre = ({
                                     type="number"
                                     min="0"
                                     step="0.01"
-                                    max={watch('montantMaxDepense')}
+                                    max={valeurs.montantMaxDepense}
                                     name="montantSortant"
-                                    id="montantSortant"
                                     {...register('montantSortant')}
                                 />
                                 <small className="text-danger">
@@ -418,11 +413,11 @@ const OneCentreLivre = ({
                                 </small>
                             </FloatingLabel>
                             <FloatingLabel
-                                controlId="floatingInput"
+                                controlId="montantEntrant"
                                 label={
                                     'Montant entrant' +
-                                    (watch('montantMaxCredit') != null
-                                        ? ' (Max: ' + watch('montantMaxCredit') + ' €)'
+                                    (valeurs.montantMaxCredit != null
+                                        ? ' (Max: ' + valeurs.montantMaxCredit + ' €)'
                                         : '')
                                 }
                                 className="mb-3"
@@ -432,9 +427,8 @@ const OneCentreLivre = ({
                                     type="number"
                                     min="0"
                                     step="0.01"
-                                    max={watch('montantMaxCredit')}
+                                    max={valeurs.montantMaxCredit}
                                     name="montantEntrant"
-                                    id="montantEntrant"
                                     {...register('montantEntrant')}
                                 />
                                 <small className="text-danger">
@@ -456,7 +450,7 @@ const OneCentreLivre = ({
                                 isDisabled={isLoading}
                                 placeholder="Aucun élément selectionné"
                                 options={personnes}
-                                value={personnes.find((c) => c.value === watch('idPersonne'))}
+                                value={personnes.find((c) => c.value === valeurs.idPersonne)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValue('idPersonne', val.value)

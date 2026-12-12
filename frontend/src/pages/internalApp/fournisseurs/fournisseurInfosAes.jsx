@@ -16,28 +16,12 @@ import AesFournisseursUnlock from '../settings/aesFournisseurs/aesFournisseursUn
 import AesFournisseursLock from '../settings/aesFournisseurs/aesFournisseursLock';
 import { nl2br } from 'helpers/nl2br';
 
-const FournisseurInfosAes = ({ fournisseur, setPageNeedsRefresh }) => {
+const FournisseurInfosAes = ({ fournisseur, recharger }) => {
     const [modeEdition, setModeEdition] = useState(false);
     const handleEdition = () => {
         setModeEdition(!modeEdition);
     };
 
-    const initForm = () => {
-        try {
-            setValue('aesFournisseur', fournisseur.aesFournisseur);
-        } catch (error) {
-            console.log(error);
-        }
-    };
-
-    useEffect(() => {
-        initForm();
-    }, []);
-    useEffect(() => {
-        initForm();
-    }, [fournisseur]);
-
-    const [isLoading, setLoading] = useState(false);
     const {
         register,
         handleSubmit,
@@ -46,9 +30,15 @@ const FournisseurInfosAes = ({ fournisseur, setPageNeedsRefresh }) => {
     } = useForm({
         resolver: yupResolver(fournisseurUpdateAesDataForm),
     });
+
+    useEffect(() => {
+        setValue('aesFournisseur', fournisseur.aesFournisseur);
+    }, [fournisseur, setValue]);
+
+    const [isLoading, setIsLoading] = useState(false);
     const modifierEntree = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/fournisseurs/updateFournisseurAesData', {
                 idFournisseur: fournisseur.idFournisseur,
@@ -56,8 +46,8 @@ const FournisseurInfosAes = ({ fournisseur, setPageNeedsRefresh }) => {
                 aesToken: AesFournisseursService.aesToken,
             });
 
-            setLoading(false);
-            setPageNeedsRefresh(true);
+            setIsLoading(false);
+            recharger();
             setModeEdition(false);
         } catch (error) {
             console.error(error);
@@ -74,7 +64,7 @@ const FournisseurInfosAes = ({ fournisseur, setPageNeedsRefresh }) => {
                             type="switch"
                             id="defaultSwitch"
                             label="Modifier"
-                            onClick={handleEdition}
+                            onChange={handleEdition}
                             checked={modeEdition}
                             disabled={
                                 !HabilitationService.habilitations['fournisseurs_modification']
@@ -115,13 +105,13 @@ const FournisseurInfosAes = ({ fournisseur, setPageNeedsRefresh }) => {
                         ) : (
                             nl2br(fournisseur.aesFournisseur || 'Aucune information chiffrée')
                         )}
-                        <AesFournisseursLock setPageNeedsRefresh={setPageNeedsRefresh} />
+                        <AesFournisseursLock recharger={recharger} />
                     </>
                 ) : (
                     <AesFournisseursUnlock
-                        setPageNeedsRefresh={setPageNeedsRefresh}
+                        recharger={recharger}
                         isLoading={isLoading}
-                        setIsLoading={setLoading}
+                        setIsLoading={setIsLoading}
                     />
                 )}
             </Card.Body>

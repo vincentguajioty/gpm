@@ -1,11 +1,11 @@
 import IconButton from 'components/common/IconButton';
 
-const ActionsMassivesLock = ({ setPageNeedsRefresh }) => {
+const ActionsMassivesLock = ({ recharger }) => {
     const lockAccess = async () => {
         try {
             sessionStorage.removeItem('amToken');
             sessionStorage.removeItem('amTokenValidUntil');
-            setPageNeedsRefresh(true);
+            recharger();
         } catch (e) {
             console.log(e);
         }

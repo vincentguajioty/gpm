@@ -10,7 +10,7 @@ import Select from 'react-select';
 
 import PlansCanaux from './plansCanaux';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { vhfEquipementsUpdateForm } from 'helpers/yupValidationSchema';
 
@@ -21,7 +21,7 @@ import { nl2br } from 'helpers/nl2br';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
-const EquipementVhfProprietes = ({ equipement, setPageNeedsRefresh }) => {
+const EquipementVhfProprietes = ({ equipement, recharger }) => {
     const [modeEdition, setModeEdition] = useState(false);
     const handleEdition = () => {
         if (!modeEdition) {
@@ -31,7 +31,7 @@ const EquipementVhfProprietes = ({ equipement, setPageNeedsRefresh }) => {
     };
 
     //Edit Form
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const [formReady, setFormReady] = useState(false);
     const {
         register,
@@ -39,10 +39,13 @@ const EquipementVhfProprietes = ({ equipement, setPageNeedsRefresh }) => {
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
+        getValues,
     } = useForm({
         resolver: yupResolver(vhfEquipementsUpdateForm),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
     const [etats, setEtats] = useState([]);
     const [types, setTypes] = useState([]);
     const [technologies, setTechnologies] = useState([]);
@@ -85,7 +88,7 @@ const EquipementVhfProprietes = ({ equipement, setPageNeedsRefresh }) => {
     };
     const modifierEntree = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/vhf/updateEquipement', {
                 idVhfEquipement: equipement.idVhfEquipement,
@@ -102,11 +105,11 @@ const EquipementVhfProprietes = ({ equipement, setPageNeedsRefresh }) => {
                 dispoBenevoles: data.dispoBenevoles,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
             setModeEdition(false);
             setFormReady(false);
             reset();
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.error(error);
         }
@@ -123,7 +126,7 @@ const EquipementVhfProprietes = ({ equipement, setPageNeedsRefresh }) => {
                                 type="switch"
                                 id="defaultSwitch"
                                 label="Modifier"
-                                onClick={handleEdition}
+                                onChange={handleEdition}
                                 checked={modeEdition}
                                 disabled={
                                     !HabilitationService.habilitations[
@@ -224,7 +227,7 @@ const EquipementVhfProprietes = ({ equipement, setPageNeedsRefresh }) => {
                                                         placeholder="Aucun état selectionné"
                                                         options={etats}
                                                         value={etats.find(
-                                                            (c) => c.value === watch('idVhfEtat'),
+                                                            (c) => c.value === valeurs.idVhfEtat,
                                                         )}
                                                         onChange={(val) =>
                                                             val != null
@@ -257,7 +260,7 @@ const EquipementVhfProprietes = ({ equipement, setPageNeedsRefresh }) => {
                                                         placeholder="Aucun type selectionné"
                                                         options={types}
                                                         value={types.find(
-                                                            (c) => c.value === watch('idVhfType'),
+                                                            (c) => c.value === valeurs.idVhfType,
                                                         )}
                                                         onChange={(val) =>
                                                             val != null
@@ -290,7 +293,7 @@ const EquipementVhfProprietes = ({ equipement, setPageNeedsRefresh }) => {
                                                         placeholder="Aucune technologie selectionnée"
                                                         options={technologies}
                                                         value={technologies.find(
-                                                            (c) => c.value === watch('idVhfTechno'),
+                                                            (c) => c.value === valeurs.idVhfTechno,
                                                         )}
                                                         onChange={(val) =>
                                                             val != null
@@ -323,7 +326,7 @@ const EquipementVhfProprietes = ({ equipement, setPageNeedsRefresh }) => {
                                                         placeholder="Aucun plan selectionné"
                                                         options={plans}
                                                         value={plans.find(
-                                                            (c) => c.value === watch('idVhfPlan'),
+                                                            (c) => c.value === valeurs.idVhfPlan,
                                                         )}
                                                         onChange={(val) =>
                                                             val != null
@@ -345,7 +348,7 @@ const EquipementVhfProprietes = ({ equipement, setPageNeedsRefresh }) => {
                                                 </td>
                                                 <td>
                                                     <DatePicker
-                                                        selected={watch('dateDerniereProg')}
+                                                        selected={valeurs.dateDerniereProg}
                                                         onChange={(date) =>
                                                             setValue('dateDerniereProg', date)
                                                         }
@@ -382,7 +385,7 @@ const EquipementVhfProprietes = ({ equipement, setPageNeedsRefresh }) => {
                                                         options={personnes}
                                                         value={personnes.find(
                                                             (c) =>
-                                                                c.value === watch('idResponsable'),
+                                                                c.value === valeurs.idResponsable,
                                                         )}
                                                         onChange={(val) =>
                                                             val != null
@@ -411,11 +414,11 @@ const EquipementVhfProprietes = ({ equipement, setPageNeedsRefresh }) => {
                                                         name="dispoBenevoles"
                                                         label="Rapports d'incidents"
                                                         type="switch"
-                                                        checked={watch('dispoBenevoles')}
-                                                        onClick={() => {
+                                                        checked={!!valeurs.dispoBenevoles}
+                                                        onChange={() => {
                                                             setValue(
                                                                 'dispoBenevoles',
-                                                                !watch('dispoBenevoles'),
+                                                                !getValues('dispoBenevoles'),
                                                             );
                                                         }}
                                                     />

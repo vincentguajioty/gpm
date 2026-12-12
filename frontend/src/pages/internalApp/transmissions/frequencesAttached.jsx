@@ -10,7 +10,7 @@ import Select from 'react-select';
 import { Axios } from 'helpers/axios';
 import { AxiosUpload } from 'helpers/axiosFileUpload';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { frequencesAttachedForm } from 'helpers/yupValidationSchema';
 
@@ -117,10 +117,12 @@ const FrequencesAttached = ({ vhfCanal }) => {
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(frequencesAttachedForm),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
     const [file, setFile] = useState(null);
 
     const onUploadDocument = (e) => {
@@ -249,8 +251,10 @@ const FrequencesAttached = ({ vhfCanal }) => {
 
     //modal
     const [showAttachementModal, setShowAttachementModal] = useState(false);
+    // Nombre de documents relevé à la fermeture de la fenêtre (avant : écrit dans la ligne reçue en propriété)
+    const [nbDocumentsVus, setNbDocumentsVus] = useState(null);
     const handleCloseAttachementModal = () => {
-        vhfCanal.nbDocuments = documents.length;
+        setNbDocumentsVus(documents.length);
         setShowAttachementModal(false);
     };
     const handleShowAttachementModal = async () => {
@@ -268,7 +272,7 @@ const FrequencesAttached = ({ vhfCanal }) => {
                 onClick={handleShowAttachementModal}
             >
                 {' '}
-                {vhfCanal.nbDocuments || 0}
+                {nbDocumentsVus ?? (vhfCanal.nbDocuments || 0)}
             </IconButton>
 
             <Modal
@@ -312,7 +316,7 @@ const FrequencesAttached = ({ vhfCanal }) => {
                                             type="text"
                                             name="nomDocCanalVHF"
                                             id="nomDocCanalVHF"
-                                            value={watch('nomDocCanalVHF')}
+                                            value={valeurs.nomDocCanalVHF}
                                             {...register('nomDocCanalVHF')}
                                         />
                                         <small className="text-danger">
@@ -333,7 +337,7 @@ const FrequencesAttached = ({ vhfCanal }) => {
                                             placeholder="Aucun type selectionné"
                                             options={typesDocuments}
                                             value={typesDocuments.find(
-                                                (c) => c.value === watch('idTypeDocument'),
+                                                (c) => c.value === valeurs.idTypeDocument,
                                             )}
                                             onChange={(val) =>
                                                 val != null

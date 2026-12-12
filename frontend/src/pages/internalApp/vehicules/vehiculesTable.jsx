@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Link, useNavigate } from 'react-router';
 import { Offcanvas, Button, Form, Modal } from 'react-bootstrap';
 import FalconCloseButton from 'components/common/FalconCloseButton';
@@ -38,30 +39,35 @@ const VehiculesTable = ({
 
     const navigate = useNavigate();
 
-    const initPage = async () => {
-        try {
-            const getData = await Axios.get('/vehicules/getAllVehicules');
+    const initPage = useCallback(
+        async (estActif = () => true) => {
+            try {
+                const getData = await Axios.get('/vehicules/getAllVehicules');
+                if (!estActif()) {
+                    return;
+                }
 
-            if (filterUserAffected == true) {
-                setVehiculesTable(
-                    getData.data.filter(
-                        (vehicule) =>
-                            vehicule.idResponsable == HabilitationService.habilitations.idPersonne,
-                    ),
-                );
-            } else {
-                setVehiculesTable(getData.data);
+                if (filterUserAffected == true) {
+                    setVehiculesTable(
+                        getData.data.filter(
+                            (vehicule) =>
+                                vehicule.idResponsable ==
+                                HabilitationService.habilitations.idPersonne,
+                        ),
+                    );
+                } else {
+                    setVehiculesTable(getData.data);
+                }
+
+                setReadyToDisplay(true);
+            } catch (error) {
+                console.log(error);
             }
+        },
+        [filterUserAffected],
+    );
 
-            setReadyToDisplay(true);
-        } catch (error) {
-            console.log(error);
-        }
-    };
-
-    useEffect(() => {
-        initPage();
-    }, []);
+    useChargement(initPage);
 
     const colonnes = [
         {
@@ -194,11 +200,11 @@ const VehiculesTable = ({
     /* DELETE */
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [deleteModalIdVehicule, setDeleteModalIdVehicule] = useState();
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const handleCloseDeleteModal = () => {
         setDeleteModalIdVehicule();
         setShowDeleteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDeleteModal = (id) => {
         setDeleteModalIdVehicule(id);
@@ -207,7 +213,7 @@ const VehiculesTable = ({
 
     const supprimerEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/vehicules/deleteVehicule', {
                 idVehicule: deleteModalIdVehicule,
@@ -215,7 +221,7 @@ const VehiculesTable = ({
 
             initPage();
             handleCloseDeleteModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }
@@ -234,14 +240,14 @@ const VehiculesTable = ({
     const handleCloseOffCanevas = () => {
         setShowOffCanevas(false);
         reset();
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowOffCanevas = () => {
         setShowOffCanevas(true);
     };
     const ajouterEntree = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             const response = await Axios.post('/vehicules/addVehicule', {
                 libelleVehicule: data.libelleVehicule,
@@ -251,7 +257,7 @@ const VehiculesTable = ({
             navigate('/vehicules/' + idTarget);
 
             handleCloseOffCanevas();
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.error(error);
         }

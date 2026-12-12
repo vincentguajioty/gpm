@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
 import SoftBadge from 'components/common/SoftBadge';
 import GPMtable from 'components/gpmTable/gpmTable';
@@ -17,33 +18,29 @@ const SacsTable = ({
     displayActions = true,
     filterIdLot = null,
 }) => {
-    const [pageNeedsRefresh, setPageNeedsRefresh] = useState(false);
-
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [sacs, setSacs] = useState([]);
 
-    const initPage = async () => {
-        try {
-            const getData = await Axios.post('/sacs/getSacs', {
-                filterIdLot: filterIdLot,
-            });
-            setSacs(getData.data);
+    const initPage = useCallback(
+        async (estActif = () => true) => {
+            try {
+                const getData = await Axios.post('/sacs/getSacs', {
+                    filterIdLot: filterIdLot,
+                });
+                if (!estActif()) {
+                    return;
+                }
+                setSacs(getData.data);
 
-            setReadyToDisplay(true);
-        } catch (error) {
-            console.log(error);
-        }
-    };
+                setReadyToDisplay(true);
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        [filterIdLot],
+    );
 
-    useEffect(() => {
-        initPage();
-    }, []);
-    useEffect(() => {
-        if (pageNeedsRefresh) {
-            setPageNeedsRefresh(false);
-            initPage();
-        }
-    }, [pageNeedsRefresh]);
+    const { recharger } = useChargement(initPage);
 
     const colonnes = [
         {
@@ -85,13 +82,13 @@ const SacsTable = ({
                                     <SacsForm
                                         idSac={row.original.idSac}
                                         element={row.original}
-                                        setPageNeedsRefresh={setPageNeedsRefresh}
+                                        recharger={recharger}
                                     />
                                 ) : null}
                                 {HabilitationService.habilitations['sac_suppression'] ? (
                                     <SacsDeleteModal
                                         idSac={row.original.idSac}
-                                        setPageNeedsRefresh={setPageNeedsRefresh}
+                                        recharger={recharger}
                                     />
                                 ) : null}
                             </>
@@ -111,7 +108,7 @@ const SacsTable = ({
                     topButtonShow={true}
                     topButton={
                         HabilitationService.habilitations['sac_ajout'] ? (
-                            <SacsForm setPageNeedsRefresh={setPageNeedsRefresh} />
+                            <SacsForm recharger={recharger} />
                         ) : null
                     }
                 />

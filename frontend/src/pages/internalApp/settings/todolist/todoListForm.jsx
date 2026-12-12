@@ -8,7 +8,7 @@ import { tdlDelete } from 'helpers/deleteModalWarningContent';
 import HabilitationService from 'services/habilitationsService';
 import { Axios } from 'helpers/axios';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { todolistEditForm } from 'helpers/yupValidationSchema';
 
@@ -28,12 +28,12 @@ const ToDoListForm = ({
     showEditButton = false,
     showAffectationButton = false,
     showDeleteButton = false,
-    setComponentsHaveToReload,
+    rechargerTaches,
 }) => {
     //OffCanevas d'édition
     const [showEditOffCanevas, setShowEditOffCanevas] = useState(false);
     const [editOffCanevasIdTache, setEditOffCanevasIdTache] = useState();
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const [priorites, setPriorites] = useState([]);
     const {
         register,
@@ -41,15 +41,17 @@ const ToDoListForm = ({
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(todolistEditForm),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
     const handleCloseEditOffCanevas = () => {
         setShowEditOffCanevas(false);
         setEditOffCanevasIdTache();
         reset();
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowEditOffCanevas = async (idTache) => {
         try {
@@ -82,7 +84,7 @@ const ToDoListForm = ({
     };
     const ajouterModifierEntree = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             if (editOffCanevasIdTache > 0) {
                 await Axios.post('/todolist/updateTDL', {
@@ -105,9 +107,9 @@ const ToDoListForm = ({
                 });
             }
 
-            setComponentsHaveToReload(true);
+            rechargerTaches();
             handleCloseEditOffCanevas();
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.error(error);
         }
@@ -120,7 +122,7 @@ const ToDoListForm = ({
     const handleCloseAffectationOffCanevas = () => {
         setShowAffectationOffCanevas(false);
         setTdlAffectations([]);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowAffectationOffCanevas = async () => {
         try {
@@ -140,16 +142,16 @@ const ToDoListForm = ({
     const updateAffectations = async (e) => {
         try {
             e.preventDefault();
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/todolist/updateTDLAffectation', {
                 idTache: idTache,
                 idExecutant: tdlAffectations,
             });
 
-            setComponentsHaveToReload(true);
+            rechargerTaches();
             handleCloseAffectationOffCanevas();
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.error(error);
         }
@@ -159,7 +161,7 @@ const ToDoListForm = ({
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const handleCloseDeleteModal = () => {
         setShowDeleteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDeleteModal = () => {
         setShowDeleteModal(true);
@@ -167,15 +169,15 @@ const ToDoListForm = ({
 
     const supprimerEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/todolist/deleteTDL', {
                 idTache: idTache,
             });
 
-            setComponentsHaveToReload(true);
+            rechargerTaches();
             handleCloseDeleteModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }
@@ -184,28 +186,28 @@ const ToDoListForm = ({
     //Noter résolu
     const noterResolu = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/todolist/completedTDL', {
                 idTache: idTache,
             });
 
-            setComponentsHaveToReload(true);
-            setLoading(false);
+            rechargerTaches();
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }
     };
     const noterEnCours = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/todolist/unCompletedTDL', {
                 idTache: idTache,
             });
 
-            setComponentsHaveToReload(true);
-            setLoading(false);
+            rechargerTaches();
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }
@@ -329,7 +331,7 @@ const ToDoListForm = ({
                                 isDisabled={isLoading}
                                 placeholder="Aucune priorité selectionnée"
                                 options={priorites}
-                                value={priorites.find((c) => c.value === watch('idTDLpriorite'))}
+                                value={priorites.find((c) => c.value === valeurs.idTDLpriorite)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValue('idTDLpriorite', val.value)
@@ -342,7 +344,7 @@ const ToDoListForm = ({
                         <Form.Group className="mb-3">
                             <Form.Label>A faire avant le</Form.Label>
                             <DatePicker
-                                selected={watch('dateExecution')}
+                                selected={valeurs.dateExecution}
                                 onChange={(date) => setValue('dateExecution', date)}
                                 formatWeekDay={(day) => day.slice(0, 3)}
                                 className="form-control"
@@ -360,7 +362,7 @@ const ToDoListForm = ({
                             <Form.Group className="mb-3">
                                 <Form.Label>Close le</Form.Label>
                                 <DatePicker
-                                    selected={watch('dateCloture')}
+                                    selected={valeurs.dateCloture}
                                     onChange={(date) => setValue('dateCloture', date)}
                                     formatWeekDay={(day) => day.slice(0, 3)}
                                     className="form-control"

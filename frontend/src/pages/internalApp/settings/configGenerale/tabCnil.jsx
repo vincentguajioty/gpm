@@ -7,7 +7,7 @@ import { configCnilForm } from 'helpers/yupValidationSchema';
 
 import { Axios } from 'helpers/axios';
 
-const ConfigGeneraleTabCNIL = ({ config, setPageNeedsRefresh, isLoading, setIsLoading }) => {
+const ConfigGeneraleTabCNIL = ({ config, recharger, isLoading, setIsLoading }) => {
     const {
         register,
         handleSubmit,
@@ -26,23 +26,17 @@ const ConfigGeneraleTabCNIL = ({ config, setPageNeedsRefresh, isLoading, setIsLo
                 cnilDisclaimer: data.cnilDisclaimer,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
         } catch (error) {
             console.log(error);
         }
     };
 
-    const initFormData = () => {
+    // Formulaire rempli à l'ouverture puis à chaque nouvelle valeur reçue (avant : fonction appelée par deux effets)
+    useEffect(() => {
         setValue('mailcnil', config.mailcnil);
         setValue('cnilDisclaimer', config.cnilDisclaimer);
-    };
-
-    useEffect(() => {
-        initFormData();
-    }, []);
-    useEffect(() => {
-        initFormData();
-    }, [config]);
+    }, [config, setValue]);
 
     return (
         <>

@@ -1,11 +1,11 @@
 import IconButton from 'components/common/IconButton';
 
-const AesFournisseursLock = ({ setPageNeedsRefresh }) => {
+const AesFournisseursLock = ({ recharger }) => {
     const lockAccess = async () => {
         try {
             sessionStorage.removeItem('aesToken');
             sessionStorage.removeItem('aesTokenValidUntil');
-            setPageNeedsRefresh(true);
+            recharger();
         } catch (e) {
             console.log(e);
         }

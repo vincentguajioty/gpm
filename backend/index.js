@@ -8,12 +8,14 @@ const schedule = require('node-schedule');
 
 const logger = require('./winstonLogger');
 const processMAJ = require('./processMAJ');
-const fonctionsMetiers = require('./helpers/fonctionsMetiers');
+const comptesUtilisateurs = require('./helpers/comptesUtilisateurs');
+const conformite = require('./helpers/conformite');
+const consommationsBenevoles = require('./helpers/consommationsBenevoles');
+const tachesPlanifiees = require('./helpers/tachesPlanifiees');
 const fonctionsMail = require('./helpers/fonctionsMail');
 const fonctionsLDAP = require('./helpers/fonctionsLDAP');
 const fonctionsSocketIO = require('./socketIO.js');
 const jwtFunctions = require('./jwt');
-const routes = require('./routes.js');
 const rateLimiter = require('./helpers/rateLimiter');
 const contexteRequete = require('./helpers/contexteRequete');
 
@@ -52,7 +54,18 @@ app.use(cors({
     credentials: true,
 }));
 
-app.use('/', routes);
+// Routes par domaine (dossier routes/), dans l'ordre de l'ancien routes.js
+app.use('/', require('./routes/connexion'));
+app.use('/', require('./routes/listes'));
+app.use('/', require('./routes/operationnel'));
+app.use('/', require('./routes/reserves'));
+app.use('/', require('./routes/commandes'));
+app.use('/', require('./routes/vehicules'));
+app.use('/', require('./routes/tenues'));
+app.use('/', require('./routes/vhf'));
+app.use('/', require('./routes/communs'));
+app.use('/', require('./routes/parametres'));
+app.use('/', require('./routes/documents'));
 
 // Route inconnue
 app.use((req, res) => {
@@ -136,7 +149,7 @@ schedule.scheduleJob(process.env.CRON_CONSOMMATIONS_AUTO, async function() {
     if(http.listening)
     {
         logger.debug('Lancement cron de comptabilisation de consommations en auto');
-        await fonctionsMetiers.comptabiliserToutesConsommations();
+        await consommationsBenevoles.comptabiliserToutesConsommations();
         logger.debug('Fin cron de comptabilisation de consommations en auto');
     }
 });
@@ -148,7 +161,7 @@ schedule.scheduleJob(process.env.CRON_DAILY, async function() {
         logger.info('CRON - Début du CRON');
 
         //Nettoyage des fichiers temporaires
-        fonctionsMetiers.cleanTempFolder();
+        tachesPlanifiees.cleanTempFolder();
 
         //Mise à jour des users AD
         logger.debug("CRON - Début de la mise à jour des users AD");
@@ -162,22 +175,22 @@ schedule.scheduleJob(process.env.CRON_DAILY, async function() {
 
         //Mise à jour des anticipations de péremption
         logger.debug("CRON - Début de la mise à jour des anticipations de péremption et péremptions à quantités nulles");
-        await fonctionsMetiers.updatePeremptionsAnticipations();
+        await conformite.updatePeremptionsAnticipations();
         logger.debug("CRON - Fin de la mise à jour des anticipations de péremption et péremptions à quantités nulles");
 
         //Analyse complète des lots
         logger.debug("CRON - Début de la vérification de conformité de tous les lots");
-        await fonctionsMetiers.checkAllConf();
+        await conformite.checkAllConf();
         logger.debug("CRON - Fin de la vérification de conformité de tous les lots");
 
         //Analyse complète des désinfections de véhicules
         logger.debug("CRON - Début de la vérification des désinfections de tous les véhicules");
-        await fonctionsMetiers.checkAllDesinfection();
+        await conformite.checkAllDesinfection();
         logger.debug("CRON - Fin de la vérification des désinfections de tous les véhicule");
 
         //Analyse complète des maintenances de véhicules
         logger.debug("CRON - Début de la vérification des maintenances de tous les véhicules");
-        await fonctionsMetiers.checkAllMaintenance();
+        await conformite.checkAllMaintenance();
         logger.debug("CRON - Fin de la vérification des maintenances de tous les véhicule");
 
         //Sessions expirées (avant : jamais purgées)
@@ -186,24 +199,24 @@ schedule.scheduleJob(process.env.CRON_DAILY, async function() {
 
         //Clean table de reset des tokens
         logger.debug("CRON - Vidage de la table de token de reset de mots de passe");
-        await fonctionsMetiers.clearPwdReinitTable();
+        await comptesUtilisateurs.clearPwdReinitTable();
 
         //CNIL - Anonymisation des comptes qui doivent l'être
         logger.debug("CRON - Début de l'anonymisation des comptes CNIL");
-        await fonctionsMetiers.cnilAnonymeCron();
-        await fonctionsMetiers.cleanPersonnesExternes();
+        await comptesUtilisateurs.cnilAnonymeCron();
+        await comptesUtilisateurs.cleanPersonnesExternes();
         logger.debug("CRON - Fin de l'anonymisation des comptes CNIL");
 
         //Mise à jour des conditions de notifications et envoi de la notif journaliere
         logger.debug("CRON - Début de la vérification des conditions de notification et envoi de la notif");
-        await fonctionsMetiers.notificationsConditionsMAJ();
-        await fonctionsMetiers.notificationsMAJpersonne();
-        await fonctionsMetiers.queueNotificationJournaliere();
+        await tachesPlanifiees.notificationsConditionsMAJ();
+        await tachesPlanifiees.notificationsMAJpersonne();
+        await tachesPlanifiees.queueNotificationJournaliere();
         logger.debug("CRON - Fin de la vérification des conditions de notification et envoi de la notif");
 
         //Envoi des emails relatifs aux tenues
         logger.debug("CRON - Début d'envoi des notifications tenues");
-        await fonctionsMetiers.envoyerNotificationsTenuesBenevoles();
+        await tachesPlanifiees.envoyerNotificationsTenuesBenevoles();
         logger.debug("CRON - Fin d'envoi des notifications tenues");
         
         logger.info('CRON - Fin du CRON');

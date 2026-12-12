@@ -1,6 +1,7 @@
 /*-----------------------------------------------
 |   Table
 -----------------------------------------------*/
+@use '../config' as *;
 .table {
   tfoot > tr > th:first-child,
   thead > tr > th:first-child,

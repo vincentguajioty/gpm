@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { useParams } from 'react-router';
 import { Row, Col } from 'react-bootstrap';
 import PageHeader from 'components/common/PageHeader';
@@ -16,32 +17,34 @@ import { Axios } from 'helpers/axios';
 const UtilisateurDetails = () => {
     let { idPersonne } = useParams();
 
-    const [pageNeedsRefresh, setPageNeedsRefresh] = useState(false);
+    const [versionDonnees, setVersionDonnees] = useState(0);
 
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [personne, setPersonne] = useState([]);
 
-    const initPage = async () => {
-        try {
-            const getData = await Axios.post('/settingsUtilisateurs/getOneUser', {
-                idPersonne: idPersonne,
-            });
-            setPersonne(getData.data[0]);
-            setReadyToDisplay(true);
-        } catch (error) {
-            console.log(error);
-        }
-    };
+    const initPage = useCallback(
+        async (estActif = () => true) => {
+            try {
+                const getData = await Axios.post('/settingsUtilisateurs/getOneUser', {
+                    idPersonne: idPersonne,
+                });
+                if (!estActif()) {
+                    return;
+                }
+                setPersonne(getData.data[0]);
+                setReadyToDisplay(true);
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        [idPersonne],
+    );
 
-    useEffect(() => {
-        initPage();
-    }, []);
-    useEffect(() => {
-        if (pageNeedsRefresh) {
-            setPageNeedsRefresh(false);
-            initPage();
-        }
-    }, [pageNeedsRefresh]);
+    const { recharger } = useChargement(initPage);
+    const rechargerPage = () => {
+        setVersionDonnees((v) => v + 1);
+        recharger();
+    };
 
     if (readyToDisplay) {
         return (
@@ -56,27 +59,27 @@ const UtilisateurDetails = () => {
                     <Col md={8}>
                         <UserInfo
                             idPersonne={idPersonne}
-                            pageNeedsRefresh={pageNeedsRefresh}
+                            key={versionDonnees}
                         />
                     </Col>
                     <Col md={4}>
                         <UtilisateurAccess
                             personne={personne}
-                            setPageNeedsRefresh={setPageNeedsRefresh}
+                            recharger={rechargerPage}
                         />
                         <UtilisateurMFA
                             personne={personne}
-                            setPageNeedsRefresh={setPageNeedsRefresh}
+                            recharger={rechargerPage}
                         />
                         <UtilisateurCnilDelete
                             personne={personne}
-                            setPageNeedsRefresh={setPageNeedsRefresh}
+                            recharger={rechargerPage}
                         />
                     </Col>
                     <Col md={12}>
                         <ProfilRecapDroitsUtilisateurBox
                             idPersonne={idPersonne}
-                            pageNeedsRefresh={pageNeedsRefresh}
+                            key={versionDonnees}
                         />
                     </Col>
                 </Row>

@@ -1,7 +1,7 @@
 const db = require('../db');
 const logger = require('../winstonLogger');
-const fonctionsDelete = require('../helpers/fonctionsDelete');
-const fonctionsMetiers = require('../helpers/fonctionsMetiers');
+const suppressionsStock = require('../helpers/suppressionsStock');
+const conformite = require('../helpers/conformite');
 
 exports.getMateriels = async (req, res)=>{
     try {
@@ -84,7 +84,7 @@ exports.getOneMateriel = async (req, res)=>{
 
 exports.addMateriels = async (req, res)=>{
     try {
-        let insert = await db.query(`
+        await db.query(`
             INSERT INTO
                 MATERIEL_ELEMENT
             SET
@@ -114,7 +114,7 @@ exports.addMateriels = async (req, res)=>{
         let selectLast = await db.query(
             'SELECT MAX(idElement) as idElement FROM MATERIEL_ELEMENT;'
         );
-        await fonctionsMetiers.updateConformiteMaterielOpe(selectLast[0].idElement);
+        await conformite.updateConformiteMaterielOpe(selectLast[0].idElement);
 
         let newRecord = await db.query(`
             SELECT
@@ -132,7 +132,7 @@ exports.addMateriels = async (req, res)=>{
 
         if(newRecord.idLot != null)
         {
-            await fonctionsMetiers.checkOneConf(newRecord.idLot);
+            await conformite.checkOneConf(newRecord.idLot);
         }
 
         res.sendStatus(201);
@@ -158,7 +158,7 @@ exports.updateMateriels = async (req, res)=>{
         });
         oldRecord = oldRecord[0];
 
-        let update = await db.query(`
+        await db.query(`
             UPDATE
                 MATERIEL_ELEMENT
             SET
@@ -187,7 +187,7 @@ exports.updateMateriels = async (req, res)=>{
             idMaterielsEtat: req.body.idMaterielsEtat || null,
             idElement: req.body.idElement || null,
         });
-        await fonctionsMetiers.updateConformiteMaterielOpe(req.body.idElement);
+        await conformite.updateConformiteMaterielOpe(req.body.idElement);
 
         if(
             oldRecord.idEmplacement != req.body.idEmplacement
@@ -211,11 +211,11 @@ exports.updateMateriels = async (req, res)=>{
 
             if(oldRecord.idLot != null && oldRecord.idLot != newRecord.idLot)
             {
-                await fonctionsMetiers.checkOneConf(oldRecord.idLot);
+                await conformite.checkOneConf(oldRecord.idLot);
             }
             if(newRecord.idLot != null)
             {
-                await fonctionsMetiers.checkOneConf(newRecord.idLot);
+                await conformite.checkOneConf(newRecord.idLot);
             }
         }
         
@@ -228,7 +228,7 @@ exports.updateMateriels = async (req, res)=>{
 
 exports.materielsDelete = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.materielsDelete(req.verifyJWTandProfile.idPersonne , req.body.idElement);
+        const deleteResult = await suppressionsStock.materielsDelete(req.verifyJWTandProfile.idPersonne , req.body.idElement);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);

@@ -11,7 +11,7 @@ import dayjs from 'helpers/dates';
 import { Axios } from 'helpers/axios';
 import { AxiosUpload } from 'helpers/axiosFileUpload';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { planAttachedForm } from 'helpers/yupValidationSchema';
 
@@ -118,10 +118,12 @@ const PlansAttached = ({ vhfPlan }) => {
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(planAttachedForm),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
     const [file, setFile] = useState(null);
 
     const onUploadDocument = (e) => {
@@ -250,8 +252,10 @@ const PlansAttached = ({ vhfPlan }) => {
 
     //modal
     const [showAttachementModal, setShowAttachementModal] = useState(false);
+    // Nombre de documents relevé à la fermeture de la fenêtre (avant : écrit dans la ligne reçue en propriété)
+    const [nbDocumentsVus, setNbDocumentsVus] = useState(null);
     const handleCloseAttachementModal = () => {
-        vhfPlan.nbDocuments = documents.length;
+        setNbDocumentsVus(documents.length);
         setShowAttachementModal(false);
     };
     const handleShowAttachementModal = async () => {
@@ -269,7 +273,7 @@ const PlansAttached = ({ vhfPlan }) => {
                 onClick={handleShowAttachementModal}
             >
                 {' '}
-                {vhfPlan.nbDocuments || 0}
+                {nbDocumentsVus ?? (vhfPlan.nbDocuments || 0)}
             </IconButton>
 
             <Modal
@@ -313,7 +317,7 @@ const PlansAttached = ({ vhfPlan }) => {
                                             type="text"
                                             name="nomDocPlanVHF"
                                             id="nomDocPlanVHF"
-                                            value={watch('nomDocPlanVHF')}
+                                            value={valeurs.nomDocPlanVHF}
                                             {...register('nomDocPlanVHF')}
                                         />
                                         <small className="text-danger">
@@ -334,7 +338,7 @@ const PlansAttached = ({ vhfPlan }) => {
                                             placeholder="Aucun type selectionné"
                                             options={typesDocuments}
                                             value={typesDocuments.find(
-                                                (c) => c.value === watch('idTypeDocument'),
+                                                (c) => c.value === valeurs.idTypeDocument,
                                             )}
                                             onChange={(val) =>
                                                 val != null

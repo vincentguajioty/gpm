@@ -1,12 +1,12 @@
 const db = require('../db');
-const fonctionsDelete = require('../helpers/fonctionsDelete');
+const suppressionsStock = require('../helpers/suppressionsStock');
 const fonctionsMail = require('../helpers/fonctionsMail');
 const logger = require('../winstonLogger');
 const excelJS = require("exceljs");
 
 const retraitItemStock = async (idMaterielCatalogue) => {
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 TENUES_CATALOGUE
             SET
@@ -23,7 +23,7 @@ const retraitItemStock = async (idMaterielCatalogue) => {
 
 const ajoutItemStock = async (idMaterielCatalogue) => {
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 TENUES_CATALOGUE
             SET
@@ -64,7 +64,7 @@ exports.getCatalogue = async (req, res)=>{
 
 exports.addCatalogue = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             INSERT INTO
                 TENUES_CATALOGUE
             SET
@@ -88,7 +88,7 @@ exports.addCatalogue = async (req, res)=>{
 
 exports.updateCatalogue = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 TENUES_CATALOGUE
             SET
@@ -115,7 +115,7 @@ exports.updateCatalogue = async (req, res)=>{
 
 exports.deleteCatalogue = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.tenuesCatalogueDelete(req.verifyJWTandProfile.idPersonne , req.body.idCatalogueTenue);
+        const deleteResult = await suppressionsStock.tenuesCatalogueDelete(req.verifyJWTandProfile.idPersonne , req.body.idCatalogueTenue);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);
@@ -158,7 +158,7 @@ exports.exporterCatalogue = async (req, res)=>{
 
         let fileName = Date.now() + '-' + require('crypto').randomBytes(8).toString('hex') + '-ExportCatalogueTenues.xlsx';
 
-        const saveFile = await workbook.xlsx.writeFile('temp/'+fileName);
+        await workbook.xlsx.writeFile('temp/'+fileName);
 
         res.send({fileName: fileName});
 
@@ -171,7 +171,7 @@ exports.exporterCatalogue = async (req, res)=>{
 // AFFECTATIONS
 const creerExterne = async (nomPrenomExterne, mailExterne) => {
     try {
-        const result = await db.query(`
+        await db.query(`
             INSERT INTO
                 PERSONNE_EXTERNE
             SET
@@ -279,7 +279,7 @@ exports.addAffectations = async (req, res)=>{
             idExterne = await creerExterne(req.body.nomPrenomExterne, req.body.mailExterne);
         }
         
-        const result = await db.query(`
+        await db.query(`
             INSERT INTO
                 TENUES_AFFECTATION
             SET
@@ -315,7 +315,7 @@ exports.updateAffectations = async (req, res)=>{
             idExterne = await creerExterne(req.body.nomPrenomExterne, req.body.mailExterne);
         }
         
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 TENUES_AFFECTATION
             SET
@@ -350,7 +350,7 @@ exports.updateAffectations = async (req, res)=>{
 
 exports.plannifierRetourMassifTenue = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 TENUES_AFFECTATION
             SET
@@ -372,7 +372,7 @@ exports.plannifierRetourMassifTenue = async (req, res)=>{
 
 exports.deleteAffectations = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.tenuesAffectationsDelete(req.verifyJWTandProfile.idPersonne , req.body.idTenue, req.body.reintegration);
+        const deleteResult = await suppressionsStock.tenuesAffectationsDelete(req.verifyJWTandProfile.idPersonne , req.body.idTenue, req.body.reintegration);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);
@@ -395,7 +395,7 @@ exports.deleteMassifAffectations = async (req, res)=>{
 
         for(const tenue of tenuesAretourner)
         {
-            const deleteResult = await fonctionsDelete.tenuesAffectationsDelete(req.verifyJWTandProfile.idPersonne , tenue.idTenue, true);
+            await suppressionsStock.tenuesAffectationsDelete(req.verifyJWTandProfile.idPersonne , tenue.idTenue, true);
         }
         
         res.sendStatus(201);
@@ -444,7 +444,7 @@ exports.exporterAffectations = async (req, res)=>{
 
         let fileName = Date.now() + '-' + require('crypto').randomBytes(8).toString('hex') + '-ExportAffectationsTenues.xlsx';
 
-        const saveFile = await workbook.xlsx.writeFile('temp/'+fileName);
+        await workbook.xlsx.writeFile('temp/'+fileName);
 
         res.send({fileName: fileName});
 
@@ -478,7 +478,7 @@ exports.reponseDemandeRemplacement = async (req, res)=>{
             });
         }
         
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 TENUES_AFFECTATION
             SET
@@ -522,7 +522,7 @@ exports.reponseDemandePret = async (req, res)=>{
 
         if(req.body.reponseBinaire == true)
         {
-            const result = await db.query(`
+            await db.query(`
                 UPDATE
                     TENUES_AFFECTATION
                 SET
@@ -540,7 +540,7 @@ exports.reponseDemandePret = async (req, res)=>{
             
             if(req.body.decompteStock == true)
             {
-                let updateQuery = await db.query(`
+                await db.query(`
                     UPDATE TENUES_CATALOGUE SET stockCatalogueTenue = stockCatalogueTenue - 1 WHERE idMaterielCatalogue = :idMaterielCatalogue
                 ;`,{
                     idMaterielCatalogue : getDemandeur[0].idMaterielCatalogue,
@@ -548,7 +548,7 @@ exports.reponseDemandePret = async (req, res)=>{
             }
 
         }else{
-            const deleteResult = await fonctionsDelete.tenuesAffectationsDelete(req.verifyJWTandProfile.idPersonne , req.body.idTenue, false);
+            await suppressionsStock.tenuesAffectationsDelete(req.verifyJWTandProfile.idPersonne , req.body.idTenue, false);
         }
         
         res.sendStatus(201);
@@ -620,7 +620,7 @@ exports.addCautions = async (req, res)=>{
             idExterne = await creerExterne(req.body.nomPrenomExterne, req.body.mailExterne);
         }
         
-        const result = await db.query(`
+        await db.query(`
             INSERT INTO
                 CAUTIONS
             SET
@@ -654,7 +654,7 @@ exports.updateCautions = async (req, res)=>{
             idExterne = await creerExterne(req.body.nomPrenomExterne, req.body.mailExterne);
         }
 
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 CAUTIONS
             SET
@@ -683,7 +683,7 @@ exports.updateCautions = async (req, res)=>{
 
 exports.deleteCautions = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.cautionsDelete(req.verifyJWTandProfile.idPersonne , req.body.idCaution);
+        const deleteResult = await suppressionsStock.cautionsDelete(req.verifyJWTandProfile.idPersonne , req.body.idCaution);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);

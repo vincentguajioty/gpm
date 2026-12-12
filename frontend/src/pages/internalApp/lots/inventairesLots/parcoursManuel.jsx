@@ -22,11 +22,11 @@ const InventaireParcoursManuel = ({
 
     /* DELETE */
     const [showDeleteModal, setShowDeleteModal] = useState(false);
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const handleCloseDeleteModal = () => {
         setShowDeleteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDeleteModal = () => {
         setShowDeleteModal(true);
@@ -34,14 +34,14 @@ const InventaireParcoursManuel = ({
 
     const supprimerEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             const response = await Axios.post('/lots/lotsInventaireCancel', {
                 idInventaire: idInventaire,
             });
 
             handleCloseDeleteModal();
-            setLoading(false);
+            setIsLoading(false);
 
             let idTarget = response.data.idLot;
             navigate('/lots/' + idTarget);
@@ -55,7 +55,7 @@ const InventaireParcoursManuel = ({
     const [commentaire, setCommentaire] = useState();
     const handleCloseValidateModal = () => {
         setShowValidateModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowValidateModal = () => {
         setShowValidateModal(true);
@@ -148,6 +148,7 @@ const InventaireParcoursManuel = ({
                         {arborescenceSacs.map((sac, i) => {
                             return (
                                 <Accordion.Item
+                                    key={sac.idSac}
                                     eventKey={i}
                                     flush="true"
                                 >
@@ -159,7 +160,10 @@ const InventaireParcoursManuel = ({
                                         >
                                             {sac.emplacements.map((emp, j) => {
                                                 return (
-                                                    <Accordion.Item eventKey={j}>
+                                                    <Accordion.Item
+                                                        key={emp.idEmplacement}
+                                                        eventKey={j}
+                                                    >
                                                         <Accordion.Header>
                                                             {emp.libelleEmplacement}
                                                         </Accordion.Header>

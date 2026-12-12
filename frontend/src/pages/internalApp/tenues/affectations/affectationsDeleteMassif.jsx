@@ -5,14 +5,14 @@ import IconButton from 'components/common/IconButton';
 
 import { Axios } from 'helpers/axios';
 
-const AffectationDeleteMassif = ({ displayIdExterne, setPageNeedsRefresh }) => {
+const AffectationDeleteMassif = ({ displayIdExterne, recharger }) => {
     /* Actions massives - DELETE avec reIntégration */
     const [showDeleteMassifModal, setShowDeleteMassifModal] = useState(false);
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const handleCloseDeleteMassifModal = () => {
         setShowDeleteMassifModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDeleteMassifModal = () => {
         setShowDeleteMassifModal(true);
@@ -20,15 +20,15 @@ const AffectationDeleteMassif = ({ displayIdExterne, setPageNeedsRefresh }) => {
 
     const supprimerMassivementEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/tenues/deleteMassifAffectations', {
                 idExterne: displayIdExterne || null,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
             handleCloseDeleteMassifModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }

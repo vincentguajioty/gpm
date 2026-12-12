@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Offcanvas, Button, Form, Modal } from 'react-bootstrap';
 import FalconCloseButton from 'components/common/FalconCloseButton';
 import FalconComponentCard from 'components/common/FalconComponentCard';
@@ -17,7 +18,7 @@ import HabilitationService from 'services/habilitationsService';
 
 import { Axios } from 'helpers/axios';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { messagesGenerauxForm } from 'helpers/yupValidationSchema';
 
@@ -25,20 +26,21 @@ const MessagesGeneraux = () => {
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [messages, setMessages] = useState([]);
 
-    const initPage = async () => {
+    const initPage = useCallback(async (estActif = () => true) => {
         try {
             const getData = await Axios.get('/messagesGeneraux/getAllMessages');
+            if (!estActif()) {
+                return;
+            }
             setMessages(getData.data);
 
             setReadyToDisplay(true);
         } catch (error) {
             console.log(error);
         }
-    };
-
-    useEffect(() => {
-        initPage();
     }, []);
+
+    useChargement(initPage);
 
     const colonnes = [
         {
@@ -106,22 +108,25 @@ const MessagesGeneraux = () => {
     const [typesMessages, setTypesMessages] = useState([]);
     const [showOffCanevas, setShowOffCanevas] = useState(false);
     const [offCanevasIdMessage, setOffCanevasIdMessage] = useState(false);
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const {
         register,
         handleSubmit,
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
+        getValues,
     } = useForm({
         resolver: yupResolver(messagesGenerauxForm),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
     const handleCloseOffCanevas = () => {
         setShowOffCanevas(false);
         setOffCanevasIdMessage();
         reset();
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowOffCanevas = async (id) => {
         setOffCanevasIdMessage(id);
@@ -138,7 +143,7 @@ const MessagesGeneraux = () => {
     };
     const ajouterModifierEntree = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             if (offCanevasIdMessage > 0) {
                 await Axios.post('/messagesGeneraux/updateMessage', {
@@ -157,7 +162,7 @@ const MessagesGeneraux = () => {
 
             initPage();
             handleCloseOffCanevas();
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.error(error);
         }
@@ -170,7 +175,7 @@ const MessagesGeneraux = () => {
     const handleCloseDeleteModal = () => {
         setDeleteModalIdMessage();
         setShowDeleteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDeleteModal = (id) => {
         setDeleteModalIdMessage(id);
@@ -179,7 +184,7 @@ const MessagesGeneraux = () => {
 
     const supprimerEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/messagesGeneraux/deleteMessage', {
                 idMessage: deleteModalIdMessage,
@@ -187,7 +192,7 @@ const MessagesGeneraux = () => {
 
             initPage();
             handleCloseDeleteModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }
@@ -226,9 +231,7 @@ const MessagesGeneraux = () => {
                                 isDisabled={isLoading}
                                 placeholder="Selectionner un type"
                                 options={typesMessages}
-                                value={typesMessages.find(
-                                    (c) => c.value === watch('idMessageType'),
-                                )}
+                                value={typesMessages.find((c) => c.value === valeurs.idMessageType)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValue('idMessageType', val.value)
@@ -256,9 +259,9 @@ const MessagesGeneraux = () => {
                                 id="isPublic"
                                 name="isPublic"
                                 label="Afficher sur les pages non-authentifiées"
-                                checked={watch('isPublic')}
-                                onClick={() => {
-                                    setValue('isPublic', !watch('isPublic'));
+                                checked={!!valeurs.isPublic}
+                                onChange={() => {
+                                    setValue('isPublic', !getValues('isPublic'));
                                 }}
                             />
                             <small className="text-danger">{errors.isPublic?.message}</small>

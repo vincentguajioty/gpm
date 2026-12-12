@@ -1,13 +1,23 @@
-import { useReducer, useEffect, useState } from 'react';
+import { useCallback, useReducer, useState } from 'react';
+import { Button } from 'react-bootstrap';
 import AppContext from 'context/Context';
 import { settings } from './config';
 import { getColor, getItemFromStore } from 'helpers/utils';
 import { configReducer } from './reducers/configReducer';
 import useToggleStyle from './hooks/useToggleStyle';
+import useChargement from './hooks/useChargement';
 
 import ConfigurationService from 'services/configurationService';
 import { Axios } from 'helpers/axios';
 
+/**
+ * Racine de l'application : réglages du thème (`AppContext`, conservés dans le stockage local), feuille du thème,
+ * configuration du backend (`getConfig`) chargée avant tout affichage. Si le backend est injoignable, écran
+ * « L'application ne peut pas démarrer » avec un bouton « Réessayer » (repris de Neptune).
+ *
+ * @param {object} props
+ * @param {React.ReactNode} props.children Application (`<App />`).
+ */
 const Main = (props) => {
     const configState = {
         isFluid: getItemFromStore('isFluid', settings.isFluid),
@@ -27,7 +37,7 @@ const Main = (props) => {
     };
 
     const [config, configDispatch] = useReducer(configReducer, configState);
-    const [configFromBO, setConfigFromBO] = useState(false);
+    const [echecConfigBO, setEchecConfigBO] = useState(false);
 
     const { isLoaded } = useToggleStyle(config.isRTL, config.isDark, configDispatch);
 
@@ -49,21 +59,51 @@ const Main = (props) => {
         });
     };
 
-    const getConfigFromBO = async () => {
+    // Configuration fournie par le backend, indispensable avant d'afficher l'application.
+    // En cas d'échec, un écran dédié propose de réessayer (sans lui, l'écran restait vide indéfiniment).
+    const getConfigFromBO = useCallback(async (estActif) => {
         try {
-            const response = await Axios.get('getConfig');
-            ConfigurationService.setConfig(response.data);
-            setConfigFromBO(true);
+            const response = await Axios.get('getConfig', { gestionErreurGlobale: false });
+            if (estActif()) {
+                ConfigurationService.setConfig(response.data);
+            }
         } catch (error) {
-            console.log(error);
+            console.error(error);
+            if (estActif()) {
+                setEchecConfigBO(true);
+            }
         }
+    }, []);
+    const { chargement: chargementConfigBO, recharger: rechargerConfigBO } =
+        useChargement(getConfigFromBO);
+    const reessayer = () => {
+        setEchecConfigBO(false);
+        rechargerConfigBO();
     };
 
-    useEffect(() => {
-        getConfigFromBO();
-    }, []);
+    if (isLoaded && echecConfigBO) {
+        return (
+            <main
+                role="alert"
+                className="d-flex flex-column align-items-center justify-content-center min-vh-100 px-3 text-center"
+            >
+                <h1 className="fs-2">L'application ne peut pas démarrer</h1>
+                <p>
+                    Le serveur de l'application ne répond pas. Vérifiez votre connexion, puis
+                    réessayez. Si le problème persiste, merci de prévenir l'administrateur de
+                    l'application.
+                </p>
+                <Button
+                    variant="primary"
+                    onClick={reessayer}
+                >
+                    Réessayer
+                </Button>
+            </main>
+        );
+    }
 
-    if (!isLoaded || !configFromBO) {
+    if (!isLoaded || chargementConfigBO) {
         return (
             <div
                 style={{
@@ -78,11 +118,7 @@ const Main = (props) => {
         );
     }
 
-    return (
-        <AppContext.Provider value={{ config, setConfig, configDispatch }}>
-            {props.children}
-        </AppContext.Provider>
-    );
+    return <AppContext value={{ config, setConfig, configDispatch }}>{props.children}</AppContext>;
 };
 
 export default Main;

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { useParams } from 'react-router';
 import { Row, Col } from 'react-bootstrap';
 import PageHeader from 'components/common/PageHeader';
@@ -13,32 +14,28 @@ import EquipementVhfPJ from './equipementPJ';
 const EquipementVhfDetails = () => {
     let { idVhfEquipement } = useParams();
 
-    const [pageNeedsRefresh, setPageNeedsRefresh] = useState(false);
-
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [equipement, setEquipement] = useState([]);
 
-    const initPage = async () => {
-        try {
-            const getData = await Axios.post('/vhf/getOneEquipement', {
-                idVhfEquipement: idVhfEquipement,
-            });
-            setEquipement(getData.data[0]);
-            setReadyToDisplay(true);
-        } catch (error) {
-            console.log(error);
-        }
-    };
+    const initPage = useCallback(
+        async (estActif = () => true) => {
+            try {
+                const getData = await Axios.post('/vhf/getOneEquipement', {
+                    idVhfEquipement: idVhfEquipement,
+                });
+                if (!estActif()) {
+                    return;
+                }
+                setEquipement(getData.data[0]);
+                setReadyToDisplay(true);
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        [idVhfEquipement],
+    );
 
-    useEffect(() => {
-        initPage();
-    }, []);
-    useEffect(() => {
-        if (pageNeedsRefresh) {
-            setPageNeedsRefresh(false);
-            initPage();
-        }
-    }, [pageNeedsRefresh]);
+    const { recharger } = useChargement(initPage);
 
     if (readyToDisplay) {
         return (
@@ -53,17 +50,17 @@ const EquipementVhfDetails = () => {
                     <Col md={4}>
                         <EquipementVhfProprietes
                             equipement={equipement}
-                            setPageNeedsRefresh={setPageNeedsRefresh}
+                            recharger={recharger}
                         />
                     </Col>
                     <Col md={8}>
                         <EquipementVhfAccessoires
                             equipement={equipement}
-                            setPageNeedsRefresh={setPageNeedsRefresh}
+                            recharger={recharger}
                         />
                         <EquipementVhfPJ
                             equipement={equipement}
-                            setPageNeedsRefresh={setPageNeedsRefresh}
+                            recharger={recharger}
                         />
                     </Col>
                 </Row>

@@ -39,9 +39,13 @@ for (const nom of ['theme', 'user']) {
         sourceMap: false,
         // Paquets (bootstrap/scss/…) résolus dans node_modules
         loadPaths: [path.join(racine, 'node_modules')],
-        // Avertissements de dépréciation internes à Bootstrap et au thème Falcon : hors de notre périmètre
+        // Avertissements de dépréciation internes à Bootstrap (node_modules) : hors de notre périmètre
         quietDeps: true,
-        silenceDeprecations: ['import', 'global-builtin', 'color-functions', 'if-function'],
+        // @import : seuls _config, _bootstrap et _bootstrap-root l'utilisent encore, pour charger Bootstrap 5, qui
+        // n'est pas écrit en modules Sass (à retirer avec Bootstrap 6). Les autres dépréciations, migrées, font
+        // échouer la compilation si elles réapparaissent.
+        silenceDeprecations: ['import'],
+        fatalDeprecations: ['global-builtin', 'color-functions', 'if-function'],
     });
     const css = integrerImportsCss(resultat.css);
     fs.writeFileSync(path.join(sortie, nom + '.css'), css + '\n');

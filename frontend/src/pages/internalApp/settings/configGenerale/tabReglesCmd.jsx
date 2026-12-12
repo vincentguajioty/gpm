@@ -9,16 +9,11 @@ import { commandeRegleMetierDelete } from 'helpers/deleteModalWarningContent';
 
 import { Axios } from 'helpers/axios';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { settingsAddCommandeContraint } from 'helpers/yupValidationSchema';
 
-const ConfigGeneraleTabReglesCmd = ({
-    reglesCmd,
-    setPageNeedsRefresh,
-    isLoading,
-    setIsLoading,
-}) => {
+const ConfigGeneraleTabReglesCmd = ({ reglesCmd, recharger, isLoading, setIsLoading }) => {
     const colonnes = [
         {
             accessorKey: 'idEtat',
@@ -67,10 +62,13 @@ const ConfigGeneraleTabReglesCmd = ({
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
+        getValues,
     } = useForm({
         resolver: yupResolver(settingsAddCommandeContraint),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
     const handleCloseOffCanevas = () => {
         setShowOffCanevas(false);
         reset();
@@ -122,7 +120,7 @@ const ConfigGeneraleTabReglesCmd = ({
                 integrationStockObligatoire: data.integrationStockObligatoire,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
             handleCloseOffCanevas();
             setIsLoading(false);
         } catch (error) {
@@ -152,7 +150,7 @@ const ConfigGeneraleTabReglesCmd = ({
                 idContrainte: deleteModalIdContrainte,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
             handleCloseDeleteModal();
             setIsLoading(false);
         } catch (e) {
@@ -237,7 +235,7 @@ const ConfigGeneraleTabReglesCmd = ({
                                 isDisabled={isLoading}
                                 placeholder="Aucun état"
                                 options={etats}
-                                value={etats.find((c) => c.value === watch('idEtatInitial'))}
+                                value={etats.find((c) => c.value === valeurs.idEtatInitial)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValue('idEtatInitial', val.value)
@@ -260,7 +258,7 @@ const ConfigGeneraleTabReglesCmd = ({
                                 isDisabled={isLoading}
                                 placeholder="Aucun état"
                                 options={etats}
-                                value={etats.find((c) => c.value === watch('idEtatFinal'))}
+                                value={etats.find((c) => c.value === valeurs.idEtatFinal)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValue('idEtatFinal', val.value)
@@ -278,11 +276,11 @@ const ConfigGeneraleTabReglesCmd = ({
                                 id="fournisseurObligatoire"
                                 name="fournisseurObligatoire"
                                 type="switch"
-                                checked={watch('fournisseurObligatoire')}
-                                onClick={() => {
+                                checked={!!valeurs.fournisseurObligatoire}
+                                onChange={() => {
                                     setValue(
                                         'fournisseurObligatoire',
-                                        !watch('fournisseurObligatoire'),
+                                        !getValues('fournisseurObligatoire'),
                                     );
                                 }}
                                 label="Fournisseur obligatoire"
@@ -291,11 +289,11 @@ const ConfigGeneraleTabReglesCmd = ({
                                 id="centreCoutsObligatoire"
                                 name="centreCoutsObligatoire"
                                 type="switch"
-                                checked={watch('centreCoutsObligatoire')}
-                                onClick={() => {
+                                checked={!!valeurs.centreCoutsObligatoire}
+                                onChange={() => {
                                     setValue(
                                         'centreCoutsObligatoire',
-                                        !watch('centreCoutsObligatoire'),
+                                        !getValues('centreCoutsObligatoire'),
                                     );
                                 }}
                                 label="Centre de cout obligatoire"
@@ -304,11 +302,11 @@ const ConfigGeneraleTabReglesCmd = ({
                                 id="lieuLivraisonObligatoire"
                                 name="lieuLivraisonObligatoire"
                                 type="switch"
-                                checked={watch('lieuLivraisonObligatoire')}
-                                onClick={() => {
+                                checked={!!valeurs.lieuLivraisonObligatoire}
+                                onChange={() => {
                                     setValue(
                                         'lieuLivraisonObligatoire',
-                                        !watch('lieuLivraisonObligatoire'),
+                                        !getValues('lieuLivraisonObligatoire'),
                                     );
                                 }}
                                 label="Lieu de livraison obligatoire"
@@ -317,11 +315,11 @@ const ConfigGeneraleTabReglesCmd = ({
                                 id="remarquesGeneralesObligatoires"
                                 name="remarquesGeneralesObligatoires"
                                 type="switch"
-                                checked={watch('remarquesGeneralesObligatoires')}
-                                onClick={() => {
+                                checked={!!valeurs.remarquesGeneralesObligatoires}
+                                onChange={() => {
                                     setValue(
                                         'remarquesGeneralesObligatoires',
-                                        !watch('remarquesGeneralesObligatoires'),
+                                        !getValues('remarquesGeneralesObligatoires'),
                                     );
                                 }}
                                 label="Remarques générales obligatoire"
@@ -330,11 +328,11 @@ const ConfigGeneraleTabReglesCmd = ({
                                 id="remarquesValidationObligatoire"
                                 name="remarquesValidationObligatoire"
                                 type="switch"
-                                checked={watch('remarquesValidationObligatoire')}
-                                onClick={() => {
+                                checked={!!valeurs.remarquesValidationObligatoire}
+                                onChange={() => {
                                     setValue(
                                         'remarquesValidationObligatoire',
-                                        !watch('remarquesValidationObligatoire'),
+                                        !getValues('remarquesValidationObligatoire'),
                                     );
                                 }}
                                 label="Remarques de validation obligatoire"
@@ -343,11 +341,11 @@ const ConfigGeneraleTabReglesCmd = ({
                                 id="referenceCommandeFournisseurObligatoire"
                                 name="referenceCommandeFournisseurObligatoire"
                                 type="switch"
-                                checked={watch('referenceCommandeFournisseurObligatoire')}
-                                onClick={() => {
+                                checked={!!valeurs.referenceCommandeFournisseurObligatoire}
+                                onChange={() => {
                                     setValue(
                                         'referenceCommandeFournisseurObligatoire',
-                                        !watch('referenceCommandeFournisseurObligatoire'),
+                                        !getValues('referenceCommandeFournisseurObligatoire'),
                                     );
                                 }}
                                 label="Référence de commande fournisseur obligatoire"
@@ -356,11 +354,11 @@ const ConfigGeneraleTabReglesCmd = ({
                                 id="datePassageCommandeObligatoire"
                                 name="datePassageCommandeObligatoire"
                                 type="switch"
-                                checked={watch('datePassageCommandeObligatoire')}
-                                onClick={() => {
+                                checked={!!valeurs.datePassageCommandeObligatoire}
+                                onChange={() => {
                                     setValue(
                                         'datePassageCommandeObligatoire',
-                                        !watch('datePassageCommandeObligatoire'),
+                                        !getValues('datePassageCommandeObligatoire'),
                                     );
                                 }}
                                 label="Date du passage de la commande obligatoire"
@@ -369,11 +367,11 @@ const ConfigGeneraleTabReglesCmd = ({
                                 id="datePrevueLivraisonObligatoire"
                                 name="datePrevueLivraisonObligatoire"
                                 type="switch"
-                                checked={watch('datePrevueLivraisonObligatoire')}
-                                onClick={() => {
+                                checked={!!valeurs.datePrevueLivraisonObligatoire}
+                                onChange={() => {
                                     setValue(
                                         'datePrevueLivraisonObligatoire',
-                                        !watch('datePrevueLivraisonObligatoire'),
+                                        !getValues('datePrevueLivraisonObligatoire'),
                                     );
                                 }}
                                 label="Date prévisionnelle de livraison obligatoire"
@@ -382,11 +380,11 @@ const ConfigGeneraleTabReglesCmd = ({
                                 id="dateLivraisonEffectiveObligatoire"
                                 name="dateLivraisonEffectiveObligatoire"
                                 type="switch"
-                                checked={watch('dateLivraisonEffectiveObligatoire')}
-                                onClick={() => {
+                                checked={!!valeurs.dateLivraisonEffectiveObligatoire}
+                                onChange={() => {
                                     setValue(
                                         'dateLivraisonEffectiveObligatoire',
-                                        !watch('dateLivraisonEffectiveObligatoire'),
+                                        !getValues('dateLivraisonEffectiveObligatoire'),
                                     );
                                 }}
                                 label="Date effective de livraison obligatoire"
@@ -395,11 +393,11 @@ const ConfigGeneraleTabReglesCmd = ({
                                 id="remarquesLivraisonsObligatoire"
                                 name="remarquesLivraisonsObligatoire"
                                 type="switch"
-                                checked={watch('remarquesLivraisonsObligatoire')}
-                                onClick={() => {
+                                checked={!!valeurs.remarquesLivraisonsObligatoire}
+                                onChange={() => {
                                     setValue(
                                         'remarquesLivraisonsObligatoire',
-                                        !watch('remarquesLivraisonsObligatoire'),
+                                        !getValues('remarquesLivraisonsObligatoire'),
                                     );
                                 }}
                                 label="Remarques sur la livraison obligatoire"
@@ -408,11 +406,11 @@ const ConfigGeneraleTabReglesCmd = ({
                                 id="integrationStockObligatoire"
                                 name="integrationStockObligatoire"
                                 type="switch"
-                                checked={watch('integrationStockObligatoire')}
-                                onClick={() => {
+                                checked={!!valeurs.integrationStockObligatoire}
+                                onChange={() => {
                                     setValue(
                                         'integrationStockObligatoire',
-                                        !watch('integrationStockObligatoire'),
+                                        !getValues('integrationStockObligatoire'),
                                     );
                                 }}
                                 label="Intégration de tout le matériel dans le stock obligatoire"
@@ -436,7 +434,7 @@ const ConfigGeneraleTabReglesCmd = ({
                                 placeholder="Aucun type"
                                 options={typesDocuments}
                                 value={typesDocuments.find(
-                                    (c) => c.value === watch('idTypeDocumentObligatoire'),
+                                    (c) => c.value === valeurs.idTypeDocumentObligatoire,
                                 )}
                                 onChange={(val) =>
                                     val != null
@@ -445,7 +443,7 @@ const ConfigGeneraleTabReglesCmd = ({
                                 }
                             />
                             <FloatingLabel
-                                controlId="floatingInput"
+                                controlId="nbTypeDocumentObligatoire"
                                 label="Quantité requise"
                                 className="mb-3"
                             >
@@ -455,7 +453,6 @@ const ConfigGeneraleTabReglesCmd = ({
                                     min="0"
                                     step="1"
                                     name="nbTypeDocumentObligatoire"
-                                    id="nbTypeDocumentObligatoire"
                                     {...register('nbTypeDocumentObligatoire')}
                                 />
                                 <small className="text-danger">
@@ -469,7 +466,7 @@ const ConfigGeneraleTabReglesCmd = ({
                         <Form.Group className="mb-3">
                             <Form.Label>Contraintes numériques:</Form.Label>
                             <FloatingLabel
-                                controlId="floatingInput"
+                                controlId="minDemandeurs"
                                 label="Nombre minimal de demandeurs"
                                 className="mb-3"
                             >
@@ -479,7 +476,6 @@ const ConfigGeneraleTabReglesCmd = ({
                                     min="0"
                                     step="1"
                                     name="minDemandeurs"
-                                    id="minDemandeurs"
                                     {...register('minDemandeurs')}
                                 />
                                 <small className="text-danger">
@@ -487,7 +483,7 @@ const ConfigGeneraleTabReglesCmd = ({
                                 </small>
                             </FloatingLabel>
                             <FloatingLabel
-                                controlId="floatingInput"
+                                controlId="minAffectees"
                                 label="Nombre minimal de personnes affectées"
                                 className="mb-3"
                             >
@@ -497,7 +493,6 @@ const ConfigGeneraleTabReglesCmd = ({
                                     min="0"
                                     step="1"
                                     name="minAffectees"
-                                    id="minAffectees"
                                     {...register('minAffectees')}
                                 />
                                 <small className="text-danger">
@@ -505,7 +500,7 @@ const ConfigGeneraleTabReglesCmd = ({
                                 </small>
                             </FloatingLabel>
                             <FloatingLabel
-                                controlId="floatingInput"
+                                controlId="minObservateurs"
                                 label="Nombre minimal d'observateurs"
                                 className="mb-3"
                             >
@@ -515,7 +510,6 @@ const ConfigGeneraleTabReglesCmd = ({
                                     min="0"
                                     step="1"
                                     name="minObservateurs"
-                                    id="minObservateurs"
                                     {...register('minObservateurs')}
                                 />
                                 <small className="text-danger">
@@ -523,7 +517,7 @@ const ConfigGeneraleTabReglesCmd = ({
                                 </small>
                             </FloatingLabel>
                             <FloatingLabel
-                                controlId="floatingInput"
+                                controlId="minValideurs"
                                 label="Nombre minimal de valideurs"
                                 className="mb-3"
                             >
@@ -533,7 +527,6 @@ const ConfigGeneraleTabReglesCmd = ({
                                     min="0"
                                     step="1"
                                     name="minValideurs"
-                                    id="minValideurs"
                                     {...register('minValideurs')}
                                 />
                                 <small className="text-danger">
@@ -542,7 +535,7 @@ const ConfigGeneraleTabReglesCmd = ({
                             </FloatingLabel>
 
                             <FloatingLabel
-                                controlId="floatingInput"
+                                controlId="minQttMateriel"
                                 label="Nombre minimal matériels commandés"
                                 className="mb-3"
                             >
@@ -552,7 +545,6 @@ const ConfigGeneraleTabReglesCmd = ({
                                     min="0"
                                     step="1"
                                     name="minQttMateriel"
-                                    id="minQttMateriel"
                                     {...register('minQttMateriel')}
                                 />
                                 <small className="text-danger">
@@ -561,7 +553,7 @@ const ConfigGeneraleTabReglesCmd = ({
                             </FloatingLabel>
 
                             <FloatingLabel
-                                controlId="floatingInput"
+                                controlId="minMontant"
                                 label="Montant minimal de la commande"
                                 className="mb-3"
                             >
@@ -571,13 +563,12 @@ const ConfigGeneraleTabReglesCmd = ({
                                     min="0"
                                     step="0.01"
                                     name="minMontant"
-                                    id="minMontant"
                                     {...register('minMontant')}
                                 />
                                 <small className="text-danger">{errors.minMontant?.message}</small>
                             </FloatingLabel>
                             <FloatingLabel
-                                controlId="floatingInput"
+                                controlId="maxMontant"
                                 label="Montant maximal de la commande"
                                 className="mb-3"
                             >
@@ -587,7 +578,6 @@ const ConfigGeneraleTabReglesCmd = ({
                                     min="0"
                                     step="0.01"
                                     name="maxMontant"
-                                    id="maxMontant"
                                     {...register('maxMontant')}
                                 />
                                 <small className="text-danger">{errors.maxMontant?.message}</small>

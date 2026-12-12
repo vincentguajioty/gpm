@@ -1,7 +1,9 @@
+@use 'sass:map';
 /* -------------------------------------------------------------------------- */
 /*                               Navbar Vertical                              */
 /* -------------------------------------------------------------------------- */
 
+@use '../config' as *;
 .safari {
   .navbar-vertical {
     .navbar-nav {
@@ -21,7 +23,7 @@
   width: 100%;
   max-width: 100vw;
   flex-direction: column;
-  margin: 0 -#{map-get($spacers, 3)};
+  margin: 0 -#{map.get($spacers, 3)};
   background-image: none;
 
   + .content .navbar-top .navbar-toggler {
@@ -39,7 +41,7 @@
   .navbar-collapse {
     overflow: hidden;
     .navbar-vertical-content {
-      padding: 0 map-get($spacers, 3);
+      padding: 0 map.get($spacers, 3);
       flex-direction: column;
       max-height: calc(100vh - #{$top-nav-height});
       > * {
@@ -68,7 +70,7 @@
     color: var(--#{$prefix}navbar-vertical-default-label-color);
   }
   .dropdown-indicator {
-    padding-right: map_get($spacers, 3) !important;
+    padding-right: map.get($spacers, 3) !important;
   }
   .navbar-nav {
     font-size: $navbar-vertical-link-font-size;
@@ -115,15 +117,15 @@
   &.navbar-card,
   &.navbar-vibrant,
   &.navbar-inverted {
-    padding-left: map-get($spacers, 3);
-    padding-right: map-get($spacers, 3);
+    padding-left: map.get($spacers, 3);
+    padding-right: map.get($spacers, 3);
     .navbar-collapse {
       border-radius: $border-radius-lg;
     }
     .navbar-collapse,
     .navbar-vertical-content {
       max-height: calc(
-        100vh - #{$top-nav-height} - #{map-get($spacers, 3)}
+        100vh - #{$top-nav-height} - #{map.get($spacers, 3)}
       ) !important;
     }
   }
@@ -154,7 +156,7 @@
 @each $item, $value in $grid-breakpoints {
   @include media-breakpoint-up($item) {
     .container .navbar-vertical {
-      max-width: map-get($container-max-widths, $item);
+      max-width: map.get($container-max-widths, $item);
     }
   }
 }
@@ -182,7 +184,7 @@
       .navbar-vertical-content {
         width: $navbar-vertical-width;
         height: calc(100vh - #{$top-nav-height});
-        padding: map-get($spacers, 2) 0 0 0;
+        padding: map.get($spacers, 2) 0 0 0;
       }
       .navbar-vertical-toggle {
         display: flex;
@@ -194,7 +196,7 @@
         padding: 0;
         max-width: $navbar-vertical-variation-width !important;
         .navbar-vertical-content {
-          padding: map-get($spacers, 2) 0.625rem 0 map-get($spacers, 3) !important;
+          padding: map.get($spacers, 2) 0.625rem 0 map.get($spacers, 3) !important;
         }
         .toggle-icon-wrapper {
           margin-left: 0.25rem;
@@ -230,12 +232,12 @@
         height: 100vh;
         .navbar-collapse {
           width: $navbar-vertical-collapsed-width !important;
-          margin-left: -#{map-get($spacers, 3)};
+          margin-left: -#{map.get($spacers, 3)};
           overflow: hidden;
         }
         .navbar-vertical-content {
-          padding-right: map-get($spacers, 3);
-          padding-left: map-get($spacers, 3);
+          padding-right: map.get($spacers, 3);
+          padding-left: map.get($spacers, 3);
         }
         .navbar-vertical-label {
           display: none;

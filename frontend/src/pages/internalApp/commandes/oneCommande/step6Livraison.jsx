@@ -1,11 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, Fragment } from 'react';
 import { Button, Form, Row, Col, Alert } from 'react-bootstrap';
 import IconButton from 'components/common/IconButton';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 import { Axios } from 'helpers/axios';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { commandeStep6LivraisonCheck } from 'helpers/yupValidationSchema';
 
@@ -15,12 +15,7 @@ import fr from 'date-fns/locale/fr';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
-const OneCommandeStep6Livraison = ({
-    idCommande,
-    commande,
-    forceReadOnly,
-    setPageNeedsRefresh,
-}) => {
+const OneCommandeStep6Livraison = ({ idCommande, commande, forceReadOnly, recharger }) => {
     let okToContinue =
         commande.verificationContraintes.possiblesMovesTo.filter((move) => move.idEtat == 5)[0]
             ?.passagePossible && !forceReadOnly;
@@ -33,33 +28,24 @@ const OneCommandeStep6Livraison = ({
         handleSubmit,
         formState: { errors },
         setValue,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(commandeStep6LivraisonCheck),
+        // Valeurs de la commande, lues une seule fois à l'ouverture (avant : setValue dans un effet au montage)
+        defaultValues: {
+            dateLivraisoneffective: commande.detailsCommande.dateLivraisoneffective
+                ? new Date(commande.detailsCommande.dateLivraisoneffective)
+                : null,
+            remarquesLivraison: commande.detailsCommande.remarquesLivraison,
+        },
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
 
-    const initView = async () => {
-        try {
-            setValue(
-                'dateLivraisoneffective',
-                commande.detailsCommande.dateLivraisoneffective
-                    ? new Date(commande.detailsCommande.dateLivraisoneffective)
-                    : null,
-            );
-            setValue('remarquesLivraison', commande.detailsCommande.remarquesLivraison);
-        } catch (error) {
-            console.log(error);
-        }
-    };
-
-    useEffect(() => {
-        initView();
-    }, []);
-
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const saveForm = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/commandes/updateInfosLivraison', {
                 idCommande: idCommande,
@@ -67,8 +53,8 @@ const OneCommandeStep6Livraison = ({
                 remarquesLivraison: data.remarquesLivraison,
             });
 
-            setPageNeedsRefresh(true);
-            setLoading(false);
+            recharger();
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -79,7 +65,7 @@ const OneCommandeStep6Livraison = ({
             await Axios.post('/commandes/livraisonOKCommande', {
                 idCommande: idCommande,
             });
-            setPageNeedsRefresh(true);
+            recharger();
         } catch (error) {
             console.log(error);
         }
@@ -90,7 +76,7 @@ const OneCommandeStep6Livraison = ({
             await Axios.post('/commandes/livraisonSAVCommande', {
                 idCommande: idCommande,
             });
-            setPageNeedsRefresh(true);
+            recharger();
         } catch (error) {
             console.log(error);
         }
@@ -115,7 +101,7 @@ const OneCommandeStep6Livraison = ({
                             <Form.Label>Date réelle de livraison</Form.Label>
                             <br />
                             <DatePicker
-                                selected={watch('dateLivraisoneffective')}
+                                selected={valeurs.dateLivraisoneffective}
                                 onChange={(date) => setValue('dateLivraisoneffective', date)}
                                 formatWeekDay={(day) => day.slice(0, 3)}
                                 className="form-control"
@@ -183,7 +169,7 @@ const OneCommandeStep6Livraison = ({
                                             .filter((ctr) => ctr.idEtatFinal == 6)
                                             .map((ctr) => {
                                                 return (
-                                                    <>
+                                                    <Fragment key={ctr.idContrainte}>
                                                         <FontAwesomeIcon
                                                             icon={
                                                                 ctr.contrainteRespectee == true
@@ -199,7 +185,7 @@ const OneCommandeStep6Livraison = ({
                                                         />
                                                         {ctr.libelleContrainte}
                                                         <br />
-                                                    </>
+                                                    </Fragment>
                                                 );
                                             })}
                                     </small>
@@ -224,7 +210,7 @@ const OneCommandeStep6Livraison = ({
                                             .filter((ctr) => ctr.idEtatFinal == 5)
                                             .map((ctr) => {
                                                 return (
-                                                    <>
+                                                    <Fragment key={ctr.idContrainte}>
                                                         <FontAwesomeIcon
                                                             icon={
                                                                 ctr.contrainteRespectee == true
@@ -240,7 +226,7 @@ const OneCommandeStep6Livraison = ({
                                                         />
                                                         {ctr.libelleContrainte}
                                                         <br />
-                                                    </>
+                                                    </Fragment>
                                                 );
                                             })}
                                     </small>

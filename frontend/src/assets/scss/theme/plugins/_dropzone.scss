@@ -1,7 +1,11 @@
+@use 'sass:map';
 /* -------------------------------------------------------------------------- */
 /*                                  Dropzone                                  */
 /* -------------------------------------------------------------------------- */
 
+@use '../../config' as *;
+// Classes étendues (@extend) : leurs modules doivent être chargés ici
+@use '../../bootstrap';
 .dropzone {
   position: relative;
   background-color: $white;
@@ -22,8 +26,8 @@
   }
   .dz-remove {
     position: absolute;
-    right: map-get($spacers, 2);
-    top: map-get($spacers, 2);
+    right: map.get($spacers, 2);
+    top: map.get($spacers, 2);
     color: #fff;
     z-index: 1000;
     cursor: pointer;
@@ -66,7 +70,7 @@
       transition: opacity 0.4s ease-in;
       animation: none !important;
       width: 9.375rem !important;
-      height: map_get($spacers, 2) !important;
+      height: map.get($spacers, 2) !important;
       margin: 0 !important;
       transform: translateX(-50%) !important;
       top: auto !important;
@@ -137,14 +141,14 @@
       cursor: pointer;
     }
     .media:first-child {
-      margin-top: map-get($spacers, 4);
+      margin-top: map.get($spacers, 4);
     }
     .dz-image {
       border-radius: $border-radius;
       height: 2.5rem;
       width: 2.5rem;
       object-fit: cover;
-      margin-right: map_get($spacers, 3);
+      margin-right: map.get($spacers, 3);
       border: 1px solid $border-color;
     }
     .dz-progress {
@@ -153,9 +157,9 @@
       transition: opacity 0.4s ease-in;
       animation: none !important;
       width: 6.25rem !important;
-      height: map_get($spacers, 2) !important;
+      height: map.get($spacers, 2) !important;
       margin-top: 0;
-      margin-left: map_get($spacers, 3) !important;
+      margin-left: map.get($spacers, 3) !important;
       transform: none !important;
       top: auto !important;
       left: auto !important;
@@ -187,7 +191,7 @@
   // align-items: center;
   // justify-content: center;
   cursor: pointer;
-  padding: map_get($spacers, 3);
+  padding: map.get($spacers, 3);
   text-align: center;
 
   &.is-invalid {

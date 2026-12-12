@@ -1,6 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useMemo } from 'react';
 import ReactEChartsCore from 'echarts-for-react/lib/core';
-import { Spinner } from 'react-bootstrap';
 import { getColor } from 'helpers/utils';
 import { LineChart } from 'echarts/charts';
 import * as echarts from 'echarts/core';
@@ -29,31 +28,12 @@ echarts.use([
 ]);
 
 const VehiculeRelevesKMGraph = ({ relevesKM }) => {
-    const [graphSpinner, setGraphSpinner] = useState(true);
-
-    const [listeValues, setListeValues] = useState([]);
-
-    const makeBoxReady = async () => {
-        try {
-            let tempArray = [];
-            for (const item of relevesKM) {
-                tempArray.push([new Date(item.dateReleve).valueOf(), item.releveKilometrique]);
-            }
-            setListeValues(tempArray);
-
-            setGraphSpinner(false);
-        } catch (e) {
-            console.log(e);
-        }
-    };
-
-    useEffect(() => {
-        makeBoxReady();
-    }, []);
-
-    useEffect(() => {
-        makeBoxReady();
-    }, [relevesKM]);
+    // Points du graphique, calculés à partir des relevés (avant : état recopié dans deux effets, avec un chargeur)
+    const listeValues = useMemo(
+        () =>
+            relevesKM.map((item) => [new Date(item.dateReleve).valueOf(), item.releveKilometrique]),
+        [relevesKM],
+    );
 
     const getOption = () => ({
         color: [getColor('primary')],
@@ -162,16 +142,7 @@ const VehiculeRelevesKMGraph = ({ relevesKM }) => {
         ],
     });
 
-    return graphSpinner ? (
-        <center>
-            <Spinner
-                animation="border"
-                role="status"
-            >
-                <span className="visually-hidden">Chargement en cours ...</span>
-            </Spinner>
-        </center>
-    ) : (
+    return (
         <ReactEChartsCore
             className="mb-3"
             echarts={echarts}

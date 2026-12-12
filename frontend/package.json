@@ -45,7 +45,8 @@
         "build:css": "node scripts/compiler-theme.mjs",
         "lint": "eslint .",
         "format": "prettier --write .",
-        "format:check": "prettier --check ."
+        "format:check": "prettier --check .",
+        "verifier": "npm run lint && npm run format:check"
     },
     "devDependencies": {
         "@eslint-react/eslint-plugin": "5.30.9",

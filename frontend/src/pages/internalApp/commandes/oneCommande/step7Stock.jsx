@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, Fragment } from 'react';
 import { Button, Form, Modal } from 'react-bootstrap';
 import FalconCloseButton from 'components/common/FalconCloseButton';
 import GPMtable from 'components/gpmTable/gpmTable';
@@ -9,7 +9,7 @@ import Select from 'react-select';
 import { Axios } from 'helpers/axios';
 import HabilitationService from 'services/habilitationsService';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import {
     commandeStep7StockCheckOPE,
@@ -24,11 +24,11 @@ import fr from 'date-fns/locale/fr';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
-const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNeedsRefresh }) => {
+const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, recharger }) => {
     let okToClose =
         commande.verificationContraintes.possiblesMovesTo.filter((move) => move.idEtat == 7)[0]
             ?.passagePossible && !forceReadOnly;
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const colonnes = [
         {
@@ -189,7 +189,7 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
     const handleCloseManualTransfertModal = () => {
         setManualTransfertModalIdCommandeMateriel();
         setShowManualTransfertModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowManualTransfertModal = (id) => {
         setManualTransfertModalIdCommandeMateriel(id);
@@ -198,16 +198,16 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
 
     const transfertManuel = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/commandes/transfertManuel', {
                 idCommandeMateriel: manualTransfertModalIdCommandeMateriel,
                 idCommande: idCommande,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
             handleCloseManualTransfertModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }
@@ -225,16 +225,18 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
         formState: { errors: errorsOPE },
         setValue: setValueOPE,
         reset: resetOPE,
-        watch: watchOPE,
+        control: controlOPE,
     } = useForm({
         resolver: yupResolver(commandeStep7StockCheckOPE),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeursOPE = useWatch({ control: controlOPE });
     const [showReserveTransfertModalOPE, setShowReserveTransfertModalOPE] = useState(false);
 
     const handleCloseReserveTransfertModalOPE = () => {
         setReserveTransfertModalIdCommandeMateriel();
         setShowReserveTransfertModalOPE(false);
-        setLoading(false);
+        setIsLoading(false);
         resetOPE();
         setReserves([]);
     };
@@ -243,7 +245,7 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
         try {
             setReserveTransfertModalIdCommandeMateriel(id);
             setShowReserveTransfertModalOPE(true);
-            setLoading(true);
+            setIsLoading(true);
 
             let oneElement = commande.materiels.filter((item) => item.idCommandeMateriel == id)[0];
 
@@ -254,7 +256,7 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
             setValueOPE('resteATransferer', oneElement.quantiteAtransferer);
             setValueOPE('qttTransfert', oneElement.quantiteAtransferer);
 
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -262,7 +264,7 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
 
     const enregistrerTransfertOPE = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/transferts/enregistrerTransfertOPE', {
                 idCommandeMateriel: reserveTransfertModalIdCommandeMateriel,
@@ -272,9 +274,9 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
                 peremptionCmd: data.peremptionCmd,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
             handleCloseReserveTransfertModalOPE();
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -287,16 +289,18 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
         formState: { errors: errorsTEN },
         setValue: setValueTEN,
         reset: resetTEN,
-        watch: watchTEN,
+        control: controlTEN,
     } = useForm({
         resolver: yupResolver(commandeStep7StockCheckTEN),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeursTEN = useWatch({ control: controlTEN });
     const [showReserveTransfertModalTEN, setShowReserveTransfertModalTEN] = useState(false);
 
     const handleCloseReserveTransfertModalTEN = () => {
         setReserveTransfertModalIdCommandeMateriel();
         setShowReserveTransfertModalTEN(false);
-        setLoading(false);
+        setIsLoading(false);
         resetTEN();
         setReserves([]);
     };
@@ -305,7 +309,7 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
         try {
             setReserveTransfertModalIdCommandeMateriel(id);
             setShowReserveTransfertModalTEN(true);
-            setLoading(true);
+            setIsLoading(true);
 
             let oneElement = commande.materiels.filter((item) => item.idCommandeMateriel == id)[0];
 
@@ -316,7 +320,7 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
             setValueTEN('resteATransferer', oneElement.quantiteAtransferer);
             setValueTEN('qttTransfert', oneElement.quantiteAtransferer);
 
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -324,7 +328,7 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
 
     const enregistrerTransfertTEN = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/transferts/enregistrerTransfertTEN', {
                 idCommandeMateriel: reserveTransfertModalIdCommandeMateriel,
@@ -334,9 +338,9 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
                 peremptionCmd: data.peremptionCmd,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
             handleCloseReserveTransfertModalTEN();
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -349,16 +353,18 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
         formState: { errors: errorsVEH },
         setValue: setValueVEH,
         reset: resetVEH,
-        watch: watchVEH,
+        control: controlVEH,
     } = useForm({
         resolver: yupResolver(commandeStep7StockCheckVEH),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeursVEH = useWatch({ control: controlVEH });
     const [showReserveTransfertModalVEH, setShowReserveTransfertModalVEH] = useState(false);
 
     const handleCloseReserveTransfertModalVEH = () => {
         setReserveTransfertModalIdCommandeMateriel();
         setShowReserveTransfertModalVEH(false);
-        setLoading(false);
+        setIsLoading(false);
         resetVEH();
         setReserves([]);
     };
@@ -367,7 +373,7 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
         try {
             setReserveTransfertModalIdCommandeMateriel(id);
             setShowReserveTransfertModalVEH(true);
-            setLoading(true);
+            setIsLoading(true);
 
             let oneElement = commande.materiels.filter((item) => item.idCommandeMateriel == id)[0];
 
@@ -378,7 +384,7 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
             setValueVEH('resteATransferer', oneElement.quantiteAtransferer);
             setValueVEH('qttTransfert', oneElement.quantiteAtransferer);
 
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -386,7 +392,7 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
 
     const enregistrerTransfertVEH = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/transferts/enregistrerTransfertVehicules', {
                 idCommandeMateriel: reserveTransfertModalIdCommandeMateriel,
@@ -396,9 +402,9 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
                 peremptionCmd: data.peremptionCmd,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
             handleCloseReserveTransfertModalVEH();
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -411,16 +417,18 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
         formState: { errors: errorsVHF },
         setValue: setValueVHF,
         reset: resetVHF,
-        watch: watchVHF,
+        control: controlVHF,
     } = useForm({
         resolver: yupResolver(commandeStep7StockCheckVHF),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeursVHF = useWatch({ control: controlVHF });
     const [showReserveTransfertModalVHF, setShowReserveTransfertModalVHF] = useState(false);
 
     const handleCloseReserveTransfertModalVHF = () => {
         setReserveTransfertModalIdCommandeMateriel();
         setShowReserveTransfertModalVHF(false);
-        setLoading(false);
+        setIsLoading(false);
         resetVHF();
         setReserves([]);
     };
@@ -429,7 +437,7 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
         try {
             setReserveTransfertModalIdCommandeMateriel(id);
             setShowReserveTransfertModalVHF(true);
-            setLoading(true);
+            setIsLoading(true);
 
             let oneElement = commande.materiels.filter((item) => item.idCommandeMateriel == id)[0];
 
@@ -440,7 +448,7 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
             setValueVHF('resteATransferer', oneElement.quantiteAtransferer);
             setValueVHF('qttTransfert', oneElement.quantiteAtransferer);
 
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -448,7 +456,7 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
 
     const enregistrerTransfertVHF = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/transferts/enregistrerTransfertVhf', {
                 idCommandeMateriel: reserveTransfertModalIdCommandeMateriel,
@@ -458,9 +466,9 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
                 peremptionCmd: data.peremptionCmd,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
             handleCloseReserveTransfertModalVHF();
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -472,7 +480,7 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
             await Axios.post('/commandes/cloreCommande', {
                 idCommande: idCommande,
             });
-            setPageNeedsRefresh(true);
+            recharger();
         } catch (error) {
             console.log(error);
         }
@@ -539,7 +547,7 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
                                 options={reserves}
                                 isOptionDisabled={(option) => option.inventaireEnCours}
                                 value={reserves.find(
-                                    (c) => c.value === watchOPE('idReserveElement'),
+                                    (c) => c.value === valeursOPE.idReserveElement,
                                 )}
                                 onChange={(val) =>
                                     val != null
@@ -553,7 +561,7 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
                         </Form.Group>
                         <Form.Group className="mb-3">
                             <Form.Label>
-                                Quantité à transférer (max: {watchOPE('resteATransferer')})
+                                Quantité à transférer (max: {valeursOPE.resteATransferer})
                             </Form.Label>
                             <Form.Control
                                 className="mb-1"
@@ -562,7 +570,7 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
                                 id="qttTransfert"
                                 type="number"
                                 min={1}
-                                max={watchOPE('resteATransferer')}
+                                max={valeursOPE.resteATransferer}
                                 step="1"
                                 {...registerOPE('qttTransfert')}
                             />
@@ -571,7 +579,7 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
                         <Form.Group className="mb-3">
                             <Form.Label>Le matériel reçu a une date de péremption ?</Form.Label>
                             <DatePicker
-                                selected={watchOPE('peremptionCmd')}
+                                selected={valeursOPE.peremptionCmd}
                                 onChange={(date) => setValueOPE('peremptionCmd', date)}
                                 formatWeekDay={(day) => day.slice(0, 3)}
                                 className="form-control"
@@ -631,7 +639,7 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
                                 placeholder="Aucun élément selectionné"
                                 options={reserves}
                                 value={reserves.find(
-                                    (c) => c.value === watchVEH('idVehiculesStock'),
+                                    (c) => c.value === valeursVEH.idVehiculesStock,
                                 )}
                                 onChange={(val) =>
                                     val != null
@@ -645,7 +653,7 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
                         </Form.Group>
                         <Form.Group className="mb-3">
                             <Form.Label>
-                                Quantité à transférer (max: {watchVEH('resteATransferer')})
+                                Quantité à transférer (max: {valeursVEH.resteATransferer})
                             </Form.Label>
                             <Form.Control
                                 className="mb-1"
@@ -654,7 +662,7 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
                                 id="qttTransfert"
                                 type="number"
                                 min={1}
-                                max={watchVEH('resteATransferer')}
+                                max={valeursVEH.resteATransferer}
                                 step="1"
                                 {...registerVEH('qttTransfert')}
                             />
@@ -663,7 +671,7 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
                         <Form.Group className="mb-3">
                             <Form.Label>Le matériel reçu a une date de péremption ?</Form.Label>
                             <DatePicker
-                                selected={watchVEH('peremptionCmd')}
+                                selected={valeursVEH.peremptionCmd}
                                 onChange={(date) => setValueVEH('peremptionCmd', date)}
                                 formatWeekDay={(day) => day.slice(0, 3)}
                                 className="form-control"
@@ -722,7 +730,7 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
                                 isSearchable={true}
                                 placeholder="Aucun élément selectionné"
                                 options={reserves}
-                                value={reserves.find((c) => c.value === watchVHF('idVhfStock'))}
+                                value={reserves.find((c) => c.value === valeursVHF.idVhfStock)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValueVHF('idVhfStock', val.value)
@@ -733,7 +741,7 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
                         </Form.Group>
                         <Form.Group className="mb-3">
                             <Form.Label>
-                                Quantité à transférer (max: {watchVHF('resteATransferer')})
+                                Quantité à transférer (max: {valeursVHF.resteATransferer})
                             </Form.Label>
                             <Form.Control
                                 className="mb-1"
@@ -742,7 +750,7 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
                                 id="qttTransfert"
                                 type="number"
                                 min={1}
-                                max={watchVHF('resteATransferer')}
+                                max={valeursVHF.resteATransferer}
                                 step="1"
                                 {...registerVHF('qttTransfert')}
                             />
@@ -751,7 +759,7 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
                         <Form.Group className="mb-3">
                             <Form.Label>Le matériel reçu a une date de péremption ?</Form.Label>
                             <DatePicker
-                                selected={watchVHF('peremptionCmd')}
+                                selected={valeursVHF.peremptionCmd}
                                 onChange={(date) => setValueVHF('peremptionCmd', date)}
                                 formatWeekDay={(day) => day.slice(0, 3)}
                                 className="form-control"
@@ -812,7 +820,7 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
                                 options={reserves}
                                 isOptionDisabled={(option) => option.inventaireEnCours}
                                 value={reserves.find(
-                                    (c) => c.value === watchTEN('idCatalogueTenue'),
+                                    (c) => c.value === valeursTEN.idCatalogueTenue,
                                 )}
                                 onChange={(val) =>
                                     val != null
@@ -826,7 +834,7 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
                         </Form.Group>
                         <Form.Group className="mb-3">
                             <Form.Label>
-                                Quantité à transférer (max: {watchTEN('resteATransferer')})
+                                Quantité à transférer (max: {valeursTEN.resteATransferer})
                             </Form.Label>
                             <Form.Control
                                 className="mb-1"
@@ -835,7 +843,7 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
                                 id="qttTransfert"
                                 type="number"
                                 min={1}
-                                max={watchTEN('resteATransferer')}
+                                max={valeursTEN.resteATransferer}
                                 step="1"
                                 {...registerTEN('qttTransfert')}
                             />
@@ -890,7 +898,7 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
                                         .filter((ctr) => ctr.idEtatFinal == 7)
                                         .map((ctr) => {
                                             return (
-                                                <>
+                                                <Fragment key={ctr.idContrainte}>
                                                     <FontAwesomeIcon
                                                         icon={
                                                             ctr.contrainteRespectee == true
@@ -906,7 +914,7 @@ const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, setPageNee
                                                     />
                                                     {ctr.libelleContrainte}
                                                     <br />
-                                                </>
+                                                </Fragment>
                                             );
                                         })}
                                 </small>

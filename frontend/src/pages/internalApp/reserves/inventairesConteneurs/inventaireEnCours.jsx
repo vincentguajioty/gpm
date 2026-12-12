@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { useParams } from 'react-router';
 import { Alert } from 'react-bootstrap';
 import PageHeader from 'components/common/PageHeader';
@@ -25,43 +26,59 @@ const ReserveInventaireEnCours = () => {
 
     const [socket, setSocket] = useState(undefined);
 
-    const initPageFirstCharge = async () => {
-        try {
-            const getInventaireDetails = await Axios.post('/reserves/getOneInventaireForDisplay', {
-                idReserveInventaire: idReserveInventaire,
-            });
-            setDetailsInventaire(getInventaireDetails.data.inventaire);
-            setIsClosed(!getInventaireDetails.data.inventaire.inventaireEnCours);
-            setIdConteneur(getInventaireDetails.data.inventaire.idConteneur);
+    const initPageFirstCharge = useCallback(
+        async (estActif = () => true) => {
+            try {
+                const getInventaireDetails = await Axios.post(
+                    '/reserves/getOneInventaireForDisplay',
+                    {
+                        idReserveInventaire: idReserveInventaire,
+                    },
+                );
+                if (!estActif()) {
+                    return;
+                }
+                setDetailsInventaire(getInventaireDetails.data.inventaire);
+                setIsClosed(!getInventaireDetails.data.inventaire.inventaireEnCours);
+                setIdConteneur(getInventaireDetails.data.inventaire.idConteneur);
 
-            const getInventaireElements = await Axios.post(
-                '/reserves/getAllElementsInventaireEnCours',
-                {
-                    idReserveInventaire: idReserveInventaire,
-                },
-            );
-            setInventaireElements(getInventaireElements.data);
+                const getInventaireElements = await Axios.post(
+                    '/reserves/getAllElementsInventaireEnCours',
+                    {
+                        idReserveInventaire: idReserveInventaire,
+                    },
+                );
+                if (!estActif()) {
+                    return;
+                }
+                setInventaireElements(getInventaireElements.data);
 
-            const getCatalogueCodeBarres = await Axios.get('/select/getCodesBarreCatalogue');
-            setCatalogueCodesBarres(getCatalogueCodeBarres.data);
+                const getCatalogueCodeBarres = await Axios.get('/select/getCodesBarreCatalogue');
+                if (!estActif()) {
+                    return;
+                }
+                setCatalogueCodesBarres(getCatalogueCodeBarres.data);
 
-            setReadyToDisplay(true);
+                setReadyToDisplay(true);
 
-            const tempSocket = socketIO.connect(window.__ENV__.APP_BACKEND_URL, {
-                withCredentials: true,
-                extraHeaders: {
-                    token: HabilitationService.token,
-                },
-            });
-            await tempSocket.emit('reserve_inventaire_join', 'reserve-' + idReserveInventaire);
-            setSocket(tempSocket);
-        } catch (error) {
-            console.log(error);
-        }
-    };
-    useEffect(() => {
-        initPageFirstCharge();
-    }, []);
+                const tempSocket = socketIO.connect(window.__ENV__.APP_BACKEND_URL, {
+                    withCredentials: true,
+                    extraHeaders: {
+                        token: HabilitationService.token,
+                    },
+                });
+                await tempSocket.emit('reserve_inventaire_join', 'reserve-' + idReserveInventaire);
+                if (!estActif()) {
+                    return;
+                }
+                setSocket(tempSocket);
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        [idReserveInventaire],
+    );
+    useChargement(initPageFirstCharge);
 
     useEffect(() => {
         if (socket) {

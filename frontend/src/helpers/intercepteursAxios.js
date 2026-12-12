@@ -10,8 +10,13 @@ export const gererSucces = (response) => {
 };
 
 // Intercepteur des erreurs de Axios et AxiosUpload : notification adaptée, déconnexion sur un 401.
+// Une requête envoyée avec l'option gestionErreurGlobale: false traite elle-même ses erreurs (rien n'est affiché).
 // L'erreur est toujours transmise à l'appelant.
 export const gererErreur = (error) => {
+    // Requête qui traite elle-même ses erreurs, comme le chargement de la configuration au démarrage
+    if (error.config && error.config.gestionErreurGlobale === false) {
+        return Promise.reject(error);
+    }
     // Pas de réponse du serveur (réseau coupé, serveur arrêté, CORS) : error.response est absent
     // (avant : exception sur error.response.status)
     if (!error.response) {

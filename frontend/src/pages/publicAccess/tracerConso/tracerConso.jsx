@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { useNavigate } from 'react-router';
 import { Form, Row, Col, Button } from 'react-bootstrap';
 import PageHeader from 'components/common/PageHeader';
@@ -6,7 +7,7 @@ import FalconComponentCard from 'components/common/FalconComponentCard';
 import dayjs from 'helpers/dates';
 import IconButton from 'components/common/IconButton';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { consommationPubliqueCreation } from 'helpers/yupValidationSchema';
 
@@ -22,28 +23,35 @@ import { Axios } from 'helpers/axios';
 const TracerConso = () => {
     const [consommationsEnCours, setConsommationsEnCours] = useState([]);
 
-    const initPage = async () => {
-        try {
-            let getData = await Axios.get('/select/getConsommationsEnCours');
-            setConsommationsEnCours(getData.data);
-            setValue('dateConsommation', new Date());
-
-            setLoading(false);
-        } catch (error) {
-            console.log(error);
-        }
-    };
-
-    const [isLoading, setLoading] = useState(true);
+    const [isLoading, setIsLoading] = useState(true);
     const {
         register,
         handleSubmit,
         formState: { errors },
         setValue,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(consommationPubliqueCreation),
     });
+    const initPage = useCallback(
+        async (estActif = () => true) => {
+            try {
+                let getData = await Axios.get('/select/getConsommationsEnCours');
+                if (!estActif()) {
+                    return;
+                }
+                setConsommationsEnCours(getData.data);
+                setValue('dateConsommation', new Date());
+
+                setIsLoading(false);
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        [setValue],
+    );
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
 
     const navigate = useNavigate();
     const createConso = async (data) => {
@@ -60,9 +68,7 @@ const TracerConso = () => {
         }
     };
 
-    useEffect(() => {
-        initPage();
-    }, []);
+    useChargement(initPage);
 
     return (
         <>
@@ -90,6 +96,7 @@ const TracerConso = () => {
                                     {consommationsEnCours.map((conso) => {
                                         return (
                                             <IconButton
+                                                key={conso.idConsommation}
                                                 size="sm"
                                                 icon="notes-medical"
                                                 className="mb-1 me-1"
@@ -156,7 +163,7 @@ const TracerConso = () => {
                                             <Form.Label>Date de l'évènement</Form.Label>
                                             <br />
                                             <DatePicker
-                                                selected={watch('dateConsommation')}
+                                                selected={valeurs.dateConsommation}
                                                 onChange={(date) =>
                                                     setValue('dateConsommation', date)
                                                 }

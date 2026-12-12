@@ -3,6 +3,7 @@
 /* -------------------------------------------------------------------------- */
 
 // Firefox fixed
+@use '../config' as *;
 .firefox{
   .dropcap:first-letter{ margin-top: 0.175em; }
   .card-notification .scrollbar-overlay {

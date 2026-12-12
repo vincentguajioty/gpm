@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { useParams } from 'react-router';
 import { Row, Col, Card, Tabs, Tab, Table } from 'react-bootstrap';
 import PageHeader from 'components/common/PageHeader';
@@ -17,33 +18,31 @@ import { nl2br } from 'helpers/nl2br';
 const FournisseurDetails = () => {
     let { idFournisseur } = useParams();
 
-    const [pageNeedsRefresh, setPageNeedsRefresh] = useState(false);
-
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [fournisseur, setFournisseur] = useState([]);
 
-    const initPage = async () => {
-        try {
-            const getData = await Axios.post('/fournisseurs/getOneFournisseur', {
-                idFournisseur: idFournisseur,
-                aesToken: AesFournisseursService.aesToken || null,
-            });
-            setFournisseur(getData.data[0]);
-            setReadyToDisplay(true);
-        } catch (error) {
-            console.log(error);
-        }
-    };
+    const initPage = useCallback(
+        async (estActif = () => true) => {
+            try {
+                const getData = await Axios.post('/fournisseurs/getOneFournisseur', {
+                    idFournisseur: idFournisseur,
+                    aesToken: AesFournisseursService.aesToken || null,
+                });
+                if (!estActif()) {
+                    return;
+                }
+                setFournisseur(getData.data[0]);
+                setReadyToDisplay(true);
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        [idFournisseur],
+    );
 
-    useEffect(() => {
-        initPage();
-    }, []);
-    useEffect(() => {
-        if (pageNeedsRefresh) {
-            setPageNeedsRefresh(false);
-            location.reload();
-        }
-    }, [pageNeedsRefresh]);
+    useChargement(initPage);
+    // Rechargement complet de la page après un enregistrement (comportement d'origine)
+    const rechargerPage = () => location.reload();
 
     if (readyToDisplay) {
         return (
@@ -58,11 +57,11 @@ const FournisseurDetails = () => {
                     <Col md={4}>
                         <FournisseurInfosGenerales
                             fournisseur={fournisseur}
-                            setPageNeedsRefresh={setPageNeedsRefresh}
+                            recharger={rechargerPage}
                         />
                         <FournisseurInfosAes
                             fournisseur={fournisseur}
-                            setPageNeedsRefresh={setPageNeedsRefresh}
+                            recharger={rechargerPage}
                         />
                     </Col>
                     <Col md={8}>
@@ -90,7 +89,7 @@ const FournisseurDetails = () => {
                                         <tbody>
                                             {fournisseur.catalogue.map((item) => {
                                                 return (
-                                                    <tr>
+                                                    <tr key={item.idMaterielCatalogue}>
                                                         <td>{item.libelleMateriel}</td>
                                                         <td>{item.libelleCategorie}</td>
                                                         <td>{nl2br(item.commentairesMateriel)}</td>
@@ -117,7 +116,7 @@ const FournisseurDetails = () => {
                                         <tbody>
                                             {fournisseur.commandes.map((item) => {
                                                 return (
-                                                    <tr>
+                                                    <tr key={item.idCommande}>
                                                         <td>
                                                             {dayjs(item.dateCreation).format(
                                                                 'DD/MM/YYYY',

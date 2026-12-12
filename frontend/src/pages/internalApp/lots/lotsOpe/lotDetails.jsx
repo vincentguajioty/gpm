@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { useParams } from 'react-router';
 import { Row, Col, Card, Tabs, Tab, Alert } from 'react-bootstrap';
 import PageHeader from 'components/common/PageHeader';
@@ -16,29 +17,26 @@ import LotInventairesTable from './lotInventairesTable';
 const LotDetails = () => {
     let { idLot } = useParams();
     const [readyToDisplay, setReadyToDisplay] = useState(false);
-    const [pageNeedsRefresh, setPageNeedsRefresh] = useState(false);
 
     const [lot, setLot] = useState([]);
-    const initPage = async () => {
-        try {
-            const getData = await Axios.post('/lots/getOneLot', {
-                idLot: idLot,
-            });
-            setLot(getData.data);
-            setReadyToDisplay(true);
-        } catch (error) {
-            console.log(error);
-        }
-    };
-    useEffect(() => {
-        initPage();
-    }, []);
-    useEffect(() => {
-        if (pageNeedsRefresh) {
-            setPageNeedsRefresh(false);
-            initPage();
-        }
-    }, [pageNeedsRefresh]);
+    const initPage = useCallback(
+        async (estActif = () => true) => {
+            try {
+                const getData = await Axios.post('/lots/getOneLot', {
+                    idLot: idLot,
+                });
+                if (!estActif()) {
+                    return;
+                }
+                setLot(getData.data);
+                setReadyToDisplay(true);
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        [idLot],
+    );
+    const { recharger } = useChargement(initPage);
 
     if (readyToDisplay) {
         return (
@@ -67,7 +65,7 @@ const LotDetails = () => {
                     <Col md={4}>
                         <LotProprietes
                             lot={lot}
-                            setPageNeedsRefresh={setPageNeedsRefresh}
+                            recharger={recharger}
                         />
                     </Col>
                     <Col md={8}>
@@ -91,7 +89,7 @@ const LotDetails = () => {
                                             Number(lot.lot.materielsAlerte)
                                         }
                                         inventaireEnCours={lot.lot.inventaireEnCours}
-                                        setPageNeedsRefresh={setPageNeedsRefresh}
+                                        recharger={recharger}
                                     />
                                 </Tab>
                                 {lot.lot.idTypeLot > 0 ? (
@@ -112,7 +110,7 @@ const LotDetails = () => {
                                         idLot={idLot}
                                         inventaireEnCours={lot.lot.inventaireEnCours}
                                         inventaires={lot.inventaires}
-                                        setPageNeedsRefresh={setPageNeedsRefresh}
+                                        recharger={recharger}
                                     />
                                 </Tab>
                                 {HabilitationService.habilitations.alertesBenevolesLots_lecture ? (
@@ -123,7 +121,7 @@ const LotDetails = () => {
                                     >
                                         <AlertesBenevolesLotsTable
                                             idLot={idLot}
-                                            setPageNeedsRefresh={setPageNeedsRefresh}
+                                            recharger={recharger}
                                         />
                                     </Tab>
                                 ) : null}

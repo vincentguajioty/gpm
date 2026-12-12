@@ -1,3 +1,5 @@
+@use 'sass:map';
+@use '../../config' as *;
 .is-invalid {
   .react-select__control {
     border: 1px solid var(--#{$prefix}danger) !important;
@@ -10,7 +12,7 @@
     &.react-select__control--is-focused {
       border-color: var(--#{$prefix}danger) !important;
       box-shadow: 0 0 $input-btn-focus-blur $input-focus-width
-        rgba(map-get($theme-colors, 'danger'), $input-btn-focus-color-opacity) !important;
+        rgba(map.get($theme-colors, 'danger'), $input-btn-focus-color-opacity) !important;
     }
   }
 }

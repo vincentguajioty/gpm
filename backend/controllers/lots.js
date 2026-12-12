@@ -1,7 +1,7 @@
 const db = require('../db');
 const logger = require('../winstonLogger');
-const fonctionsDelete = require('../helpers/fonctionsDelete');
-const fonctionsMetiers = require('../helpers/fonctionsMetiers');
+const suppressionsStock = require('../helpers/suppressionsStock');
+const conformite = require('../helpers/conformite');
 const fonctionsMail = require('../helpers/fonctionsMail');
 const excelJS = require("exceljs");
 
@@ -395,7 +395,7 @@ exports.getOneLot = async (req, res)=>{
 
 exports.addLot = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             INSERT INTO
                 LOTS_LOTS
             SET
@@ -439,7 +439,7 @@ exports.duplicateLot = async (req, res)=>{
         });
         let lotSource = getInitialLot[0];
         
-        const result = await db.query(`
+        await db.query(`
             INSERT INTO LOTS_LOTS (
                 libelleLot,
                 idTypeLot,
@@ -491,7 +491,7 @@ exports.duplicateLot = async (req, res)=>{
         });
         for(const sac of sacs)
         {
-            let createSac = await db.query(`
+            await db.query(`
                 INSERT INTO
                     MATERIEL_SAC
                 SET
@@ -525,7 +525,7 @@ exports.duplicateLot = async (req, res)=>{
             });
             for(const emplacement of emplacements)
             {
-                let createEmplacement = await db.query(`
+                await db.query(`
                     INSERT INTO
                         MATERIEL_EMPLACEMENT
                     SET
@@ -553,7 +553,7 @@ exports.duplicateLot = async (req, res)=>{
                 });
                 for(const element of elements)
                 {
-                    let createElement = await db.query(`
+                    await db.query(`
                         INSERT INTO
                             MATERIEL_ELEMENT
                         SET
@@ -581,7 +581,7 @@ exports.duplicateLot = async (req, res)=>{
             }
         }
 
-        await fonctionsMetiers.checkOneConf(idLotDuplicate);
+        await conformite.checkOneConf(idLotDuplicate);
 
         res.status(201);
         res.json({idLot: idLotDuplicate});
@@ -597,7 +597,7 @@ exports.importRef = async (req, res)=>{
         {
             if(materiel.idEmplacement != null && materiel.quantite != null)
             {
-                let insert = await db.query(`
+                await db.query(`
                     INSERT INTO
                         MATERIEL_ELEMENT
                     SET
@@ -617,11 +617,11 @@ exports.importRef = async (req, res)=>{
                 let selectLast = await db.query(
                     'SELECT MAX(idElement) as idElement FROM MATERIEL_ELEMENT;'
                 );
-                await fonctionsMetiers.updateConformiteMaterielOpe(selectLast[0].idElement);
+                await conformite.updateConformiteMaterielOpe(selectLast[0].idElement);
             }
         }
 
-        await fonctionsMetiers.checkOneConf(req.body.idLot);
+        await conformite.checkOneConf(req.body.idLot);
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
@@ -643,7 +643,7 @@ exports.updateLot = async (req, res)=>{
         });
         oldRecord = oldRecord[0];
         
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 LOTS_LOTS
             SET
@@ -677,7 +677,7 @@ exports.updateLot = async (req, res)=>{
 
         if(oldRecord.idTypeLot != req.body.idTypeLot)
         {
-            await fonctionsMetiers.checkOneConf(req.body.idLot);
+            await conformite.checkOneConf(req.body.idLot);
         }
         
         res.sendStatus(201);
@@ -689,7 +689,7 @@ exports.updateLot = async (req, res)=>{
 
 exports.lotsDelete = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.lotsDelete(req.verifyJWTandProfile.idPersonne , req.body.idLot);
+        const deleteResult = await suppressionsStock.lotsDelete(req.verifyJWTandProfile.idPersonne , req.body.idLot);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);
@@ -731,7 +731,7 @@ exports.getLotsAlertes = async (req, res)=>{
 
 exports.autoAffect = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 LOTS_ALERTES
             SET
@@ -754,7 +754,7 @@ exports.autoAffect = async (req, res)=>{
 
 exports.affectationTier = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 LOTS_ALERTES
             SET
@@ -777,7 +777,7 @@ exports.affectationTier = async (req, res)=>{
 
 exports.udpateStatut = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 LOTS_ALERTES
             SET
@@ -791,7 +791,7 @@ exports.udpateStatut = async (req, res)=>{
 
         if(req.body.idLotsAlertesEtat == 4 || req.body.idLotsAlertesEtat == 5)
         {
-            const result = await db.query(`
+            await db.query(`
                 UPDATE
                     LOTS_ALERTES
                 SET
@@ -813,7 +813,7 @@ exports.udpateStatut = async (req, res)=>{
 //LOTS - Alertes bénévoles Création publique
 exports.createAlerte = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             INSERT INTO
                 LOTS_ALERTES
             SET
@@ -923,7 +923,7 @@ exports.getOneInventaireForDisplay = async (req, res)=>{
 
 exports.startInventaire = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             INSERT INTO
                 INVENTAIRES
             SET
@@ -941,7 +941,7 @@ exports.startInventaire = async (req, res)=>{
             'SELECT MAX(idInventaire) as idInventaire FROM INVENTAIRES;'
         );
 
-        const updateLotInv = await db.query(`
+        await db.query(`
             UPDATE
                 LOTS_LOTS
             SET
@@ -954,7 +954,7 @@ exports.startInventaire = async (req, res)=>{
 
         if(req.body.isLastInventaire && req.body.isLastInventaire == true)
         {
-            const updateLotDate = await db.query(`
+            await db.query(`
                 UPDATE
                     LOTS_LOTS
                 SET
@@ -967,7 +967,7 @@ exports.startInventaire = async (req, res)=>{
             });
         }
 
-        const intialisationInventaire = await db.query(`
+        await db.query(`
             INSERT INTO
                 LOTS_INVENTAIRES_TEMP
             (
@@ -1092,10 +1092,10 @@ exports.lotsInventaireCancel = async (req, res)=>{
         });
         idLot = idLot[0].idLot;
 
-        const deleteResult = await fonctionsDelete.lotsInventaireDelete(req.verifyJWTandProfile.idPersonne , req.body.idInventaire);
+        const deleteResult = await suppressionsStock.lotsInventaireDelete(req.verifyJWTandProfile.idPersonne , req.body.idInventaire);
         
         if(deleteResult){
-            const updateLotInv = await db.query(`
+            await db.query(`
                 UPDATE
                     LOTS_LOTS
                 SET
@@ -1121,7 +1121,7 @@ exports.lotsInventaireCancel = async (req, res)=>{
 
 exports.lotsInventaireDelete = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.lotsInventaireDelete(req.verifyJWTandProfile.idPersonne , req.body.idInventaire);
+        const deleteResult = await suppressionsStock.lotsInventaireDelete(req.verifyJWTandProfile.idPersonne , req.body.idInventaire);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);
@@ -1238,7 +1238,7 @@ exports.exporterLotsEtendus = async (req, res)=>{
 
         let fileName = Date.now() + '-' + require('crypto').randomBytes(8).toString('hex') + '-ExportLots.xlsx';
 
-        const saveFile = await workbook.xlsx.writeFile('temp/'+fileName);
+        await workbook.xlsx.writeFile('temp/'+fileName);
 
         res.send({fileName: fileName});
 

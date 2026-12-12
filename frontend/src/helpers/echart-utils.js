@@ -1,10 +1,5 @@
 import dayjs from 'helpers/dates';
 
-export const getPosition = (pos, params, dom, rect, size) => ({
-    top: pos[1] - size.contentSize[1] - 10,
-    left: pos[0] - size.contentSize[0] / 2,
-});
-
 export const tooltipFormatter = (params) => {
     let tooltipItem = ``;
     if (Array.isArray(params)) {

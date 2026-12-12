@@ -11,7 +11,7 @@ import { Axios } from 'helpers/axios';
 import TenuesPublicService from 'services/tenuesPublicService';
 
 const TenuesDemandeToken = () => {
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     //Formulaire demande de code
     const [afficherDemandePatienter, setAfficherDemandePatienter] = useState(false);
@@ -19,23 +19,23 @@ const TenuesDemandeToken = () => {
         register: registerDemande,
         handleSubmit: handleSubmitDemande,
         formState: { errors: errorsDemande },
-        watch: watchDemande,
+        getValues: getValuesDemande,
     } = useForm({
         resolver: yupResolver(tenuesPublicFormDemande),
     });
 
     const demanderAuth = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/tenuesPublic/requestAuthentification', {
                 mailDemandeur: data.mailDemandeur,
             });
 
-            setLoading(false);
+            setIsLoading(false);
             setAfficherDemandePatienter(true);
 
-            setValueAuth('mailDemandeur', watchDemande('mailDemandeur'));
+            setValueAuth('mailDemandeur', getValuesDemande('mailDemandeur'));
         } catch (error) {
             console.log(error);
         }
@@ -54,7 +54,7 @@ const TenuesDemandeToken = () => {
 
     const authentifierDemande = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             const response = await Axios.post('/tenuesPublic/authenticateWithCode', {
                 mailDemandeur: data.mailDemandeur,

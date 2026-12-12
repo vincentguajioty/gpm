@@ -1,21 +1,24 @@
 import { useEffect } from 'react';
 import { Form, Button } from 'react-bootstrap';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { configAlertesBenevolesForm } from 'helpers/yupValidationSchema';
 
 import { Axios } from 'helpers/axios';
 
-const ConfigGeneraleTabAlertes = ({ config, setPageNeedsRefresh, isLoading, setIsLoading }) => {
+const ConfigGeneraleTabAlertes = ({ config, recharger, isLoading, setIsLoading }) => {
     const {
         handleSubmit,
         formState: { errors },
         setValue,
-        watch,
+        control,
+        getValues,
     } = useForm({
         resolver: yupResolver(configAlertesBenevolesForm),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
 
     const modifierEnBase = async (data) => {
         try {
@@ -30,27 +33,21 @@ const ConfigGeneraleTabAlertes = ({ config, setPageNeedsRefresh, isLoading, setI
                 consommation_benevoles_auto: data.consommation_benevoles_auto,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
         } catch (error) {
             console.log(error);
         }
     };
 
-    const initFormData = () => {
+    // Formulaire rempli à l'ouverture puis à chaque nouvelle valeur reçue (avant : fonction appelée par deux effets)
+    useEffect(() => {
         setValue('alertes_benevoles_lots', config.alertes_benevoles_lots);
         setValue('alertes_benevoles_vehicules', config.alertes_benevoles_vehicules);
         setValue('alertes_benevoles_vhf', config.alertes_benevoles_vhf);
         setValue('tenues_benevoles_suivi', config.tenues_benevoles_suivi);
         setValue('consommation_benevoles', config.consommation_benevoles);
         setValue('consommation_benevoles_auto', config.consommation_benevoles_auto);
-    };
-
-    useEffect(() => {
-        initFormData();
-    }, []);
-    useEffect(() => {
-        initFormData();
-    }, [config]);
+    }, [config, setValue]);
 
     return (
         <>
@@ -64,9 +61,12 @@ const ConfigGeneraleTabAlertes = ({ config, setPageNeedsRefresh, isLoading, setI
                         id="alertes_benevoles_lots"
                         name="alertes_benevoles_lots"
                         label="Les lots"
-                        checked={watch('alertes_benevoles_lots')}
-                        onClick={() => {
-                            setValue('alertes_benevoles_lots', !watch('alertes_benevoles_lots'));
+                        checked={!!valeurs.alertes_benevoles_lots}
+                        onChange={() => {
+                            setValue(
+                                'alertes_benevoles_lots',
+                                !getValues('alertes_benevoles_lots'),
+                            );
                         }}
                     />
                     <small className="text-danger">{errors.alertes_benevoles_lots?.message}</small>
@@ -75,11 +75,11 @@ const ConfigGeneraleTabAlertes = ({ config, setPageNeedsRefresh, isLoading, setI
                         id="alertes_benevoles_vehicules"
                         name="alertes_benevoles_vehicules"
                         label="Les véhicules"
-                        checked={watch('alertes_benevoles_vehicules')}
-                        onClick={() => {
+                        checked={!!valeurs.alertes_benevoles_vehicules}
+                        onChange={() => {
                             setValue(
                                 'alertes_benevoles_vehicules',
-                                !watch('alertes_benevoles_vehicules'),
+                                !getValues('alertes_benevoles_vehicules'),
                             );
                         }}
                     />
@@ -91,9 +91,9 @@ const ConfigGeneraleTabAlertes = ({ config, setPageNeedsRefresh, isLoading, setI
                         id="alertes_benevoles_vhf"
                         name="alertes_benevoles_vhf"
                         label="Les transmissions"
-                        checked={watch('alertes_benevoles_vhf')}
-                        onClick={() => {
-                            setValue('alertes_benevoles_vhf', !watch('alertes_benevoles_vhf'));
+                        checked={!!valeurs.alertes_benevoles_vhf}
+                        onChange={() => {
+                            setValue('alertes_benevoles_vhf', !getValues('alertes_benevoles_vhf'));
                         }}
                     />
                     <small className="text-danger">{errors.alertes_benevoles_vhf?.message}</small>
@@ -108,9 +108,12 @@ const ConfigGeneraleTabAlertes = ({ config, setPageNeedsRefresh, isLoading, setI
                         id="consommation_benevoles"
                         name="consommation_benevoles"
                         label="Les lots"
-                        checked={watch('consommation_benevoles')}
-                        onClick={() => {
-                            setValue('consommation_benevoles', !watch('consommation_benevoles'));
+                        checked={!!valeurs.consommation_benevoles}
+                        onChange={() => {
+                            setValue(
+                                'consommation_benevoles',
+                                !getValues('consommation_benevoles'),
+                            );
                         }}
                     />
                     <small className="text-danger">{errors.consommation_benevoles?.message}</small>
@@ -119,11 +122,11 @@ const ConfigGeneraleTabAlertes = ({ config, setPageNeedsRefresh, isLoading, setI
                         id="consommation_benevoles_auto"
                         name="consommation_benevoles_auto"
                         label="Les rapports sont automatiquement validés"
-                        checked={watch('consommation_benevoles_auto')}
-                        onClick={() => {
+                        checked={!!valeurs.consommation_benevoles_auto}
+                        onChange={() => {
                             setValue(
                                 'consommation_benevoles_auto',
-                                !watch('consommation_benevoles_auto'),
+                                !getValues('consommation_benevoles_auto'),
                             );
                         }}
                     />
@@ -140,9 +143,12 @@ const ConfigGeneraleTabAlertes = ({ config, setPageNeedsRefresh, isLoading, setI
                         id="tenues_benevoles_suivi"
                         name="tenues_benevoles_suivi"
                         label="Accès aux tenues"
-                        checked={watch('tenues_benevoles_suivi')}
-                        onClick={() => {
-                            setValue('tenues_benevoles_suivi', !watch('tenues_benevoles_suivi'));
+                        checked={!!valeurs.tenues_benevoles_suivi}
+                        onChange={() => {
+                            setValue(
+                                'tenues_benevoles_suivi',
+                                !getValues('tenues_benevoles_suivi'),
+                            );
                         }}
                     />
                     <small className="text-danger">{errors.tenues_benevoles_suivi?.message}</small>

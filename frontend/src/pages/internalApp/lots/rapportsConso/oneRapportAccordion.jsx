@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Table, Modal, Button, Accordion } from 'react-bootstrap';
 import FalconCloseButton from 'components/common/FalconCloseButton';
 import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
@@ -13,8 +14,8 @@ import GPMtable from 'components/gpmTable/gpmTable';
 import IconButton from 'components/common/IconButton';
 import { nl2br } from 'helpers/nl2br';
 
-const RapportsConsoOneAccordion = ({ idConsommation, setPageNeedsRefesh }) => {
-    const [isLoading, setLoading] = useState(true);
+const RapportsConsoOneAccordion = ({ idConsommation, recharger }) => {
+    const [isLoading, setIsLoading] = useState(true);
     const [consommation, setConsommation] = useState();
 
     const colonnes = [
@@ -115,34 +116,38 @@ const RapportsConsoOneAccordion = ({ idConsommation, setPageNeedsRefesh }) => {
             },
         },
     ];
-    const loadConso = async () => {
-        try {
-            const getFromDB = await Axios.post('/consommations/getOneConso', {
-                idConsommation: idConsommation,
-            });
-            setConsommation(getFromDB.data);
+    const loadConso = useCallback(
+        async (estActif = () => true) => {
+            try {
+                const getFromDB = await Axios.post('/consommations/getOneConso', {
+                    idConsommation: idConsommation,
+                });
+                if (!estActif()) {
+                    return;
+                }
+                setConsommation(getFromDB.data);
 
-            setLoading(false);
-        } catch (error) {
-            console.log(error);
-        }
-    };
+                setIsLoading(false);
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        [idConsommation],
+    );
 
-    useEffect(() => {
-        loadConso();
-    }, []);
+    useChargement(loadConso);
 
     const decompterToutesActionsDefaut = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/consommations/decompterToutesActionsDefaut', {
                 idConsommation: idConsommation,
             });
 
-            setPageNeedsRefesh(true);
+            recharger();
             loadConso();
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -150,13 +155,13 @@ const RapportsConsoOneAccordion = ({ idConsommation, setPageNeedsRefesh }) => {
 
     const decompterActionDefaut = async (idConsommationMateriel) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/consommations/decompterActionDefaut', {
                 idConsommationMateriel: idConsommationMateriel,
             });
 
-            setLoading(false);
+            setIsLoading(false);
             loadConso();
         } catch (error) {
             console.log(error);
@@ -165,13 +170,13 @@ const RapportsConsoOneAccordion = ({ idConsommation, setPageNeedsRefesh }) => {
 
     const annulerTouteAction = async (idConsommationMateriel) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/consommations/annulerTouteAction', {
                 idConsommationMateriel: idConsommationMateriel,
             });
 
-            setLoading(false);
+            setIsLoading(false);
             loadConso();
         } catch (error) {
             console.log(error);
@@ -183,7 +188,7 @@ const RapportsConsoOneAccordion = ({ idConsommation, setPageNeedsRefesh }) => {
 
     const handleCloseDeleteModal = () => {
         setShowDeleteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDeleteModal = () => {
         setShowDeleteModal(true);
@@ -191,15 +196,15 @@ const RapportsConsoOneAccordion = ({ idConsommation, setPageNeedsRefesh }) => {
 
     const supprimerEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/consommations/lotsConsommationsDelete', {
                 idConsommation: idConsommation,
             });
 
-            setPageNeedsRefesh(true);
+            recharger();
             handleCloseDeleteModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }
@@ -283,7 +288,10 @@ const RapportsConsoOneAccordion = ({ idConsommation, setPageNeedsRefesh }) => {
                                     <td>
                                         {consommation.lotsImpactes.map((lot) => {
                                             return (
-                                                <SoftBadge className="me-1">
+                                                <SoftBadge
+                                                    key={lot.idLot}
+                                                    className="me-1"
+                                                >
                                                     {lot.libelleLot}
                                                 </SoftBadge>
                                             );

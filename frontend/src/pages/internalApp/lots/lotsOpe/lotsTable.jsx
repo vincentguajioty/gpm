@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Link, useNavigate } from 'react-router';
 import { Offcanvas, Button, Form, Modal, ButtonGroup, ToggleButton } from 'react-bootstrap';
 import FalconCloseButton from 'components/common/FalconCloseButton';
@@ -17,7 +18,7 @@ import HabilitationService from 'services/habilitationsService';
 
 import { Axios } from 'helpers/axios';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { lotsAddForm, lotsDuplicateForm } from 'helpers/yupValidationSchema';
 
@@ -43,25 +44,31 @@ const LotsTable = ({
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [lotsArray, setLotsArray] = useState([]);
 
-    const initPage = async () => {
-        try {
-            const getConfig = await Axios.get('/lots/getLots');
+    const initPage = useCallback(
+        async (estActif = () => true) => {
+            try {
+                const getConfig = await Axios.get('/lots/getLots');
+                if (!estActif()) {
+                    return;
+                }
 
-            if (filterUserAffected == true) {
-                setLotsArray(
-                    getConfig.data.filter(
-                        (lot) => lot.idPersonne == HabilitationService.habilitations.idPersonne,
-                    ),
-                );
-            } else {
-                setLotsArray(getConfig.data);
+                if (filterUserAffected == true) {
+                    setLotsArray(
+                        getConfig.data.filter(
+                            (lot) => lot.idPersonne == HabilitationService.habilitations.idPersonne,
+                        ),
+                    );
+                } else {
+                    setLotsArray(getConfig.data);
+                }
+
+                setReadyToDisplay(true);
+            } catch (error) {
+                console.log(error);
             }
-
-            setReadyToDisplay(true);
-        } catch (error) {
-            console.log(error);
-        }
-    };
+        },
+        [filterUserAffected],
+    );
 
     const colonnes = [
         {
@@ -217,14 +224,12 @@ const LotsTable = ({
         },
     ];
 
-    useEffect(() => {
-        initPage();
-    }, []);
+    useChargement(initPage);
 
     const navigate = useNavigate();
     //formulaire d'ajout
     const [showOffCanevas, setShowOffCanevas] = useState(false);
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const [formMode, setFormMode] = useState('new');
     const [etats, setEtats] = useState([]);
     const [notifications, setNotifications] = useState([]);
@@ -235,30 +240,34 @@ const LotsTable = ({
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(lotsAddForm),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control: control });
     const {
         register: registerDupl,
         handleSubmit: handleSubmitDupl,
         formState: { errors: errorsDupl },
         setValue: setValueDupl,
         reset: resetDupl,
-        watch: watchDupl,
+        control: controlDupl,
     } = useForm({
         resolver: yupResolver(lotsDuplicateForm),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeursDupl = useWatch({ control: controlDupl });
     const handleCloseOffCanevas = () => {
         setShowOffCanevas(false);
         reset();
         resetDupl();
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowOffCanevas = async () => {
         try {
             setShowOffCanevas(true);
-            setLoading(true);
+            setIsLoading(true);
             setValue('dateDernierInventaire', new Date());
 
             let getDataForSelect = await Axios.get('/select/getNotificationsEnabled');
@@ -268,14 +277,14 @@ const LotsTable = ({
             getDataForSelect = await Axios.get('/select/getLots');
             setLotsExistants(getDataForSelect.data);
 
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
     };
     const ajouterEntree = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             const response = await Axios.post('/lots/addLot', {
                 libelleLot: data.libelleLot,
@@ -289,14 +298,14 @@ const LotsTable = ({
             navigate('/lots/' + idTarget);
 
             handleCloseOffCanevas();
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
     };
     const dupliquerEntree = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             const response = await Axios.post('/lots/duplicateLot', {
                 libelleLot: data.libelleLot,
@@ -307,7 +316,7 @@ const LotsTable = ({
             navigate('/lots/' + idTarget);
 
             handleCloseOffCanevas();
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -320,7 +329,7 @@ const LotsTable = ({
     const handleCloseDeleteModal = () => {
         setDeleteModalIdLot();
         setShowDeleteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDeleteModal = (id) => {
         setDeleteModalIdLot(id);
@@ -329,7 +338,7 @@ const LotsTable = ({
 
     const supprimerEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/lots/lotsDelete', {
                 idLot: deleteModalIdLot,
@@ -337,7 +346,7 @@ const LotsTable = ({
 
             initPage();
             handleCloseDeleteModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }
@@ -346,7 +355,7 @@ const LotsTable = ({
     //Export
     const requestExport = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             let fileRequest = await Axios.get('/lots/exporterLotsEtendus');
 
@@ -374,7 +383,7 @@ const LotsTable = ({
             document.body.removeChild(link);
             URL.revokeObjectURL(href);
 
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -394,24 +403,26 @@ const LotsTable = ({
                     <ButtonGroup>
                         <ToggleButton
                             key="new"
-                            id={`radio-new`}
+                            id="radio-new"
                             variant={formMode == 'new' ? 'info' : 'outline-info'}
-                            name="radio"
+                            name="formMode"
+                            type="radio"
                             value="0"
                             checked={formMode == 'new'}
-                            onClick={() => setFormMode('new')}
+                            onChange={() => setFormMode('new')}
                             size="sm"
                         >
                             A partir de zéro
                         </ToggleButton>
                         <ToggleButton
                             key="duplicate"
-                            id={`radio-duplicate`}
+                            id="radio-duplicate"
                             variant={formMode == 'duplicate' ? 'info' : 'outline-info'}
-                            name="radio"
+                            name="formMode"
+                            type="radio"
                             value="0"
                             checked={formMode == 'duplicate'}
-                            onClick={() => setFormMode('duplicate')}
+                            onChange={() => setFormMode('duplicate')}
                             size="sm"
                         >
                             Dupliquer un lot
@@ -444,7 +455,7 @@ const LotsTable = ({
                                     isDisabled={isLoading}
                                     placeholder="Aucun état"
                                     options={etats}
-                                    value={etats.find((c) => c.value === watch('idLotsEtat'))}
+                                    value={etats.find((c) => c.value === valeurs.idLotsEtat)}
                                     onChange={(val) =>
                                         val != null
                                             ? setValue('idLotsEtat', val.value)
@@ -467,7 +478,7 @@ const LotsTable = ({
                                     placeholder="Aucun élément selectionné"
                                     options={notifications}
                                     value={notifications.find(
-                                        (c) => c.value === watch('idNotificationEnabled'),
+                                        (c) => c.value === valeurs.idNotificationEnabled,
                                     )}
                                     onChange={(val) =>
                                         val != null
@@ -482,7 +493,7 @@ const LotsTable = ({
                             <Form.Group className="mb-3">
                                 <Form.Label>Date du dernier inventaire</Form.Label>
                                 <DatePicker
-                                    selected={watch('dateDernierInventaire')}
+                                    selected={valeurs.dateDernierInventaire}
                                     onChange={(date) => setValue('dateDernierInventaire', date)}
                                     formatWeekDay={(day) => day.slice(0, 3)}
                                     className="form-control"
@@ -536,9 +547,7 @@ const LotsTable = ({
                                     isDisabled={isLoading}
                                     placeholder="Aucun lot selectionné"
                                     options={lotsExistants}
-                                    value={lotsExistants.find(
-                                        (c) => c.value === watchDupl('idLot'),
-                                    )}
+                                    value={lotsExistants.find((c) => c.value === valeursDupl.idLot)}
                                     onChange={(val) =>
                                         val != null
                                             ? setValueDupl('idLot', val.value)

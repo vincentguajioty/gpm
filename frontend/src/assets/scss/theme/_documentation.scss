@@ -1,6 +1,7 @@
 /*-----------------------------------------------
 |   Documentation link and Prism
 -----------------------------------------------*/
+@use '../config' as *;
 .code-block {
   padding: 0;
   overflow: auto;

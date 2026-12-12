@@ -1,7 +1,6 @@
 const db = require('../db');
 const logger = require('../winstonLogger');
-const fonctionsDelete = require('../helpers/fonctionsDelete');
-const fonctionsMetiers = require('../helpers/fonctionsMetiers');
+const suppressionsStock = require('../helpers/suppressionsStock');
 const excelJS = require("exceljs");
 
 //Réserves - Gestion générale
@@ -221,7 +220,7 @@ exports.getOneConteneur = async (req, res)=>{
 
 exports.addConteneur = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             INSERT INTO
                 RESERVES_CONTENEUR
             SET
@@ -249,7 +248,7 @@ exports.addConteneur = async (req, res)=>{
 
 exports.updateConteneur = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 RESERVES_CONTENEUR
             SET
@@ -278,7 +277,7 @@ exports.updateConteneur = async (req, res)=>{
 
 exports.reserveConteneurDelete = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.reserveConteneurDelete(req.verifyJWTandProfile.idPersonne , req.body.idConteneur);
+        const deleteResult = await suppressionsStock.reserveConteneurDelete(req.verifyJWTandProfile.idPersonne , req.body.idConteneur);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);
@@ -336,7 +335,7 @@ exports.getOneInventaireForDisplay = async (req, res)=>{
 
 exports.startInventaire = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             INSERT INTO
                 RESERVES_INVENTAIRES
             SET
@@ -354,7 +353,7 @@ exports.startInventaire = async (req, res)=>{
             'SELECT MAX(idReserveInventaire) as idReserveInventaire FROM RESERVES_INVENTAIRES;'
         );
 
-        const updateLotInv = await db.query(`
+        await db.query(`
             UPDATE
                 RESERVES_CONTENEUR
             SET
@@ -367,7 +366,7 @@ exports.startInventaire = async (req, res)=>{
 
         if(req.body.isLastInventaire && req.body.isLastInventaire == true)
         {
-            const updateLotDate = await db.query(`
+            await db.query(`
                 UPDATE
                     RESERVES_CONTENEUR
                 SET
@@ -380,7 +379,7 @@ exports.startInventaire = async (req, res)=>{
             });
         }
 
-        const intialisationInventaire = await db.query(`
+        await db.query(`
             INSERT INTO
                 RESERVES_INVENTAIRES_TEMP
             (
@@ -454,10 +453,10 @@ exports.reserveInventaireCancel = async (req, res)=>{
         });
         idConteneur = idConteneur[0].idConteneur;
 
-        const deleteResult = await fonctionsDelete.reserveInventaireDelete(req.verifyJWTandProfile.idPersonne , req.body.idReserveInventaire);
+        const deleteResult = await suppressionsStock.reserveInventaireDelete(req.verifyJWTandProfile.idPersonne , req.body.idReserveInventaire);
         
         if(deleteResult){
-            const updateLotInv = await db.query(`
+            await db.query(`
                 UPDATE
                     RESERVES_CONTENEUR
                 SET
@@ -483,7 +482,7 @@ exports.reserveInventaireCancel = async (req, res)=>{
 
 exports.reserveInventaireDelete = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.reserveInventaireDelete(req.verifyJWTandProfile.idPersonne , req.body.idReserveInventaire);
+        const deleteResult = await suppressionsStock.reserveInventaireDelete(req.verifyJWTandProfile.idPersonne , req.body.idReserveInventaire);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);
@@ -570,7 +569,7 @@ exports.exporterReservesEtendues = async (req, res)=>{
 
         let fileName = Date.now() + '-' + require('crypto').randomBytes(8).toString('hex') + '-ExportReserves.xlsx';
 
-        const saveFile = await workbook.xlsx.writeFile('temp/'+fileName);
+        await workbook.xlsx.writeFile('temp/'+fileName);
 
         res.send({fileName: fileName});
 

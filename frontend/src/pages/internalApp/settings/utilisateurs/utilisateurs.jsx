@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Link, useNavigate } from 'react-router';
 import { Offcanvas, Button, Form, Alert } from 'react-bootstrap';
 import FalconComponentCard from 'components/common/FalconComponentCard';
@@ -26,9 +27,12 @@ const Utilisateurs = () => {
 
     const navigate = useNavigate();
 
-    const initPage = async () => {
+    const initPage = useCallback(async (estActif = () => true) => {
         try {
             const getData = await Axios.get('/settingsUtilisateurs/getAllUsers');
+            if (!estActif()) {
+                return;
+            }
             setPersonnes(getData.data);
             setPersonnesFiltered(getData.data);
 
@@ -36,11 +40,9 @@ const Utilisateurs = () => {
         } catch (error) {
             console.log(error);
         }
-    };
-
-    useEffect(() => {
-        initPage();
     }, []);
+
+    useChargement(initPage);
 
     const colonnes = [
         {
@@ -80,6 +82,7 @@ const Utilisateurs = () => {
                         {value.map((profil) => {
                             return (
                                 <SoftBadge
+                                    key={profil.idProfil}
                                     bg="info"
                                     className="me-1"
                                 >
@@ -112,7 +115,7 @@ const Utilisateurs = () => {
 
     //formulaire d'ajout
     const [showOffCanevas, setShowOffCanevas] = useState(false);
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const {
         register,
         handleSubmit,
@@ -127,14 +130,14 @@ const Utilisateurs = () => {
         setShowOffCanevas(false);
         setCompteCree();
         reset();
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowOffCanevas = () => {
         setShowOffCanevas(true);
     };
     const ajouterEntree = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             const response = await Axios.post('/settingsUtilisateurs/addUser', {
                 identifiant: data.identifiant,
@@ -145,7 +148,7 @@ const Utilisateurs = () => {
                 identifiant: data.identifiant,
                 motDePasseProvisoire: response.data.motDePasseProvisoire,
             });
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.error(error);
         }

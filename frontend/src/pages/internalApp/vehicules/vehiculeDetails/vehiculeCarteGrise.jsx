@@ -9,11 +9,11 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Axios } from 'helpers/axios';
 import HabilitationService from 'services/habilitationsService';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { vehiculeCarteGriseForm } from 'helpers/yupValidationSchema';
 
-const VehiculeCarteGrise = ({ idVehicule, libelleVehicule, carteGrise, setPageNeedsRefresh }) => {
+const VehiculeCarteGrise = ({ idVehicule, libelleVehicule, carteGrise, recharger }) => {
     const [tableReady, setTableReady] = useState(false);
     const [champsCarteGrise, setChampsCarteGrise] = useState([]);
 
@@ -90,10 +90,12 @@ const VehiculeCarteGrise = ({ idVehicule, libelleVehicule, carteGrise, setPageNe
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(vehiculeCarteGriseForm),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
 
     const ajouter = async (data) => {
         try {
@@ -106,7 +108,7 @@ const VehiculeCarteGrise = ({ idVehicule, libelleVehicule, carteGrise, setPageNe
             });
 
             reset();
-            setPageNeedsRefresh(true);
+            recharger();
 
             setIsLoading(false);
         } catch (error) {
@@ -121,7 +123,7 @@ const VehiculeCarteGrise = ({ idVehicule, libelleVehicule, carteGrise, setPageNe
                 idVehiculeChampCG: idVehiculeChampCG,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
         } catch (error) {
             console.error(error);
         }
@@ -198,7 +200,7 @@ const VehiculeCarteGrise = ({ idVehicule, libelleVehicule, carteGrise, setPageNe
                                                     placeholder="Aucun champ selectionné"
                                                     options={champsCarteGrise}
                                                     value={champsCarteGrise.find(
-                                                        (c) => c.value === watch('idChamp'),
+                                                        (c) => c.value === valeurs.idChamp,
                                                     )}
                                                     onChange={(val) =>
                                                         val != null
@@ -217,7 +219,7 @@ const VehiculeCarteGrise = ({ idVehicule, libelleVehicule, carteGrise, setPageNe
                                                     type="text"
                                                     name="detailsChamps"
                                                     id="detailsChamps"
-                                                    value={watch('detailsChamps')}
+                                                    value={valeurs.detailsChamps}
                                                     {...register('detailsChamps')}
                                                 />
                                                 <small className="text-danger">

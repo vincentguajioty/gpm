@@ -5,7 +5,7 @@ import Select from 'react-select';
 
 import { Axios } from 'helpers/axios';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { materielsForm } from 'helpers/yupValidationSchema';
 
@@ -15,52 +15,53 @@ import fr from 'date-fns/locale/fr';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
-const MaterielsForm = ({
-    idElement = 0,
-    idEmplacement = null,
-    element = null,
-    setPageNeedsRefresh,
-}) => {
+const MaterielsForm = ({ idElement = 0, idEmplacement = null, element = null, recharger }) => {
     const [showOffCanevas, setShowOffCanevas] = useState(false);
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const {
         register,
         handleSubmit,
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(materielsForm),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
     const handleCloseOffCanevas = () => {
         setShowOffCanevas(false);
         reset();
-        setLoading(false);
+        setIsLoading(false);
     };
     const [catalogue, setCatalogue] = useState([]);
     const [emplacements, setEmplacements] = useState([]);
     const [fournisseurs, setFournisseurs] = useState([]);
     const [etats, setEtats] = useState([]);
-    const [lockAnticipation, setLockAnticipation] = useState(false);
     const handleShowOffCanevas = async () => {
         if (idElement > 0) {
-            if (element == null) {
+            // Copie locale : l'élément reçu en propriété n'est pas modifié
+            let elementAModifier = element;
+            if (elementAModifier == null) {
                 let getElement = await Axios.post('/materiels/getOneMateriel', {
                     idElement: idElement,
                 });
-                element = getElement.data[0];
+                elementAModifier = getElement.data[0];
             }
-            setValue('idMaterielCatalogue', element.idMaterielCatalogue);
-            setValue('idEmplacement', element.idEmplacement);
-            setValue('idFournisseur', element.idFournisseur);
-            setValue('quantite', element.quantite);
-            setValue('quantiteAlerte', element.quantiteAlerte);
-            setValue('peremption', element.peremption ? new Date(element.peremption) : null);
-            setValue('peremptionAnticipation', element.peremptionAnticipation);
-            setValue('numeroSerie', element.numeroSerie);
-            setValue('commentairesElement', element.commentairesElement);
-            setValue('idMaterielsEtat', element.idMaterielsEtat);
+            setValue('idMaterielCatalogue', elementAModifier.idMaterielCatalogue);
+            setValue('idEmplacement', elementAModifier.idEmplacement);
+            setValue('idFournisseur', elementAModifier.idFournisseur);
+            setValue('quantite', elementAModifier.quantite);
+            setValue('quantiteAlerte', elementAModifier.quantiteAlerte);
+            setValue(
+                'peremption',
+                elementAModifier.peremption ? new Date(elementAModifier.peremption) : null,
+            );
+            setValue('peremptionAnticipation', elementAModifier.peremptionAnticipation);
+            setValue('numeroSerie', elementAModifier.numeroSerie);
+            setValue('commentairesElement', elementAModifier.commentairesElement);
+            setValue('idMaterielsEtat', elementAModifier.idMaterielsEtat);
         }
 
         if (idEmplacement != null && idEmplacement > 0) {
@@ -80,7 +81,7 @@ const MaterielsForm = ({
     };
     const ajouterModifierEntree = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             if (idElement > 0) {
                 await Axios.post('/materiels/updateMateriels', {
@@ -112,29 +113,26 @@ const MaterielsForm = ({
             }
 
             handleCloseOffCanevas();
-            setPageNeedsRefresh(true);
-            setLoading(false);
+            recharger();
+            setIsLoading(false);
         } catch (error) {
             console.error(error);
         }
     };
 
+    // Anticipation imposée par le matériel choisi dans le catalogue : le champ est alors verrouillé (avant : état
+    // recopié dans un effet)
+    const anticipationImposee =
+        valeurs.idMaterielCatalogue > 0
+            ? (catalogue.find((item) => item.value == valeurs.idMaterielCatalogue)
+                  ?.peremptionAnticipationOpe ?? null)
+            : null;
+    const lockAnticipation = !!anticipationImposee;
     useEffect(() => {
-        if (watch('idMaterielCatalogue') > 0 && catalogue.length > 0) {
-            let itemFromCatalogue = catalogue.find(
-                (item) => item.value == watch('idMaterielCatalogue'),
-            );
-            if (
-                itemFromCatalogue.peremptionAnticipationOpe &&
-                itemFromCatalogue.peremptionAnticipationOpe != null
-            ) {
-                setLockAnticipation(true);
-                setValue('peremptionAnticipation', itemFromCatalogue.peremptionAnticipationOpe);
-            } else {
-                setLockAnticipation(false);
-            }
+        if (anticipationImposee) {
+            setValue('peremptionAnticipation', anticipationImposee);
         }
-    }, [watch('idMaterielCatalogue'), catalogue]);
+    }, [anticipationImposee, setValue]);
 
     return (
         <>
@@ -184,7 +182,7 @@ const MaterielsForm = ({
                                 placeholder="Aucun élément selectionné"
                                 options={catalogue}
                                 value={catalogue.find(
-                                    (c) => c.value === watch('idMaterielCatalogue'),
+                                    (c) => c.value === valeurs.idMaterielCatalogue,
                                 )}
                                 onChange={(val) =>
                                     val != null
@@ -211,7 +209,7 @@ const MaterielsForm = ({
                                 placeholder="Aucun emplacement selectionné"
                                 options={emplacements}
                                 isOptionDisabled={(option) => option.inventaireEnCours}
-                                value={emplacements.find((c) => c.value === watch('idEmplacement'))}
+                                value={emplacements.find((c) => c.value === valeurs.idEmplacement)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValue('idEmplacement', val.value)
@@ -234,7 +232,7 @@ const MaterielsForm = ({
                                 isDisabled={isLoading}
                                 placeholder="Aucun emplacement selectionné"
                                 options={fournisseurs}
-                                value={fournisseurs.find((c) => c.value === watch('idFournisseur'))}
+                                value={fournisseurs.find((c) => c.value === valeurs.idFournisseur)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValue('idFournisseur', val.value)
@@ -249,7 +247,7 @@ const MaterielsForm = ({
                             <Row>
                                 <Col md={6}>
                                     <FloatingLabel
-                                        controlId="floatingInput"
+                                        controlId="quantite"
                                         label="Quantité présente"
                                         className="mb-3"
                                     >
@@ -259,7 +257,6 @@ const MaterielsForm = ({
                                             min="0"
                                             step="1"
                                             name="quantite"
-                                            id="quantite"
                                             {...register('quantite')}
                                         />
                                         <small className="text-danger">
@@ -269,7 +266,7 @@ const MaterielsForm = ({
                                 </Col>
                                 <Col md={6}>
                                     <FloatingLabel
-                                        controlId="floatingInput"
+                                        controlId="quantiteAlerte"
                                         label="Quantité d'alerte"
                                         className="mb-3"
                                     >
@@ -279,7 +276,6 @@ const MaterielsForm = ({
                                             min="0"
                                             step="1"
                                             name="quantiteAlerte"
-                                            id="quantiteAlerte"
                                             {...register('quantiteAlerte')}
                                         />
                                         <small className="text-danger">
@@ -287,9 +283,9 @@ const MaterielsForm = ({
                                         </small>
                                     </FloatingLabel>
                                 </Col>
-                                {watch('quantite') != 1 &&
-                                watch('numeroSerie') != null &&
-                                watch('numeroSerie') != '' ? (
+                                {valeurs.quantite != 1 &&
+                                valeurs.numeroSerie != null &&
+                                valeurs.numeroSerie != '' ? (
                                     <Col md={12}>
                                         <Alert variant="warning">
                                             Un numéro de série est renseigné, ce matériel est donc
@@ -303,7 +299,7 @@ const MaterielsForm = ({
                         <Form.Group className="mb-3">
                             <Form.Label>Date de péremption</Form.Label>
                             <DatePicker
-                                selected={watch('peremption')}
+                                selected={valeurs.peremption}
                                 onChange={(date) => setValue('peremption', date)}
                                 formatWeekDay={(day) => day.slice(0, 3)}
                                 className="form-control"
@@ -345,7 +341,7 @@ const MaterielsForm = ({
                                 isDisabled={isLoading}
                                 placeholder="Aucun emplacement selectionné"
                                 options={etats}
-                                value={etats.find((c) => c.value === watch('idMaterielsEtat'))}
+                                value={etats.find((c) => c.value === valeurs.idMaterielsEtat)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValue('idMaterielsEtat', val.value)

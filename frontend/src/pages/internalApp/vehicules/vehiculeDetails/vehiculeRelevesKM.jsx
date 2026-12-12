@@ -11,7 +11,7 @@ import HabilitationService from 'services/habilitationsService';
 
 import { Axios } from 'helpers/axios';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { releveKM } from 'helpers/yupValidationSchema';
 
@@ -23,7 +23,7 @@ setDefaultLocale('fr');
 
 import VehiculeRelevesKMGraph from './vehiculeRelevesKMGraph';
 
-const VehiculeRelevesKM = ({ idVehicule, relevesKM, setPageNeedsRefresh }) => {
+const VehiculeRelevesKM = ({ idVehicule, relevesKM, recharger }) => {
     const colonnes = [
         {
             accessorKey: 'dateReleve',
@@ -85,23 +85,25 @@ const VehiculeRelevesKM = ({ idVehicule, relevesKM, setPageNeedsRefresh }) => {
     //formulaire d'ajout
     const [showOffCanevas, setShowOffCanevas] = useState(false);
     const [offCanevasIdReleve, setOffCanevasIdReleve] = useState();
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const {
         register,
         handleSubmit,
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(releveKM),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
     const [personnes, setPersonnes] = useState([]);
     const handleCloseOffCanevas = () => {
         setShowOffCanevas(false);
         setOffCanevasIdReleve();
         reset();
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowOffCanevas = async (id) => {
         setOffCanevasIdReleve(id);
@@ -126,7 +128,7 @@ const VehiculeRelevesKM = ({ idVehicule, relevesKM, setPageNeedsRefresh }) => {
     };
     const ajouterModifierEntree = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             if (offCanevasIdReleve > 0) {
                 await Axios.post('/vehicules/updateReleveKM', {
@@ -145,8 +147,8 @@ const VehiculeRelevesKM = ({ idVehicule, relevesKM, setPageNeedsRefresh }) => {
             }
 
             handleCloseOffCanevas();
-            setPageNeedsRefresh(true);
-            setLoading(false);
+            recharger();
+            setIsLoading(false);
         } catch (error) {
             console.error(error);
         }
@@ -159,7 +161,7 @@ const VehiculeRelevesKM = ({ idVehicule, relevesKM, setPageNeedsRefresh }) => {
     const handleCloseDeleteModal = () => {
         setDeleteModalIdReleve();
         setShowDeleteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDeleteModal = (id) => {
         setDeleteModalIdReleve(id);
@@ -168,15 +170,15 @@ const VehiculeRelevesKM = ({ idVehicule, relevesKM, setPageNeedsRefresh }) => {
 
     const supprimerEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/vehicules/deleteReleveKM', {
                 idReleve: deleteModalIdReleve,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
             handleCloseDeleteModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }
@@ -199,7 +201,7 @@ const VehiculeRelevesKM = ({ idVehicule, relevesKM, setPageNeedsRefresh }) => {
                         <Form.Group className="mb-3">
                             <Form.Label>Date</Form.Label>
                             <DatePicker
-                                selected={watch('dateReleve')}
+                                selected={valeurs.dateReleve}
                                 onChange={(date) => setValue('dateReleve', date)}
                                 formatWeekDay={(day) => day.slice(0, 3)}
                                 className="form-control"
@@ -237,7 +239,7 @@ const VehiculeRelevesKM = ({ idVehicule, relevesKM, setPageNeedsRefresh }) => {
                                 isDisabled={isLoading}
                                 placeholder="Aucun personne selectionnée"
                                 options={personnes}
-                                value={personnes.find((c) => c.value === watch('idPersonne'))}
+                                value={personnes.find((c) => c.value === valeurs.idPersonne)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValue('idPersonne', val.value)

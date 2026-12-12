@@ -5,12 +5,12 @@ import { sacsDelete } from 'helpers/deleteModalWarningContent';
 
 import { Axios } from 'helpers/axios';
 
-const SacsDeleteModal = ({ idSac, setPageNeedsRefresh }) => {
+const SacsDeleteModal = ({ idSac, recharger }) => {
     const [showDeleteModal, setShowDeleteModal] = useState(false);
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const handleCloseDeleteModal = () => {
         setShowDeleteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDeleteModal = () => {
         setShowDeleteModal(true);
@@ -18,15 +18,15 @@ const SacsDeleteModal = ({ idSac, setPageNeedsRefresh }) => {
 
     const supprimerEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/sacs/sacDelete', {
                 idSac: idSac,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
             handleCloseDeleteModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }

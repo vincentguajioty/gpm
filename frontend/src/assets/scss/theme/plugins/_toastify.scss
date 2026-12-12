@@ -1,5 +1,7 @@
+@use 'sass:map';
 // Depuis react-toastify 11, la zone des notifications est une balise <section class="Toastify">, toujours présente en haut de la page :
 // elle ne doit pas recevoir l'espacement que le thème donne aux <section> (_reboot.scss), sinon tout le contenu est décalé vers le bas.
+@use '../../config' as *;
 .Toastify {
   padding-top: 0;
   padding-bottom: 0;
@@ -11,12 +13,12 @@
 .Toastify__toast {
   min-height: 0 !important;
   border-radius: $border-radius !important;
-  padding: calc(#{$btn-padding-y} + #{map_get($spacers, 2)}) $btn-padding-x !important;
+  padding: calc(#{$btn-padding-y} + #{map.get($spacers, 2)}) $btn-padding-x !important;
   overflow: hidden;
   font-size: $font-size-sm;
   .Toastify__close-button {
     padding: $btn-padding-y 0 !important;
-    margin-top: -(map_get($spacers, 2));
+    margin-top: -(map.get($spacers, 2));
   }
   .Toastify__progress-bar {
     height: 0.125rem !important;

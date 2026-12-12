@@ -40,7 +40,7 @@ const DropdownFilter = ({ filters, handleFilter, currentFilter, icon }) => {
             </Dropdown.Toggle>
 
             <Dropdown.Menu className="border py-2">
-                {filters.map((filter, index) => (
+                {filters.map((filter) => (
                     <DropdownItemFilter
                         currentFilter={currentFilter}
                         onClick={() => {
@@ -48,7 +48,7 @@ const DropdownFilter = ({ filters, handleFilter, currentFilter, icon }) => {
                         }}
                         filter={filter}
                         className="text-capitalize"
-                        key={index}
+                        key={filter}
                     >
                         {filter}
                     </DropdownItemFilter>

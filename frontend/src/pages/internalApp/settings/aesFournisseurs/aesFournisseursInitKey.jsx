@@ -11,7 +11,7 @@ import { Axios } from 'helpers/axios';
 
 import AesFournisseursService from 'services/aesFournisseursService';
 
-const AesFournisseursInitKey = ({ setPageNeedsRefresh, isLoading, setIsLoading }) => {
+const AesFournisseursInitKey = ({ recharger, isLoading, setIsLoading }) => {
     const [showModal, setShowModal] = useState(false);
     const handleCloseModal = () => {
         setShowModal(false);
@@ -43,7 +43,7 @@ const AesFournisseursInitKey = ({ setPageNeedsRefresh, isLoading, setIsLoading }
                 AesFournisseursService.setAesToken(getToken.data.aesToken);
                 AesFournisseursService.setAesTokenValidUntil(getToken.data.aesTokenValidUntil);
                 handleCloseModal();
-                setPageNeedsRefresh(true);
+                recharger();
             } else {
                 reset();
             }

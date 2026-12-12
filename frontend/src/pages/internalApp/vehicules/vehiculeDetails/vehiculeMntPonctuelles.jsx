@@ -10,7 +10,7 @@ import { vehiculesMaintenanceDelete } from 'helpers/deleteModalWarningContent';
 import HabilitationService from 'services/habilitationsService';
 import { Axios } from 'helpers/axios';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { maintenancePonctuelle } from 'helpers/yupValidationSchema';
 
@@ -21,11 +21,7 @@ import { nl2br } from 'helpers/nl2br';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
-const VehiculeMaintenancesPonctuelles = ({
-    idVehicule,
-    maintenancesPonctuelles,
-    setPageNeedsRefresh,
-}) => {
+const VehiculeMaintenancesPonctuelles = ({ idVehicule, maintenancesPonctuelles, recharger }) => {
     const colonnes = [
         {
             accessorKey: 'dateMaintenance',
@@ -89,24 +85,26 @@ const VehiculeMaintenancesPonctuelles = ({
     //formulaire d'ajout
     const [showOffCanevas, setShowOffCanevas] = useState(false);
     const [offCanevasIdMaintenance, setOffCanevasIdMaintenance] = useState();
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const {
         register,
         handleSubmit,
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(maintenancePonctuelle),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
     const [personnes, setPersonnes] = useState([]);
     const [typesMaintenance, setTypesMaintenance] = useState([]);
     const handleCloseOffCanevas = () => {
         setShowOffCanevas(false);
         setOffCanevasIdMaintenance();
         reset();
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowOffCanevas = async (id) => {
         setOffCanevasIdMaintenance(id);
@@ -139,7 +137,7 @@ const VehiculeMaintenancesPonctuelles = ({
     };
     const ajouterModifierEntree = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             if (offCanevasIdMaintenance > 0) {
                 await Axios.post('/vehicules/updateMaintenancePonctuelle', {
@@ -162,8 +160,8 @@ const VehiculeMaintenancesPonctuelles = ({
             }
 
             handleCloseOffCanevas();
-            setPageNeedsRefresh(true);
-            setLoading(false);
+            recharger();
+            setIsLoading(false);
         } catch (error) {
             console.error(error);
         }
@@ -176,7 +174,7 @@ const VehiculeMaintenancesPonctuelles = ({
     const handleCloseDeleteModal = () => {
         setDeleteModalIdMaintenance();
         setShowDeleteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDeleteModal = (id) => {
         setDeleteModalIdMaintenance(id);
@@ -185,15 +183,15 @@ const VehiculeMaintenancesPonctuelles = ({
 
     const supprimerEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/vehicules/deleteMaintenancePonctuelle', {
                 idMaintenance: deleteModalIdMaintenance,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
             handleCloseDeleteModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }
@@ -217,7 +215,7 @@ const VehiculeMaintenancesPonctuelles = ({
                         <Form.Group className="mb-3">
                             <Form.Label>Date</Form.Label>
                             <DatePicker
-                                selected={watch('dateMaintenance')}
+                                selected={valeurs.dateMaintenance}
                                 onChange={(date) => setValue('dateMaintenance', date)}
                                 formatWeekDay={(day) => day.slice(0, 3)}
                                 className="form-control"
@@ -255,7 +253,7 @@ const VehiculeMaintenancesPonctuelles = ({
                                 isDisabled={isLoading}
                                 placeholder="Aucune prsonne selectionnée"
                                 options={personnes}
-                                value={personnes.find((c) => c.value === watch('idExecutant'))}
+                                value={personnes.find((c) => c.value === valeurs.idExecutant)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValue('idExecutant', val.value)
@@ -278,7 +276,7 @@ const VehiculeMaintenancesPonctuelles = ({
                                 placeholder="Aucun type selectionné"
                                 options={typesMaintenance}
                                 value={typesMaintenance.find(
-                                    (c) => c.value === watch('idTypeMaintenance'),
+                                    (c) => c.value === valeurs.idTypeMaintenance,
                                 )}
                                 onChange={(val) =>
                                     val != null

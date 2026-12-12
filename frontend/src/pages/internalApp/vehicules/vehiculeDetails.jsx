@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { useParams } from 'react-router';
 import { Row, Col, Card, Tabs, Tab } from 'react-bootstrap';
 import PageHeader from 'components/common/PageHeader';
@@ -18,29 +19,26 @@ import AlertesBenevolesVehiculesTable from './alertesBenevolesTable';
 const VehiculeDetails = () => {
     let { idVehicule } = useParams();
     const [readyToDisplay, setReadyToDisplay] = useState(false);
-    const [pageNeedsRefresh, setPageNeedsRefresh] = useState(false);
 
     const [vehicule, setVehicule] = useState([]);
-    const initPage = async () => {
-        try {
-            const getData = await Axios.post('/vehicules/getOneVehicule', {
-                idVehicule: idVehicule,
-            });
-            setVehicule(getData.data[0]);
-            setReadyToDisplay(true);
-        } catch (error) {
-            console.log(error);
-        }
-    };
-    useEffect(() => {
-        initPage();
-    }, []);
-    useEffect(() => {
-        if (pageNeedsRefresh) {
-            setPageNeedsRefresh(false);
-            initPage();
-        }
-    }, [pageNeedsRefresh]);
+    const initPage = useCallback(
+        async (estActif = () => true) => {
+            try {
+                const getData = await Axios.post('/vehicules/getOneVehicule', {
+                    idVehicule: idVehicule,
+                });
+                if (!estActif()) {
+                    return;
+                }
+                setVehicule(getData.data[0]);
+                setReadyToDisplay(true);
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        [idVehicule],
+    );
+    const { recharger } = useChargement(initPage);
 
     if (readyToDisplay) {
         return (
@@ -55,7 +53,7 @@ const VehiculeDetails = () => {
                     <Col md={4}>
                         <VehiculeProprietes
                             vehicule={vehicule}
-                            setPageNeedsRefresh={setPageNeedsRefresh}
+                            recharger={recharger}
                         />
                     </Col>
                     <Col md={8}>
@@ -71,7 +69,7 @@ const VehiculeDetails = () => {
                                 >
                                     <VehiculeMaintenancesPonctuelles
                                         idVehicule={idVehicule}
-                                        setPageNeedsRefresh={setPageNeedsRefresh}
+                                        recharger={recharger}
                                         maintenancesPonctuelles={vehicule.maintenancesPonctuelles}
                                     />
                                 </Tab>
@@ -84,7 +82,7 @@ const VehiculeDetails = () => {
                                         <VehiculeMaintenancesRegulieres
                                             idVehicule={idVehicule}
                                             vehiculeNotification={vehicule.notifiationEnabled}
-                                            setPageNeedsRefresh={setPageNeedsRefresh}
+                                            recharger={recharger}
                                             maintenancesRegulieres={vehicule.maintenancesRegulieres}
                                             maintenancesRegulieresAlertes={
                                                 vehicule.maintenancesRegulieresAlertes
@@ -101,7 +99,7 @@ const VehiculeDetails = () => {
                                         <VehiculeDesinfections
                                             idVehicule={idVehicule}
                                             vehiculeNotification={vehicule.notifiationEnabled}
-                                            setPageNeedsRefresh={setPageNeedsRefresh}
+                                            recharger={recharger}
                                             desinfections={vehicule.desinfections}
                                             desinfectionsAlertes={vehicule.desinfectionsAlertes}
                                         />
@@ -114,7 +112,7 @@ const VehiculeDetails = () => {
                                 >
                                     <VehiculeRelevesKM
                                         idVehicule={idVehicule}
-                                        setPageNeedsRefresh={setPageNeedsRefresh}
+                                        recharger={recharger}
                                         relevesKM={vehicule.relevesKM}
                                     />
                                 </Tab>
@@ -127,7 +125,7 @@ const VehiculeDetails = () => {
                                     >
                                         <AlertesBenevolesVehiculesTable
                                             idVehicule={idVehicule}
-                                            setPageNeedsRefresh={setPageNeedsRefresh}
+                                            recharger={recharger}
                                         />
                                     </Tab>
                                 ) : null}

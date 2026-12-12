@@ -1,13 +1,15 @@
+@use 'sass:map';
 /* -------------------------------------------------------------------------- */
 /*                                  Accordion                                 */
 /* -------------------------------------------------------------------------- */
 // Used in chat
+@use '../config' as *;
 .btn-accordion {
   padding: 0.25rem 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: map-get($font-sizes, '-1');
+  font-size: map.get($font-sizes, '-1');
   font-weight: $font-weight-medium;
 
   &[aria-expanded='true'] {

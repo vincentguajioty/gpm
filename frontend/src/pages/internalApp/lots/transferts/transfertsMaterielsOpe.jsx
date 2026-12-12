@@ -14,7 +14,7 @@ import Success from './formulaires/Success';
 
 import { Axios } from 'helpers/axios';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { transfertReservesLotsStep } from 'helpers/yupValidationSchema';
 
@@ -37,10 +37,10 @@ const navItems = [
     },
 ];
 
-const TransfertsMaterielsOpe = ({ idElement, setPageNeedsRefresh }) => {
+const TransfertsMaterielsOpe = ({ idElement, recharger }) => {
     const [showModal, setShowModal] = useState(false);
     const [showNoRollbackModal, setShowNoRollbackModal] = useState(false);
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const [elementMateriel, setElementMateriel] = useState([]);
     const [reserves, setReserves] = useState([]);
     const [step, setStep] = useState(1);
@@ -51,14 +51,17 @@ const TransfertsMaterielsOpe = ({ idElement, setPageNeedsRefresh }) => {
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(transfertReservesLotsStep[step - 1]),
     });
+    // Valeurs du formulaire, suivies pendant le rendu et transmises aux étapes (remplace watch, que le compilateur
+    // React ne sait pas analyser)
+    const valeurs = useWatch({ control });
 
     const handleShowModal = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
             setShowModal(true);
 
             setStep(1);
@@ -74,7 +77,7 @@ const TransfertsMaterielsOpe = ({ idElement, setPageNeedsRefresh }) => {
             });
             setReserves(getData.data);
 
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -83,19 +86,19 @@ const TransfertsMaterielsOpe = ({ idElement, setPageNeedsRefresh }) => {
         setShowModal(false);
         reset();
         setStep(1);
-        setPageNeedsRefresh(true);
+        recharger();
     };
 
     const onSubmitData = async (data) => {
         try {
             if (step === 3) {
-                setLoading(true);
+                setIsLoading(true);
                 await Axios.post('transferts/opererTransfertReserveLot', {
                     idElement: idElement,
                     idReserveElement: data.idReserveElement,
                     qttTransfert: data.qttTransfert,
                 });
-                setLoading(false);
+                setIsLoading(false);
             }
             setStep(step + 1);
         } catch (error) {
@@ -174,7 +177,7 @@ const TransfertsMaterielsOpe = ({ idElement, setPageNeedsRefresh }) => {
                                             register={register}
                                             setValue={setValue}
                                             errors={errors}
-                                            watch={watch}
+                                            valeurs={valeurs}
                                             reserves={reserves}
                                         />
                                     ) : null}
@@ -184,14 +187,14 @@ const TransfertsMaterielsOpe = ({ idElement, setPageNeedsRefresh }) => {
                                             register={register}
                                             setValue={setValue}
                                             errors={errors}
-                                            watch={watch}
+                                            valeurs={valeurs}
                                             reserves={reserves}
                                         />
                                     ) : null}
 
                                     {step === 3 ? (
                                         <TransfertsMaterielsOpeRecap
-                                            watch={watch}
+                                            valeurs={valeurs}
                                             elementMateriel={elementMateriel}
                                             reserves={reserves}
                                         />

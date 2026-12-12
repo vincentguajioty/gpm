@@ -165,7 +165,7 @@ const InventaireScanVolee = ({
                         onSubmit={validerScannette}
                     >
                         <FloatingLabel
-                            controlId="floatingInput"
+                            controlId="champScannette"
                             label="Scanner ici emplacements et matériels"
                             className="mb-3"
                         >
@@ -173,7 +173,6 @@ const InventaireScanVolee = ({
                                 size="sm"
                                 type="text"
                                 name="champScannette"
-                                id="champScannette"
                                 value={champScannette}
                                 onChange={(e) => setChampScannette(e.target.value)}
                                 disabled={!HabilitationService.habilitations['lots_modification']}

@@ -3,22 +3,22 @@ import { Form } from 'react-bootstrap';
 import Select from 'react-select';
 import dayjs from 'helpers/dates';
 
-const TransfertsMaterielsOpeStep1 = ({ setValue, errors, watch, reserves }) => {
+const TransfertsMaterielsOpeStep1 = ({ setValue, errors, valeurs, reserves }) => {
     useEffect(() => {
         setValue('step', 1);
-    }, []);
+    }, [setValue]);
 
     useEffect(() => {
-        if (watch('idReserveElement') > 0) {
+        if (valeurs.idReserveElement > 0) {
             setValue(
                 'quantiteReserve',
-                reserves.filter((res) => res.idReserveElement == watch('idReserveElement'))[0]
+                reserves.filter((res) => res.idReserveElement == valeurs.idReserveElement)[0]
                     .quantiteReserve,
             );
         } else {
             setValue('quantiteReserve', null);
         }
-    }, [watch('idReserveElement')]);
+    }, [valeurs.idReserveElement, reserves, setValue]);
 
     return (
         <>
@@ -35,7 +35,7 @@ const TransfertsMaterielsOpeStep1 = ({ setValue, errors, watch, reserves }) => {
                     placeholder="Aucun élément selectionné"
                     options={reserves}
                     isOptionDisabled={(option) => option.inventaireEnCours}
-                    value={reserves.find((c) => c.value === watch('idReserveElement'))}
+                    value={reserves.find((c) => c.value === valeurs.idReserveElement)}
                     onChange={(val) =>
                         val != null
                             ? setValue('idReserveElement', val.value)
@@ -47,7 +47,7 @@ const TransfertsMaterielsOpeStep1 = ({ setValue, errors, watch, reserves }) => {
 
             <Form.Group className="mb-3">
                 <Form.Label>Détails de l'élément selectionné:</Form.Label>
-                {watch('idReserveElement') > 0 ? (
+                {valeurs.idReserveElement > 0 ? (
                     <>
                         <Form.Control
                             className="mb-1"
@@ -56,7 +56,7 @@ const TransfertsMaterielsOpeStep1 = ({ setValue, errors, watch, reserves }) => {
                             value={
                                 'Element: ' +
                                 reserves.filter(
-                                    (res) => res.idReserveElement == watch('idReserveElement'),
+                                    (res) => res.idReserveElement == valeurs.idReserveElement,
                                 )[0].libelleMateriel
                             }
                             disabled
@@ -68,7 +68,7 @@ const TransfertsMaterielsOpeStep1 = ({ setValue, errors, watch, reserves }) => {
                             value={
                                 'Conteneur: ' +
                                 reserves.filter(
-                                    (res) => res.idReserveElement == watch('idReserveElement'),
+                                    (res) => res.idReserveElement == valeurs.idReserveElement,
                                 )[0].libelleConteneur
                             }
                             disabled
@@ -80,7 +80,7 @@ const TransfertsMaterielsOpeStep1 = ({ setValue, errors, watch, reserves }) => {
                             value={
                                 'Stock actuel: ' +
                                 reserves.filter(
-                                    (res) => res.idReserveElement == watch('idReserveElement'),
+                                    (res) => res.idReserveElement == valeurs.idReserveElement,
                                 )[0].quantiteReserve +
                                 ' éléments'
                             }
@@ -93,12 +93,12 @@ const TransfertsMaterielsOpeStep1 = ({ setValue, errors, watch, reserves }) => {
                             value={
                                 'Péremption: ' +
                                 (reserves.filter(
-                                    (res) => res.idReserveElement == watch('idReserveElement'),
+                                    (res) => res.idReserveElement == valeurs.idReserveElement,
                                 )[0].peremptionReserve != null
                                     ? dayjs(
                                           reserves.filter(
                                               (res) =>
-                                                  res.idReserveElement == watch('idReserveElement'),
+                                                  res.idReserveElement == valeurs.idReserveElement,
                                           )[0].peremptionReserve,
                                       ).format('DD/MM/YYYY')
                                     : 'Aucune')

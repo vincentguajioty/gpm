@@ -1,7 +1,7 @@
 import HabilitationService from 'services/habilitationsService';
 import ConfigurationService from 'services/configurationService';
 
-export const publicRoutes = {
+const publicRoutes = {
     label: 'Accès libre',
     labelDisable: false,
     children: [
@@ -58,7 +58,7 @@ if (ConfigurationService.config) {
     }
 }
 
-export const loginRoutes = {
+const loginRoutes = {
     label: 'Equipe Logistique',
     labelDisable: false,
     children: [

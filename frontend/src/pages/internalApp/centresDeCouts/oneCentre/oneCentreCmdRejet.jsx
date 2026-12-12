@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, Fragment } from 'react';
 
 import GPMtable from 'components/gpmTable/gpmTable';
 import dayjs from 'helpers/dates';
@@ -7,12 +7,7 @@ import SoftBadge from 'components/common/SoftBadge';
 
 import { Axios } from 'helpers/axios';
 
-const OneCentreCommandesRefusees = ({
-    idCentreDeCout,
-    commandes,
-    setPageNeedsRefresh,
-    tabInReadOnly,
-}) => {
+const OneCentreCommandesRefusees = ({ idCentreDeCout, commandes, recharger, tabInReadOnly }) => {
     const colonnes = [
         {
             accessorKey: 'nomCommande',
@@ -75,7 +70,7 @@ const OneCentreCommandesRefusees = ({
                     <>
                         {value.map((affecte) => {
                             return (
-                                <>
+                                <Fragment key={affecte.value}>
                                     <SoftBadge
                                         bg="info"
                                         className="me-1 mb-1"
@@ -83,7 +78,7 @@ const OneCentreCommandesRefusees = ({
                                         {affecte.label}
                                     </SoftBadge>
                                     <br />
-                                </>
+                                </Fragment>
                             );
                         })}
                     </>
@@ -116,19 +111,19 @@ const OneCentreCommandesRefusees = ({
         },
     ];
 
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const recyclerCmd = async (idCommande) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/centresCouts/recyclerCommande', {
                 idCommande: idCommande,
                 idCentreDeCout: idCentreDeCout,
             });
 
-            setPageNeedsRefresh(true);
-            setLoading(false);
+            recharger();
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }

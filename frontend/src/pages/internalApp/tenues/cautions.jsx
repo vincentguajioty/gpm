@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Offcanvas, Button, Form, Table, Modal } from 'react-bootstrap';
 import FalconCloseButton from 'components/common/FalconCloseButton';
 import FalconComponentCard from 'components/common/FalconComponentCard';
@@ -16,7 +17,7 @@ import HabilitationService from 'services/habilitationsService';
 
 import { Axios } from 'helpers/axios';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { cautionsForm } from 'helpers/yupValidationSchema';
 
@@ -31,22 +32,26 @@ const Cautions = () => {
     const [cautions, setCautions] = useState([]);
     const [cautionsRow, setCautionsRow] = useState([]);
 
-    const initPage = async () => {
+    const initPage = useCallback(async (estActif = () => true) => {
         try {
             const getData = await Axios.get('/tenues/getCautions');
+            if (!estActif()) {
+                return;
+            }
             setCautions(getData.data);
             const getRowData = await Axios.get('/tenues/getCautionsRow');
+            if (!estActif()) {
+                return;
+            }
             setCautionsRow(getRowData.data);
 
             setReadyToDisplay(true);
         } catch (error) {
             console.log(error);
         }
-    };
-
-    useEffect(() => {
-        initPage();
     }, []);
+
+    useChargement(initPage);
 
     const colonnes = [
         {
@@ -90,7 +95,7 @@ const Cautions = () => {
                         <tbody>
                             {value.map((caution) => {
                                 return (
-                                    <tr>
+                                    <tr key={caution.idCaution}>
                                         <td>
                                             {dayjs(caution.dateEmissionCaution).format(
                                                 'DD/MM/YYYY',
@@ -157,23 +162,26 @@ const Cautions = () => {
     //formulaire d'ajout
     const [showOffCanevas, setShowOffCanevas] = useState(false);
     const [offCanevasIdCaution, setOffCanevasIdCaution] = useState();
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const {
         register,
         handleSubmit,
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
+        getValues,
     } = useForm({
         resolver: yupResolver(cautionsForm),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
     const [personnesExternes, setPersonnesExternes] = useState([]);
     const handleCloseOffCanevas = () => {
         setShowOffCanevas(false);
         setOffCanevasIdCaution();
         reset();
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowOffCanevas = async (id) => {
         setOffCanevasIdCaution(id);
@@ -211,7 +219,7 @@ const Cautions = () => {
     };
     const ajouterModifierEntree = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             if (offCanevasIdCaution > 0) {
                 await Axios.post('/tenues/updateCautions', {
@@ -238,17 +246,21 @@ const Cautions = () => {
 
             handleCloseOffCanevas();
             initPage();
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.error(error);
         }
     };
 
     useEffect(() => {
-        if (watch('initialLoadOver') && watch('initialLoadOver') == true) {
-            if (watch('idExterne') && watch('idExterne') != null && watch('idExterne') != 0) {
+        if (getValues('initialLoadOver') && getValues('initialLoadOver') == true) {
+            if (
+                getValues('idExterne') &&
+                getValues('idExterne') != null &&
+                getValues('idExterne') != 0
+            ) {
                 let personneSelectionnee = personnesExternes.filter(
-                    (perso) => perso.idExterne == watch('idExterne'),
+                    (perso) => perso.idExterne == getValues('idExterne'),
                 );
                 setValue('nomPrenomExterne', personneSelectionnee[0].nomPrenomExterne || null);
                 setValue('mailExterne', personneSelectionnee[0].mailExterne || null);
@@ -260,21 +272,21 @@ const Cautions = () => {
                 setValue('mailExterne', null);
             }
         }
-    }, [watch('idExterne')]);
+    }, [valeurs.idExterne, personnesExternes, getValues, setValue]);
 
     useEffect(() => {
-        if (watch('initialLoadOver') && watch('initialLoadOver') == true) {
+        if (getValues('initialLoadOver') && getValues('initialLoadOver') == true) {
             if (
-                watch('nomPrenomExterne') &&
-                watch('nomPrenomExterne') != null &&
-                watch('nomPrenomExterne') != ''
+                getValues('nomPrenomExterne') &&
+                getValues('nomPrenomExterne') != null &&
+                getValues('nomPrenomExterne') != ''
             ) {
                 let personnesChercheesSurNom = personnesExternes.filter(
-                    (perso) => perso.nomPrenomExterne == watch('nomPrenomExterne'),
+                    (perso) => perso.nomPrenomExterne == getValues('nomPrenomExterne'),
                 );
                 if (personnesChercheesSurNom.length > 0) {
                     let personnesChercheesSurMail = personnesChercheesSurNom.filter(
-                        (perso) => perso.mailExterne == watch('mailExterne'),
+                        (perso) => perso.mailExterne == getValues('mailExterne'),
                     );
                     if (personnesChercheesSurMail.length == 1) {
                         setValue('idExterne', personnesChercheesSurMail[0].idExterne);
@@ -289,7 +301,7 @@ const Cautions = () => {
                 setValue('mailExterne', null);
             }
         }
-    }, [watch('nomPrenomExterne'), watch('mailExterne')]);
+    }, [valeurs.nomPrenomExterne, valeurs.mailExterne, personnesExternes, getValues, setValue]);
 
     /* DELETE */
     const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -298,7 +310,7 @@ const Cautions = () => {
     const handleCloseDeleteModal = () => {
         setDeleteModalIdCaution();
         setShowDeleteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDeleteModal = (id) => {
         setDeleteModalIdCaution(id);
@@ -307,7 +319,7 @@ const Cautions = () => {
 
     const supprimerEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/tenues/deleteCautions', {
                 idCaution: deleteModalIdCaution,
@@ -315,7 +327,7 @@ const Cautions = () => {
 
             initPage();
             handleCloseDeleteModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }
@@ -345,8 +357,8 @@ const Cautions = () => {
                         <Form.Group className="mb-3">
                             <Form.Label>
                                 Emise par{' '}
-                                <SoftBadge bg={watch('personneConnue') ? 'success' : 'warning'}>
-                                    {watch('personneConnue') ? 'Personne connue' : 'Inconnu'}
+                                <SoftBadge bg={valeurs.personneConnue ? 'success' : 'warning'}>
+                                    {valeurs.personneConnue ? 'Personne connue' : 'Inconnu'}
                                 </SoftBadge>
                             </Form.Label>
                             <Select
@@ -360,9 +372,7 @@ const Cautions = () => {
                                 isDisabled={isLoading}
                                 placeholder="Aucune personne connue selectionnée"
                                 options={personnesExternes}
-                                value={personnesExternes.find(
-                                    (c) => c.value === watch('idExterne'),
-                                )}
+                                value={personnesExternes.find((c) => c.value === valeurs.idExterne)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValue('idExterne', val.value)
@@ -408,7 +418,7 @@ const Cautions = () => {
                         <Form.Group className="mb-3">
                             <Form.Label>Date d'emission</Form.Label>
                             <DatePicker
-                                selected={watch('dateEmissionCaution')}
+                                selected={valeurs.dateEmissionCaution}
                                 onChange={(date) => setValue('dateEmissionCaution', date)}
                                 formatWeekDay={(day) => day.slice(0, 3)}
                                 className="form-control"
@@ -424,7 +434,7 @@ const Cautions = () => {
                         <Form.Group className="mb-3">
                             <Form.Label>Date d'expiration</Form.Label>
                             <DatePicker
-                                selected={watch('dateExpirationCaution')}
+                                selected={valeurs.dateExpirationCaution}
                                 onChange={(date) => setValue('dateExpirationCaution', date)}
                                 formatWeekDay={(day) => day.slice(0, 3)}
                                 className="form-control"

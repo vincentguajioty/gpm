@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Form, Table } from 'react-bootstrap';
 import FalconComponentCard from 'components/common/FalconComponentCard';
 import ActionButton from 'components/common/ActionButton';
@@ -25,37 +25,20 @@ const AffectationDetails = ({
     affectationsRow = [],
     catalogue = [],
     personnesExternes = [],
-    setPageNeedsRefresh,
+    recharger,
 }) => {
     //DisplayDetails
     const [displayIdExterne, setDisplayIdExterne] = useState();
-    const [displayBoxWithDetails, setDisplayBoxWithDetails] = useState(false);
-    const [affectationToDisplay, setAffectationToDisplay] = useState([]);
+    // Fiche affichée, déduite de l'externe choisi (avant : états recopiés dans un effet)
+    const affectationsTrouvees = displayIdExterne
+        ? affectations.filter((affect) => affect.idExterne == displayIdExterne)
+        : [];
+    const displayBoxWithDetails = affectationsTrouvees.length == 1;
+    const affectationToDisplay = displayBoxWithDetails ? affectationsTrouvees[0] : [];
 
     const resetDisplay = () => {
-        setDisplayBoxWithDetails(false);
-        setAffectationToDisplay([]);
         setDisplayIdExterne();
     };
-
-    useEffect(() => {
-        let tempAffect;
-
-        if (!displayIdExterne || displayIdExterne == null) {
-            resetDisplay();
-            return;
-        } else {
-            tempAffect = affectations.filter((affect) => affect.idExterne == displayIdExterne);
-            if (tempAffect.length == 1) {
-                setAffectationToDisplay(tempAffect[0]);
-                setDisplayBoxWithDetails(true);
-            } else {
-                setAffectationToDisplay([]);
-                setDisplayBoxWithDetails(false);
-            }
-            return;
-        }
-    }, [displayIdExterne, affectations, affectationsRow, catalogue]);
 
     const colonnesForDetailedDisplay = [
         {
@@ -147,7 +130,7 @@ const AffectationDetails = ({
                                 <AffectationGestionRemplacement
                                     idTenue={value}
                                     tenue={row.original}
-                                    setPageNeedsRefresh={setPageNeedsRefresh}
+                                    recharger={recharger}
                                 />
                                 <br />
                             </>
@@ -158,7 +141,7 @@ const AffectationDetails = ({
                                 <AffectationGestionPret
                                     idTenue={value}
                                     tenue={row.original}
-                                    setPageNeedsRefresh={setPageNeedsRefresh}
+                                    recharger={recharger}
                                 />
                                 <br />
                             </>
@@ -170,7 +153,7 @@ const AffectationDetails = ({
                                 affectationsRow={affectationsRow}
                                 catalogue={catalogue}
                                 personnesExternes={personnesExternes}
-                                setPageNeedsRefresh={setPageNeedsRefresh}
+                                recharger={recharger}
                                 showEditButton={true}
                                 editId={value}
                             />
@@ -179,13 +162,13 @@ const AffectationDetails = ({
                         row.original.demandeBenevolePret == false ? (
                             <AffectationReintegrer
                                 idTenue={value}
-                                setPageNeedsRefresh={setPageNeedsRefresh}
+                                recharger={recharger}
                             />
                         ) : null}
                         {HabilitationService.habilitations['tenues_suppression'] ? (
                             <AffectationDelete
                                 idTenue={value}
-                                setPageNeedsRefresh={setPageNeedsRefresh}
+                                recharger={recharger}
                             />
                         ) : null}
                     </>
@@ -211,7 +194,7 @@ const AffectationDetails = ({
                                     affectationsRow={affectationsRow}
                                     catalogue={catalogue}
                                     personnesExternes={personnesExternes}
-                                    setPageNeedsRefresh={setPageNeedsRefresh}
+                                    recharger={recharger}
                                     showAddButton={true}
                                 />
                             ) : null}
@@ -298,13 +281,13 @@ const AffectationDetails = ({
                                 <td>
                                     {HabilitationService.habilitations['tenues_modification'] ? (
                                         <AffectationDateMassive
-                                            setPageNeedsRefresh={setPageNeedsRefresh}
+                                            recharger={recharger}
                                             displayIdExterne={displayIdExterne}
                                         />
                                     ) : null}
                                     {HabilitationService.habilitations['tenues_suppression'] ? (
                                         <AffectationDeleteMassif
-                                            setPageNeedsRefresh={setPageNeedsRefresh}
+                                            recharger={recharger}
                                             displayIdExterne={displayIdExterne}
                                         />
                                     ) : null}

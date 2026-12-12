@@ -1,6 +1,7 @@
 /*-----------------------------------------------
 |   Landing banner style
 -----------------------------------------------*/
+@use '../config' as *;
 .img-landing-banner,
 .img-showcase-banner {
   border-top-left-radius: $border-radius-lg;

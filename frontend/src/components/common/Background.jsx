@@ -29,9 +29,9 @@ const Background = ({ image, overlay, position, video, className, style }) => {
                     muted
                     playsInline
                 >
-                    {video.map((src, index) => (
+                    {video.map((src) => (
                         <source
-                            key={index}
+                            key={src}
                             src={src}
                             type={`video/${src.split('.').pop()}`}
                         />

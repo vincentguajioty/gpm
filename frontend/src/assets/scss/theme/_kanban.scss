@@ -1,4 +1,6 @@
+@use 'sass:map';
 // Variables
+@use '../config' as *;
 $column-width: 22.1875rem;
 $page-header-height: 4.3125rem;
 $column-header-height: 2.5625rem;
@@ -13,7 +15,7 @@ $updated-height-remove: calc($top-nav-height + $page-header-height +
   background-color: var(--#{$prefix}kanban-header-bg);
 }
 .kanban-container {
-  padding-bottom: map-get($spacers, 1);
+  padding-bottom: map.get($spacers, 1);
   white-space: nowrap;
 }
 .kanban-column {
@@ -34,7 +36,7 @@ $updated-height-remove: calc($top-nav-height + $page-header-height +
   align-items: center;
   justify-content: space-between;
   background-color: var(--#{$prefix}kanban-bg);
-  padding: map_get($spacers, 2) $card-spacer-x;
+  padding: map.get($spacers, 2) $card-spacer-x;
   border-top-left-radius: $border-radius-lg;
   border-top-right-radius: $border-radius-lg;
 }
@@ -42,11 +44,11 @@ $updated-height-remove: calc($top-nav-height + $page-header-height +
   background-color: var(--#{$prefix}kanban-bg);
   border-bottom-left-radius: $border-radius-lg;
   border-bottom-right-radius: $border-radius-lg;
-  padding: map_get($spacers, 2) $card-spacer-x;
+  padding: map.get($spacers, 2) $card-spacer-x;
 }
 .kanban-items-container {
   outline: none;
-  padding: map_get($spacers, 2) $card-spacer-x;
+  padding: map.get($spacers, 2) $card-spacer-x;
   max-height: calc(100vh - $default-height-remove);
   overflow-y: auto;
   overflow-x: hidden;
@@ -61,18 +63,18 @@ $updated-height-remove: calc($top-nav-height + $page-header-height +
   cursor: pointer;
   user-select: none;
   outline: none;
-  margin-top: map_get($spacers, 3);
+  margin-top: map.get($spacers, 3);
 }
 .kanban-item-card {
   border: 0;
   color: var(--#{$prefix}kanban-item-color);
-  font-size: map_get($font-sizes, '-1');
+  font-size: map.get($font-sizes, '-1');
   background-color: var(--#{$prefix}kanban-item-bg);
   border-radius: $border-radius-lg;
   box-shadow: $box-shadow-sm;
 }
 .kanban-item-dropdown-btn {
-  padding: 0 map-get($spacers, 2);
+  padding: 0 map.get($spacers, 2);
   position: absolute !important;
   right: 0;
   top: 0;
@@ -82,8 +84,8 @@ $updated-height-remove: calc($top-nav-height + $page-header-height +
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: map_get($font-sizes, '-2');
-  margin-top: map_get($spacers, 3);
+  font-size: map.get($font-sizes, '-2');
+  margin-top: map.get($spacers, 3);
   color: var(--#{$prefix}kanban-footer-color);
 }
 .form-added {
@@ -97,11 +99,11 @@ $updated-height-remove: calc($top-nav-height + $page-header-height +
   }
 }
 .add-card-form {
-  padding: map-get($spacers, 3);
+  padding: map.get($spacers, 3);
   border-radius: $border-radius-lg;
   background-color: var(--#{$prefix}kanban-item-bg);
   border: 1px solid var(--#{$prefix}border-color);
-  margin-top: map-get($spacers, 3);
+  margin-top: map.get($spacers, 3);
 }
 .btn-add-card {
   @include hover-focus {
@@ -176,7 +178,7 @@ button.btn-circle {
 .icon-title {
   width: 1.25rem;
   text-align: center;
-  margin-right: map_get($spacers, 3);
+  margin-right: map.get($spacers, 3);
 }
 div[data-collapse],
 .draggable--original:first-child {
@@ -189,7 +191,7 @@ div[data-collapse],
   color: var(--#{$prefix}kanban-nav-link-card-details-color);
   transition: $transition-base;
   border-radius: $border-radius;
-  margin-bottom: map_get($spacers, 1);
+  margin-bottom: map.get($spacers, 1);
   @include hover-focus {
     background-color: var(--#{$prefix}kanban-nav-link-card-details-hover-bg);
     color: var(--#{$prefix}kanban-nav-link-card-details-color);

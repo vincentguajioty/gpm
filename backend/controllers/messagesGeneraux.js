@@ -1,6 +1,6 @@
 const db = require('../db');
 const logger = require('../winstonLogger');
-const fonctionsDelete = require('../helpers/fonctionsDelete');
+const suppressionsAdministration = require('../helpers/suppressionsAdministration');
 const fonctionsMail = require('../helpers/fonctionsMail');
 
 exports.getMessagesPublics = async (req, res)=>{
@@ -66,7 +66,7 @@ exports.getMessagesTypes = async (req, res)=>{
 
 exports.addMessage = async (req, res)=>{
     try {
-        let results = await db.query(
+        await db.query(
             `INSERT INTO
                 MESSAGES
             SET
@@ -90,7 +90,7 @@ exports.addMessage = async (req, res)=>{
 
 exports.updateMessage = async (req, res)=>{
     try {
-        let results = await db.query(
+        await db.query(
             `UPDATE
                 MESSAGES
             SET
@@ -117,7 +117,7 @@ exports.updateMessage = async (req, res)=>{
 
 exports.deleteMessage = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.messagesDelete(req.verifyJWTandProfile.idPersonne , req.body.idMessage);
+        const deleteResult = await suppressionsAdministration.messagesDelete(req.verifyJWTandProfile.idPersonne , req.body.idMessage);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);

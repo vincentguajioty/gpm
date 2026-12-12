@@ -1,6 +1,6 @@
 const db = require('../db');
 const logger = require('../winstonLogger');
-const fonctionsDelete = require('../helpers/fonctionsDelete')
+const suppressionsCommandes = require('../helpers/suppressionsCommandes')
 
 exports.getFournisseurs = async (req, res)=>{
     try {
@@ -63,6 +63,7 @@ exports.getOneFournisseur = async (req, res)=>{
 
             const commandes = await db.query(`
                 SELECT
+                    c.idCommande,
                     c.dateCreation,
                     c.nomCommande,
                     ce.libelleEtat,
@@ -83,6 +84,7 @@ exports.getOneFournisseur = async (req, res)=>{
 
             const catalogue = await db.query(`
                 SELECT
+                    mc.idMaterielCatalogue,
                     mc.libelleMateriel,
                     cat.libelleCategorie,
                     mc.commentairesMateriel
@@ -110,7 +112,7 @@ exports.getOneFournisseur = async (req, res)=>{
 
 exports.addFournisseur = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             INSERT INTO
                 FOURNISSEURS
             SET
@@ -133,7 +135,7 @@ exports.addFournisseur = async (req, res)=>{
 
 exports.updateFournisseur = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 FOURNISSEURS
             SET
@@ -162,7 +164,7 @@ exports.updateFournisseur = async (req, res)=>{
 
 exports.deleteFournisseur = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.fournisseursDelete(req.verifyJWTandProfile.idPersonne , req.body.idFournisseur);
+        const deleteResult = await suppressionsCommandes.fournisseursDelete(req.verifyJWTandProfile.idPersonne , req.body.idFournisseur);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);

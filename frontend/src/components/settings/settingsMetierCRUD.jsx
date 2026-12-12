@@ -1,5 +1,6 @@
 import * as schemasYup from 'helpers/yupValidationSchema';
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Offcanvas, Button, Form, Table, Modal } from 'react-bootstrap';
 import FalconCloseButton from 'components/common/FalconCloseButton';
 import FalconComponentCard from 'components/common/FalconComponentCard';
@@ -11,7 +12,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import HabilitationService from 'services/habilitationsService';
 import { Axios } from 'helpers/axios';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { nl2br } from 'helpers/nl2br';
 
@@ -20,25 +21,29 @@ const SettingsMetierCRUD = ({ parametre }) => {
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [dataArray, setDataArray] = useState([]);
 
-    const initTable = async () => {
-        try {
-            const getFromDb = await Axios.get(parametre.boGetRoute);
-            setDataArray(getFromDb.data);
+    const initTable = useCallback(
+        async (estActif = () => true) => {
+            try {
+                const getFromDb = await Axios.get(parametre.boGetRoute);
+                if (!estActif()) {
+                    return;
+                }
+                setDataArray(getFromDb.data);
 
-            setReadyToDisplay(true);
-        } catch (error) {
-            console.log(error);
-        }
-    };
+                setReadyToDisplay(true);
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        [parametre],
+    );
 
-    useEffect(() => {
-        initTable();
-    }, []);
+    useChargement(initTable);
 
     /* FORM */
     const [showOffCanevas, setShowOffCanevas] = useState(false);
     const [offCanevasId, setOffCanevasId] = useState();
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const validationSchema = schemasYup[parametre.yupSchema];
     const {
         register,
@@ -46,15 +51,18 @@ const SettingsMetierCRUD = ({ parametre }) => {
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
+        getValues,
     } = useForm({
         resolver: yupResolver(validationSchema),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control: control });
     const handleCloseOffCanevas = () => {
         setShowOffCanevas(false);
         setOffCanevasId();
         reset();
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowOffCanevas = async (id) => {
         try {
@@ -78,14 +86,14 @@ const SettingsMetierCRUD = ({ parametre }) => {
     };
     const ajouterModifierEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             let dataToPost = {};
             for (const property of parametre.fields) {
                 if (property.showInForm) {
                     dataToPost = {
                         ...dataToPost,
-                        ...{ [property.dbName]: watch(property.dbName) },
+                        ...{ [property.dbName]: getValues(property.dbName) },
                     };
                 }
             }
@@ -99,7 +107,7 @@ const SettingsMetierCRUD = ({ parametre }) => {
 
             handleCloseOffCanevas();
             initTable();
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.error(error);
         }
@@ -112,7 +120,7 @@ const SettingsMetierCRUD = ({ parametre }) => {
     const handleCloseDeleteModal = () => {
         setDeleteModalid();
         setShowDeleteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDeleteModal = (id) => {
         setDeleteModalid(id);
@@ -121,7 +129,7 @@ const SettingsMetierCRUD = ({ parametre }) => {
 
     const supprimerEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post(parametre.boDeleteRoute, {
                 [parametre.idAccessorForDb]: deleteModalid,
@@ -129,7 +137,7 @@ const SettingsMetierCRUD = ({ parametre }) => {
 
             initTable();
             handleCloseDeleteModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }
@@ -182,7 +190,10 @@ const SettingsMetierCRUD = ({ parametre }) => {
                             .filter((column) => column.showInForm == true)
                             .map((column) => {
                                 return (
-                                    <Form.Group className="mb-3">
+                                    <Form.Group
+                                        key={column.dbName}
+                                        className="mb-3"
+                                    >
                                         <Form.Label>{column.displayName}</Form.Label>
                                         {column.type == 'text' ? (
                                             <Form.Control
@@ -219,9 +230,12 @@ const SettingsMetierCRUD = ({ parametre }) => {
                                                 id={column.dbName}
                                                 name={column.dbName}
                                                 label="Oui/Non"
-                                                checked={watch(column.dbName)}
-                                                onClick={() => {
-                                                    setValue(column.dbName, !watch(column.dbName));
+                                                checked={!!valeurs[column.dbName]}
+                                                onChange={() => {
+                                                    setValue(
+                                                        column.dbName,
+                                                        !getValues(column.dbName),
+                                                    );
                                                 }}
                                             />
                                         ) : null}
@@ -265,7 +279,14 @@ const SettingsMetierCRUD = ({ parametre }) => {
                                     {parametre.fields
                                         .filter((column) => column.showInTable == true)
                                         .map((column) => {
-                                            return <th scope="col">{column.displayName}</th>;
+                                            return (
+                                                <th
+                                                    key={column.dbName}
+                                                    scope="col"
+                                                >
+                                                    {column.displayName}
+                                                </th>
+                                            );
                                         })}
                                     <th
                                         className="text-end"
@@ -286,12 +307,12 @@ const SettingsMetierCRUD = ({ parametre }) => {
                             <tbody>
                                 {dataArray.map((data) => {
                                     return (
-                                        <tr>
+                                        <tr key={data[parametre.idAccessorForDb]}>
                                             {parametre.fields
                                                 .filter((column) => column.showInTable == true)
                                                 .map((column) => {
                                                     return (
-                                                        <td>
+                                                        <td key={column.dbName}>
                                                             {column.type == 'text'
                                                                 ? data[column.dbName]
                                                                 : null}

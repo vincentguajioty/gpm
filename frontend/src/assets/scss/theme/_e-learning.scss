@@ -1,6 +1,7 @@
 /* -------------------------------------------------------------------------- */
 /*                             Course Details                                 */
 /* -------------------------------------------------------------------------- */
+@use '../config' as *;
 .course-details-sticky-sidebar {
   @include media-breakpoint-up(lg) {
     position: sticky;

@@ -1,3 +1,5 @@
+@use 'sass:map';
+@use '../../config' as *;
 .falcon-react-range {
   height: 2.25rem;
   display: flex;
@@ -66,7 +68,7 @@
       @include border-radius($tooltip-border-radius);
 
       .dark & {
-        background: map-get($dark-grays, '200');
+        background: map.get($dark-grays, '200');
         color: $white;
       }
     }

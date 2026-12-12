@@ -1,12 +1,12 @@
 const db = require('../db');
 const logger = require('../winstonLogger');
-const fonctionsDelete = require('../helpers/fonctionsDelete');
-const fonctionsMetiers = require('../helpers/fonctionsMetiers');
+const suppressionsStock = require('../helpers/suppressionsStock');
+const consommationsBenevoles = require('../helpers/consommationsBenevoles');
 
 //----- PUBLIC ----
 exports.getOneConso = async (req, res)=>{
     try {
-        let verifFonctionnalite = await fonctionsMetiers.checkFunctionnalityBenevolesEnabled();
+        let verifFonctionnalite = await consommationsBenevoles.checkFunctionnalityBenevolesEnabled();
         if(verifFonctionnalite == false){return;}
 
         const consommation = await db.query(`
@@ -98,10 +98,10 @@ exports.getOneConso = async (req, res)=>{
 
 exports.createConso = async (req, res)=>{
     try {
-        let verifFonctionnalite = await fonctionsMetiers.checkFunctionnalityBenevolesEnabled();
+        let verifFonctionnalite = await consommationsBenevoles.checkFunctionnalityBenevolesEnabled();
         if(verifFonctionnalite == false){return;}
 
-        const result = await db.query(`
+        await db.query(`
             INSERT INTO
                 LOTS_CONSOMMATION
             SET
@@ -148,7 +148,7 @@ exports.getAllConso = async (req, res)=>{
 
 exports.decompterActionDefaut = async (req, res)=>{
     try {
-        let traitement = await fonctionsMetiers.validerUnElementConsomme(req.body.idConsommationMateriel);
+        let traitement = await consommationsBenevoles.validerUnElementConsomme(req.body.idConsommationMateriel);
 
         if(traitement == true)
         {
@@ -164,7 +164,7 @@ exports.decompterActionDefaut = async (req, res)=>{
 
 exports.annulerTouteAction = async (req, res)=>{
     try {
-        const result = await db.query(`
+        await db.query(`
             UPDATE
                 LOTS_CONSOMMATION_MATERIEL
             SET
@@ -182,7 +182,7 @@ exports.annulerTouteAction = async (req, res)=>{
 
 exports.lotsConsommationsDelete = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.lotsConsommationsDelete(req.verifyJWTandProfile.idPersonne , req.body.idConsommation);
+        const deleteResult = await suppressionsStock.lotsConsommationsDelete(req.verifyJWTandProfile.idPersonne , req.body.idConsommation);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);
@@ -205,7 +205,7 @@ exports.decompterToutesActionsDefaut = async (req, res)=>{
 
         for(const itemFromConso of toutesLesConso)
         {
-            let traitement = await fonctionsMetiers.validerUnElementConsomme(itemFromConso.idConsommationMateriel);
+            await consommationsBenevoles.validerUnElementConsomme(itemFromConso.idConsommationMateriel);
         }
 
         res.sendStatus(201);

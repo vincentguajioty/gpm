@@ -113,7 +113,7 @@ const PlansCanaux = ({ vhfPlan, lockEdit = false, displayNameInButton = false })
                                 <tbody>
                                     {canauxOnePlan.map((prog, i) => {
                                         return (
-                                            <tr key={i}>
+                                            <tr key={prog.idVhfCanal}>
                                                 <td>
                                                     <Form.Group className="mb-3">
                                                         <Form.Control

@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Offcanvas, Button, Form, Modal } from 'react-bootstrap';
 import FalconCloseButton from 'components/common/FalconCloseButton';
 import FalconComponentCard from 'components/common/FalconComponentCard';
@@ -24,20 +25,21 @@ const Plans = () => {
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [vhfPlans, setVhfPlans] = useState([]);
 
-    const initPage = async () => {
+    const initPage = useCallback(async (estActif = () => true) => {
         try {
             const getData = await Axios.get('/vhf/getPlans');
+            if (!estActif()) {
+                return;
+            }
             setVhfPlans(getData.data);
 
             setReadyToDisplay(true);
         } catch (error) {
             console.log(error);
         }
-    };
-
-    useEffect(() => {
-        initPage();
     }, []);
+
+    useChargement(initPage);
 
     const colonnes = [
         {
@@ -90,7 +92,7 @@ const Plans = () => {
     //formulaire d'ajout
     const [showOffCanevas, setShowOffCanevas] = useState(false);
     const [offCanevasIdVhfPlan, setOffCanevasIdVhfPlan] = useState();
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const {
         register,
         handleSubmit,
@@ -104,7 +106,7 @@ const Plans = () => {
         setShowOffCanevas(false);
         setOffCanevasIdVhfPlan();
         reset();
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowOffCanevas = async (id) => {
         setOffCanevasIdVhfPlan(id);
@@ -119,7 +121,7 @@ const Plans = () => {
     };
     const ajouterModifierEntree = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             if (offCanevasIdVhfPlan > 0) {
                 await Axios.post('/vhf/updatePlan', {
@@ -136,7 +138,7 @@ const Plans = () => {
 
             handleCloseOffCanevas();
             initPage();
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.error(error);
         }
@@ -149,7 +151,7 @@ const Plans = () => {
     const handleCloseDeleteModal = () => {
         setDeleteModalIdVhfPlan();
         setShowDeleteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDeleteModal = (id) => {
         setDeleteModalIdVhfPlan(id);
@@ -158,7 +160,7 @@ const Plans = () => {
 
     const supprimerEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/vhf/deletePlan', {
                 idVhfPlan: deleteModalIdVhfPlan,
@@ -166,7 +168,7 @@ const Plans = () => {
 
             initPage();
             handleCloseDeleteModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }

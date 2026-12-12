@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { useParams } from 'react-router';
 import { Card, Form } from 'react-bootstrap';
 import Flex from 'components/common/Flex';
@@ -16,33 +17,32 @@ import { Axios } from 'helpers/axios';
 const ReferentielDetails = () => {
     let { idTypeLot } = useParams();
 
-    const [pageNeedsRefresh, setPageNeedsRefresh] = useState(false);
-
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [referentiel, setReferentiel] = useState([]);
 
-    const initPage = async () => {
-        try {
-            const getData = await Axios.post('/referentiels/getOneReferentiel', {
-                idTypeLot: idTypeLot,
-            });
-            setReferentiel(getData.data[0]);
-            setReadyToDisplay(true);
-        } catch (error) {
-            console.log(error);
-        }
-    };
+    const initPage = useCallback(
+        async (estActif = () => true) => {
+            try {
+                const getData = await Axios.post('/referentiels/getOneReferentiel', {
+                    idTypeLot: idTypeLot,
+                });
+                if (!estActif()) {
+                    return;
+                }
+                setReferentiel(getData.data[0]);
+                setReadyToDisplay(true);
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        [idTypeLot],
+    );
 
-    useEffect(() => {
-        initPage();
-    }, []);
-    useEffect(() => {
-        if (pageNeedsRefresh) {
-            setPageNeedsRefresh(false);
-            setModeEdition(false);
-            initPage();
-        }
-    }, [pageNeedsRefresh]);
+    const { recharger } = useChargement(initPage);
+    const rechargerPage = () => {
+        setModeEdition(false);
+        recharger();
+    };
 
     const [modeEdition, setModeEdition] = useState(false);
     const handleEdition = () => {
@@ -73,7 +73,7 @@ const ReferentielDetails = () => {
                                     type="switch"
                                     id="defaultSwitch"
                                     label="Modifier"
-                                    onClick={handleEdition}
+                                    onChange={handleEdition}
                                     checked={modeEdition}
                                     disabled={
                                         !HabilitationService.habilitations['typesLots_modification']
@@ -86,7 +86,7 @@ const ReferentielDetails = () => {
                         {modeEdition ? (
                             <ReferentielContenuForm
                                 referentiel={referentiel}
-                                setPageNeedsRefresh={setPageNeedsRefresh}
+                                recharger={rechargerPage}
                             />
                         ) : (
                             <ReferentielContenuTableau contenu={referentiel.contenu} />

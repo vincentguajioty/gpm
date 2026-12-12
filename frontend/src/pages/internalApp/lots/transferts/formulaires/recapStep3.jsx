@@ -1,36 +1,35 @@
-import { useEffect, useState } from 'react';
 import { Form, Row, Col } from 'react-bootstrap';
 import dayjs from 'helpers/dates';
 
-const TransfertsMaterielsOpeRecap = ({ watch, elementMateriel, reserves }) => {
-    const [peremptionCible, setPeremptionCible] = useState();
-
-    useEffect(() => {
+const TransfertsMaterielsOpeRecap = ({ valeurs, elementMateriel, reserves }) => {
+    // Péremption retenue après le transfert : la plus proche des deux (avant : état recopié dans un effet)
+    const calculerPeremptionCible = () => {
         let perMatos = elementMateriel.peremption;
         let perReserve = reserves.filter(
-            (res) => res.idReserveElement == watch('idReserveElement'),
+            (res) => res.idReserveElement == valeurs.idReserveElement,
         )[0].peremptionReserve;
 
         if (perMatos == null && perReserve == null) {
-            setPeremptionCible('Aucune');
+            return 'Aucune';
         }
 
         if (perMatos == null && perReserve != null) {
-            setPeremptionCible(dayjs(perReserve).format('DD/MM/YYYY'));
+            return dayjs(perReserve).format('DD/MM/YYYY');
         }
 
         if (perMatos != null && perReserve == null) {
-            setPeremptionCible(dayjs(perMatos).format('DD/MM/YYYY'));
+            return dayjs(perMatos).format('DD/MM/YYYY');
         }
 
         if (perMatos != null && perReserve != null) {
             if (new Date(perMatos) < new Date(perReserve)) {
-                setPeremptionCible(dayjs(perMatos).format('DD/MM/YYYY'));
+                return dayjs(perMatos).format('DD/MM/YYYY');
             } else {
-                setPeremptionCible(dayjs(perReserve).format('DD/MM/YYYY'));
+                return dayjs(perReserve).format('DD/MM/YYYY');
             }
         }
-    }, []);
+    };
+    const peremptionCible = calculerPeremptionCible();
 
     return (
         <>
@@ -38,7 +37,7 @@ const TransfertsMaterielsOpeRecap = ({ watch, elementMateriel, reserves }) => {
                 <Col md={6}>
                     <Form.Group className="mb-3">
                         <Form.Label>Source</Form.Label>
-                        {watch('idReserveElement') > 0 ? (
+                        {valeurs.idReserveElement > 0 ? (
                             <>
                                 <Form.Control
                                     className="mb-1"
@@ -48,7 +47,7 @@ const TransfertsMaterielsOpeRecap = ({ watch, elementMateriel, reserves }) => {
                                         'Réserve: ' +
                                         reserves.filter(
                                             (res) =>
-                                                res.idReserveElement == watch('idReserveElement'),
+                                                res.idReserveElement == valeurs.idReserveElement,
                                         )[0].libelleConteneur
                                     }
                                     disabled
@@ -61,7 +60,7 @@ const TransfertsMaterielsOpeRecap = ({ watch, elementMateriel, reserves }) => {
                                         'Stock actuel: ' +
                                         reserves.filter(
                                             (res) =>
-                                                res.idReserveElement == watch('idReserveElement'),
+                                                res.idReserveElement == valeurs.idReserveElement,
                                         )[0].quantiteReserve +
                                         ' éléments'
                                     }
@@ -71,7 +70,7 @@ const TransfertsMaterielsOpeRecap = ({ watch, elementMateriel, reserves }) => {
                                     className="mb-1"
                                     size="sm"
                                     type="text"
-                                    value={'Transfert de: ' + watch('qttTransfert') + ' éléments'}
+                                    value={'Transfert de: ' + valeurs.qttTransfert + ' éléments'}
                                     disabled
                                 />
                                 <Form.Control
@@ -82,9 +81,9 @@ const TransfertsMaterielsOpeRecap = ({ watch, elementMateriel, reserves }) => {
                                         'Stock après réapro: ' +
                                         (reserves.filter(
                                             (res) =>
-                                                res.idReserveElement == watch('idReserveElement'),
+                                                res.idReserveElement == valeurs.idReserveElement,
                                         )[0].quantiteReserve -
-                                            watch('qttTransfert')) +
+                                            valeurs.qttTransfert) +
                                         ' éléments'
                                     }
                                     disabled
@@ -98,7 +97,7 @@ const TransfertsMaterielsOpeRecap = ({ watch, elementMateriel, reserves }) => {
                 <Col md={6}>
                     <Form.Group className="mb-3">
                         <Form.Label>Cible</Form.Label>
-                        {watch('idReserveElement') > 0 ? (
+                        {valeurs.idReserveElement > 0 ? (
                             <>
                                 <Form.Control
                                     className="mb-1"
@@ -129,7 +128,7 @@ const TransfertsMaterielsOpeRecap = ({ watch, elementMateriel, reserves }) => {
                                     value={
                                         'Quantité après réappro: ' +
                                         (parseInt(elementMateriel.quantite) +
-                                            parseInt(watch('qttTransfert'))) +
+                                            parseInt(valeurs.qttTransfert)) +
                                         ' éléments'
                                     }
                                     disabled

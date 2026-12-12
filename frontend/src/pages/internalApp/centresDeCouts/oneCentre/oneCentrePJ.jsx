@@ -11,13 +11,13 @@ import HabilitationService from 'services/habilitationsService';
 import { Axios } from 'helpers/axios';
 import { AxiosUpload } from 'helpers/axiosFileUpload';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { centreDeCoutsAttached } from 'helpers/yupValidationSchema';
 import SoftBadge from 'components/common/SoftBadge';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
-const OneCommandePJ = ({ idCentreDeCout, documents, setPageNeedsRefresh }) => {
+const OneCommandePJ = ({ idCentreDeCout, documents, recharger }) => {
     const colonnes = [
         {
             accessorKey: 'nomDocCouts',
@@ -150,7 +150,7 @@ const OneCommandePJ = ({ idCentreDeCout, documents, setPageNeedsRefresh }) => {
 
     /* FORM */
     const [showOffCanevas, setShowOffCanevas] = useState(false);
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const [file, setFile] = useState(null);
 
     const {
@@ -159,16 +159,18 @@ const OneCommandePJ = ({ idCentreDeCout, documents, setPageNeedsRefresh }) => {
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(centreDeCoutsAttached),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
 
     const [typesDocuments, setTypesDocuments] = useState([]);
     const handleCloseOffCanevas = () => {
         setShowOffCanevas(false);
         reset();
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowOffCanevas = async () => {
         const types = await Axios.get('/select/getTypesDocuments');
@@ -184,7 +186,7 @@ const OneCommandePJ = ({ idCentreDeCout, documents, setPageNeedsRefresh }) => {
 
     const ajouterModifier = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             if (file != null) {
                 let formData = new FormData();
@@ -204,14 +206,14 @@ const OneCommandePJ = ({ idCentreDeCout, documents, setPageNeedsRefresh }) => {
                     dateDocCouts: data.dateDocCouts,
                 });
 
-                setPageNeedsRefresh(true);
+                recharger();
                 handleCloseOffCanevas();
                 reset();
             } else {
                 console.log('Aucun fichier chargé');
             }
 
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -367,7 +369,7 @@ const OneCommandePJ = ({ idCentreDeCout, documents, setPageNeedsRefresh }) => {
             await Axios.post('/centresCouts/dropCentreCoutsDocument', {
                 idDocCouts: idDocCouts,
             });
-            setPageNeedsRefresh(true);
+            recharger();
         } catch (error) {
             console.error(error);
         }
@@ -400,7 +402,7 @@ const OneCommandePJ = ({ idCentreDeCout, documents, setPageNeedsRefresh }) => {
                                 type="text"
                                 name="nomDocCouts"
                                 id="nomDocCouts"
-                                value={watch('nomDocCouts')}
+                                value={valeurs.nomDocCouts}
                                 {...register('nomDocCouts')}
                             />
                             <small className="text-danger">{errors.nomDocCouts?.message}</small>
@@ -419,7 +421,7 @@ const OneCommandePJ = ({ idCentreDeCout, documents, setPageNeedsRefresh }) => {
                                 placeholder="Aucun type selectionné"
                                 options={typesDocuments}
                                 value={typesDocuments.find(
-                                    (c) => c.value === watch('idTypeDocument'),
+                                    (c) => c.value === valeurs.idTypeDocument,
                                 )}
                                 onChange={(val) =>
                                     val != null

@@ -1,9 +1,9 @@
 const db = require('../db');
-const fonctionsMetiers = require('../helpers/fonctionsMetiers');
-const fonctionsDelete = require('../helpers/fonctionsDelete');
+const comptesUtilisateurs = require('../helpers/comptesUtilisateurs');
+const suppressionsAdministration = require('../helpers/suppressionsAdministration');
 const logger = require('../winstonLogger');
 
-exports.getProfils = async (req, res, next)=>{
+exports.getProfils = async (req, res)=>{
     try {
         let result = await db.query(`
             SELECT
@@ -23,7 +23,7 @@ exports.getProfils = async (req, res, next)=>{
     }
 }
 
-exports.getOneProfil = async (req, res, next)=>{
+exports.getOneProfil = async (req, res)=>{
     try {
         let result = await db.query(`
             SELECT
@@ -46,7 +46,7 @@ exports.getOneProfil = async (req, res, next)=>{
 
 exports.addProfil = async (req, res)=>{
     try {
-        let results = await db.query(
+        await db.query(
             `INSERT INTO
                 PROFILS
             SET
@@ -348,7 +348,7 @@ exports.addProfil = async (req, res)=>{
 
 exports.updateProfil = async (req, res)=>{
     try {
-        let results = await db.query(
+        await db.query(
             `UPDATE
                 PROFILS
             SET
@@ -645,10 +645,10 @@ exports.updateProfil = async (req, res)=>{
             idProfil                                 : req.body.idProfil || null
         });
 
-        await fonctionsMetiers.majIndicateursProfil(req.body.idProfil);
-        await fonctionsMetiers.majNotificationsProfil(req.body.idProfil)
-        await fonctionsMetiers.majValideursPersonne(true);
-        await fonctionsMetiers.deconnecterProfil(req.body.idProfil)
+        await comptesUtilisateurs.majIndicateursProfil(req.body.idProfil);
+        await comptesUtilisateurs.majNotificationsProfil(req.body.idProfil)
+        await comptesUtilisateurs.majValideursPersonne(true);
+        await comptesUtilisateurs.deconnecterProfil(req.body.idProfil)
 
         res.sendStatus(201);
     } catch (error) {
@@ -659,7 +659,7 @@ exports.updateProfil = async (req, res)=>{
 
 exports.deleteProfil = async (req, res)=>{
     try {
-        const deleteResult = await fonctionsDelete.profilsDelete(req.verifyJWTandProfile.idPersonne , req.body.idProfil);
+        const deleteResult = await suppressionsAdministration.profilsDelete(req.verifyJWTandProfile.idPersonne , req.body.idProfil);
         if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
     } catch (error) {
         logger.error(error);

@@ -1,13 +1,20 @@
+// Contrôle de la configuration d'exécution (env.js), avant tout module qui lit window.__ENV__
+import 'helpers/verifierConfiguration';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import Main from './Main';
 import 'helpers/initFA';
+import activerRechargementApresDeploiement from 'helpers/rechargementApresDeploiement';
 
 import { ToastContainer } from 'react-toastify';
 
-// Titre de l'onglet (auparavant posé par un script inline de index.html, incompatible avec la CSP)
-document.title = window.__ENV__?.APP_NAME ?? '';
+// Titre de l'onglet : nom de l'application défini dans env.js (auparavant posé par un script inline de index.html,
+// incompatible avec la CSP)
+document.title = window.__ENV__.APP_NAME;
+
+// Pages chargées à la demande : rechargement si leurs fichiers ont disparu après un déploiement
+activerRechargementApresDeploiement();
 
 const container = document.getElementById('main');
 const root = createRoot(container);

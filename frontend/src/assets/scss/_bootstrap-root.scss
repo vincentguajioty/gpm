@@ -1,0 +1,4 @@
+// Variables CSS de Bootstrap (:root), avant celles du thème
+@use 'config' as *;
+
+@import 'bootstrap/scss/root';

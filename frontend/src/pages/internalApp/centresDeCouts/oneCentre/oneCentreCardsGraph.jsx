@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 import ReactEChartsCore from 'echarts-for-react/lib/core';
 import { PieChart } from 'echarts/charts';
 import {
@@ -20,12 +20,11 @@ echarts.use([
     LegendComponent,
 ]);
 
-const OneCentreCardsGraph = ({ data, soldeActuel, budgetTotalPositif }) => {
+const OneCentreCardsGraph = ({ data, soldeActuel }) => {
     const chartRef = useRef(null);
 
-    const [otpionsForGraph, setOtpionsForGraph] = useState({});
-
-    const initGraph = () => {
+    // Options du graphique, calculées à partir des données (avant : état recopié dans un effet)
+    const otpionsForGraph = useMemo(() => {
         let initialOptions = {
             tooltip: {
                 trigger: 'item',
@@ -98,12 +97,8 @@ const OneCentreCardsGraph = ({ data, soldeActuel, budgetTotalPositif }) => {
         }
         initialOptions.series.push(serieGlobal);
 
-        setOtpionsForGraph(initialOptions);
-    };
-
-    useEffect(() => {
-        initGraph();
-    }, [data, budgetTotalPositif]);
+        return initialOptions;
+    }, [data]);
 
     return (
         <div className="position-relative py-2">

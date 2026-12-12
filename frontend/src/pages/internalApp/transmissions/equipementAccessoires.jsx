@@ -11,7 +11,7 @@ import dayjs from 'helpers/dates';
 import HabilitationService from 'services/habilitationsService';
 import { Axios } from 'helpers/axios';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { vhfAccessoiresForm } from 'helpers/yupValidationSchema';
 
@@ -23,7 +23,7 @@ import { nl2br } from 'helpers/nl2br';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
-const EquipementVhfAccessoires = ({ equipement, setPageNeedsRefresh }) => {
+const EquipementVhfAccessoires = ({ equipement, recharger }) => {
     const colonnes = [
         {
             accessorKey: 'libelleVhfAccessoireType',
@@ -102,23 +102,25 @@ const EquipementVhfAccessoires = ({ equipement, setPageNeedsRefresh }) => {
     /* FORM */
     const [showOffCanevas, setShowOffCanevas] = useState(false);
     const [offCanevasIdVhfAccessoire, setOffCanevasIdVhfAccessoire] = useState();
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const {
         register,
         handleSubmit,
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(vhfAccessoiresForm),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
     const [types, setTypes] = useState([]);
     const handleCloseOffCanevas = () => {
         setShowOffCanevas(false);
         setOffCanevasIdVhfAccessoire();
         reset();
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowOffCanevas = async (id) => {
         setOffCanevasIdVhfAccessoire(id);
@@ -152,7 +154,7 @@ const EquipementVhfAccessoires = ({ equipement, setPageNeedsRefresh }) => {
     };
     const ajouterModifierEntree = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             if (offCanevasIdVhfAccessoire > 0) {
                 await Axios.post('/vhf/updateAccessoire', {
@@ -181,8 +183,8 @@ const EquipementVhfAccessoires = ({ equipement, setPageNeedsRefresh }) => {
             }
 
             handleCloseOffCanevas();
-            setPageNeedsRefresh(true);
-            setLoading(false);
+            recharger();
+            setIsLoading(false);
         } catch (error) {
             console.error(error);
         }
@@ -195,7 +197,7 @@ const EquipementVhfAccessoires = ({ equipement, setPageNeedsRefresh }) => {
     const handleCloseDeleteModal = () => {
         setDeleteModalIdVhfAccessoire();
         setShowDeleteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDeleteModal = (id) => {
         setDeleteModalIdVhfAccessoire(id);
@@ -204,15 +206,15 @@ const EquipementVhfAccessoires = ({ equipement, setPageNeedsRefresh }) => {
 
     const supprimerEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/vhf/vhfEquipementsAccessoiresDelete', {
                 idVhfAccessoire: deleteModalIdVhfAccessoire,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
             handleCloseDeleteModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }
@@ -314,7 +316,7 @@ const EquipementVhfAccessoires = ({ equipement, setPageNeedsRefresh }) => {
                                 isDisabled={isLoading}
                                 placeholder="Aucun type selectionné"
                                 options={types}
-                                value={types.find((c) => c.value === watch('idVhfAccessoireType'))}
+                                value={types.find((c) => c.value === valeurs.idVhfAccessoireType)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValue('idVhfAccessoireType', val.value)
@@ -330,7 +332,7 @@ const EquipementVhfAccessoires = ({ equipement, setPageNeedsRefresh }) => {
                             <Form.Label>Date d'achat</Form.Label>
                             <br />
                             <DatePicker
-                                selected={watch('dateAchat')}
+                                selected={valeurs.dateAchat}
                                 onChange={(date) => setValue('dateAchat', date)}
                                 formatWeekDay={(day) => day.slice(0, 3)}
                                 className="form-control"
@@ -346,7 +348,7 @@ const EquipementVhfAccessoires = ({ equipement, setPageNeedsRefresh }) => {
                             <Form.Label>Date de mise en service</Form.Label>
                             <br />
                             <DatePicker
-                                selected={watch('dateMiseService')}
+                                selected={valeurs.dateMiseService}
                                 onChange={(date) => setValue('dateMiseService', date)}
                                 formatWeekDay={(day) => day.slice(0, 3)}
                                 className="form-control"

@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import PageHeader from 'components/common/PageHeader';
 import { Row, Col } from 'react-bootstrap';
 import FalconComponentCard from 'components/common/FalconComponentCard';
@@ -19,18 +20,19 @@ import { nl2br } from 'helpers/nl2br';
 const APropos = () => {
     const [cgu, setCgu] = useState('');
 
-    const initPage = async () => {
+    const initPage = useCallback(async (estActif = () => true) => {
         try {
             let dbQuery = await Axios.get('/getCGU');
+            if (!estActif()) {
+                return;
+            }
             setCgu(dbQuery.data[0].cnilDisclaimer);
         } catch (error) {
             console.log(error);
         }
-    };
-
-    useEffect(() => {
-        initPage();
     }, []);
+
+    useChargement(initPage);
 
     return (
         <>
@@ -134,9 +136,12 @@ const APropos = () => {
                                     ).format('DD/MM/YYYY')}
                                 </SoftBadge>
                             </p>
-                            <p className="mb-3 ms-3 me-3">
-                                {cgu != '' ? nl2br(cgu) : <LoaderInfiniteLoop />}
-                            </p>
+                            {/* Chargeur hors du paragraphe : un <p> ne peut pas contenir de <div> */}
+                            {cgu != '' ? (
+                                <p className="mb-3 ms-3 me-3">{nl2br(cgu)}</p>
+                            ) : (
+                                <LoaderInfiniteLoop />
+                            )}
                         </FalconComponentCard.Body>
                     </FalconComponentCard>
                 </Col>

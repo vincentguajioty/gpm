@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Link, useParams } from 'react-router';
 import { Row, Col, Alert } from 'react-bootstrap';
 import PageHeader from 'components/common/PageHeader';
@@ -16,36 +17,46 @@ import ConfigurationService from 'services/configurationService';
 const GererConsommation = () => {
     let { idConsommation } = useParams();
 
-    const [isLoading, setLoading] = useState(true);
+    const [isLoading, setIsLoading] = useState(true);
     const [consommation, setConsommation] = useState([]);
 
     const [socket, setSocket] = useState(undefined);
 
-    const initPage = async () => {
-        try {
-            const tempSocket = socketIO.connect(window.__ENV__.APP_BACKEND_URL, {
-                withCredentials: true,
-                extraHeaders: {
-                    token: 'PUBLIC_ACCESS',
-                },
-            });
-            await tempSocket.emit('consommation_join_evenement', 'consommation-' + idConsommation);
-            setSocket(tempSocket);
+    const initPage = useCallback(
+        async (estActif = () => true) => {
+            try {
+                const tempSocket = socketIO.connect(window.__ENV__.APP_BACKEND_URL, {
+                    withCredentials: true,
+                    extraHeaders: {
+                        token: 'PUBLIC_ACCESS',
+                    },
+                });
+                await tempSocket.emit(
+                    'consommation_join_evenement',
+                    'consommation-' + idConsommation,
+                );
+                if (!estActif()) {
+                    return;
+                }
+                setSocket(tempSocket);
 
-            let getData = await Axios.post('/consommations/getOneConso', {
-                idConsommation: idConsommation,
-            });
-            setConsommation(getData.data);
+                let getData = await Axios.post('/consommations/getOneConso', {
+                    idConsommation: idConsommation,
+                });
+                if (!estActif()) {
+                    return;
+                }
+                setConsommation(getData.data);
 
-            setLoading(false);
-        } catch (error) {
-            console.log(error);
-        }
-    };
+                setIsLoading(false);
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        [idConsommation],
+    );
 
-    useEffect(() => {
-        initPage();
-    }, []);
+    useChargement(initPage);
 
     const getListeLotsImpactesFromElements = (elements) => {
         let lots = [];

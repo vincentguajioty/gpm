@@ -7,7 +7,7 @@ import HabilitationService from 'services/habilitationsService';
 
 import { Axios } from 'helpers/axios';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { desinfectionForm } from 'helpers/yupValidationSchema';
 
@@ -21,27 +21,29 @@ const VehiculeDesinfectionsForm = ({
     idVehicule,
     desinfection,
     idVehiculesDesinfection = 0,
-    setPageNeedsRefresh,
+    recharger,
     buttonSize,
 }) => {
     const [showEditModal, setShowEditModal] = useState(false);
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const {
         register,
         handleSubmit,
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(desinfectionForm),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
     const [personnes, setPersonnes] = useState([]);
     const [typesDesinfections, setTypesDesinfections] = useState([]);
     const handleCloseEditModal = () => {
         setShowEditModal(false);
         reset();
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowEditModal = async () => {
         if (idVehiculesDesinfection > 0) {
@@ -63,7 +65,7 @@ const VehiculeDesinfectionsForm = ({
     };
     const ajouterModifierEntree = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             if (idVehiculesDesinfection > 0) {
                 await Axios.post('/vehicules/updateDesinfection', {
@@ -85,8 +87,8 @@ const VehiculeDesinfectionsForm = ({
             }
 
             handleCloseEditModal();
-            setPageNeedsRefresh(true);
-            setLoading(false);
+            recharger();
+            setIsLoading(false);
         } catch (error) {
             console.error(error);
         }
@@ -138,7 +140,7 @@ const VehiculeDesinfectionsForm = ({
                         <Form.Group className="mb-3">
                             <Form.Label>Date</Form.Label>
                             <DatePicker
-                                selected={watch('dateDesinfection')}
+                                selected={valeurs.dateDesinfection}
                                 onChange={(date) => setValue('dateDesinfection', date)}
                                 formatWeekDay={(day) => day.slice(0, 3)}
                                 className="form-control"
@@ -164,7 +166,7 @@ const VehiculeDesinfectionsForm = ({
                                 isDisabled={isLoading}
                                 placeholder="Aucune personne selectionnée"
                                 options={personnes}
-                                value={personnes.find((c) => c.value === watch('idExecutant'))}
+                                value={personnes.find((c) => c.value === valeurs.idExecutant)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValue('idExecutant', val.value)
@@ -187,7 +189,7 @@ const VehiculeDesinfectionsForm = ({
                                 placeholder="Aucun type selectionné"
                                 options={typesDesinfections}
                                 value={typesDesinfections.find(
-                                    (c) => c.value === watch('idVehiculesDesinfectionsType'),
+                                    (c) => c.value === valeurs.idVehiculesDesinfectionsType,
                                 )}
                                 onChange={(val) =>
                                     val != null

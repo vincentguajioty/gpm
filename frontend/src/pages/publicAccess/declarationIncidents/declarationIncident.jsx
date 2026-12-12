@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Row, Col, Card, Alert, Modal, Button, Form } from 'react-bootstrap';
 import FalconCloseButton from 'components/common/FalconCloseButton';
 import PageHeader from 'components/common/PageHeader';
@@ -8,7 +9,7 @@ import Select from 'react-select';
 import ConfigurationService from 'services/configurationService';
 import { Axios } from 'helpers/axios';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import {
     alerteBenevoleLots,
@@ -20,30 +21,37 @@ const DeclarationIncident = () => {
     const [incidentLotOk, setIncidentLotOk] = useState(false);
     const [incidentVehiculeOk, setIncidentVehiculeOk] = useState(false);
     const [incidentVHFOk, setIncidentVHFOk] = useState(false);
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const [lots, setLots] = useState([]);
     const [vehicules, setVehicules] = useState([]);
     const [vhf, setVhf] = useState([]);
 
-    const initListes = async () => {
+    const initListes = useCallback(async (estActif = () => true) => {
         try {
             let getFromDb = await Axios.get('/select/getLotsPublics');
+            if (!estActif()) {
+                return;
+            }
             setLots(getFromDb.data);
 
             getFromDb = await Axios.get('/select/getVehiculesPublics');
+            if (!estActif()) {
+                return;
+            }
             setVehicules(getFromDb.data);
 
             getFromDb = await Axios.get('/select/getVHFPublics');
+            if (!estActif()) {
+                return;
+            }
             setVhf(getFromDb.data);
         } catch (error) {
             console.log(error);
         }
-    };
-
-    useEffect(() => {
-        initListes();
     }, []);
+
+    useChargement(initListes);
 
     /* MODAL LOTS */
     const [showLotsModal, setShowLotsModal] = useState(false);
@@ -53,13 +61,15 @@ const DeclarationIncident = () => {
         formState: { errors: errorsLots },
         setValue: setValueLots,
         reset: resetLots,
-        watch: watchLots,
+        control: controlLots,
     } = useForm({
         resolver: yupResolver(alerteBenevoleLots),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeursLots = useWatch({ control: controlLots });
     const handleCloseLotsModal = () => {
         setShowLotsModal(false);
-        setLoading(false);
+        setIsLoading(false);
         resetLots();
     };
     const handleShowLotsModal = () => {
@@ -68,7 +78,7 @@ const DeclarationIncident = () => {
     };
     const saveAlerteLot = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/lots/createAlerte', {
                 nomDeclarant: data.nomDeclarant,
@@ -77,7 +87,7 @@ const DeclarationIncident = () => {
                 messageAlerteLot: data.messageAlerteLot,
             });
 
-            setLoading(false);
+            setIsLoading(false);
             setIncidentLotOk(true);
             handleCloseLotsModal();
         } catch (error) {
@@ -93,13 +103,15 @@ const DeclarationIncident = () => {
         formState: { errors: errorsVehicules },
         setValue: setValueVehicules,
         reset: resetVehicules,
-        watch: watchVehicules,
+        control: controlVehicules,
     } = useForm({
         resolver: yupResolver(alerteBenevoleVehicules),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeursVehicules = useWatch({ control: controlVehicules });
     const handleCloseVehiculesModal = () => {
         setShowVehiculesModal(false);
-        setLoading(false);
+        setIsLoading(false);
         resetVehicules();
     };
     const handleShowVehiculesModal = () => {
@@ -108,7 +120,7 @@ const DeclarationIncident = () => {
     };
     const saveAlerteVehicule = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/vehicules/createAlerte', {
                 nomDeclarant: data.nomDeclarant,
@@ -117,7 +129,7 @@ const DeclarationIncident = () => {
                 messageAlerteVehicule: data.messageAlerteVehicule,
             });
 
-            setLoading(false);
+            setIsLoading(false);
             setIncidentVehiculeOk(true);
             handleCloseVehiculesModal();
         } catch (error) {
@@ -133,13 +145,15 @@ const DeclarationIncident = () => {
         formState: { errors: errorsVHF },
         setValue: setValueVHF,
         reset: resetVHF,
-        watch: watchVHF,
+        control: controlVHF,
     } = useForm({
         resolver: yupResolver(alerteBenevoleVHF),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeursVHF = useWatch({ control: controlVHF });
     const handleCloseVHFModal = () => {
         setShowVHFModal(false);
-        setLoading(false);
+        setIsLoading(false);
         resetVHF();
     };
     const handleShowVHFModal = () => {
@@ -148,7 +162,7 @@ const DeclarationIncident = () => {
     };
     const saveAlerteVHF = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/vhf/createAlerte', {
                 nomDeclarant: data.nomDeclarant,
@@ -157,7 +171,7 @@ const DeclarationIncident = () => {
                 messageAlerteVHF: data.messageAlerteVHF,
             });
 
-            setLoading(false);
+            setIsLoading(false);
             setIncidentVHFOk(true);
             handleCloseVHFModal();
         } catch (error) {
@@ -224,7 +238,7 @@ const DeclarationIncident = () => {
                                 isDisabled={isLoading}
                                 placeholder="Aucun item selectionné"
                                 options={lots}
-                                value={lots.find((c) => c.value === watchLots('idLot'))}
+                                value={lots.find((c) => c.value === valeursLots.idLot)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValueLots('idLot', val.value)
@@ -321,7 +335,7 @@ const DeclarationIncident = () => {
                                 placeholder="Aucun item selectionné"
                                 options={vehicules}
                                 value={vehicules.find(
-                                    (c) => c.value === watchVehicules('idVehicule'),
+                                    (c) => c.value === valeursVehicules.idVehicule,
                                 )}
                                 onChange={(val) =>
                                     val != null
@@ -418,7 +432,7 @@ const DeclarationIncident = () => {
                                 isDisabled={isLoading}
                                 placeholder="Aucun item selectionné"
                                 options={vhf}
-                                value={vhf.find((c) => c.value === watchVHF('idVhfEquipement'))}
+                                value={vhf.find((c) => c.value === valeursVHF.idVhfEquipement)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValueVHF('idVhfEquipement', val.value)

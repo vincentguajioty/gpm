@@ -165,7 +165,7 @@ const InventaireParcoursManuelOneEmplacement = ({
                 onSubmit={validerScannette}
             >
                 <FloatingLabel
-                    controlId="floatingInput"
+                    controlId="champScannette"
                     label="Scanner ici les matériels de ce conteneur"
                     className="mb-3"
                 >
@@ -173,7 +173,6 @@ const InventaireParcoursManuelOneEmplacement = ({
                         size="sm"
                         type="text"
                         name="champScannette"
-                        id="champScannette"
                         value={champScannette}
                         onChange={(e) => setChampScannette(e.target.value)}
                         disabled={!HabilitationService.habilitations['reserve_modification']}
@@ -208,7 +207,7 @@ const InventaireParcoursManuelOneEmplacement = ({
                 <tbody>
                     {inventaireElements.map((elem) => {
                         return (
-                            <tr>
+                            <tr key={elem.idReserveElement}>
                                 <td>
                                     <FontAwesomeIcon
                                         icon={

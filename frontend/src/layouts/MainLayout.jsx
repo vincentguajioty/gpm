@@ -1,6 +1,8 @@
-import { useContext, useEffect } from 'react';
+import { Suspense, use, useEffect } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import AppContext from 'context/Context';
+import LimiteErreurPage from 'components/common/LimiteErreurPage';
+import ChargementPage from 'components/common/ChargementPage';
 import classNames from 'classnames';
 import NavbarTop from 'components/navbar/top/NavbarTop';
 import NavbarVertical from 'components/navbar/vertical/NavbarVertical';
@@ -17,10 +19,10 @@ const MainLayout = () => {
 
     const {
         config: { isFluid },
-    } = useContext(AppContext);
+    } = use(AppContext);
 
     useEffect(() => {
-        setTimeout(() => {
+        const minuterie = setTimeout(() => {
             if (hash) {
                 const id = hash.replace('#', '');
                 const element = document.getElementById(id);
@@ -29,7 +31,8 @@ const MainLayout = () => {
                 }
             }
         }, 0);
-    }, []);
+        return () => clearTimeout(minuterie);
+    }, [hash]);
 
     useEffect(() => {
         window.scrollTo(0, 0);
@@ -58,7 +61,12 @@ const MainLayout = () => {
                             votre nom ({HabilitationService.habilitationsInitial.identifiant}).
                         </Alert>
                     ) : null}
-                    <Outlet />
+                    {/* Page chargée à la demande : chargeur pendant son téléchargement, écran d'erreur s'il échoue */}
+                    <LimiteErreurPage chemin={pathname}>
+                        <Suspense fallback={<ChargementPage />}>
+                            <Outlet />
+                        </Suspense>
+                    </LimiteErreurPage>
                     <Footer />
                 </div>
             </div>

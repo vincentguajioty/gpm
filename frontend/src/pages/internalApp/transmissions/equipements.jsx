@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Link, useNavigate } from 'react-router';
 import { Offcanvas, Button, Form, Modal } from 'react-bootstrap';
 import FalconCloseButton from 'components/common/FalconCloseButton';
@@ -25,20 +26,21 @@ const Equipements = () => {
 
     const navigate = useNavigate();
 
-    const initPage = async () => {
+    const initPage = useCallback(async (estActif = () => true) => {
         try {
             const getData = await Axios.get('/vhf/getEquipementsVhf');
+            if (!estActif()) {
+                return;
+            }
             setEquipementsVhf(getData.data);
 
             setReadyToDisplay(true);
         } catch (error) {
             console.log(error);
         }
-    };
-
-    useEffect(() => {
-        initPage();
     }, []);
+
+    useChargement(initPage);
 
     const colonnes = [
         {
@@ -122,7 +124,7 @@ const Equipements = () => {
 
     //formulaire d'ajout
     const [showOffCanevas, setShowOffCanevas] = useState(false);
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const {
         register,
         handleSubmit,
@@ -134,14 +136,14 @@ const Equipements = () => {
     const handleCloseOffCanevas = () => {
         setShowOffCanevas(false);
         reset();
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowOffCanevas = () => {
         setShowOffCanevas(true);
     };
     const ajouterEntree = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             const response = await Axios.post('/vhf/addEquipement', {
                 vhfIndicatif: data.vhfIndicatif,
@@ -151,7 +153,7 @@ const Equipements = () => {
             navigate('/vhfEquipements/' + idTarget);
 
             handleCloseOffCanevas();
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.error(error);
         }
@@ -164,7 +166,7 @@ const Equipements = () => {
     const handleCloseDeleteModal = () => {
         setDeleteModalIdVhfEquipement();
         setShowDeleteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDeleteModal = (id) => {
         setDeleteModalIdVhfEquipement(id);
@@ -173,7 +175,7 @@ const Equipements = () => {
 
     const supprimerEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/vhf/deleteEquipement', {
                 idVhfEquipement: deleteModalIdVhfEquipement,
@@ -181,7 +183,7 @@ const Equipements = () => {
 
             initPage();
             handleCloseDeleteModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }

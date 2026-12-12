@@ -1,6 +1,7 @@
 import SoftBadge from 'components/common/SoftBadge';
 import { Axios } from 'helpers/axios';
-import { useEffect, useState } from 'react';
+import useChargement from 'hooks/useChargement';
+import { useCallback, useState } from 'react';
 import { Row, Col, Alert } from 'react-bootstrap';
 import FalconComponentCard from 'components/common/FalconComponentCard';
 import ActionButton from 'components/common/ActionButton';
@@ -25,33 +26,30 @@ const Home = () => {
 
     const [messagesGeneraux, setMessagesGeneraux] = useState([]);
 
-    const [toToListNeedsReload, setToToListNeedsReload] = useState(false);
-    const initPage = async () => {
+    const [versionTaches, setVersionTaches] = useState(0);
+    const rechargerTaches = useCallback(() => setVersionTaches((v) => v + 1), []);
+    // Rechargement complet demandé (droits modifiés…) : la barre de navigation est reconstruite
+    const initPage = useCallback(async (estActif = () => true) => {
+        if (sessionStorage.getItem('homeNeedRefresh') != 0) {
+            sessionStorage.setItem('homeNeedRefresh', 0);
+            location.reload();
+            return;
+        }
         try {
             let getMessages = await Axios.get('/messagesGeneraux/getAllMessages');
+            if (!estActif()) return;
             setMessagesGeneraux(getMessages.data);
 
             let getModules = await Axios.get('/getIndividualHomePageDetails');
+            if (!estActif()) return;
             setModulesToDisplay(getModules.data);
 
             setPageReadyToDisplay(true);
         } catch (error) {
             console.log(error);
         }
-    };
-
-    const reloadForNavBar = async () => {
-        if (sessionStorage.getItem('homeNeedRefresh') != 0) {
-            sessionStorage.setItem('homeNeedRefresh', 0);
-            location.reload();
-        } else {
-            initPage();
-        }
-    };
-
-    useEffect(() => {
-        reloadForNavBar();
     }, []);
+    useChargement(initPage);
 
     return (
         <>
@@ -62,7 +60,10 @@ const Home = () => {
                     <Col md={12}>
                         {messagesGeneraux.map((message) => {
                             return (
-                                <Alert variant={message.couleurMessageType}>
+                                <Alert
+                                    key={message.idMessage}
+                                    variant={message.couleurMessageType}
+                                >
                                     {nl2br(message.corpsMessage)} (par: {message.prenomPersonne}{' '}
                                     {message.nomPersonne})
                                     {message.isPublic ? (
@@ -195,8 +196,8 @@ const Home = () => {
                                 displayAllActions={false}
                                 filtre="individual"
                                 idPersonne={HabilitationService.habilitations.idPersonne}
-                                componentsHaveToReload={toToListNeedsReload}
-                                setComponentsHaveToReload={setToToListNeedsReload}
+                                versionTaches={versionTaches}
+                                rechargerTaches={rechargerTaches}
                             />
                         ) : null}
                     </Col>

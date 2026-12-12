@@ -1,11 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, Fragment } from 'react';
 import { Button, Form, Row, Col } from 'react-bootstrap';
 import IconButton from 'components/common/IconButton';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 import { Axios } from 'helpers/axios';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { commandeStep5PassageCheck } from 'helpers/yupValidationSchema';
 
@@ -15,7 +15,7 @@ import fr from 'date-fns/locale/fr';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
-const OneCommandeStep5Passage = ({ idCommande, commande, forceReadOnly, setPageNeedsRefresh }) => {
+const OneCommandeStep5Passage = ({ idCommande, commande, forceReadOnly, recharger }) => {
     let ok =
         commande.verificationContraintes.possiblesMovesTo.filter((move) => move.idEtat == 4)[0]
             ?.passagePossible && !forceReadOnly;
@@ -25,39 +25,27 @@ const OneCommandeStep5Passage = ({ idCommande, commande, forceReadOnly, setPageN
         handleSubmit,
         formState: { errors },
         setValue,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(commandeStep5PassageCheck),
+        // Valeurs de la commande, lues une seule fois à l'ouverture (avant : setValue dans un effet au montage)
+        defaultValues: {
+            numCommandeFournisseur: commande.detailsCommande.numCommandeFournisseur,
+            datePassage: commande.detailsCommande.datePassage
+                ? new Date(commande.detailsCommande.datePassage)
+                : new Date(),
+            dateLivraisonPrevue: commande.detailsCommande.dateLivraisonPrevue
+                ? new Date(commande.detailsCommande.dateLivraisonPrevue)
+                : null,
+        },
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
 
-    const initView = async () => {
-        try {
-            setValue('numCommandeFournisseur', commande.detailsCommande.numCommandeFournisseur);
-            setValue(
-                'datePassage',
-                commande.detailsCommande.datePassage
-                    ? new Date(commande.detailsCommande.datePassage)
-                    : new Date(),
-            );
-            setValue(
-                'dateLivraisonPrevue',
-                commande.detailsCommande.dateLivraisonPrevue
-                    ? new Date(commande.detailsCommande.dateLivraisonPrevue)
-                    : null,
-            );
-        } catch (error) {
-            console.log(error);
-        }
-    };
-
-    useEffect(() => {
-        initView();
-    }, []);
-
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const saveForm = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/commandes/updatePassageCommande', {
                 idCommande: idCommande,
@@ -66,8 +54,8 @@ const OneCommandeStep5Passage = ({ idCommande, commande, forceReadOnly, setPageN
                 dateLivraisonPrevue: data.dateLivraisonPrevue,
             });
 
-            setPageNeedsRefresh(true);
-            setLoading(false);
+            recharger();
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -78,7 +66,7 @@ const OneCommandeStep5Passage = ({ idCommande, commande, forceReadOnly, setPageN
             await Axios.post('/commandes/passerCommande', {
                 idCommande: idCommande,
             });
-            setPageNeedsRefresh(true);
+            recharger();
         } catch (error) {
             console.log(error);
         }
@@ -120,7 +108,7 @@ const OneCommandeStep5Passage = ({ idCommande, commande, forceReadOnly, setPageN
                         <Form.Label>Commande passée le</Form.Label>
                         <br />
                         <DatePicker
-                            selected={watch('datePassage')}
+                            selected={valeurs.datePassage}
                             onChange={(date) => setValue('datePassage', date)}
                             formatWeekDay={(day) => day.slice(0, 3)}
                             className="form-control"
@@ -138,7 +126,7 @@ const OneCommandeStep5Passage = ({ idCommande, commande, forceReadOnly, setPageN
                         <Form.Label>Date de livraison Prévue</Form.Label>
                         <br />
                         <DatePicker
-                            selected={watch('dateLivraisonPrevue')}
+                            selected={valeurs.dateLivraisonPrevue}
                             onChange={(date) => setValue('dateLivraisonPrevue', date)}
                             formatWeekDay={(day) => day.slice(0, 3)}
                             className="form-control"
@@ -187,7 +175,7 @@ const OneCommandeStep5Passage = ({ idCommande, commande, forceReadOnly, setPageN
                                     .filter((ctr) => ctr.idEtatFinal == 4)
                                     .map((ctr) => {
                                         return (
-                                            <>
+                                            <Fragment key={ctr.idContrainte}>
                                                 <FontAwesomeIcon
                                                     icon={
                                                         ctr.contrainteRespectee == true
@@ -203,7 +191,7 @@ const OneCommandeStep5Passage = ({ idCommande, commande, forceReadOnly, setPageN
                                                 />
                                                 {ctr.libelleContrainte}
                                                 <br />
-                                            </>
+                                            </Fragment>
                                         );
                                     })}
                             </small>

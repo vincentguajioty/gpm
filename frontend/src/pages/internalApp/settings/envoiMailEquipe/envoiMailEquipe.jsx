@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Form, Col, Row, Button } from 'react-bootstrap';
 import FalconComponentCard from 'components/common/FalconComponentCard';
 import ActionButton from 'components/common/ActionButton';
@@ -13,7 +14,7 @@ import Select from 'react-select';
 import { Axios } from 'helpers/axios';
 import HabilitationService from 'services/habilitationsService';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { mailEquipeForm } from 'helpers/yupValidationSchema';
 
@@ -118,49 +119,58 @@ const EnvoiMailEquipe = () => {
         },
     ];
 
-    const initPage = async () => {
+    const initPage = useCallback(async (estActif = () => true) => {
         try {
             let getData = await Axios.get('/select/getPersonnesWithMail');
+            if (!estActif()) {
+                return;
+            }
             setDestinatairesIndividuels(getData.data);
             getData = await Axios.get('/select/getProfils');
+            if (!estActif()) {
+                return;
+            }
             setDestinatairesGroupes(getData.data);
 
             if (HabilitationService.habilitations.appli_conf) {
                 getData = await Axios.get('/settingsTechniques/getMailQueue');
                 setMailHistorique(getData.data);
             }
+            if (!estActif()) {
+                return;
+            }
 
             setPageReadyToDisplay(true);
         } catch (error) {
             console.log(error);
         }
-    };
-
-    useEffect(() => {
-        initPage();
     }, []);
 
-    const [isLoading, setLoading] = useState(false);
+    useChargement(initPage);
+
+    const [isLoading, setIsLoading] = useState(false);
     const {
         register,
         handleSubmit,
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(mailEquipeForm),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
 
     const envoyerMail = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/messagesGeneraux/messageMail', {
                 data: data,
             });
 
-            setLoading(false);
+            setIsLoading(false);
             reset();
             initPage();
         } catch (error) {
@@ -202,7 +212,7 @@ const EnvoiMailEquipe = () => {
                                                 options={destinatairesIndividuels}
                                                 isMulti
                                                 classNamePrefix="react-select"
-                                                value={watch('idPersonne')}
+                                                value={valeurs.idPersonne}
                                                 onChange={(selected) =>
                                                     setValue('idPersonne', selected)
                                                 }
@@ -225,7 +235,7 @@ const EnvoiMailEquipe = () => {
                                                 options={destinatairesGroupes}
                                                 isMulti
                                                 classNamePrefix="react-select"
-                                                value={watch('idProfil')}
+                                                value={valeurs.idProfil}
                                                 onChange={(selected) =>
                                                     setValue('idProfil', selected)
                                                 }
@@ -244,7 +254,7 @@ const EnvoiMailEquipe = () => {
                                         type="text"
                                         name="sujet"
                                         id="sujet"
-                                        value={watch('sujet')}
+                                        value={valeurs.sujet}
                                         {...register('sujet')}
                                     />
                                     <small className="text-danger">{errors.sujet?.message}</small>

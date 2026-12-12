@@ -38,7 +38,7 @@ exports.requestAuthentification = async (req, res)=>{
                 charset: 'alphanumeric',
                 capitalization: 'uppercase',
             });
-            let saveCode = await db.query(`
+            await db.query(`
                 UPDATE
                     PERSONNE_EXTERNE
                 SET
@@ -91,7 +91,7 @@ exports.authenticateWithCode = async (req, res)=>{
             });
             const tokenValidUntil = dayjs(new Date()).add(jwtExpirySeconds, 'seconds');
 
-            let securiserCode = await db.query(`
+            await db.query(`
                 UPDATE
                     PERSONNE_EXTERNE
                 SET
@@ -184,7 +184,7 @@ exports.seDeconnecterTenuesPublic = async (req, res)=>{
 
         for(const externe of externes)
         {
-            let supprimerContrainteTemps = await db.query(`
+            await db.query(`
                 UPDATE
                     PERSONNE_EXTERNE
                 SET
@@ -222,7 +222,7 @@ exports.demandeRemplacement = async (req, res)=>{
 
         if(externesToken.includes(verifTenueAppartenance[0].idExterne))
         {
-            let updateDB = await db.query(`
+            await db.query(`
                 UPDATE
                     TENUES_AFFECTATION
                 SET

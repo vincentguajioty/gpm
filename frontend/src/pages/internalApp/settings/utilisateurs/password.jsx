@@ -14,7 +14,7 @@ import { utilisateurPasswordChange } from 'helpers/yupValidationSchema';
 // Changement de son propre mot de passe (le serveur prend le compte dans le jeton). Le changement d'un mot de passe
 // provisoire se fait à la connexion (formulaire de connexion), plus ici.
 const Password = ({ layout, redirectTarget = false }) => {
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const [erreurServeur, setErreurServeur] = useState('');
 
     const {
@@ -28,7 +28,7 @@ const Password = ({ layout, redirectTarget = false }) => {
 
     const navigate = useNavigate();
     const savePassword = async (data) => {
-        setLoading(true);
+        setIsLoading(true);
         setErreurServeur('');
         try {
             const requeteUpdate = await Axios.post('updatePassword', {
@@ -43,7 +43,7 @@ const Password = ({ layout, redirectTarget = false }) => {
                 }
             }
 
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             const statut = e?.response?.status;
             setErreurServeur(
@@ -51,7 +51,7 @@ const Password = ({ layout, redirectTarget = false }) => {
                     ? 'Ancien mot de passe incorrect'
                     : e?.response?.data?.message || "Le mot de passe n'a pas pu être modifié",
             );
-            setLoading(false);
+            setIsLoading(false);
             console.log(e);
         }
     };

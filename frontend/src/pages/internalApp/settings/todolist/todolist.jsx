@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import useChargement from 'hooks/useChargement';
 import { Row, Col } from 'react-bootstrap';
 import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
 import PageHeader from 'components/common/PageHeader';
@@ -9,29 +10,26 @@ import ToDoListTable from './todolistTable';
 
 const ToDoList = () => {
     const [readyToDisplay, setReadyToDisplay] = useState(false);
-    const [componentsHaveToReload, setComponentsHaveToReload] = useState(false);
+    // Numéro relevé à chaque enregistrement : toutes les listes de la page se rechargent
+    const [versionTaches, setVersionTaches] = useState(0);
+    const rechargerTaches = useCallback(() => setVersionTaches((v) => v + 1), []);
     const [personnes, setPersonnes] = useState([]);
 
-    const initPage = async () => {
+    const initPage = useCallback(async (estActif = () => true) => {
         try {
             const getData = await Axios.get('/todolist/getPersonsForTDL');
+            if (!estActif()) {
+                return;
+            }
             setPersonnes(getData.data);
 
             setReadyToDisplay(true);
         } catch (error) {
             console.log(error);
         }
-    };
-
-    useEffect(() => {
-        initPage();
     }, []);
 
-    useEffect(() => {
-        if (componentsHaveToReload) {
-            setComponentsHaveToReload(false);
-        }
-    }, [componentsHaveToReload]);
+    useChargement(initPage);
 
     return (
         <>
@@ -47,11 +45,12 @@ const ToDoList = () => {
                         personnes.map((personne) => {
                             return (
                                 <ToDoListTable
+                                    key={personne.idPersonne}
                                     titreBox={personne.identifiant}
                                     filtre="individual"
                                     idPersonne={personne.idPersonne}
-                                    componentsHaveToReload={componentsHaveToReload}
-                                    setComponentsHaveToReload={setComponentsHaveToReload}
+                                    versionTaches={versionTaches}
+                                    rechargerTaches={rechargerTaches}
                                 />
                             );
                         })
@@ -63,14 +62,14 @@ const ToDoList = () => {
                     <ToDoListTable
                         titreBox="Taches non-affectées"
                         filtre="unaffected"
-                        componentsHaveToReload={componentsHaveToReload}
-                        setComponentsHaveToReload={setComponentsHaveToReload}
+                        versionTaches={versionTaches}
+                        rechargerTaches={rechargerTaches}
                     />
                     <ToDoListTable
                         titreBox="Taches terminées"
                         filtre="finished"
-                        componentsHaveToReload={componentsHaveToReload}
-                        setComponentsHaveToReload={setComponentsHaveToReload}
+                        versionTaches={versionTaches}
+                        rechargerTaches={rechargerTaches}
                     />
                 </Col>
             </Row>

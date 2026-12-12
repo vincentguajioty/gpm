@@ -74,7 +74,7 @@ const CommandesTable = ({ commandesArrayFiltered }) => {
 
     // Add offCanevas
     const [showOffCanevas, setShowOffCanevas] = useState(false);
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const {
         register,
         handleSubmit,
@@ -94,7 +94,7 @@ const CommandesTable = ({ commandesArrayFiltered }) => {
     const navigate = useNavigate();
     const ajouterCommande = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             const response = await Axios.post('/commandes/addCommande', {
                 nomCommande: data.nomCommande,
@@ -104,7 +104,7 @@ const CommandesTable = ({ commandesArrayFiltered }) => {
             navigate('/commandes/' + idTarget);
 
             handleCloseOffCanevas();
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }

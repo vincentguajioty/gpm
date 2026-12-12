@@ -12,7 +12,7 @@ import { centreCoutsDelete, gerantCentreCoutsDelete } from 'helpers/deleteModalW
 import HabilitationService from 'services/habilitationsService';
 import { Axios } from 'helpers/axios';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { centresCoutsAddForm, modifGerantCentreCouts } from 'helpers/yupValidationSchema';
 
@@ -22,48 +22,40 @@ import fr from 'date-fns/locale/fr';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
-const ProprietesDuCentre = ({ idCentreDeCout, centre, setPageNeedsRefresh }) => {
-    const [isLoading, setLoading] = useState(false);
+const ProprietesDuCentre = ({ idCentreDeCout, centre, recharger }) => {
+    const [isLoading, setIsLoading] = useState(false);
     const {
         register,
         handleSubmit,
         formState: { errors },
         setValue,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(centresCoutsAddForm),
     });
-    const initForm = () => {
-        try {
-            setValue('libelleCentreDecout', centre.centreDetails.libelleCentreDecout);
-            setValue('commentairesCentreCout', centre.centreDetails.commentairesCentreCout);
-            setValue(
-                'dateOuverture',
-                centre.centreDetails.dateOuverture
-                    ? new Date(centre.centreDetails.dateOuverture)
-                    : null,
-            );
-            setValue(
-                'dateFermeture',
-                centre.centreDetails.dateFermeture
-                    ? new Date(centre.centreDetails.dateFermeture)
-                    : null,
-            );
-        } catch (error) {
-            console.log(error);
-        }
-    };
-
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
+    // Formulaire rempli à l'ouverture puis à chaque nouvelle valeur reçue (avant : fonction appelée par deux effets)
     useEffect(() => {
-        initForm();
-    }, []);
-    useEffect(() => {
-        initForm();
-    }, [centre.centreDetails]);
+        setValue('libelleCentreDecout', centre.centreDetails.libelleCentreDecout);
+        setValue('commentairesCentreCout', centre.centreDetails.commentairesCentreCout);
+        setValue(
+            'dateOuverture',
+            centre.centreDetails.dateOuverture
+                ? new Date(centre.centreDetails.dateOuverture)
+                : null,
+        );
+        setValue(
+            'dateFermeture',
+            centre.centreDetails.dateFermeture
+                ? new Date(centre.centreDetails.dateFermeture)
+                : null,
+        );
+    }, [centre.centreDetails, setValue]);
 
     const saveProps = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('centresCouts/updateCentre', {
                 libelleCentreDecout: data.libelleCentreDecout,
@@ -73,8 +65,8 @@ const ProprietesDuCentre = ({ idCentreDeCout, centre, setPageNeedsRefresh }) => 
                 idCentreDeCout: idCentreDeCout,
             });
 
-            setPageNeedsRefresh(true);
-            setLoading(false);
+            recharger();
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -84,7 +76,7 @@ const ProprietesDuCentre = ({ idCentreDeCout, centre, setPageNeedsRefresh }) => 
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const handleCloseDeleteModal = () => {
         setShowDeleteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDeleteModal = () => {
         setShowDeleteModal(true);
@@ -92,7 +84,7 @@ const ProprietesDuCentre = ({ idCentreDeCout, centre, setPageNeedsRefresh }) => 
     const navigate = useNavigate();
     const supprimerCentre = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/centresCouts/centreCoutsDelete', {
                 idCentreDeCout: idCentreDeCout,
@@ -126,7 +118,7 @@ const ProprietesDuCentre = ({ idCentreDeCout, centre, setPageNeedsRefresh }) => 
                             <Form.Label>Ouverture du centre</Form.Label>
                             <br />
                             <DatePicker
-                                selected={watch('dateOuverture')}
+                                selected={valeurs.dateOuverture}
                                 onChange={(date) => setValue('dateOuverture', date)}
                                 formatWeekDay={(day) => day.slice(0, 3)}
                                 className="form-control"
@@ -144,7 +136,7 @@ const ProprietesDuCentre = ({ idCentreDeCout, centre, setPageNeedsRefresh }) => 
                             <Form.Label>Fermeture du centre</Form.Label>
                             <br />
                             <DatePicker
-                                selected={watch('dateFermeture')}
+                                selected={valeurs.dateFermeture}
                                 onChange={(date) => setValue('dateFermeture', date)}
                                 formatWeekDay={(day) => day.slice(0, 3)}
                                 className="form-control"
@@ -224,7 +216,7 @@ const ProprietesDuCentre = ({ idCentreDeCout, centre, setPageNeedsRefresh }) => 
     );
 };
 
-const GestionnairesTable = ({ idCentreDeCout, gestionnaires, setPageNeedsRefresh }) => {
+const GestionnairesTable = ({ idCentreDeCout, gestionnaires, recharger }) => {
     const colonnes = [
         {
             accessorKey: 'identifiant',
@@ -309,7 +301,7 @@ const GestionnairesTable = ({ idCentreDeCout, gestionnaires, setPageNeedsRefresh
     ];
 
     /*Form edit*/
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const [showOffCanevas, setShowOffCanevas] = useState(false);
     const [offCanevasIdGerant, setOffCanevasIdGerant] = useState(false);
     const {
@@ -318,22 +310,25 @@ const GestionnairesTable = ({ idCentreDeCout, gestionnaires, setPageNeedsRefresh
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
+        getValues,
     } = useForm({
         resolver: yupResolver(modifGerantCentreCouts),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
     const handleCloseOffCanevas = () => {
         setOffCanevasIdGerant();
         setShowOffCanevas(false);
         reset();
-        setLoading(false);
+        setIsLoading(false);
     };
     const [personnes, setPersonnes] = useState([]);
     const handleShowOffCanevas = async (id) => {
         try {
             setOffCanevasIdGerant(id);
             setShowOffCanevas(true);
-            setLoading(true);
+            setIsLoading(true);
 
             let getForSelect = await Axios.get('/select/getActivePersonnesAccesCDC');
             setPersonnes(getForSelect.data);
@@ -346,14 +341,14 @@ const GestionnairesTable = ({ idCentreDeCout, gestionnaires, setPageNeedsRefresh
                 setValue('validerClos', oneGerant.validerClos);
             }
 
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
     };
     const ajouterModifierEntree = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             if (offCanevasIdGerant > 0) {
                 await Axios.post('/centresCouts/updateGerant', {
@@ -375,8 +370,8 @@ const GestionnairesTable = ({ idCentreDeCout, gestionnaires, setPageNeedsRefresh
             }
 
             handleCloseOffCanevas();
-            setPageNeedsRefresh(true);
-            setLoading(false);
+            recharger();
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }
@@ -389,7 +384,7 @@ const GestionnairesTable = ({ idCentreDeCout, gestionnaires, setPageNeedsRefresh
     const handleCloseDeleteModal = () => {
         setDeleteModalIdGerant();
         setShowDeleteModal(false);
-        setLoading(false);
+        setIsLoading(false);
     };
     const handleShowDeleteModal = (id) => {
         setDeleteModalIdGerant(id);
@@ -398,15 +393,15 @@ const GestionnairesTable = ({ idCentreDeCout, gestionnaires, setPageNeedsRefresh
 
     const supprimerEntree = async () => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('/centresCouts/centreCoutsGerantDelete', {
                 idGerant: deleteModalIdGerant,
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
             handleCloseDeleteModal();
-            setLoading(false);
+            setIsLoading(false);
         } catch (e) {
             console.log(e);
         }
@@ -467,7 +462,7 @@ const GestionnairesTable = ({ idCentreDeCout, gestionnaires, setPageNeedsRefresh
                                 isDisabled={isLoading}
                                 placeholder="Aucun élément selectionné"
                                 options={personnes}
-                                value={personnes.find((c) => c.value === watch('idPersonne'))}
+                                value={personnes.find((c) => c.value === valeurs.idPersonne)}
                                 onChange={(val) =>
                                     val != null
                                         ? setValue('idPersonne', val.value)
@@ -504,9 +499,9 @@ const GestionnairesTable = ({ idCentreDeCout, gestionnaires, setPageNeedsRefresh
                             <Form.Check
                                 id="depasseBudget"
                                 name="depasseBudget"
-                                checked={watch('depasseBudget')}
-                                onClick={() => {
-                                    setValue('depasseBudget', !watch('depasseBudget'));
+                                checked={!!valeurs.depasseBudget}
+                                onChange={() => {
+                                    setValue('depasseBudget', !getValues('depasseBudget'));
                                 }}
                                 type="switch"
                                 label="Dépassement de budget"
@@ -514,9 +509,9 @@ const GestionnairesTable = ({ idCentreDeCout, gestionnaires, setPageNeedsRefresh
                             <Form.Check
                                 id="validerClos"
                                 name="validerClos"
-                                checked={watch('validerClos')}
-                                onClick={() => {
-                                    setValue('validerClos', !watch('validerClos'));
+                                checked={!!valeurs.validerClos}
+                                onChange={() => {
+                                    setValue('validerClos', !getValues('validerClos'));
                                 }}
                                 type="switch"
                                 label="Opérer sur le centre clos"
@@ -560,7 +555,7 @@ const GestionnairesTable = ({ idCentreDeCout, gestionnaires, setPageNeedsRefresh
     );
 };
 
-const OneCentreProprietes = ({ idCentreDeCout, centre, setPageNeedsRefresh }) => {
+const OneCentreProprietes = ({ idCentreDeCout, centre, recharger }) => {
     return (
         <>
             <Accordion className="mb-3">
@@ -573,7 +568,7 @@ const OneCentreProprietes = ({ idCentreDeCout, centre, setPageNeedsRefresh }) =>
                         <ProprietesDuCentre
                             idCentreDeCout={idCentreDeCout}
                             centre={centre}
-                            setPageNeedsRefresh={setPageNeedsRefresh}
+                            recharger={recharger}
                         />
                     </Accordion.Body>
                 </Accordion.Item>
@@ -587,7 +582,7 @@ const OneCentreProprietes = ({ idCentreDeCout, centre, setPageNeedsRefresh }) =>
                         <GestionnairesTable
                             idCentreDeCout={idCentreDeCout}
                             gestionnaires={centre.gestionnaires}
-                            setPageNeedsRefresh={setPageNeedsRefresh}
+                            recharger={recharger}
                         />
                     </Accordion.Body>
                 </Accordion.Item>

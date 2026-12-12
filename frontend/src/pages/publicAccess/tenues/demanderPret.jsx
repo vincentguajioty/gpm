@@ -7,7 +7,7 @@ import Select from 'react-select';
 import { Axios } from 'helpers/axios';
 import TenuesPublicService from 'services/tenuesPublicService';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { tenuesPublicPret } from 'helpers/yupValidationSchema';
 
@@ -17,7 +17,7 @@ import fr from 'date-fns/locale/fr';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
-const TenuesPretPublic = ({ setPageNeedsRefresh, externe }) => {
+const TenuesPretPublic = ({ recharger, externe }) => {
     const [isLoading, setIsLoading] = useState(false);
     const [showPretModal, setShowPretModal] = useState(false);
     const [publicCatalogue, setPublicCatalogue] = useState([]);
@@ -28,10 +28,12 @@ const TenuesPretPublic = ({ setPageNeedsRefresh, externe }) => {
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(tenuesPublicPret),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
 
     const handleClosePretModal = () => {
         setShowPretModal(false);
@@ -65,7 +67,7 @@ const TenuesPretPublic = ({ setPageNeedsRefresh, externe }) => {
                 elementsDemandes: data.elementsDemandes || [],
             });
 
-            setPageNeedsRefresh(true);
+            recharger();
             handleClosePretModal();
             reset();
             setIsLoading(false);
@@ -111,7 +113,7 @@ const TenuesPretPublic = ({ setPageNeedsRefresh, externe }) => {
                                 isSearchable={true}
                                 placeholder="Aucun élément actuellement demandé"
                                 options={publicCatalogue}
-                                value={watch('elementsDemandes')}
+                                value={valeurs.elementsDemandes}
                                 onChange={(selected) => setValue('elementsDemandes', selected)}
                                 isMulti
                             />
@@ -125,7 +127,7 @@ const TenuesPretPublic = ({ setPageNeedsRefresh, externe }) => {
                                 <Col md={6}>
                                     <Form.Label>Date souhaitée de début de prêt:</Form.Label>
                                     <DatePicker
-                                        selected={watch('dateAffectation')}
+                                        selected={valeurs.dateAffectation}
                                         onChange={(date) => setValue('dateAffectation', date)}
                                         formatWeekDay={(day) => day.slice(0, 3)}
                                         className="form-control"
@@ -142,7 +144,7 @@ const TenuesPretPublic = ({ setPageNeedsRefresh, externe }) => {
                                 <Col md={6}>
                                     <Form.Label>Date souhaitée de fin de prêt:</Form.Label>
                                     <DatePicker
-                                        selected={watch('dateRetour')}
+                                        selected={valeurs.dateRetour}
                                         onChange={(date) => setValue('dateRetour', date)}
                                         formatWeekDay={(day) => day.slice(0, 3)}
                                         className="form-control"

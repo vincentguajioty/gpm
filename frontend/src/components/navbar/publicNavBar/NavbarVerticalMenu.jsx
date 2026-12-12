@@ -1,6 +1,6 @@
 import classNames from 'classnames';
 import AppContext from 'context/Context';
-import { useContext, useState } from 'react';
+import { use, useState } from 'react';
 import { Collapse, Nav } from 'react-bootstrap';
 import { NavLink, useLocation } from 'react-router';
 import NavbarVerticalMenuItem from './NavbarVerticalMenuItem';
@@ -21,7 +21,7 @@ const CollapseItems = ({ route }) => {
         return childrens.some(checkLink);
     };
 
-    const [open, setOpen] = useState(openCollapse(route.children));
+    const [open, setOpen] = useState(() => openCollapse(route.children));
 
     return (
         <Nav.Item as="li">
@@ -53,7 +53,7 @@ const NavbarVerticalMenu = ({ routes }) => {
     const {
         config: { showBurgerMenu },
         setConfig,
-    } = useContext(AppContext);
+    } = use(AppContext);
 
     const handleNavItemClick = () => {
         if (showBurgerMenu) {

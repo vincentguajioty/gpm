@@ -11,7 +11,7 @@ import { utilisateurPasswordReinit } from 'helpers/yupValidationSchema';
 
 const LoginPwdForgottenInit = () => {
     const [displayOption, setDisplayOption] = useState('formulaire');
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const {
         register,
@@ -23,7 +23,7 @@ const LoginPwdForgottenInit = () => {
 
     const initReset = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             const response = await Axios.post('pwdReinitRequest', {
                 identifiant: data.identifiant,
@@ -32,7 +32,7 @@ const LoginPwdForgottenInit = () => {
 
             setDisplayOption(response.data.handleResult);
 
-            setLoading(false);
+            setIsLoading(false);
         } catch (error) {
             console.log(error);
         }

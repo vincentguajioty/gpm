@@ -7,7 +7,7 @@ import Select from 'react-select';
 
 import { Axios } from 'helpers/axios';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { contactDeveloppeur } from 'helpers/yupValidationSchema';
 
@@ -104,10 +104,10 @@ const ContactDev = () => {
     ];
 
     const [showMailModal, setShowMailModal] = useState(false);
-    const [isLoading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const handleCloseMailModal = () => {
         setShowMailModal(false);
-        setLoading(false);
+        setIsLoading(false);
         reset();
     };
     const handleShowMailModal = () => {
@@ -121,14 +121,16 @@ const ContactDev = () => {
         formState: { errors },
         setValue,
         reset,
-        watch,
+        control,
     } = useForm({
         resolver: yupResolver(contactDeveloppeur),
     });
+    // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)
+    const valeurs = useWatch({ control });
 
     const sendMail = async (data) => {
         try {
-            setLoading(true);
+            setIsLoading(true);
 
             await Axios.post('contactDeveloppeur', {
                 messageFromFront: data,
@@ -179,7 +181,7 @@ const ContactDev = () => {
                                     isDisabled={isLoading}
                                     placeholder="Aucun élément selectionné"
                                     options={topics}
-                                    value={topics.find((c) => c.value === watch('topic'))}
+                                    value={topics.find((c) => c.value === valeurs.topic)}
                                     onChange={(val) =>
                                         val != null
                                             ? setValue('topic', val.value)

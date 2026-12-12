@@ -164,18 +164,30 @@ const reponse = (jetons, ligne, delegant, disclaimerAccept) => ({
     habilitations: habilitationsPubliques(ligne, delegant),
 });
 
+// Conflit entre transactions concurrentes, que MariaDB demande de relancer (« try restarting transaction ») :
+// interblocage (1213, ER_LOCK_DEADLOCK) ou ligne modifiée depuis sa lecture (1020, isolation par instantané d'InnoDB).
+// La transaction annulée est relancée (au plus 3 essais). Cas des
+// renouvellements simultanés du même jeton : verrou de la session puis insertion de la nouvelle (avant : erreur 500,
+// 17 renouvellements sur 120 au banc test-renouvellement-concurrence)
+const ESSAIS_CONFLIT = 3;
+const ERREURS_A_RELANCER = [1213, 1020];
 const enTransaction = async (traitement) => {
-    const connexion = await db.getConnection();
-    try {
-        await connexion.beginTransaction();
-        const resultat = await traitement(connexion);
-        await connexion.commit();
-        return resultat;
-    } catch (error) {
-        await connexion.rollback();
-        throw error;
-    } finally {
-        connexion.release();
+    for (let essai = 1; ; essai++) {
+        const connexion = await db.getConnection();
+        try {
+            await connexion.beginTransaction();
+            const resultat = await traitement(connexion);
+            await connexion.commit();
+            return resultat;
+        } catch (error) {
+            await connexion.rollback();
+            if (!ERREURS_A_RELANCER.includes(error?.errno) || essai >= ESSAIS_CONFLIT) {
+                throw error;
+            }
+            logger.debug('Conflit sur une transaction de session (' + error.errno + '), essai ' + (essai + 1));
+        } finally {
+            connexion.release();
+        }
     }
 };
 
