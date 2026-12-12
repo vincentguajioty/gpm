@@ -6,21 +6,21 @@ const suppressionsStock = require('../helpers/suppressionsStock');
 const suppressionsVehicules = require('../helpers/suppressionsVehicules');
 const suppressionsVhf = require('../helpers/suppressionsVhf');
 const suppressionsAdministration = require('../helpers/suppressionsAdministration');
-const excelJS = require("exceljs");
+const excelJS = require('exceljs');
 
 /*--- Catégories de matériels ---*/
-exports.getCategoriesMateriels = async (req, res)=>{
+exports.getCategoriesMateriels = async (req, res) => {
     try {
         let results = await db.query(
-            `SELECT * FROM MATERIEL_CATEGORIES ORDER BY libelleCategorie;`
+            `SELECT * FROM MATERIEL_CATEGORIES ORDER BY libelleCategorie;`,
         );
         res.send(results);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.addCategoriesMateriels = async (req, res)=>{
+};
+exports.addCategoriesMateriels = async (req, res) => {
     try {
         await db.query(
             `INSERT INTO
@@ -28,16 +28,17 @@ exports.addCategoriesMateriels = async (req, res)=>{
             SET
                 libelleCategorie = :libelleCategorie
             ;`,
-        {
-            libelleCategorie : req.body.libelleCategorie || null,
-        });
+            {
+                libelleCategorie: req.body.libelleCategorie || null,
+            },
+        );
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.updateCategoriesMateriels = async (req, res)=>{
+};
+exports.updateCategoriesMateriels = async (req, res) => {
     try {
         await db.query(
             `UPDATE
@@ -47,39 +48,45 @@ exports.updateCategoriesMateriels = async (req, res)=>{
             WHERE
                 idCategorie = :idCategorie
             ;`,
-        {
-            libelleCategorie : req.body.libelleCategorie || null,
-            idCategorie      : req.body.idCategorie || null
-        });
+            {
+                libelleCategorie: req.body.libelleCategorie || null,
+                idCategorie: req.body.idCategorie || null,
+            },
+        );
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.deleteCategoriesMateriels = async (req, res)=>{
+};
+exports.deleteCategoriesMateriels = async (req, res) => {
     try {
-        const deleteResult = await suppressionsStock.categoriesDelete(req.verifyJWTandProfile.idPersonne , req.body.idCategorie);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsStock.categoriesDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idCategorie,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 /*--- Lieux de stockage --- */
-exports.getLieux = async (req, res)=>{
+exports.getLieux = async (req, res) => {
     try {
-        let results = await db.query(
-            `SELECT * FROM LIEUX ORDER BY libelleLieu;`
-        );
+        let results = await db.query(`SELECT * FROM LIEUX ORDER BY libelleLieu;`);
         res.send(results);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.addLieux = async (req, res)=>{
+};
+exports.addLieux = async (req, res) => {
     try {
         await db.query(
             `INSERT INTO
@@ -90,19 +97,20 @@ exports.addLieux = async (req, res)=>{
                 detailsLieu   = :detailsLieu,
                 accesReserve = :accesReserve
             ;`,
-        {
-            libelleLieu   : req.body.libelleLieu || null,
-            adresseLieu   : req.body.adresseLieu || null,
-            detailsLieu   : req.body.detailsLieu || null,
-            accesReserve : req.body.accesReserve || false,
-        });
+            {
+                libelleLieu: req.body.libelleLieu || null,
+                adresseLieu: req.body.adresseLieu || null,
+                detailsLieu: req.body.detailsLieu || null,
+                accesReserve: req.body.accesReserve || false,
+            },
+        );
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.updateLieux = async (req, res)=>{
+};
+exports.updateLieux = async (req, res) => {
     try {
         await db.query(
             `UPDATE
@@ -115,42 +123,48 @@ exports.updateLieux = async (req, res)=>{
             WHERE
                 idLieu = :idLieu
             ;`,
-        {
-            libelleLieu   : req.body.libelleLieu || null,
-            adresseLieu   : req.body.adresseLieu || null,
-            detailsLieu   : req.body.detailsLieu || null,
-            accesReserve  : req.body.accesReserve || false,
-            idLieu        : req.body.idLieu || null
-        });
+            {
+                libelleLieu: req.body.libelleLieu || null,
+                adresseLieu: req.body.adresseLieu || null,
+                detailsLieu: req.body.detailsLieu || null,
+                accesReserve: req.body.accesReserve || false,
+                idLieu: req.body.idLieu || null,
+            },
+        );
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.deleteLieux = async (req, res)=>{
+};
+exports.deleteLieux = async (req, res) => {
     try {
-        const deleteResult = await suppressionsStock.lieuxDelete(req.verifyJWTandProfile.idPersonne , req.body.idLieu);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsStock.lieuxDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idLieu,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 /*--- Types de vehicules --- */
-exports.getTypesVehicules = async (req, res)=>{
+exports.getTypesVehicules = async (req, res) => {
     try {
-        let results = await db.query(
-            `SELECT * FROM VEHICULES_TYPES ORDER BY libelleType;`
-        );
+        let results = await db.query(`SELECT * FROM VEHICULES_TYPES ORDER BY libelleType;`);
         res.send(results);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.addTypesVehicules = async (req, res)=>{
+};
+exports.addTypesVehicules = async (req, res) => {
     try {
         await db.query(
             `INSERT INTO
@@ -158,16 +172,17 @@ exports.addTypesVehicules = async (req, res)=>{
             SET
                 libelleType = :libelleType
             ;`,
-        {
-            libelleType : req.body.libelleType || null,
-        });
+            {
+                libelleType: req.body.libelleType || null,
+            },
+        );
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.updateTypesVehicules = async (req, res)=>{
+};
+exports.updateTypesVehicules = async (req, res) => {
     try {
         await db.query(
             `UPDATE
@@ -177,39 +192,47 @@ exports.updateTypesVehicules = async (req, res)=>{
             WHERE
                 idVehiculesType = :idVehiculesType
             ;`,
-        {
-            libelleType     : req.body.libelleType || null,
-            idVehiculesType : req.body.idVehiculesType || null
-        });
+            {
+                libelleType: req.body.libelleType || null,
+                idVehiculesType: req.body.idVehiculesType || null,
+            },
+        );
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.deleteTypesVehicules = async (req, res)=>{
+};
+exports.deleteTypesVehicules = async (req, res) => {
     try {
-        const deleteResult = await suppressionsVehicules.vehiculesTypesDelete(req.verifyJWTandProfile.idPersonne , req.body.idVehiculesType);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsVehicules.vehiculesTypesDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idVehiculesType,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 /*--- Désinfections véhicules --- */
-exports.getTypesDesinfections = async (req, res)=>{
+exports.getTypesDesinfections = async (req, res) => {
     try {
         let results = await db.query(
-            `SELECT * FROM VEHICULES_DESINFECTIONS_TYPES ORDER BY libelleVehiculesDesinfectionsType;`
+            `SELECT * FROM VEHICULES_DESINFECTIONS_TYPES ORDER BY libelleVehiculesDesinfectionsType;`,
         );
         res.send(results);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.addTypesDesinfections = async (req, res)=>{
+};
+exports.addTypesDesinfections = async (req, res) => {
     try {
         await db.query(
             `INSERT INTO
@@ -218,17 +241,19 @@ exports.addTypesDesinfections = async (req, res)=>{
                 libelleVehiculesDesinfectionsType = :libelleVehiculesDesinfectionsType,
                 affichageSynthese                 = :affichageSynthese
             ;`,
-        {
-            libelleVehiculesDesinfectionsType : req.body.libelleVehiculesDesinfectionsType || null,
-            affichageSynthese                 : req.body.affichageSynthese || false,
-        });
+            {
+                libelleVehiculesDesinfectionsType:
+                    req.body.libelleVehiculesDesinfectionsType || null,
+                affichageSynthese: req.body.affichageSynthese || false,
+            },
+        );
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.updateTypesDesinfections = async (req, res)=>{
+};
+exports.updateTypesDesinfections = async (req, res) => {
     try {
         await db.query(
             `UPDATE
@@ -239,40 +264,49 @@ exports.updateTypesDesinfections = async (req, res)=>{
             WHERE
                 idVehiculesDesinfectionsType = :idVehiculesDesinfectionsType
             ;`,
-        {
-            libelleVehiculesDesinfectionsType : req.body.libelleVehiculesDesinfectionsType || null,
-            affichageSynthese                 : req.body.affichageSynthese || false,
-            idVehiculesDesinfectionsType      : req.body.idVehiculesDesinfectionsType || null
-        });
+            {
+                libelleVehiculesDesinfectionsType:
+                    req.body.libelleVehiculesDesinfectionsType || null,
+                affichageSynthese: req.body.affichageSynthese || false,
+                idVehiculesDesinfectionsType: req.body.idVehiculesDesinfectionsType || null,
+            },
+        );
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.deleteTypesDesinfections = async (req, res)=>{
+};
+exports.deleteTypesDesinfections = async (req, res) => {
     try {
-        const deleteResult = await suppressionsVehicules.vehiculesTypesDesinfectionsDelete(req.verifyJWTandProfile.idPersonne , req.body.idVehiculesDesinfectionsType);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsVehicules.vehiculesTypesDesinfectionsDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idVehiculesDesinfectionsType,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 /*--- Maintenances régulières --- */
-exports.getTypesMaintenancesRegulieresVehicules = async (req, res)=>{
+exports.getTypesMaintenancesRegulieresVehicules = async (req, res) => {
     try {
         let results = await db.query(
-            `SELECT * FROM VEHICULES_HEALTH_TYPES ORDER BY libelleHealthType;`
+            `SELECT * FROM VEHICULES_HEALTH_TYPES ORDER BY libelleHealthType;`,
         );
         res.send(results);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.addTypesMaintenancesRegulieresVehicules = async (req, res)=>{
+};
+exports.addTypesMaintenancesRegulieresVehicules = async (req, res) => {
     try {
         await db.query(
             `INSERT INTO
@@ -281,17 +315,18 @@ exports.addTypesMaintenancesRegulieresVehicules = async (req, res)=>{
                 libelleHealthType = :libelleHealthType,
                 affichageSynthese = :affichageSynthese
             ;`,
-        {
-            libelleHealthType : req.body.libelleHealthType || null,
-            affichageSynthese : req.body.affichageSynthese || false,
-        });
+            {
+                libelleHealthType: req.body.libelleHealthType || null,
+                affichageSynthese: req.body.affichageSynthese || false,
+            },
+        );
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.updateTypesMaintenancesRegulieresVehicules = async (req, res)=>{
+};
+exports.updateTypesMaintenancesRegulieresVehicules = async (req, res) => {
     try {
         await db.query(
             `UPDATE
@@ -302,40 +337,48 @@ exports.updateTypesMaintenancesRegulieresVehicules = async (req, res)=>{
             WHERE
                 idHealthType = :idHealthType
             ;`,
-        {
-            libelleHealthType : req.body.libelleHealthType || null,
-            affichageSynthese : req.body.affichageSynthese || false,
-            idHealthType      : req.body.idHealthType || null
-        });
+            {
+                libelleHealthType: req.body.libelleHealthType || null,
+                affichageSynthese: req.body.affichageSynthese || false,
+                idHealthType: req.body.idHealthType || null,
+            },
+        );
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.deleteTypesMaintenancesRegulieresVehicules = async (req, res)=>{
+};
+exports.deleteTypesMaintenancesRegulieresVehicules = async (req, res) => {
     try {
-        const deleteResult = await suppressionsVehicules.vehiculesTypesMaintenanceReguliereDelete(req.verifyJWTandProfile.idPersonne , req.body.idHealthType);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsVehicules.vehiculesTypesMaintenanceReguliereDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idHealthType,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 /*--- Maintenances ponctuelles --- */
-exports.getTypesMaintenancesPonctuellesVehicules = async (req, res)=>{
+exports.getTypesMaintenancesPonctuellesVehicules = async (req, res) => {
     try {
         let results = await db.query(
-            `SELECT * FROM VEHICULES_MAINTENANCE_TYPES ORDER BY libelleTypeMaintenance;`
+            `SELECT * FROM VEHICULES_MAINTENANCE_TYPES ORDER BY libelleTypeMaintenance;`,
         );
         res.send(results);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.addTypesMaintenancesPonctuellesVehicules = async (req, res)=>{
+};
+exports.addTypesMaintenancesPonctuellesVehicules = async (req, res) => {
     try {
         await db.query(
             `INSERT INTO
@@ -343,16 +386,17 @@ exports.addTypesMaintenancesPonctuellesVehicules = async (req, res)=>{
             SET
                 libelleTypeMaintenance = :libelleTypeMaintenance
             ;`,
-        {
-            libelleTypeMaintenance : req.body.libelleTypeMaintenance || null,
-        });
+            {
+                libelleTypeMaintenance: req.body.libelleTypeMaintenance || null,
+            },
+        );
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.updateTypesMaintenancesPonctuellesVehicules = async (req, res)=>{
+};
+exports.updateTypesMaintenancesPonctuellesVehicules = async (req, res) => {
     try {
         await db.query(
             `UPDATE
@@ -362,39 +406,46 @@ exports.updateTypesMaintenancesPonctuellesVehicules = async (req, res)=>{
             WHERE
                 idTypeMaintenance = :idTypeMaintenance
             ;`,
-        {
-            libelleTypeMaintenance : req.body.libelleTypeMaintenance || null,
-            idTypeMaintenance      : req.body.idTypeMaintenance || null
-        });
+            {
+                libelleTypeMaintenance: req.body.libelleTypeMaintenance || null,
+                idTypeMaintenance: req.body.idTypeMaintenance || null,
+            },
+        );
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.deleteTypesMaintenancesPonctuellesVehicules = async (req, res)=>{
+};
+exports.deleteTypesMaintenancesPonctuellesVehicules = async (req, res) => {
     try {
-        const deleteResult = await suppressionsVehicules.vehiculesTypesMaintenancesPonctuellesDelete(req.verifyJWTandProfile.idPersonne , req.body.idTypeMaintenance);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult =
+            await suppressionsVehicules.vehiculesTypesMaintenancesPonctuellesDelete(
+                req.verifyJWTandProfile.idPersonne,
+                req.body.idTypeMaintenance,
+            );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 /*--- Carburants --- */
-exports.getCarburants = async (req, res)=>{
+exports.getCarburants = async (req, res) => {
     try {
-        let results = await db.query(
-            `SELECT * FROM CARBURANTS ORDER BY libelleCarburant;`
-        );
+        let results = await db.query(`SELECT * FROM CARBURANTS ORDER BY libelleCarburant;`);
         res.send(results);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.addCarburants = async (req, res)=>{
+};
+exports.addCarburants = async (req, res) => {
     try {
         await db.query(
             `INSERT INTO
@@ -402,16 +453,17 @@ exports.addCarburants = async (req, res)=>{
             SET
                 libelleCarburant = :libelleCarburant
             ;`,
-        {
-            libelleCarburant : req.body.libelleCarburant || null,
-        });
+            {
+                libelleCarburant: req.body.libelleCarburant || null,
+            },
+        );
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.updateCarburants = async (req, res)=>{
+};
+exports.updateCarburants = async (req, res) => {
     try {
         await db.query(
             `UPDATE
@@ -421,39 +473,47 @@ exports.updateCarburants = async (req, res)=>{
             WHERE
                 idCarburant = :idCarburant
             ;`,
-        {
-            libelleCarburant : req.body.libelleCarburant || null,
-            idCarburant      : req.body.idCarburant || null
-        });
+            {
+                libelleCarburant: req.body.libelleCarburant || null,
+                idCarburant: req.body.idCarburant || null,
+            },
+        );
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.deleteCarburants = async (req, res)=>{
+};
+exports.deleteCarburants = async (req, res) => {
     try {
-        const deleteResult = await suppressionsVehicules.vehiculesCarburantsDelete(req.verifyJWTandProfile.idPersonne , req.body.idCarburant);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsVehicules.vehiculesCarburantsDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idCarburant,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 /*--- Pneumatiques --- */
-exports.getPneumatiques = async (req, res)=>{
+exports.getPneumatiques = async (req, res) => {
     try {
         let results = await db.query(
-            `SELECT * FROM VEHICULES_PNEUMATIQUES ORDER BY libellePneumatique;`
+            `SELECT * FROM VEHICULES_PNEUMATIQUES ORDER BY libellePneumatique;`,
         );
         res.send(results);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.addPneumatiques = async (req, res)=>{
+};
+exports.addPneumatiques = async (req, res) => {
     try {
         await db.query(
             `INSERT INTO
@@ -461,16 +521,17 @@ exports.addPneumatiques = async (req, res)=>{
             SET
                 libellePneumatique = :libellePneumatique
             ;`,
-        {
-            libellePneumatique : req.body.libellePneumatique || null,
-        });
+            {
+                libellePneumatique: req.body.libellePneumatique || null,
+            },
+        );
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.updatePneumatiques = async (req, res)=>{
+};
+exports.updatePneumatiques = async (req, res) => {
     try {
         await db.query(
             `UPDATE
@@ -480,39 +541,45 @@ exports.updatePneumatiques = async (req, res)=>{
             WHERE
                 idPneumatique = :idPneumatique
             ;`,
-        {
-            libellePneumatique : req.body.libellePneumatique || null,
-            idPneumatique      : req.body.idPneumatique || null
-        });
+            {
+                libellePneumatique: req.body.libellePneumatique || null,
+                idPneumatique: req.body.idPneumatique || null,
+            },
+        );
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.deletePneumatiques = async (req, res)=>{
+};
+exports.deletePneumatiques = async (req, res) => {
     try {
-        const deleteResult = await suppressionsVehicules.vehiculesPneumatiquesDelete(req.verifyJWTandProfile.idPersonne , req.body.idPneumatique);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsVehicules.vehiculesPneumatiquesDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idPneumatique,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 /*--- Etats lots --- */
-exports.getEtatsLots = async (req, res)=>{
+exports.getEtatsLots = async (req, res) => {
     try {
-        let results = await db.query(
-            `SELECT * FROM LOTS_ETATS ORDER BY libelleLotsEtat;`
-        );
+        let results = await db.query(`SELECT * FROM LOTS_ETATS ORDER BY libelleLotsEtat;`);
         res.send(results);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.addEtatsLots = async (req, res)=>{
+};
+exports.addEtatsLots = async (req, res) => {
     try {
         await db.query(
             `INSERT INTO
@@ -520,16 +587,17 @@ exports.addEtatsLots = async (req, res)=>{
             SET
                 libelleLotsEtat = :libelleLotsEtat
             ;`,
-        {
-            libelleLotsEtat : req.body.libelleLotsEtat || null,
-        });
+            {
+                libelleLotsEtat: req.body.libelleLotsEtat || null,
+            },
+        );
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.updateEtatsLots = async (req, res)=>{
+};
+exports.updateEtatsLots = async (req, res) => {
     try {
         await db.query(
             `UPDATE
@@ -539,39 +607,45 @@ exports.updateEtatsLots = async (req, res)=>{
             WHERE
                 idLotsEtat = :idLotsEtat
             ;`,
-        {
-            libelleLotsEtat : req.body.libelleLotsEtat || null,
-            idLotsEtat      : req.body.idLotsEtat || null
-        });
+            {
+                libelleLotsEtat: req.body.libelleLotsEtat || null,
+                idLotsEtat: req.body.idLotsEtat || null,
+            },
+        );
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.deleteEtatsLots = async (req, res)=>{
+};
+exports.deleteEtatsLots = async (req, res) => {
     try {
-        const deleteResult = await suppressionsStock.etatsLotsDelete(req.verifyJWTandProfile.idPersonne , req.body.idLotsEtat);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsStock.etatsLotsDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idLotsEtat,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 /*--- Etats matériels --- */
-exports.getEtatsMateriels = async (req, res)=>{
+exports.getEtatsMateriels = async (req, res) => {
     try {
-        let results = await db.query(
-            `SELECT * FROM MATERIEL_ETATS ORDER BY libelleMaterielsEtat;`
-        );
+        let results = await db.query(`SELECT * FROM MATERIEL_ETATS ORDER BY libelleMaterielsEtat;`);
         res.send(results);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.addEtatsMateriels = async (req, res)=>{
+};
+exports.addEtatsMateriels = async (req, res) => {
     try {
         await db.query(
             `INSERT INTO
@@ -579,16 +653,17 @@ exports.addEtatsMateriels = async (req, res)=>{
             SET
                 libelleMaterielsEtat = :libelleMaterielsEtat
             ;`,
-        {
-            libelleMaterielsEtat : req.body.libelleMaterielsEtat || null,
-        });
+            {
+                libelleMaterielsEtat: req.body.libelleMaterielsEtat || null,
+            },
+        );
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.updateEtatsMateriels = async (req, res)=>{
+};
+exports.updateEtatsMateriels = async (req, res) => {
     try {
         await db.query(
             `UPDATE
@@ -598,39 +673,47 @@ exports.updateEtatsMateriels = async (req, res)=>{
             WHERE
                 idMaterielsEtat = :idMaterielsEtat
             ;`,
-        {
-            libelleMaterielsEtat : req.body.libelleMaterielsEtat || null,
-            idMaterielsEtat      : req.body.idMaterielsEtat || null
-        });
+            {
+                libelleMaterielsEtat: req.body.libelleMaterielsEtat || null,
+                idMaterielsEtat: req.body.idMaterielsEtat || null,
+            },
+        );
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.deleteEtatsMateriels = async (req, res)=>{
+};
+exports.deleteEtatsMateriels = async (req, res) => {
     try {
-        const deleteResult = await suppressionsStock.etatsMaterielsDelete(req.verifyJWTandProfile.idPersonne , req.body.idMaterielsEtat);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsStock.etatsMaterielsDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idMaterielsEtat,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 /*--- Etats des véhicules --- */
-exports.getEtatsVehicules = async (req, res)=>{
+exports.getEtatsVehicules = async (req, res) => {
     try {
         let results = await db.query(
-            `SELECT * FROM VEHICULES_ETATS ORDER BY libelleVehiculesEtat;`
+            `SELECT * FROM VEHICULES_ETATS ORDER BY libelleVehiculesEtat;`,
         );
         res.send(results);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.addEtatsVehicules = async (req, res)=>{
+};
+exports.addEtatsVehicules = async (req, res) => {
     try {
         await db.query(
             `INSERT INTO
@@ -638,16 +721,17 @@ exports.addEtatsVehicules = async (req, res)=>{
             SET
                 libelleVehiculesEtat = :libelleVehiculesEtat
             ;`,
-        {
-            libelleVehiculesEtat : req.body.libelleVehiculesEtat || null,
-        });
+            {
+                libelleVehiculesEtat: req.body.libelleVehiculesEtat || null,
+            },
+        );
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.updateEtatsVehicules = async (req, res)=>{
+};
+exports.updateEtatsVehicules = async (req, res) => {
     try {
         await db.query(
             `UPDATE
@@ -657,39 +741,45 @@ exports.updateEtatsVehicules = async (req, res)=>{
             WHERE
                 idVehiculesEtat = :idVehiculesEtat
             ;`,
-        {
-            libelleVehiculesEtat : req.body.libelleVehiculesEtat || null,
-            idVehiculesEtat      : req.body.idVehiculesEtat || null
-        });
+            {
+                libelleVehiculesEtat: req.body.libelleVehiculesEtat || null,
+                idVehiculesEtat: req.body.idVehiculesEtat || null,
+            },
+        );
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.deleteEtatsVehicules = async (req, res)=>{
+};
+exports.deleteEtatsVehicules = async (req, res) => {
     try {
-        const deleteResult = await suppressionsVehicules.etatsVehiculesDelete(req.verifyJWTandProfile.idPersonne , req.body.idVehiculesEtat);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsVehicules.etatsVehiculesDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idVehiculesEtat,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 /*--- Types de documents --- */
-exports.getTypesDocuments = async (req, res)=>{
+exports.getTypesDocuments = async (req, res) => {
     try {
-        let results = await db.query(
-            `SELECT * FROM DOCUMENTS_TYPES ORDER BY libelleTypeDocument;`
-        );
+        let results = await db.query(`SELECT * FROM DOCUMENTS_TYPES ORDER BY libelleTypeDocument;`);
         res.send(results);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.addTypesDocuments = async (req, res)=>{
+};
+exports.addTypesDocuments = async (req, res) => {
     try {
         await db.query(
             `INSERT INTO
@@ -697,16 +787,17 @@ exports.addTypesDocuments = async (req, res)=>{
             SET
                 libelleTypeDocument = :libelleTypeDocument
             ;`,
-        {
-            libelleTypeDocument : req.body.libelleTypeDocument || null,
-        });
+            {
+                libelleTypeDocument: req.body.libelleTypeDocument || null,
+            },
+        );
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.updateTypesDocuments = async (req, res)=>{
+};
+exports.updateTypesDocuments = async (req, res) => {
     try {
         await db.query(
             `UPDATE
@@ -716,28 +807,36 @@ exports.updateTypesDocuments = async (req, res)=>{
             WHERE
                 idTypeDocument = :idTypeDocument
             ;`,
-        {
-            libelleTypeDocument : req.body.libelleTypeDocument || null,
-            idTypeDocument      : req.body.idTypeDocument || null
-        });
+            {
+                libelleTypeDocument: req.body.libelleTypeDocument || null,
+                idTypeDocument: req.body.idTypeDocument || null,
+            },
+        );
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.deleteTypesDocuments = async (req, res)=>{
+};
+exports.deleteTypesDocuments = async (req, res) => {
     try {
-        const deleteResult = await suppressionsAdministration.typeDocumentsDelete(req.verifyJWTandProfile.idPersonne , req.body.idTypeDocument);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsAdministration.typeDocumentsDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idTypeDocument,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 /*--- Catalogue de matériel --- */
-exports.getCatalogueMateriel = async (req, res)=>{
+exports.getCatalogueMateriel = async (req, res) => {
     try {
         let results = await db.query(
             `SELECT
@@ -754,15 +853,15 @@ exports.getCatalogueMateriel = async (req, res)=>{
                 cat.idMaterielCatalogue
             ORDER BY
                 libelleMateriel
-            ;`
+            ;`,
         );
         res.send(results);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.getCatalogueEnrichi = async (req, res)=>{
+};
+exports.getCatalogueEnrichi = async (req, res) => {
     try {
         let results = await db.query(
             `SELECT
@@ -779,11 +878,11 @@ exports.getCatalogueEnrichi = async (req, res)=>{
                 cat.idMaterielCatalogue
             ORDER BY
                 libelleMateriel
-            ;`
+            ;`,
         );
-        for(const matos of results)
-        {
-            let comptage = await db.query(`
+        for (const matos of results) {
+            let comptage = await db.query(
+                `
                 SELECT
                     COUNT(idCode) as nb
                 FROM
@@ -791,12 +890,14 @@ exports.getCatalogueEnrichi = async (req, res)=>{
                 WHERE
                     idMaterielCatalogue = :idMaterielCatalogue
             ;`,
-            {
-                idMaterielCatalogue: matos.idMaterielCatalogue,
-            });
+                {
+                    idMaterielCatalogue: matos.idMaterielCatalogue,
+                },
+            );
             matos.nbCodesBarres = comptage[0].nb;
 
-            comptage = await db.query(`
+            comptage = await db.query(
+                `
                 SELECT
                     COUNT(idCommandeMateriel) as nb
                 FROM
@@ -804,12 +905,14 @@ exports.getCatalogueEnrichi = async (req, res)=>{
                 WHERE
                     idMaterielCatalogue = :idMaterielCatalogue
             ;`,
-            {
-                idMaterielCatalogue: matos.idMaterielCatalogue,
-            });
+                {
+                    idMaterielCatalogue: matos.idMaterielCatalogue,
+                },
+            );
             matos.nbCommandes = comptage[0].nb;
 
-            comptage = await db.query(`
+            comptage = await db.query(
+                `
                 SELECT
                     COUNT(idInventaire) as nb
                 FROM
@@ -817,12 +920,14 @@ exports.getCatalogueEnrichi = async (req, res)=>{
                 WHERE
                     idMaterielCatalogue = :idMaterielCatalogue
             ;`,
-            {
-                idMaterielCatalogue: matos.idMaterielCatalogue,
-            });
+                {
+                    idMaterielCatalogue: matos.idMaterielCatalogue,
+                },
+            );
             matos.nbInventairesLots = comptage[0].nb;
 
-            comptage = await db.query(`
+            comptage = await db.query(
+                `
                 SELECT
                     COUNT(idConsommationMateriel) as nb
                 FROM
@@ -830,12 +935,14 @@ exports.getCatalogueEnrichi = async (req, res)=>{
                 WHERE
                     idMaterielCatalogue = :idMaterielCatalogue
             ;`,
-            {
-                idMaterielCatalogue: matos.idMaterielCatalogue,
-            });
+                {
+                    idMaterielCatalogue: matos.idMaterielCatalogue,
+                },
+            );
             matos.nbConsommationLots = comptage[0].nb;
 
-            comptage = await db.query(`
+            comptage = await db.query(
+                `
                 SELECT
                     COUNT(idElement) as nb
                 FROM
@@ -843,12 +950,14 @@ exports.getCatalogueEnrichi = async (req, res)=>{
                 WHERE
                     idMaterielCatalogue = :idMaterielCatalogue
             ;`,
-            {
-                idMaterielCatalogue: matos.idMaterielCatalogue,
-            });
+                {
+                    idMaterielCatalogue: matos.idMaterielCatalogue,
+                },
+            );
             matos.nbLotsOpe = comptage[0].nb;
 
-            comptage = await db.query(`
+            comptage = await db.query(
+                `
                 SELECT
                     COUNT(idTypeLot) as nb
                 FROM
@@ -856,12 +965,14 @@ exports.getCatalogueEnrichi = async (req, res)=>{
                 WHERE
                     idMaterielCatalogue = :idMaterielCatalogue
             ;`,
-            {
-                idMaterielCatalogue: matos.idMaterielCatalogue,
-            });
+                {
+                    idMaterielCatalogue: matos.idMaterielCatalogue,
+                },
+            );
             matos.nbReferentiels = comptage[0].nb;
 
-            comptage = await db.query(`
+            comptage = await db.query(
+                `
                 SELECT
                     COUNT(idReserveInventaire) as nb
                 FROM
@@ -869,12 +980,14 @@ exports.getCatalogueEnrichi = async (req, res)=>{
                 WHERE
                     idMaterielCatalogue = :idMaterielCatalogue
             ;`,
-            {
-                idMaterielCatalogue: matos.idMaterielCatalogue,
-            });
+                {
+                    idMaterielCatalogue: matos.idMaterielCatalogue,
+                },
+            );
             matos.nbInventairesReserves = comptage[0].nb;
 
-            comptage = await db.query(`
+            comptage = await db.query(
+                `
                 SELECT
                     COUNT(idReserveElement) as nb
                 FROM
@@ -882,12 +995,14 @@ exports.getCatalogueEnrichi = async (req, res)=>{
                 WHERE
                     idMaterielCatalogue = :idMaterielCatalogue
             ;`,
-            {
-                idMaterielCatalogue: matos.idMaterielCatalogue,
-            });
+                {
+                    idMaterielCatalogue: matos.idMaterielCatalogue,
+                },
+            );
             matos.nbReserves = comptage[0].nb;
 
-            comptage = await db.query(`
+            comptage = await db.query(
+                `
                 SELECT
                     COUNT(idTenue) as nb
                 FROM
@@ -895,12 +1010,14 @@ exports.getCatalogueEnrichi = async (req, res)=>{
                 WHERE
                     idMaterielCatalogue = :idMaterielCatalogue
             ;`,
-            {
-                idMaterielCatalogue: matos.idMaterielCatalogue,
-            });
+                {
+                    idMaterielCatalogue: matos.idMaterielCatalogue,
+                },
+            );
             matos.nbTenuesAffectees = comptage[0].nb;
 
-            comptage = await db.query(`
+            comptage = await db.query(
+                `
                 SELECT
                     COUNT(idCatalogueTenue) as nb
                 FROM
@@ -908,12 +1025,14 @@ exports.getCatalogueEnrichi = async (req, res)=>{
                 WHERE
                     idMaterielCatalogue = :idMaterielCatalogue
             ;`,
-            {
-                idMaterielCatalogue: matos.idMaterielCatalogue,
-            });
+                {
+                    idMaterielCatalogue: matos.idMaterielCatalogue,
+                },
+            );
             matos.nbTenuesStock = comptage[0].nb;
 
-            comptage = await db.query(`
+            comptage = await db.query(
+                `
                 SELECT
                     COUNT(idVehiculesStock) as nb
                 FROM
@@ -921,12 +1040,14 @@ exports.getCatalogueEnrichi = async (req, res)=>{
                 WHERE
                     idMaterielCatalogue = :idMaterielCatalogue
             ;`,
-            {
-                idMaterielCatalogue: matos.idMaterielCatalogue,
-            });
+                {
+                    idMaterielCatalogue: matos.idMaterielCatalogue,
+                },
+            );
             matos.nbVehiculesStock = comptage[0].nb;
 
-            comptage = await db.query(`
+            comptage = await db.query(
+                `
                 SELECT
                     COUNT(idVhfStock) as nb
                 FROM
@@ -934,9 +1055,10 @@ exports.getCatalogueEnrichi = async (req, res)=>{
                 WHERE
                     idMaterielCatalogue = :idMaterielCatalogue
             ;`,
-            {
-                idMaterielCatalogue: matos.idMaterielCatalogue,
-            });
+                {
+                    idMaterielCatalogue: matos.idMaterielCatalogue,
+                },
+            );
             matos.nbVHFStock = comptage[0].nb;
         }
 
@@ -945,8 +1067,8 @@ exports.getCatalogueEnrichi = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.getCatalogueMaterielOpe = async (req, res)=>{
+};
+exports.getCatalogueMaterielOpe = async (req, res) => {
     try {
         let results = await db.query(
             `SELECT
@@ -963,15 +1085,15 @@ exports.getCatalogueMaterielOpe = async (req, res)=>{
                 cat.idMaterielCatalogue
             ORDER BY
                 libelleMateriel
-            ;`
+            ;`,
         );
         res.send(results);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.getCatalogueMaterielVehicules = async (req, res)=>{
+};
+exports.getCatalogueMaterielVehicules = async (req, res) => {
     try {
         let results = await db.query(
             `SELECT
@@ -988,15 +1110,15 @@ exports.getCatalogueMaterielVehicules = async (req, res)=>{
                 cat.idMaterielCatalogue
             ORDER BY
                 libelleMateriel
-            ;`
+            ;`,
         );
         res.send(results);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.getCatalogueMaterielTenues = async (req, res)=>{
+};
+exports.getCatalogueMaterielTenues = async (req, res) => {
     try {
         let results = await db.query(
             `SELECT
@@ -1013,15 +1135,15 @@ exports.getCatalogueMaterielTenues = async (req, res)=>{
                 cat.idMaterielCatalogue
             ORDER BY
                 libelleMateriel
-            ;`
+            ;`,
         );
         res.send(results);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.getCatalogueMaterielVHF = async (req, res)=>{
+};
+exports.getCatalogueMaterielVHF = async (req, res) => {
     try {
         let results = await db.query(
             `SELECT
@@ -1038,15 +1160,15 @@ exports.getCatalogueMaterielVHF = async (req, res)=>{
                 cat.idMaterielCatalogue
             ORDER BY
                 libelleMateriel
-            ;`
+            ;`,
         );
         res.send(results);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.addCatalogueMateriel = async (req, res)=>{
+};
+exports.addCatalogueMateriel = async (req, res) => {
     try {
         await db.query(
             `INSERT INTO
@@ -1070,25 +1192,46 @@ exports.addCatalogueMateriel = async (req, res)=>{
                 modules_tenues                 = :modules_tenues,
                 modules_vhf                    = :modules_vhf
             ;`,
-        {
-            libelleMateriel                : req.body.libelleMateriel || null,
-            idCategorie                    : req.body.idCategorie || null,
-            taille                         : req.body.taille || null,
-            sterilite                      : req.body.sterilite || false,
-            conditionnementMultiple        : req.body.conditionnementMultiple || null,
-            commentairesMateriel           : req.body.commentairesMateriel || null,
-            idFournisseur                  : req.body.idFournisseur || null,
-            peremptionAnticipationOpe      : req.body.sterilite ? (req.body.peremptionAnticipationOpe > 0 ? req.body.peremptionAnticipationOpe : null) : null,
-            peremptionAnticipationRes      : req.body.sterilite ? (req.body.peremptionAnticipationRes > 0 ? req.body.peremptionAnticipationRes : null) : null,
-            peremptionAnticipationVehicule : req.body.sterilite ? (req.body.peremptionAnticipationVehicule > 0 ? req.body.peremptionAnticipationVehicule : null) : null,
-            peremptionAnticipationTenues   : req.body.sterilite ? (req.body.peremptionAnticipationTenues > 0 ? req.body.peremptionAnticipationTenues : null) : null,
-            peremptionAnticipationVHF      : req.body.sterilite ? (req.body.peremptionAnticipationVHF > 0 ? req.body.peremptionAnticipationVHF : null) : null,
-            disponibleBenevolesConso       : req.body.disponibleBenevolesConso || false,
-            modules_ope                    : req.body.modules_ope || false,
-            modules_vehicules              : req.body.modules_vehicules || false,
-            modules_tenues                 : req.body.modules_tenues || false,
-            modules_vhf                    : req.body.modules_vhf || false,
-        });
+            {
+                libelleMateriel: req.body.libelleMateriel || null,
+                idCategorie: req.body.idCategorie || null,
+                taille: req.body.taille || null,
+                sterilite: req.body.sterilite || false,
+                conditionnementMultiple: req.body.conditionnementMultiple || null,
+                commentairesMateriel: req.body.commentairesMateriel || null,
+                idFournisseur: req.body.idFournisseur || null,
+                peremptionAnticipationOpe: req.body.sterilite
+                    ? req.body.peremptionAnticipationOpe > 0
+                        ? req.body.peremptionAnticipationOpe
+                        : null
+                    : null,
+                peremptionAnticipationRes: req.body.sterilite
+                    ? req.body.peremptionAnticipationRes > 0
+                        ? req.body.peremptionAnticipationRes
+                        : null
+                    : null,
+                peremptionAnticipationVehicule: req.body.sterilite
+                    ? req.body.peremptionAnticipationVehicule > 0
+                        ? req.body.peremptionAnticipationVehicule
+                        : null
+                    : null,
+                peremptionAnticipationTenues: req.body.sterilite
+                    ? req.body.peremptionAnticipationTenues > 0
+                        ? req.body.peremptionAnticipationTenues
+                        : null
+                    : null,
+                peremptionAnticipationVHF: req.body.sterilite
+                    ? req.body.peremptionAnticipationVHF > 0
+                        ? req.body.peremptionAnticipationVHF
+                        : null
+                    : null,
+                disponibleBenevolesConso: req.body.disponibleBenevolesConso || false,
+                modules_ope: req.body.modules_ope || false,
+                modules_vehicules: req.body.modules_vehicules || false,
+                modules_tenues: req.body.modules_tenues || false,
+                modules_vhf: req.body.modules_vhf || false,
+            },
+        );
 
         await conformite.updatePeremptionsAnticipations();
         await conformite.checkAllConf();
@@ -1098,8 +1241,8 @@ exports.addCatalogueMateriel = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.updateCatalogueMateriel = async (req, res)=>{
+};
+exports.updateCatalogueMateriel = async (req, res) => {
     try {
         await db.query(
             `UPDATE
@@ -1121,35 +1264,57 @@ exports.updateCatalogueMateriel = async (req, res)=>{
             WHERE
                 idMaterielCatalogue = :idMaterielCatalogue
             ;`,
-        {
-            libelleMateriel                : req.body.libelleMateriel || null,
-            idCategorie                    : req.body.idCategorie || null,
-            taille                         : req.body.taille || null,
-            sterilite                      : req.body.sterilite || false,
-            conditionnementMultiple        : req.body.conditionnementMultiple || null,
-            commentairesMateriel           : req.body.commentairesMateriel || null,
-            idFournisseur                  : req.body.idFournisseur || null,
-            peremptionAnticipationOpe      : req.body.sterilite ? (req.body.peremptionAnticipationOpe > 0 ? req.body.peremptionAnticipationOpe : null) : null,
-            peremptionAnticipationRes      : req.body.sterilite ? (req.body.peremptionAnticipationRes > 0 ? req.body.peremptionAnticipationRes : null) : null,
-            peremptionAnticipationVehicule : req.body.sterilite ? (req.body.peremptionAnticipationVehicule > 0 ? req.body.peremptionAnticipationVehicule : null) : null,
-            peremptionAnticipationTenues   : req.body.sterilite ? (req.body.peremptionAnticipationTenues > 0 ? req.body.peremptionAnticipationTenues : null) : null,
-            peremptionAnticipationVHF      : req.body.sterilite ? (req.body.peremptionAnticipationVHF > 0 ? req.body.peremptionAnticipationVHF : null) : null,
-            idMaterielCatalogue            : req.body.idMaterielCatalogue || null,
-            disponibleBenevolesConso       : req.body.disponibleBenevolesConso || false,
-        });
+            {
+                libelleMateriel: req.body.libelleMateriel || null,
+                idCategorie: req.body.idCategorie || null,
+                taille: req.body.taille || null,
+                sterilite: req.body.sterilite || false,
+                conditionnementMultiple: req.body.conditionnementMultiple || null,
+                commentairesMateriel: req.body.commentairesMateriel || null,
+                idFournisseur: req.body.idFournisseur || null,
+                peremptionAnticipationOpe: req.body.sterilite
+                    ? req.body.peremptionAnticipationOpe > 0
+                        ? req.body.peremptionAnticipationOpe
+                        : null
+                    : null,
+                peremptionAnticipationRes: req.body.sterilite
+                    ? req.body.peremptionAnticipationRes > 0
+                        ? req.body.peremptionAnticipationRes
+                        : null
+                    : null,
+                peremptionAnticipationVehicule: req.body.sterilite
+                    ? req.body.peremptionAnticipationVehicule > 0
+                        ? req.body.peremptionAnticipationVehicule
+                        : null
+                    : null,
+                peremptionAnticipationTenues: req.body.sterilite
+                    ? req.body.peremptionAnticipationTenues > 0
+                        ? req.body.peremptionAnticipationTenues
+                        : null
+                    : null,
+                peremptionAnticipationVHF: req.body.sterilite
+                    ? req.body.peremptionAnticipationVHF > 0
+                        ? req.body.peremptionAnticipationVHF
+                        : null
+                    : null,
+                idMaterielCatalogue: req.body.idMaterielCatalogue || null,
+                disponibleBenevolesConso: req.body.disponibleBenevolesConso || false,
+            },
+        );
 
         await conformite.updatePeremptionsAnticipations();
         await conformite.checkAllConf();
-        
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.mergeCatalogueItems = async (req, res)=>{
+};
+exports.mergeCatalogueItems = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 CODES_BARRE
             SET
@@ -1157,12 +1322,14 @@ exports.mergeCatalogueItems = async (req, res)=>{
             WHERE
                 idMaterielCatalogue = :idMaterielCatalogueDELETE
         ;`,
-        {
-            idMaterielCatalogueKEEP: req.body.idMaterielCatalogueKEEP,
-            idMaterielCatalogueDELETE: req.body.idMaterielCatalogueDELETE,
-        });
+            {
+                idMaterielCatalogueKEEP: req.body.idMaterielCatalogueKEEP,
+                idMaterielCatalogueDELETE: req.body.idMaterielCatalogueDELETE,
+            },
+        );
 
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 COMMANDES_MATERIEL
             SET
@@ -1170,12 +1337,14 @@ exports.mergeCatalogueItems = async (req, res)=>{
             WHERE
                 idMaterielCatalogue = :idMaterielCatalogueDELETE
         ;`,
-        {
-            idMaterielCatalogueKEEP: req.body.idMaterielCatalogueKEEP,
-            idMaterielCatalogueDELETE: req.body.idMaterielCatalogueDELETE,
-        });
+            {
+                idMaterielCatalogueKEEP: req.body.idMaterielCatalogueKEEP,
+                idMaterielCatalogueDELETE: req.body.idMaterielCatalogueDELETE,
+            },
+        );
 
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 INVENTAIRES_CONTENUS
             SET
@@ -1183,13 +1352,15 @@ exports.mergeCatalogueItems = async (req, res)=>{
             WHERE
                 idMaterielCatalogue = :idMaterielCatalogueDELETE
         ;`,
-        {
-            idMaterielCatalogueKEEP: req.body.idMaterielCatalogueKEEP,
-            idMaterielCatalogueDELETE: req.body.idMaterielCatalogueDELETE,
-        });
+            {
+                idMaterielCatalogueKEEP: req.body.idMaterielCatalogueKEEP,
+                idMaterielCatalogueDELETE: req.body.idMaterielCatalogueDELETE,
+            },
+        );
         await inventaires.lissageTousInventairesLots();
 
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 LOTS_CONSOMMATION_MATERIEL
             SET
@@ -1197,12 +1368,14 @@ exports.mergeCatalogueItems = async (req, res)=>{
             WHERE
                 idMaterielCatalogue = :idMaterielCatalogueDELETE
         ;`,
-        {
-            idMaterielCatalogueKEEP: req.body.idMaterielCatalogueKEEP,
-            idMaterielCatalogueDELETE: req.body.idMaterielCatalogueDELETE,
-        });
+            {
+                idMaterielCatalogueKEEP: req.body.idMaterielCatalogueKEEP,
+                idMaterielCatalogueDELETE: req.body.idMaterielCatalogueDELETE,
+            },
+        );
 
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 MATERIEL_ELEMENT
             SET
@@ -1210,12 +1383,14 @@ exports.mergeCatalogueItems = async (req, res)=>{
             WHERE
                 idMaterielCatalogue = :idMaterielCatalogueDELETE
         ;`,
-        {
-            idMaterielCatalogueKEEP: req.body.idMaterielCatalogueKEEP,
-            idMaterielCatalogueDELETE: req.body.idMaterielCatalogueDELETE,
-        });
+            {
+                idMaterielCatalogueKEEP: req.body.idMaterielCatalogueKEEP,
+                idMaterielCatalogueDELETE: req.body.idMaterielCatalogueDELETE,
+            },
+        );
 
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 REFERENTIELS
             SET
@@ -1223,12 +1398,14 @@ exports.mergeCatalogueItems = async (req, res)=>{
             WHERE
                 idMaterielCatalogue = :idMaterielCatalogueDELETE
         ;`,
-        {
-            idMaterielCatalogueKEEP: req.body.idMaterielCatalogueKEEP,
-            idMaterielCatalogueDELETE: req.body.idMaterielCatalogueDELETE,
-        });
+            {
+                idMaterielCatalogueKEEP: req.body.idMaterielCatalogueKEEP,
+                idMaterielCatalogueDELETE: req.body.idMaterielCatalogueDELETE,
+            },
+        );
 
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 RESERVES_INVENTAIRES_CONTENUS
             SET
@@ -1236,13 +1413,15 @@ exports.mergeCatalogueItems = async (req, res)=>{
             WHERE
                 idMaterielCatalogue = :idMaterielCatalogueDELETE
         ;`,
-        {
-            idMaterielCatalogueKEEP: req.body.idMaterielCatalogueKEEP,
-            idMaterielCatalogueDELETE: req.body.idMaterielCatalogueDELETE,
-        });
+            {
+                idMaterielCatalogueKEEP: req.body.idMaterielCatalogueKEEP,
+                idMaterielCatalogueDELETE: req.body.idMaterielCatalogueDELETE,
+            },
+        );
         await inventaires.lissageTousInventairesReserves();
 
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 RESERVES_MATERIEL
             SET
@@ -1250,12 +1429,14 @@ exports.mergeCatalogueItems = async (req, res)=>{
             WHERE
                 idMaterielCatalogue = :idMaterielCatalogueDELETE
         ;`,
-        {
-            idMaterielCatalogueKEEP: req.body.idMaterielCatalogueKEEP,
-            idMaterielCatalogueDELETE: req.body.idMaterielCatalogueDELETE,
-        });
+            {
+                idMaterielCatalogueKEEP: req.body.idMaterielCatalogueKEEP,
+                idMaterielCatalogueDELETE: req.body.idMaterielCatalogueDELETE,
+            },
+        );
 
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 TENUES_AFFECTATION
             SET
@@ -1263,12 +1444,14 @@ exports.mergeCatalogueItems = async (req, res)=>{
             WHERE
                 idMaterielCatalogue = :idMaterielCatalogueDELETE
         ;`,
-        {
-            idMaterielCatalogueKEEP: req.body.idMaterielCatalogueKEEP,
-            idMaterielCatalogueDELETE: req.body.idMaterielCatalogueDELETE,
-        });
+            {
+                idMaterielCatalogueKEEP: req.body.idMaterielCatalogueKEEP,
+                idMaterielCatalogueDELETE: req.body.idMaterielCatalogueDELETE,
+            },
+        );
 
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 TENUES_CATALOGUE
             SET
@@ -1276,12 +1459,14 @@ exports.mergeCatalogueItems = async (req, res)=>{
             WHERE
                 idMaterielCatalogue = :idMaterielCatalogueDELETE
         ;`,
-        {
-            idMaterielCatalogueKEEP: req.body.idMaterielCatalogueKEEP,
-            idMaterielCatalogueDELETE: req.body.idMaterielCatalogueDELETE,
-        });
+            {
+                idMaterielCatalogueKEEP: req.body.idMaterielCatalogueKEEP,
+                idMaterielCatalogueDELETE: req.body.idMaterielCatalogueDELETE,
+            },
+        );
 
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 VEHICULES_STOCK
             SET
@@ -1289,12 +1474,14 @@ exports.mergeCatalogueItems = async (req, res)=>{
             WHERE
                 idMaterielCatalogue = :idMaterielCatalogueDELETE
         ;`,
-        {
-            idMaterielCatalogueKEEP: req.body.idMaterielCatalogueKEEP,
-            idMaterielCatalogueDELETE: req.body.idMaterielCatalogueDELETE,
-        });
+            {
+                idMaterielCatalogueKEEP: req.body.idMaterielCatalogueKEEP,
+                idMaterielCatalogueDELETE: req.body.idMaterielCatalogueDELETE,
+            },
+        );
 
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 VHF_STOCK
             SET
@@ -1302,33 +1489,47 @@ exports.mergeCatalogueItems = async (req, res)=>{
             WHERE
                 idMaterielCatalogue = :idMaterielCatalogueDELETE
         ;`,
-        {
-            idMaterielCatalogueKEEP: req.body.idMaterielCatalogueKEEP,
-            idMaterielCatalogueDELETE: req.body.idMaterielCatalogueDELETE,
-        });
+            {
+                idMaterielCatalogueKEEP: req.body.idMaterielCatalogueKEEP,
+                idMaterielCatalogueDELETE: req.body.idMaterielCatalogueDELETE,
+            },
+        );
 
-        const deleteResult = await suppressionsStock.catalogueDelete(req.verifyJWTandProfile.idPersonne , req.body.idMaterielCatalogueDELETE);
+        const deleteResult = await suppressionsStock.catalogueDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idMaterielCatalogueDELETE,
+        );
 
         await conformite.updatePeremptionsAnticipations();
         await conformite.checkAllConf();
 
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
-        
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.deleteCatalogueMateriel = async (req, res)=>{
+};
+exports.deleteCatalogueMateriel = async (req, res) => {
     try {
-        const deleteResult = await suppressionsStock.catalogueDelete(req.verifyJWTandProfile.idPersonne , req.body.idMaterielCatalogue);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsStock.catalogueDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idMaterielCatalogue,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.genererExportCatalogueMateriel = async (req, res)=>{
+};
+exports.genererExportCatalogueMateriel = async (req, res) => {
     try {
         const workbook = new excelJS.Workbook();
 
@@ -1348,36 +1549,46 @@ exports.genererExportCatalogueMateriel = async (req, res)=>{
         ;`);
 
         worksheetCatalogue.columns = [
-            { header: "Référence interne",              key: "idMaterielCatalogue",            width: 10 },
-            { header: "Libellé",                        key: "libelleMateriel",                width: 60 },
-            { header: "Categorie",                      key: "idCategorie",                    width: 10 },
-            { header: "Categorie Nom",                  key: "libelleCategorie",               width: 60 },
-            { header: "Taille",                         key: "taille",                         width: 30 },
-            { header: "Stérilité",                      key: "sterilite",                      width: 30 },
-            { header: "Conditionnement multiple",       key: "conditionnementMultiple",        width: 30 },
-            { header: "Commentaires",                   key: "commentairesMateriel",           width: 30 },
-            { header: "Péremption Lots opérationnels",  key: "peremptionAnticipationOpe",      width: 30 },
-            { header: "Péremption Réserves",            key: "peremptionAnticipationRes",      width: 30 },
-            { header: "Péremption stock Véhicules",     key: "peremptionAnticipationVehicule", width: 30 },
-            { header: "Péremption stock Tenues",        key: "peremptionAnticipationTenues",   width: 30 },
-            { header: "Péremption stock Transmissions", key: "peremptionAnticipationVHF",      width: 30 },
-            { header: "Disponibilité bénévoles",        key: "disponibleBenevolesConso",       width: 30 },
-            { header: "Modules opérationnels",          key: "modules_ope",                    width: 30 },
-            { header: "Module Véhicules",               key: "modules_vehicules",              width: 30 },
-            { header: "Module TEnues",                  key: "modules_tenues",                 width: 30 },
-            { header: "Module transmissions",           key: "modules_vhf",                    width: 30 },
-            { header: "Fournisseur",                    key: "nomFournisseur",                 width: 30 },
+            { header: 'Référence interne', key: 'idMaterielCatalogue', width: 10 },
+            { header: 'Libellé', key: 'libelleMateriel', width: 60 },
+            { header: 'Categorie', key: 'idCategorie', width: 10 },
+            { header: 'Categorie Nom', key: 'libelleCategorie', width: 60 },
+            { header: 'Taille', key: 'taille', width: 30 },
+            { header: 'Stérilité', key: 'sterilite', width: 30 },
+            { header: 'Conditionnement multiple', key: 'conditionnementMultiple', width: 30 },
+            { header: 'Commentaires', key: 'commentairesMateriel', width: 30 },
+            {
+                header: 'Péremption Lots opérationnels',
+                key: 'peremptionAnticipationOpe',
+                width: 30,
+            },
+            { header: 'Péremption Réserves', key: 'peremptionAnticipationRes', width: 30 },
+            {
+                header: 'Péremption stock Véhicules',
+                key: 'peremptionAnticipationVehicule',
+                width: 30,
+            },
+            { header: 'Péremption stock Tenues', key: 'peremptionAnticipationTenues', width: 30 },
+            {
+                header: 'Péremption stock Transmissions',
+                key: 'peremptionAnticipationVHF',
+                width: 30,
+            },
+            { header: 'Disponibilité bénévoles', key: 'disponibleBenevolesConso', width: 30 },
+            { header: 'Modules opérationnels', key: 'modules_ope', width: 30 },
+            { header: 'Module Véhicules', key: 'modules_vehicules', width: 30 },
+            { header: 'Module TEnues', key: 'modules_tenues', width: 30 },
+            { header: 'Module transmissions', key: 'modules_vhf', width: 30 },
+            { header: 'Fournisseur', key: 'nomFournisseur', width: 30 },
         ];
 
-        for(const cat of catalogue)
-        {
+        for (const cat of catalogue) {
             worksheetCatalogue.addRow(cat);
         }
 
         worksheetCatalogue.getRow(1).eachCell((cell) => {
             cell.font = { bold: true };
         });
-
 
         //Categories
         const worksheetCategories = workbook.addWorksheet('Catégories');
@@ -1391,12 +1602,11 @@ exports.genererExportCatalogueMateriel = async (req, res)=>{
         ;`);
 
         worksheetCategories.columns = [
-            { header: "Référence interne",   key: "idCategorie",            width: 10 },
-            { header: "Libellé",             key: "libelleCategorie",        width: 60 },
+            { header: 'Référence interne', key: 'idCategorie', width: 10 },
+            { header: 'Libellé', key: 'libelleCategorie', width: 60 },
         ];
 
-        for(const cat of categories)
-        {
+        for (const cat of categories) {
             worksheetCategories.addRow(cat);
         }
 
@@ -1404,23 +1614,23 @@ exports.genererExportCatalogueMateriel = async (req, res)=>{
             cell.font = { bold: true };
         });
 
-        
+        let fileName =
+            Date.now() +
+            '-' +
+            require('crypto').randomBytes(8).toString('hex') +
+            '-ExportCatalogue.xlsx';
 
+        await workbook.xlsx.writeFile('temp/' + fileName);
 
-
-        let fileName = Date.now() + '-' + require('crypto').randomBytes(8).toString('hex') + '-ExportCatalogue.xlsx';
-
-        await workbook.xlsx.writeFile('temp/'+fileName);
-
-        res.send({fileName: fileName});
+        res.send({ fileName: fileName });
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 /*--- Codes Barre --- */
-exports.getCodesBarres = async (req, res)=>{
+exports.getCodesBarres = async (req, res) => {
     try {
         let results = await db.query(
             `SELECT
@@ -1431,15 +1641,15 @@ exports.getCodesBarres = async (req, res)=>{
                 LEFT OUTER JOIN MATERIEL_CATALOGUE mc ON cb.idMaterielCatalogue = mc.idMaterielCatalogue
             ORDER BY
                 mc.libelleMateriel
-            ;`
+            ;`,
         );
         res.send(results);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.addCodeBarres = async (req, res)=>{
+};
+exports.addCodeBarres = async (req, res) => {
     try {
         await db.query(
             `INSERT INTO
@@ -1451,19 +1661,17 @@ exports.addCodeBarres = async (req, res)=>{
                 commentairesCode = :commentairesCode,
                 idMaterielCatalogue = :idMaterielCatalogue
             ;`,
-        {
-            codeBarre: req.body.codeBarre || null,
-            internalReference: req.body.internalReference || 0,
-            peremptionConsommable: req.body.peremptionConsommable || null,
-            commentairesCode: req.body.commentairesCode || null,
-            idMaterielCatalogue: req.body.idMaterielCatalogue || null,
-        });
+            {
+                codeBarre: req.body.codeBarre || null,
+                internalReference: req.body.internalReference || 0,
+                peremptionConsommable: req.body.peremptionConsommable || null,
+                commentairesCode: req.body.commentairesCode || null,
+                idMaterielCatalogue: req.body.idMaterielCatalogue || null,
+            },
+        );
 
-        if(req.body.internalReference == true)
-        {
-            let selectLast = await db.query(
-                'SELECT MAX(idCode) as idCode FROM CODES_BARRE;'
-            );
+        if (req.body.internalReference == true) {
+            let selectLast = await db.query('SELECT MAX(idCode) as idCode FROM CODES_BARRE;');
 
             await db.query(
                 `UPDATE
@@ -1473,9 +1681,10 @@ exports.addCodeBarres = async (req, res)=>{
                 WHERE
                     idCode = :idCode
                 ;`,
-            {
-                idCode: selectLast[0].idCode,
-            });
+                {
+                    idCode: selectLast[0].idCode,
+                },
+            );
         }
 
         res.sendStatus(201);
@@ -1483,8 +1692,8 @@ exports.addCodeBarres = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.updateCodeBarres = async (req, res)=>{
+};
+exports.updateCodeBarres = async (req, res) => {
     try {
         await db.query(
             `UPDATE
@@ -1498,44 +1707,52 @@ exports.updateCodeBarres = async (req, res)=>{
             WHERE
                 idCode = :idCode
             ;`,
-        {
-            codeBarre: req.body.codeBarre || null,
-            internalReference: req.body.internalReference || 0,
-            peremptionConsommable: req.body.peremptionConsommable || null,
-            commentairesCode: req.body.commentairesCode || null,
-            idMaterielCatalogue: req.body.idMaterielCatalogue || null,
-            idCode: req.body.idCode,
-        });
-        
+            {
+                codeBarre: req.body.codeBarre || null,
+                internalReference: req.body.internalReference || 0,
+                peremptionConsommable: req.body.peremptionConsommable || null,
+                commentairesCode: req.body.commentairesCode || null,
+                idMaterielCatalogue: req.body.idMaterielCatalogue || null,
+                idCode: req.body.idCode,
+            },
+        );
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.codesBarreDelete = async (req, res)=>{
+};
+exports.codesBarreDelete = async (req, res) => {
     try {
-        const deleteResult = await suppressionsStock.codesBarreDelete(req.verifyJWTandProfile.idPersonne , req.body.idCode);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsStock.codesBarreDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idCode,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 /*--- Types d`accessoires VHF --- */
-exports.getVHFTypesAccessoires = async (req, res)=>{
+exports.getVHFTypesAccessoires = async (req, res) => {
     try {
         let results = await db.query(
-            `SELECT * FROM VHF_ACCESSOIRES_TYPES ORDER BY libelleVhfAccessoireType;`
+            `SELECT * FROM VHF_ACCESSOIRES_TYPES ORDER BY libelleVhfAccessoireType;`,
         );
         res.send(results);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.addVHFTypesAccessoires = async (req, res)=>{
+};
+exports.addVHFTypesAccessoires = async (req, res) => {
     try {
         await db.query(
             `INSERT INTO
@@ -1543,16 +1760,17 @@ exports.addVHFTypesAccessoires = async (req, res)=>{
             SET
                 libelleVhfAccessoireType = :libelleVhfAccessoireType
             ;`,
-        {
-            libelleVhfAccessoireType : req.body.libelleVhfAccessoireType || null,
-        });
+            {
+                libelleVhfAccessoireType: req.body.libelleVhfAccessoireType || null,
+            },
+        );
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.updateVHFTypesAccessoires = async (req, res)=>{
+};
+exports.updateVHFTypesAccessoires = async (req, res) => {
     try {
         await db.query(
             `UPDATE
@@ -1562,39 +1780,45 @@ exports.updateVHFTypesAccessoires = async (req, res)=>{
             WHERE
                 idVhfAccessoireType = :idVhfAccessoireType
             ;`,
-        {
-            libelleVhfAccessoireType : req.body.libelleVhfAccessoireType || null,
-            idVhfAccessoireType      : req.body.idVhfAccessoireType || null
-        });
+            {
+                libelleVhfAccessoireType: req.body.libelleVhfAccessoireType || null,
+                idVhfAccessoireType: req.body.idVhfAccessoireType || null,
+            },
+        );
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.deleteVHFTypesAccessoires = async (req, res)=>{
+};
+exports.deleteVHFTypesAccessoires = async (req, res) => {
     try {
-        const deleteResult = await suppressionsVhf.vhfTypesAccessoiresDelete(req.verifyJWTandProfile.idPersonne , req.body.idVhfAccessoireType);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsVhf.vhfTypesAccessoiresDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idVhfAccessoireType,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 /*--- Etats VHF --- */
-exports.getEtatsVHF = async (req, res)=>{
+exports.getEtatsVHF = async (req, res) => {
     try {
-        let results = await db.query(
-            `SELECT * FROM VHF_ETATS ORDER BY libelleVhfEtat;`
-        );
+        let results = await db.query(`SELECT * FROM VHF_ETATS ORDER BY libelleVhfEtat;`);
         res.send(results);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.addEtatsVHF = async (req, res)=>{
+};
+exports.addEtatsVHF = async (req, res) => {
     try {
         await db.query(
             `INSERT INTO
@@ -1602,16 +1826,17 @@ exports.addEtatsVHF = async (req, res)=>{
             SET
                 libelleVhfEtat = :libelleVhfEtat
             ;`,
-        {
-            libelleVhfEtat : req.body.libelleVhfEtat || null,
-        });
+            {
+                libelleVhfEtat: req.body.libelleVhfEtat || null,
+            },
+        );
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.updateEtatsVHF = async (req, res)=>{
+};
+exports.updateEtatsVHF = async (req, res) => {
     try {
         await db.query(
             `UPDATE
@@ -1621,39 +1846,45 @@ exports.updateEtatsVHF = async (req, res)=>{
             WHERE
                 idVhfEtat = :idVhfEtat
             ;`,
-        {
-            libelleVhfEtat : req.body.libelleVhfEtat || null,
-            idVhfEtat      : req.body.idVhfEtat || null
-        });
+            {
+                libelleVhfEtat: req.body.libelleVhfEtat || null,
+                idVhfEtat: req.body.idVhfEtat || null,
+            },
+        );
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.deleteEtatsVHF = async (req, res)=>{
+};
+exports.deleteEtatsVHF = async (req, res) => {
     try {
-        const deleteResult = await suppressionsVhf.vhfEtatsDelete(req.verifyJWTandProfile.idPersonne , req.body.idVhfEtat);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsVhf.vhfEtatsDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idVhfEtat,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 /*--- Technologies VHF --- */
-exports.getTechnologiesVHF = async (req, res)=>{
+exports.getTechnologiesVHF = async (req, res) => {
     try {
-        let results = await db.query(
-            `SELECT * FROM VHF_TECHNOLOGIES ORDER BY libelleTechno;`
-        );
+        let results = await db.query(`SELECT * FROM VHF_TECHNOLOGIES ORDER BY libelleTechno;`);
         res.send(results);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.addTechnologiesVHF = async (req, res)=>{
+};
+exports.addTechnologiesVHF = async (req, res) => {
     try {
         await db.query(
             `INSERT INTO
@@ -1661,16 +1892,17 @@ exports.addTechnologiesVHF = async (req, res)=>{
             SET
                 libelleTechno = :libelleTechno
             ;`,
-        {
-            libelleTechno : req.body.libelleTechno || null,
-        });
+            {
+                libelleTechno: req.body.libelleTechno || null,
+            },
+        );
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.updateTechnologiesVHF = async (req, res)=>{
+};
+exports.updateTechnologiesVHF = async (req, res) => {
     try {
         await db.query(
             `UPDATE
@@ -1680,39 +1912,45 @@ exports.updateTechnologiesVHF = async (req, res)=>{
             WHERE
                 idVhfTechno = :idVhfTechno
             ;`,
-        {
-            libelleTechno    : req.body.libelleTechno || null,
-            idVhfTechno      : req.body.idVhfTechno || null
-        });
+            {
+                libelleTechno: req.body.libelleTechno || null,
+                idVhfTechno: req.body.idVhfTechno || null,
+            },
+        );
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.deleteTechnologiesVHF = async (req, res)=>{
+};
+exports.deleteTechnologiesVHF = async (req, res) => {
     try {
-        const deleteResult = await suppressionsVhf.vhfTechnologiesDelete(req.verifyJWTandProfile.idPersonne , req.body.idVhfTechno);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsVhf.vhfTechnologiesDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idVhfTechno,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 /*--- Types équipements VHF --- */
-exports.getVHFTypesEquipements = async (req, res)=>{
+exports.getVHFTypesEquipements = async (req, res) => {
     try {
-        let results = await db.query(
-            `SELECT * FROM VHF_TYPES_EQUIPEMENTS ORDER BY libelleType;`
-        );
+        let results = await db.query(`SELECT * FROM VHF_TYPES_EQUIPEMENTS ORDER BY libelleType;`);
         res.send(results);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.addVHFTypesEquipements = async (req, res)=>{
+};
+exports.addVHFTypesEquipements = async (req, res) => {
     try {
         await db.query(
             `INSERT INTO
@@ -1720,16 +1958,17 @@ exports.addVHFTypesEquipements = async (req, res)=>{
             SET
                 libelleType = :libelleType
             ;`,
-        {
-            libelleType : req.body.libelleType || null,
-        });
+            {
+                libelleType: req.body.libelleType || null,
+            },
+        );
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.updateVHFTypesEquipements = async (req, res)=>{
+};
+exports.updateVHFTypesEquipements = async (req, res) => {
     try {
         await db.query(
             `UPDATE
@@ -1739,22 +1978,30 @@ exports.updateVHFTypesEquipements = async (req, res)=>{
             WHERE
                 idVhfType = :idVhfType
             ;`,
-        {
-            libelleType    : req.body.libelleType || null,
-            idVhfType      : req.body.idVhfType || null
-        });
+            {
+                libelleType: req.body.libelleType || null,
+                idVhfType: req.body.idVhfType || null,
+            },
+        );
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
-exports.deleteVHFTypesEquipements = async (req, res)=>{
+};
+exports.deleteVHFTypesEquipements = async (req, res) => {
     try {
-        const deleteResult = await suppressionsVhf.vhfTypesEquipementsDelete(req.verifyJWTandProfile.idPersonne , req.body.idVhfType);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsVhf.vhfTypesEquipementsDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idVhfType,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};

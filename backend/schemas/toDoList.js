@@ -19,9 +19,13 @@ exports.addTDL = z.object({
 
 exports.updateTDLAffectation = z.object({
     idTache: id(),
-    idExecutant: facultatif(liste(objet({
-        value: facultatif(id()),
-    }))),
+    idExecutant: facultatif(
+        liste(
+            objet({
+                value: facultatif(id()),
+            }),
+        ),
+    ),
 });
 
 exports.updateTDL = z.object({

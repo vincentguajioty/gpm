@@ -1,7 +1,7 @@
 const { format, createLogger, transports } = require('winston');
 const { combine, timestamp, align, printf, json, errors } = format;
 
-const DailyRotateFile = require("winston-daily-rotate-file");
+const DailyRotateFile = require('winston-daily-rotate-file');
 const contexteRequete = require('./helpers/contexteRequete');
 
 const CHAMPS_IDENTITE = [
@@ -36,16 +36,18 @@ const pourColonne = (valeur) => String(valeur).replace(/[\p{Cc}[\]]/gu, '?');
 // se faire passer pour une nouvelle ligne du journal
 const pourMessage = (message) => String(message).replace(/\r?\n|\r/g, '\n    ');
 
-const delegationActive = (info) => info.tokenDelegationActive === true || info.tokenDelegationActive == 1;
+const delegationActive = (info) =>
+    info.tokenDelegationActive === true || info.tokenDelegationActive == 1;
 
 const logFormat = combine(
     ajouterContexte(),
     timestamp(),
     json(),
     align(),
-    errors({stack:true}),
+    errors({ stack: true }),
     printf(
-        info => `[${info.timestamp}][${info.level}][${info.idPersonne > 0 ? 'idPersonne: '+pourColonne(info.idPersonne) : 'SYSTEM'}][${info.identifiant ? 'identifiant: '+pourColonne(info.identifiant) : 'SYSTEM'}][delegation: ${delegationActive(info)}][userInitial: ${delegationActive(info) ? pourColonne(info.tokenDelegationInitialIdPersonne)+' '+pourColonne(info.tokenDelegationInitialIdentifiant) : 'N/A'}][${info.ip ? 'ip: '+info.ip : 'SYSTEM'}] ${pourMessage(info.message)}${info.backupBeforeDrop ? ' '+JSON.stringify(info.backupBeforeDrop) : ''}`,
+        (info) =>
+            `[${info.timestamp}][${info.level}][${info.idPersonne > 0 ? 'idPersonne: ' + pourColonne(info.idPersonne) : 'SYSTEM'}][${info.identifiant ? 'identifiant: ' + pourColonne(info.identifiant) : 'SYSTEM'}][delegation: ${delegationActive(info)}][userInitial: ${delegationActive(info) ? pourColonne(info.tokenDelegationInitialIdPersonne) + ' ' + pourColonne(info.tokenDelegationInitialIdentifiant) : 'N/A'}][${info.ip ? 'ip: ' + info.ip : 'SYSTEM'}] ${pourMessage(info.message)}${info.backupBeforeDrop ? ' ' + JSON.stringify(info.backupBeforeDrop) : ''}`,
     ),
 );
 
@@ -66,8 +68,7 @@ const logger = createLogger({
         new transports.Console({
             level: process.env.LOG_LEVEL,
         }),
-    ]
+    ],
 });
-
 
 module.exports = logger;

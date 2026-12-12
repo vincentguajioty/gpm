@@ -1,5 +1,15 @@
 // Schémas des entrées des routes de controllers/lots.js (types et application : helpers/validation.js)
-const { z, id, entier, booleen, texte, date, liste, objet, facultatif } = require('../helpers/validation');
+const {
+    z,
+    id,
+    entier,
+    booleen,
+    texte,
+    date,
+    liste,
+    objet,
+    facultatif,
+} = require('../helpers/validation');
 
 exports.getOneLot = z.object({
     idLot: id(),
@@ -19,13 +29,17 @@ exports.duplicateLot = z.object({
 });
 
 exports.importRef = z.object({
-    importArray: facultatif(liste(objet({
-        idEmplacement: facultatif(id()),
-        quantite: facultatif(entier()),
-        idMaterielCatalogue: facultatif(id()),
-        quantiteAlerte: facultatif(entier()),
-        peremption: facultatif(date()),
-    }))),
+    importArray: facultatif(
+        liste(
+            objet({
+                idEmplacement: facultatif(id()),
+                quantite: facultatif(entier()),
+                idMaterielCatalogue: facultatif(id()),
+                quantiteAlerte: facultatif(entier()),
+                peremption: facultatif(date()),
+            }),
+        ),
+    ),
     idLot: facultatif(id()),
 });
 

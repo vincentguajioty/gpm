@@ -27,17 +27,16 @@ const getTransporter = () => {
         },
     };
 
-    if(process.env.DKIM_ENABLED && process.env.DKIM_ENABLED == true)
-    {
+    if (process.env.DKIM_ENABLED && process.env.DKIM_ENABLED == true) {
         transporterOptions.dkim = {
             domainName: process.env.DKIM_DOMAIN,
             keySelector: process.env.DKIM_KEYSELECTOR,
-            privateKey: fs.readFileSync('./privateDKIM.pem', "utf8"),
-        }
+            privateKey: fs.readFileSync('./privateDKIM.pem', 'utf8'),
+        };
     }
 
     return nodemailer.createTransport(transporterOptions);
-}
+};
 
 module.exports = {
     hbs,

@@ -10,10 +10,7 @@ const parametresConnexion = () => ({
     checkDuplicate: false,
     supportBigNumbers: true,
     namedPlaceholders: true,
-    dateStrings: [
-        'DATE',
-        'DATETIME'
-    ],
+    dateStrings: ['DATE', 'DATETIME'],
 });
 
 // Pool de l'application : une requête = une seule instruction SQL (multipleStatements désactivé). Une injection SQL

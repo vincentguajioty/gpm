@@ -17,9 +17,13 @@ exports.demandeRemplacement = z.object({
 
 exports.demandePret = z.object({
     idExterne: facultatif(id()),
-    elementsDemandes: facultatif(liste(objet({
-        value: facultatif(id()),
-    }))),
+    elementsDemandes: facultatif(
+        liste(
+            objet({
+                value: facultatif(id()),
+            }),
+        ),
+    ),
     dateAffectation: facultatif(date()),
     dateRetour: facultatif(date()),
     motif: facultatif(texte()),

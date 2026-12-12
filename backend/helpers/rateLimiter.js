@@ -16,7 +16,15 @@ const lireEntier = (nom, defaut) => {
     }
     const valeur = parseInt(brut);
     if (!Number.isInteger(valeur) || valeur < 0) {
-        logger.error('Valeur invalide pour ' + nom + ' : ' + brut + ' (valeur par défaut ' + defaut + ' utilisée)');
+        logger.error(
+            'Valeur invalide pour ' +
+                nom +
+                ' : ' +
+                brut +
+                ' (valeur par défaut ' +
+                defaut +
+                ' utilisée)',
+        );
         return defaut;
     }
     return valeur;
@@ -45,7 +53,9 @@ const construireListeBlanche = (definition) => {
                 liste.addSubnet(adresse, longueur, type);
             }
         } catch (error) {
-            logger.error('RATE_LIMIT_WHITELIST : entrée ignorée "' + entree + '" (' + error.message + ')');
+            logger.error(
+                'RATE_LIMIT_WHITELIST : entrée ignorée "' + entree + '" (' + error.message + ')',
+            );
         }
     }
     return liste;
@@ -72,7 +82,15 @@ const configurerProxy = (app) => {
 // Limiteur d'un groupe de routes. Les routes d'un même groupe partagent le même compteur par IP.
 // reussite(req, res, corps) : si fournie, seules les requêtes en échec sont comptées (le résultat est lu dans le corps
 // de la réponse JSON : les contrôleurs de connexion répondent 200 avec {auth: false} en cas d'échec).
-const creerLimiteur = ({ nom, variableMax, maxDefaut, variableFenetre, fenetreDefaut, reussite, reponse }) => {
+const creerLimiteur = ({
+    nom,
+    variableMax,
+    maxDefaut,
+    variableFenetre,
+    fenetreDefaut,
+    reussite,
+    reponse,
+}) => {
     const max = lireEntier(variableMax, maxDefaut);
     const fenetreMin = lireEntier(variableFenetre, fenetreDefaut);
 

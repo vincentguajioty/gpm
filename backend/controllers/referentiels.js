@@ -3,18 +3,16 @@ const logger = require('../winstonLogger');
 const conformite = require('../helpers/conformite');
 const suppressionsStock = require('../helpers/suppressionsStock');
 
-exports.getReferentiels = async (req, res)=>{
+exports.getReferentiels = async (req, res) => {
     try {
-        let results = await db.query(
-            'SELECT * FROM LOTS_TYPES ORDER BY libelleTypeLot;'
-        );
-        
-        for(const referentiel of results)
-        {
+        let results = await db.query('SELECT * FROM LOTS_TYPES ORDER BY libelleTypeLot;');
+
+        for (const referentiel of results) {
             let lots = await db.query(
-                'SELECT idLot, libelleLot, alerteConfRef FROM LOTS_LOTS WHERE idTypeLot = :idTypeLot ORDER BY libelleLot;',{
+                'SELECT idLot, libelleLot, alerteConfRef FROM LOTS_LOTS WHERE idTypeLot = :idTypeLot ORDER BY libelleLot;',
+                {
                     idTypeLot: referentiel.idTypeLot,
-                }
+                },
             );
             referentiel.lotsRattaches = lots;
         }
@@ -24,27 +22,25 @@ exports.getReferentiels = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getOneReferentiel = async (req, res)=>{
+exports.getOneReferentiel = async (req, res) => {
     try {
-        let results = await db.query(
-            'SELECT * FROM LOTS_TYPES WHERE idTypeLot = :idTypeLot;',
-            {
-                idTypeLot: req.body.idTypeLot,
-            }
-        );
-        
-        for(const referentiel of results)
-        {
+        let results = await db.query('SELECT * FROM LOTS_TYPES WHERE idTypeLot = :idTypeLot;', {
+            idTypeLot: req.body.idTypeLot,
+        });
+
+        for (const referentiel of results) {
             let lots = await db.query(
-                'SELECT idLot, libelleLot, alerteConfRef FROM LOTS_LOTS WHERE idTypeLot = :idTypeLot ORDER BY libelleLot;',{
+                'SELECT idLot, libelleLot, alerteConfRef FROM LOTS_LOTS WHERE idTypeLot = :idTypeLot ORDER BY libelleLot;',
+                {
                     idTypeLot: referentiel.idTypeLot,
-                }
+                },
             );
             referentiel.lotsRattaches = lots;
 
-            let contenus = await db.query(`
+            let contenus = await db.query(
+                `
                 SELECT
                     ref.*,
                     mc.libelleMateriel,
@@ -59,9 +55,10 @@ exports.getOneReferentiel = async (req, res)=>{
                     idTypeLot = :idTypeLot
                 ORDER BY
                     mc.libelleMateriel
-                ;`,{
+                ;`,
+                {
                     idTypeLot: referentiel.idTypeLot,
-                }
+                },
             );
             referentiel.contenu = contenus;
         }
@@ -71,34 +68,36 @@ exports.getOneReferentiel = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.addReferentiel = async (req, res)=>{
+exports.addReferentiel = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             INSERT INTO
                 LOTS_TYPES
             SET
                 libelleTypeLot = :libelleTypeLot
-        `,{
-            libelleTypeLot: req.body.libelleTypeLot || null,
-        });
-        
-        let selectLast = await db.query(
-            'SELECT MAX(idTypeLot) as idTypeLot FROM LOTS_TYPES;'
+        `,
+            {
+                libelleTypeLot: req.body.libelleTypeLot || null,
+            },
         );
 
+        let selectLast = await db.query('SELECT MAX(idTypeLot) as idTypeLot FROM LOTS_TYPES;');
+
         res.status(201);
-        res.json({idTypeLot: selectLast[0].idTypeLot});
+        res.json({ idTypeLot: selectLast[0].idTypeLot });
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getCatalogueForReferentielForm = async (req, res)=>{
+exports.getCatalogueForReferentielForm = async (req, res) => {
     try {
-        let results = await db.query(`
+        let results = await db.query(
+            `
             SELECT
                 mc.*,
                 cat.libelleCategorie,
@@ -115,41 +114,47 @@ exports.getCatalogueForReferentielForm = async (req, res)=>{
             ;`,
             {
                 idTypeLot: req.body.idTypeLot,
-            }
+            },
         );
         res.send(results);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.updateReferentiel = async (req, res)=>{
+exports.updateReferentiel = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 LOTS_TYPES
             SET
                 libelleTypeLot = :libelleTypeLot
             WHERE
                 idTypeLot = :idTypeLot
-        `,{
-            libelleTypeLot: req.body.libelleTypeLot || null,
-            idTypeLot : req.body.idTypeLot || null,
-        });
+        `,
+            {
+                libelleTypeLot: req.body.libelleTypeLot || null,
+                idTypeLot: req.body.idTypeLot || null,
+            },
+        );
 
-        await db.query(`
+        await db.query(
+            `
             DELETE FROM
                 REFERENTIELS
             WHERE
                 idTypeLot = :idTypeLot
-        `,{
-            idTypeLot : req.body.idTypeLot || null,
-        });
+        `,
+            {
+                idTypeLot: req.body.idTypeLot || null,
+            },
+        );
 
-        for(const item of req.body.catalogue)
-        {
-            await db.query(`
+        for (const item of req.body.catalogue) {
+            await db.query(
+                `
                 INSERT INTO
                     REFERENTIELS
                 SET
@@ -158,30 +163,39 @@ exports.updateReferentiel = async (req, res)=>{
                     quantiteReferentiel     = :quantiteReferentiel,
                     obligatoire             = :obligatoire,
                     commentairesReferentiel = :commentairesReferentiel
-            `,{
-                idTypeLot              : req.body.idTypeLot || null,
-                idMaterielCatalogue    : item.idMaterielCatalogue || null,
-                quantiteReferentiel    : item.quantiteReferentiel || null,
-                obligatoire            : item.obligatoire == 1 ? 1 : 0,
-                commentairesReferentiel: item.commentairesReferentiel || null,
-            });
+            `,
+                {
+                    idTypeLot: req.body.idTypeLot || null,
+                    idMaterielCatalogue: item.idMaterielCatalogue || null,
+                    quantiteReferentiel: item.quantiteReferentiel || null,
+                    obligatoire: item.obligatoire == 1 ? 1 : 0,
+                    commentairesReferentiel: item.commentairesReferentiel || null,
+                },
+            );
         }
 
         await conformite.checkAllConf();
-        
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.deleteReferentiel = async (req, res)=>{
+exports.deleteReferentiel = async (req, res) => {
     try {
-        const deleteResult = await suppressionsStock.referentielsDelete(req.verifyJWTandProfile.idPersonne , req.body.idTypeLot);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsStock.referentielsDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idTypeLot,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};

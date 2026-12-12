@@ -16,12 +16,16 @@ exports.getCatalogueForReferentielForm = z.object({
 exports.updateReferentiel = z.object({
     libelleTypeLot: facultatif(texte(100)),
     idTypeLot: id(),
-    catalogue: facultatif(liste(objet({
-        idMaterielCatalogue: facultatif(id()),
-        quantiteReferentiel: facultatif(entier()),
-        obligatoire: facultatif(entier()),
-        commentairesReferentiel: facultatif(texte(500)),
-    }))),
+    catalogue: facultatif(
+        liste(
+            objet({
+                idMaterielCatalogue: facultatif(id()),
+                quantiteReferentiel: facultatif(entier()),
+                obligatoire: facultatif(entier()),
+                commentairesReferentiel: facultatif(texte(500)),
+            }),
+        ),
+    ),
 });
 
 exports.deleteReferentiel = z.object({

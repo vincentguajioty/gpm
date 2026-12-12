@@ -3,7 +3,7 @@ const jwt = require('jsonwebtoken');
 const logger = require('../winstonLogger');
 const fonctionsMail = require('../helpers/fonctionsMail');
 const dayjs = require('dayjs');
-const randomString = require("randomstring");
+const randomString = require('randomstring');
 
 // Durée de validité du code puis de la connexion à l'espace public des tenues (1 h par défaut)
 const jwtExpirySeconds = parseInt(process.env.JWT_TENUESPUBLIC_EXPIRATION) || 3600;
@@ -12,9 +12,10 @@ const jwtExpirySeconds = parseInt(process.env.JWT_TENUESPUBLIC_EXPIRATION) || 36
 // CURRENT_TIMESTAMP : calculées par Node, elles dépendaient du fuseau du conteneur backend (UTC en production, base en
 // Europe/Paris) et le code était déjà expiré à sa création.
 
-exports.requestAuthentification = async (req, res)=>{
+exports.requestAuthentification = async (req, res) => {
     try {
-        let results = await db.query(`
+        let results = await db.query(
+            `
             SELECT
                 *
             FROM
@@ -27,18 +28,20 @@ exports.requestAuthentification = async (req, res)=>{
                     OR
                     tokenValidityExterne < CURRENT_TIMESTAMP
                 )
-        ;`,{
-            mailExterne: req.body.mailDemandeur || null,
-        });
-        
-        if(results.length > 0)
-        {
+        ;`,
+            {
+                mailExterne: req.body.mailDemandeur || null,
+            },
+        );
+
+        if (results.length > 0) {
             let codeUsageUnique = randomString.generate({
                 length: 9,
                 charset: 'alphanumeric',
                 capitalization: 'uppercase',
             });
-            await db.query(`
+            await db.query(
+                `
                 UPDATE
                     PERSONNE_EXTERNE
                 SET
@@ -46,17 +49,19 @@ exports.requestAuthentification = async (req, res)=>{
                     tokenValidityExterne = DATE_ADD(CURRENT_TIMESTAMP, INTERVAL :duree SECOND)
                 WHERE
                     mailExterne = :mailExterne
-            ;`,{
-                mailExterne: req.body.mailDemandeur || null,
-                authExterne: codeUsageUnique,
-                duree: jwtExpirySeconds,
-            });
+            ;`,
+                {
+                    mailExterne: req.body.mailDemandeur || null,
+                    authExterne: codeUsageUnique,
+                    duree: jwtExpirySeconds,
+                },
+            );
 
             await fonctionsMail.registerToMailQueue({
                 typeMail: 'authentTenuesPublic',
                 otherMail: req.body.mailDemandeur,
                 otherContent: codeUsageUnique,
-            })
+            });
         }
 
         res.sendStatus(200);
@@ -64,11 +69,12 @@ exports.requestAuthentification = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.authenticateWithCode = async (req, res)=>{
+exports.authenticateWithCode = async (req, res) => {
     try {
-        let externesMatch = await db.query(`
+        let externesMatch = await db.query(
+            `
             SELECT DISTINCT
                 idExterne
             FROM
@@ -79,19 +85,25 @@ exports.authenticateWithCode = async (req, res)=>{
                 authExterne = :authExterne
                 AND
                 tokenValidityExterne >= CURRENT_TIMESTAMP
-        ;`,{
-            mailExterne: req.body.mailDemandeur || null,
-            authExterne: req.body.codeUnique || null,
-        });
+        ;`,
+            {
+                mailExterne: req.body.mailDemandeur || null,
+                authExterne: req.body.codeUnique || null,
+            },
+        );
 
-        if(externesMatch.length > 0)
-        {
-            const token = jwt.sign({externesMatch: externesMatch, mailExterne: req.body.mailDemandeur}, process.env.JWT_TENUESPUBLIC_TOKEN, {
-                expiresIn: jwtExpirySeconds,
-            });
+        if (externesMatch.length > 0) {
+            const token = jwt.sign(
+                { externesMatch: externesMatch, mailExterne: req.body.mailDemandeur },
+                process.env.JWT_TENUESPUBLIC_TOKEN,
+                {
+                    expiresIn: jwtExpirySeconds,
+                },
+            );
             const tokenValidUntil = dayjs(new Date()).add(jwtExpirySeconds, 'seconds');
 
-            await db.query(`
+            await db.query(
+                `
                 UPDATE
                     PERSONNE_EXTERNE
                 SET
@@ -101,45 +113,48 @@ exports.authenticateWithCode = async (req, res)=>{
                     mailExterne = :mailExterne
                     AND
                     authExterne = :authExterne
-            ;`,{
-                mailExterne: req.body.mailDemandeur || null,
-                authExterne: req.body.codeUnique || null,
-                duree: jwtExpirySeconds,
-            });
+            ;`,
+                {
+                    mailExterne: req.body.mailDemandeur || null,
+                    authExterne: req.body.codeUnique || null,
+                    duree: jwtExpirySeconds,
+                },
+            );
 
-            res.json({auth: true, token: token, tokenValidUntil: tokenValidUntil});
-        }else{
-            return res.json({auth: false});
+            res.json({ auth: true, token: token, tokenValidUntil: tokenValidUntil });
+        } else {
+            return res.json({ auth: false });
         }
-
     } catch (error) {
         logger.error(error);
         res.status(500);
-        return res.json({auth: false});
+        return res.json({ auth: false });
     }
-}
+};
 
-exports.getTenuesDetailsPublic = async (req, res)=>{
+exports.getTenuesDetailsPublic = async (req, res) => {
     try {
         let externes = req.decryptPublicToken.externesMatch;
 
-        for(const externe of externes)
-        {
-            let externeDetails = await db.query(`
+        for (const externe of externes) {
+            let externeDetails = await db.query(
+                `
                 SELECT
                     *
                 FROM
                     PERSONNE_EXTERNE
                 WHERE
                     idExterne = :idExterne
-            ;`,{
-                idExterne: externe.idExterne,
-            });
+            ;`,
+                {
+                    idExterne: externe.idExterne,
+                },
+            );
             externe.nomPrenomExterne = externeDetails[0].nomPrenomExterne;
             externe.mailExterne = externeDetails[0].mailExterne;
 
-
-            let tenues = await db.query(`
+            let tenues = await db.query(
+                `
                 SELECT
                     *,
                     idTenue as value,
@@ -151,40 +166,49 @@ exports.getTenuesDetailsPublic = async (req, res)=>{
                 ORDER BY
                     libelleMateriel,
                     taille
-            ;`,{
-                idExterne: externe.idExterne,
-            });
+            ;`,
+                {
+                    idExterne: externe.idExterne,
+                },
+            );
             externe.tenues = tenues;
-            externe.tenuesWarning = tenues.filter(ten => ten.dateRetour && ten.dateRetour != null && new Date(ten.dateRetour) <= new Date());
+            externe.tenuesWarning = tenues.filter(
+                (ten) =>
+                    ten.dateRetour &&
+                    ten.dateRetour != null &&
+                    new Date(ten.dateRetour) <= new Date(),
+            );
 
-            let cautions = await db.query(`
+            let cautions = await db.query(
+                `
                 SELECT
                     *
                 FROM
                     VIEW_CAUTIONS
                 WHERE
                     idExterne = :idExterne
-            ;`,{
-                idExterne: externe.idExterne,
-            });
+            ;`,
+                {
+                    idExterne: externe.idExterne,
+                },
+            );
             externe.cautions = cautions;
         }
 
         res.send(externes);
-
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.seDeconnecterTenuesPublic = async (req, res)=>{
+exports.seDeconnecterTenuesPublic = async (req, res) => {
     try {
         let externes = req.decryptPublicToken.externesMatch;
 
-        for(const externe of externes)
-        {
-            await db.query(`
+        for (const externe of externes) {
+            await db.query(
+                `
                 UPDATE
                     PERSONNE_EXTERNE
                 SET
@@ -192,37 +216,43 @@ exports.seDeconnecterTenuesPublic = async (req, res)=>{
                     tokenValidityExterne = null
                 WHERE
                     idExterne = :idExterne
-            ;`,{
-                idExterne: externe.idExterne,
-            });
+            ;`,
+                {
+                    idExterne: externe.idExterne,
+                },
+            );
         }
 
         res.sendStatus(200);
-
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.demandeRemplacement = async (req, res)=>{
+exports.demandeRemplacement = async (req, res) => {
     try {
-        let verifTenueAppartenance = await db.query(`
+        let verifTenueAppartenance = await db.query(
+            `
             SELECT
                 *
             FROM
                 TENUES_AFFECTATION
             WHERE
                 idTenue = :idTenue
-        ;`,{
-            idTenue: req.body.idTenue || null,
-        });
+        ;`,
+            {
+                idTenue: req.body.idTenue || null,
+            },
+        );
         let externesToken = [];
-        for(const externe of req.decryptPublicToken.externesMatch){externesToken.push(externe.idExterne)}
+        for (const externe of req.decryptPublicToken.externesMatch) {
+            externesToken.push(externe.idExterne);
+        }
 
-        if(externesToken.includes(verifTenueAppartenance[0].idExterne))
-        {
-            await db.query(`
+        if (externesToken.includes(verifTenueAppartenance[0].idExterne)) {
+            await db.query(
+                `
                 UPDATE
                     TENUES_AFFECTATION
                 SET
@@ -230,20 +260,25 @@ exports.demandeRemplacement = async (req, res)=>{
                     demandeBenevoleRemplacementMotif = :motif
                 WHERE
                     idTenue = :idTenue
-            ;`,{
-                idTenue: req.body.idTenue || null,
-                motif: req.body.motif || null,
-            });
+            ;`,
+                {
+                    idTenue: req.body.idTenue || null,
+                    motif: req.body.motif || null,
+                },
+            );
 
-            if(req.decryptPublicToken.mailExterne && req.decryptPublicToken.mailExterne != null && req.decryptPublicToken.mailExterne != "")
-            {
+            if (
+                req.decryptPublicToken.mailExterne &&
+                req.decryptPublicToken.mailExterne != null &&
+                req.decryptPublicToken.mailExterne != ''
+            ) {
                 await fonctionsMail.registerToMailQueue({
                     typeMail: 'confirmationDemandeRemplacementTenue',
                     idObject: req.body.idTenue,
                     otherMail: req.decryptPublicToken.mailExterne,
                 });
             }
-    
+
             const usersToNotify = await db.query(`
                 SELECT
                     idPersonne
@@ -258,8 +293,7 @@ exports.demandeRemplacement = async (req, res)=>{
                     AND
                     mailPersonne <> ""
             `);
-            for(const personne of usersToNotify)
-            {
+            for (const personne of usersToNotify) {
                 await fonctionsMail.registerToMailQueue({
                     typeMail: 'benevoleDemandeRemplacementTenue',
                     idPersonne: personne.idPersonne,
@@ -268,27 +302,27 @@ exports.demandeRemplacement = async (req, res)=>{
             }
 
             res.sendStatus(201);
-
-        }else{
+        } else {
             res.sendStatus(400);
         }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.demandePret = async (req, res)=>{
+exports.demandePret = async (req, res) => {
     try {
         let externesToken = [];
-        for(const externe of req.decryptPublicToken.externesMatch){externesToken.push(externe.idExterne)}
+        for (const externe of req.decryptPublicToken.externesMatch) {
+            externesToken.push(externe.idExterne);
+        }
 
-        if(externesToken.includes(req.body.idExterne))
-        {
+        if (externesToken.includes(req.body.idExterne)) {
             let insertQuery;
-            for(const element of req.body.elementsDemandes)
-            {
-                insertQuery = await db.query(`
+            for (const element of req.body.elementsDemandes) {
+                insertQuery = await db.query(
+                    `
                     INSERT INTO
                         TENUES_AFFECTATION
                     SET
@@ -299,17 +333,22 @@ exports.demandePret = async (req, res)=>{
                         notifPersonne = true,
                         demandeBenevolePret = true,
                         demandeBenevolePretMotif = :demandeBenevolePretMotif
-                `,{
-                    idMaterielCatalogue: element.value || null,
-                    idExterne: req.body.idExterne,
-                    dateAffectation: req.body.dateAffectation || null,
-                    dateRetour: req.body.dateRetour || null,
-                    demandeBenevolePretMotif: req.body.motif || null,
-                });
+                `,
+                    {
+                        idMaterielCatalogue: element.value || null,
+                        idExterne: req.body.idExterne,
+                        dateAffectation: req.body.dateAffectation || null,
+                        dateRetour: req.body.dateRetour || null,
+                        demandeBenevolePretMotif: req.body.motif || null,
+                    },
+                );
             }
 
-            if(req.decryptPublicToken.mailExterne && req.decryptPublicToken.mailExterne != null && req.decryptPublicToken.mailExterne != "")
-            {
+            if (
+                req.decryptPublicToken.mailExterne &&
+                req.decryptPublicToken.mailExterne != null &&
+                req.decryptPublicToken.mailExterne != ''
+            ) {
                 await fonctionsMail.registerToMailQueue({
                     typeMail: 'etatDesPretsPublicsTenue',
                     idObject: req.body.idExterne,
@@ -331,8 +370,7 @@ exports.demandePret = async (req, res)=>{
                     AND
                     mailPersonne <> ""
             `);
-            for(const personne of usersToNotify)
-            {
+            for (const personne of usersToNotify) {
                 await fonctionsMail.registerToMailQueue({
                     typeMail: 'benevoleDemandePretTenue',
                     idPersonne: personne.idPersonne,
@@ -341,11 +379,11 @@ exports.demandePret = async (req, res)=>{
             }
 
             res.sendStatus(201);
-        }else{
+        } else {
             res.sendStatus(400);
         }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};

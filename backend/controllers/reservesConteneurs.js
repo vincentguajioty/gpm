@@ -1,10 +1,10 @@
 const db = require('../db');
 const logger = require('../winstonLogger');
 const suppressionsStock = require('../helpers/suppressionsStock');
-const excelJS = require("exceljs");
+const excelJS = require('exceljs');
 
 //Réserves - Gestion générale
-exports.getConteneurs = async (req, res)=>{
+exports.getConteneurs = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -18,9 +18,9 @@ exports.getConteneurs = async (req, res)=>{
                 l.libelleConteneur ASC
         ;`);
 
-        for(const conteneur of results)
-        {
-            let materielsOK = await db.query(`
+        for (const conteneur of results) {
+            let materielsOK = await db.query(
+                `
                 SELECT
                     COUNT(*) as nb
                 FROM
@@ -36,10 +36,13 @@ exports.getConteneurs = async (req, res)=>{
                             peremptionNotificationReserve IS NULL
                         )
                     )
-            ;`,{
-                idConteneur: conteneur.idConteneur,
-            });
-            let materielsLimites = await db.query(`
+            ;`,
+                {
+                    idConteneur: conteneur.idConteneur,
+                },
+            );
+            let materielsLimites = await db.query(
+                `
                 SELECT
                     COUNT(*) as nb
                 FROM
@@ -70,10 +73,13 @@ exports.getConteneurs = async (req, res)=>{
                             peremptionNotificationReserve = CURRENT_DATE
                         )
                     )
-            ;`,{
-                idConteneur: conteneur.idConteneur,
-            });
-            let materielsAlerte = await db.query(`
+            ;`,
+                {
+                    idConteneur: conteneur.idConteneur,
+                },
+            );
+            let materielsAlerte = await db.query(
+                `
                 SELECT
                     COUNT(*) as nb
                 FROM
@@ -85,9 +91,11 @@ exports.getConteneurs = async (req, res)=>{
                         quantiteReserve < quantiteAlerteReserve OR
                         peremptionNotificationReserve < CURRENT_DATE
                     )
-            ;`,{
-                idConteneur: conteneur.idConteneur,
-            });
+            ;`,
+                {
+                    idConteneur: conteneur.idConteneur,
+                },
+            );
 
             conteneur.materielsOK = materielsOK[0].nb;
             conteneur.materielsLimites = materielsLimites[0].nb;
@@ -99,11 +107,12 @@ exports.getConteneurs = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getOneConteneur = async (req, res)=>{
+exports.getOneConteneur = async (req, res) => {
     try {
-        let conteneur = await db.query(`
+        let conteneur = await db.query(
+            `
             SELECT
                 l.*,
                 DATE_ADD(l.dateDernierInventaire, INTERVAL frequenceInventaire DAY) as prochainInventaire,
@@ -113,12 +122,15 @@ exports.getOneConteneur = async (req, res)=>{
                 LEFT OUTER JOIN LIEUX li ON li.idLieu = l.idLieu
             WHERE
                 idConteneur = :idConteneur
-        ;`,{
-            idConteneur: req.body.idConteneur || null,
-        });
+        ;`,
+            {
+                idConteneur: req.body.idConteneur || null,
+            },
+        );
         conteneur = conteneur[0];
 
-        let materielsOK = await db.query(`
+        let materielsOK = await db.query(
+            `
             SELECT
                 COUNT(*) as nb
             FROM
@@ -134,10 +146,13 @@ exports.getOneConteneur = async (req, res)=>{
                         peremptionNotificationReserve IS NULL
                     )
                 )
-        ;`,{
-            idConteneur: conteneur.idConteneur,
-        });
-        let materielsLimites = await db.query(`
+        ;`,
+            {
+                idConteneur: conteneur.idConteneur,
+            },
+        );
+        let materielsLimites = await db.query(
+            `
             SELECT
                 COUNT(*) as nb
             FROM
@@ -168,10 +183,13 @@ exports.getOneConteneur = async (req, res)=>{
                         peremptionNotificationReserve = CURRENT_DATE
                     )
                 )
-        ;`,{
-            idConteneur: conteneur.idConteneur,
-        });
-        let materielsAlerte = await db.query(`
+        ;`,
+            {
+                idConteneur: conteneur.idConteneur,
+            },
+        );
+        let materielsAlerte = await db.query(
+            `
             SELECT
                 COUNT(*) as nb
             FROM
@@ -183,15 +201,18 @@ exports.getOneConteneur = async (req, res)=>{
                     quantiteReserve < quantiteAlerteReserve OR
                     peremptionNotificationReserve < CURRENT_DATE
                 )
-        ;`,{
-            idConteneur: conteneur.idConteneur,
-        });
+        ;`,
+            {
+                idConteneur: conteneur.idConteneur,
+            },
+        );
 
         conteneur.materielsOK = materielsOK[0].nb;
         conteneur.materielsLimites = materielsLimites[0].nb;
         conteneur.materielsAlerte = materielsAlerte[0].nb;
 
-        let inventaires = await db.query(`
+        let inventaires = await db.query(
+            `
             SELECT
                 i.*,
                 p.identifiant,
@@ -204,9 +225,11 @@ exports.getOneConteneur = async (req, res)=>{
                 idConteneur = :idConteneur
             ORDER BY
                 dateInventaire DESC
-        ;`,{
-            idConteneur: req.body.idConteneur || null,
-        });
+        ;`,
+            {
+                idConteneur: req.body.idConteneur || null,
+            },
+        );
 
         res.send({
             conteneur: conteneur,
@@ -216,11 +239,12 @@ exports.getOneConteneur = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.addConteneur = async (req, res)=>{
+exports.addConteneur = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             INSERT INTO
                 RESERVES_CONTENEUR
             SET
@@ -228,27 +252,30 @@ exports.addConteneur = async (req, res)=>{
                 dateDernierInventaire = :dateDernierInventaire,
                 frequenceInventaire = :frequenceInventaire,
                 dispoBenevoles = false
-        `,{
-            libelleConteneur: req.body.libelleConteneur || null,
-            dateDernierInventaire: req.body.dateDernierInventaire || null,
-            frequenceInventaire: req.body.frequenceInventaire || null,
-        });
-        
+        `,
+            {
+                libelleConteneur: req.body.libelleConteneur || null,
+                dateDernierInventaire: req.body.dateDernierInventaire || null,
+                frequenceInventaire: req.body.frequenceInventaire || null,
+            },
+        );
+
         let selectLast = await db.query(
-            'SELECT MAX(idConteneur) as idConteneur FROM RESERVES_CONTENEUR;'
+            'SELECT MAX(idConteneur) as idConteneur FROM RESERVES_CONTENEUR;',
         );
 
         res.status(201);
-        res.json({idConteneur: selectLast[0].idConteneur});
+        res.json({ idConteneur: selectLast[0].idConteneur });
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.updateConteneur = async (req, res)=>{
+exports.updateConteneur = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 RESERVES_CONTENEUR
             SET
@@ -259,36 +286,46 @@ exports.updateConteneur = async (req, res)=>{
                 dispoBenevoles = :dispoBenevoles
             WHERE
                 idConteneur = :idConteneur
-        `,{
-            idLieu: req.body.idLieu || null,
-            libelleConteneur: req.body.libelleConteneur || null,
-            dateDernierInventaire: req.body.dateDernierInventaire || null,
-            frequenceInventaire: req.body.frequenceInventaire || null,
-            dispoBenevoles: req.body.dispoBenevoles || false,
-            idConteneur: req.body.idConteneur || null,
-        });
+        `,
+            {
+                idLieu: req.body.idLieu || null,
+                libelleConteneur: req.body.libelleConteneur || null,
+                dateDernierInventaire: req.body.dateDernierInventaire || null,
+                frequenceInventaire: req.body.frequenceInventaire || null,
+                dispoBenevoles: req.body.dispoBenevoles || false,
+                idConteneur: req.body.idConteneur || null,
+            },
+        );
 
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.reserveConteneurDelete = async (req, res)=>{
+exports.reserveConteneurDelete = async (req, res) => {
     try {
-        const deleteResult = await suppressionsStock.reserveConteneurDelete(req.verifyJWTandProfile.idPersonne , req.body.idConteneur);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsStock.reserveConteneurDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idConteneur,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 //Réserves - Inventaires
-exports.getOneInventaireForDisplay = async (req, res)=>{
+exports.getOneInventaireForDisplay = async (req, res) => {
     try {
-        let inventaire = await db.query(`
+        let inventaire = await db.query(
+            `
             SELECT
                 i.*,
                 l.libelleConteneur,
@@ -301,11 +338,14 @@ exports.getOneInventaireForDisplay = async (req, res)=>{
                 LEFT OUTER JOIN PERSONNE_REFERENTE p ON i.idPersonne = p.idPersonne
             WHERE
                 idReserveInventaire = :idReserveInventaire
-        ;`,{
-            idReserveInventaire: req.body.idReserveInventaire,
-        });
+        ;`,
+            {
+                idReserveInventaire: req.body.idReserveInventaire,
+            },
+        );
 
-        let contenu = await db.query(`
+        let contenu = await db.query(
+            `
             SELECT
                 i.*,
                 c.libelleMateriel,
@@ -319,9 +359,11 @@ exports.getOneInventaireForDisplay = async (req, res)=>{
             ORDER BY
                 cat.libelleCategorie,
                 c.libelleMateriel
-        ;`,{
-            idReserveInventaire: req.body.idReserveInventaire,
-        });
+        ;`,
+            {
+                idReserveInventaire: req.body.idReserveInventaire,
+            },
+        );
 
         res.send({
             inventaire: inventaire[0],
@@ -331,11 +373,12 @@ exports.getOneInventaireForDisplay = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.startInventaire = async (req, res)=>{
+exports.startInventaire = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             INSERT INTO
                 RESERVES_INVENTAIRES
             SET
@@ -343,43 +386,51 @@ exports.startInventaire = async (req, res)=>{
                 dateInventaire = :dateInventaire,
                 idPersonne = :idPersonne,
                 inventaireEnCours = true
-        `,{
-            idConteneur: req.body.idConteneur || null,
-            dateInventaire: req.body.dateInventaire || null,
-            idPersonne: req.body.idPersonne || null,
-        });
-        
-        let selectLast = await db.query(
-            'SELECT MAX(idReserveInventaire) as idReserveInventaire FROM RESERVES_INVENTAIRES;'
+        `,
+            {
+                idConteneur: req.body.idConteneur || null,
+                dateInventaire: req.body.dateInventaire || null,
+                idPersonne: req.body.idPersonne || null,
+            },
         );
 
-        await db.query(`
+        let selectLast = await db.query(
+            'SELECT MAX(idReserveInventaire) as idReserveInventaire FROM RESERVES_INVENTAIRES;',
+        );
+
+        await db.query(
+            `
             UPDATE
                 RESERVES_CONTENEUR
             SET
                 inventaireEnCours = true
             WHERE
                 idConteneur = :idConteneur
-        `,{
-            idConteneur: req.body.idConteneur || null,
-        });
+        `,
+            {
+                idConteneur: req.body.idConteneur || null,
+            },
+        );
 
-        if(req.body.isLastInventaire && req.body.isLastInventaire == true)
-        {
-            await db.query(`
+        if (req.body.isLastInventaire && req.body.isLastInventaire == true) {
+            await db.query(
+                `
                 UPDATE
                     RESERVES_CONTENEUR
                 SET
                     dateDernierInventaire = :dateInventaire
                 WHERE
                     idConteneur = :idConteneur
-            `,{
-                idConteneur: req.body.idConteneur || null,
-                dateInventaire: req.body.dateInventaire || null,
-            });
+            `,
+                {
+                    idConteneur: req.body.idConteneur || null,
+                    dateInventaire: req.body.dateInventaire || null,
+                },
+            );
         }
 
-        await db.query(`
+        await db.query(
+            `
             INSERT INTO
                 RESERVES_INVENTAIRES_TEMP
             (
@@ -411,87 +462,104 @@ exports.startInventaire = async (req, res)=>{
                 LEFT OUTER JOIN VIEW_MATERIEL_CATALOGUE_OPE cat ON e.idMaterielCatalogue = cat.idMaterielCatalogue
             WHERE
                 e.idConteneur = :idConteneur
-        `,{
-            idReserveInventaire: selectLast[0].idReserveInventaire,
-            idConteneur: req.body.idConteneur,
-        });
+        `,
+            {
+                idReserveInventaire: selectLast[0].idReserveInventaire,
+                idConteneur: req.body.idConteneur,
+            },
+        );
 
         res.status(201);
-        res.json({idReserveInventaire: selectLast[0].idReserveInventaire});
+        res.json({ idReserveInventaire: selectLast[0].idReserveInventaire });
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getAllElementsInventaireEnCours = async (req, res)=>{
+exports.getAllElementsInventaireEnCours = async (req, res) => {
     try {
-        let elements = await db.query(`
+        let elements = await db.query(
+            `
             SELECT
                 *
             FROM
                 RESERVES_INVENTAIRES_TEMP
             WHERE
                 idReserveInventaire = :idReserveInventaire
-        ;`,{
-            idReserveInventaire: req.body.idReserveInventaire || null,
-        });
+        ;`,
+            {
+                idReserveInventaire: req.body.idReserveInventaire || null,
+            },
+        );
 
         res.send(elements);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.reserveInventaireCancel = async (req, res)=>{
+exports.reserveInventaireCancel = async (req, res) => {
     try {
         let idConteneur = await db.query(
-            'SELECT idConteneur FROM RESERVES_INVENTAIRES WHERE idReserveInventaire = :idReserveInventaire;'
-        ,{
-            idReserveInventaire: req.body.idReserveInventaire,
-        });
+            'SELECT idConteneur FROM RESERVES_INVENTAIRES WHERE idReserveInventaire = :idReserveInventaire;',
+            {
+                idReserveInventaire: req.body.idReserveInventaire,
+            },
+        );
         idConteneur = idConteneur[0].idConteneur;
 
-        const deleteResult = await suppressionsStock.reserveInventaireDelete(req.verifyJWTandProfile.idPersonne , req.body.idReserveInventaire);
-        
-        if(deleteResult){
-            await db.query(`
+        const deleteResult = await suppressionsStock.reserveInventaireDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idReserveInventaire,
+        );
+
+        if (deleteResult) {
+            await db.query(
+                `
                 UPDATE
                     RESERVES_CONTENEUR
                 SET
                     inventaireEnCours = false
                 WHERE
                     idConteneur = :idConteneur
-            `,{
-                idConteneur: idConteneur || null,
-            });
-            
-            res.status(201);
-            res.json({idConteneur: idConteneur});
+            `,
+                {
+                    idConteneur: idConteneur || null,
+                },
+            );
 
-        }else{
+            res.status(201);
+            res.json({ idConteneur: idConteneur });
+        } else {
             res.sendStatus(500);
         }
-
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.reserveInventaireDelete = async (req, res)=>{
+exports.reserveInventaireDelete = async (req, res) => {
     try {
-        const deleteResult = await suppressionsStock.reserveInventaireDelete(req.verifyJWTandProfile.idPersonne , req.body.idReserveInventaire);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsStock.reserveInventaireDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idReserveInventaire,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 //Réserves - Exports données conteneurs et matériels
-exports.exporterReservesEtendues = async (req, res)=>{
+exports.exporterReservesEtendues = async (req, res) => {
     try {
         const conteneurs = await db.query(`
             SELECT
@@ -506,20 +574,19 @@ exports.exporterReservesEtendues = async (req, res)=>{
         ;`);
 
         const workbook = new excelJS.Workbook();
-        
+
         //FEUILLE LOTS
         const worksheetConteneurs = workbook.addWorksheet('Conteneurs');
         worksheetConteneurs.columns = [
-            { header: "Numéro interne",           key: "idConteneur",           width: 15 },
-            { header: "Libellé",                  key: "libelleConteneur",      width: 30 },
-            { header: "Lieu de stockage",         key: "libelleLieu",           width: 30 },
-            { header: "Dernier inventaire",       key: "dateDernierInventaire", width: 20 },
-            { header: "Fréquence inventaire (j)", key: "frequenceInventaire",   width: 20 },
-            { header: "Prochain inventaire",      key: "prochainInventaire",    width: 20 },
+            { header: 'Numéro interne', key: 'idConteneur', width: 15 },
+            { header: 'Libellé', key: 'libelleConteneur', width: 30 },
+            { header: 'Lieu de stockage', key: 'libelleLieu', width: 30 },
+            { header: 'Dernier inventaire', key: 'dateDernierInventaire', width: 20 },
+            { header: 'Fréquence inventaire (j)', key: 'frequenceInventaire', width: 20 },
+            { header: 'Prochain inventaire', key: 'prochainInventaire', width: 20 },
         ];
 
-        for(const conteneur of conteneurs)
-        {
+        for (const conteneur of conteneurs) {
             worksheetConteneurs.addRow(conteneur);
         }
 
@@ -527,12 +594,11 @@ exports.exporterReservesEtendues = async (req, res)=>{
             cell.font = { bold: true };
         });
 
-
         //FEUILLES INDIVIDUELLES PAR LOTS
-        for(const conteneur of conteneurs)
-        {
+        for (const conteneur of conteneurs) {
             const worksheetConteneurIndiv = workbook.addWorksheet(conteneur.libelleConteneur);
-            const materiels = await db.query(`
+            const materiels = await db.query(
+                `
                 SELECT
                     *
                 FROM
@@ -544,21 +610,30 @@ exports.exporterReservesEtendues = async (req, res)=>{
                 ORDER BY
                     c.libelleConteneur ASC,
                     cat.libelleMateriel ASC
-            ;`,{
-                idConteneur: conteneur.idConteneur,
-            });
+            ;`,
+                {
+                    idConteneur: conteneur.idConteneur,
+                },
+            );
             worksheetConteneurIndiv.columns = [
-                { header: "Réserve",                                   key: "libelleConteneur",              width: 30 },
-                { header: "Matériel",                                  key: "libelleMateriel",               width: 30 },
-                { header: "Quantité",                                  key: "quantiteReserve",               width: 10 },
-                { header: "Quantité d'alerte",                         key: "quantiteAlerteReserve",         width: 20 },
-                { header: "Péremption",                                key: "peremptionReserve",             width: 15 },
-                { header: "Anticpation de la péremption (j)",          key: "peremptionNotificationReserve", width: 20 },
-                { header: "Notification prévisionnelle de péremption", key: "peremptionNotificationReserve", width: 20 },
+                { header: 'Réserve', key: 'libelleConteneur', width: 30 },
+                { header: 'Matériel', key: 'libelleMateriel', width: 30 },
+                { header: 'Quantité', key: 'quantiteReserve', width: 10 },
+                { header: "Quantité d'alerte", key: 'quantiteAlerteReserve', width: 20 },
+                { header: 'Péremption', key: 'peremptionReserve', width: 15 },
+                {
+                    header: 'Anticpation de la péremption (j)',
+                    key: 'peremptionNotificationReserve',
+                    width: 20,
+                },
+                {
+                    header: 'Notification prévisionnelle de péremption',
+                    key: 'peremptionNotificationReserve',
+                    width: 20,
+                },
             ];
 
-            for(const materiel of materiels)
-            {
+            for (const materiel of materiels) {
                 worksheetConteneurIndiv.addRow(materiel);
             }
 
@@ -567,14 +642,17 @@ exports.exporterReservesEtendues = async (req, res)=>{
             });
         }
 
-        let fileName = Date.now() + '-' + require('crypto').randomBytes(8).toString('hex') + '-ExportReserves.xlsx';
+        let fileName =
+            Date.now() +
+            '-' +
+            require('crypto').randomBytes(8).toString('hex') +
+            '-ExportReserves.xlsx';
 
-        await workbook.xlsx.writeFile('temp/'+fileName);
+        await workbook.xlsx.writeFile('temp/' + fileName);
 
-        res.send({fileName: fileName});
-
+        res.send({ fileName: fileName });
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};

@@ -24,13 +24,13 @@ exports.peremptionsLots = async (req, res) => {
                 AND
                 notifiationEnabled = true
         ;`);
-        
+
         res.send(result);
     } catch (error) {
-        logger.error(error)
+        logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 exports.peremptionsReserves = async (req, res) => {
     try {
@@ -48,13 +48,13 @@ exports.peremptionsReserves = async (req, res) => {
             WHERE
                 peremptionReserve IS NOT NULL
         ;`);
-        
+
         res.send(result);
     } catch (error) {
-        logger.error(error)
+        logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 exports.inventairesPassesLots = async (req, res) => {
     try {
@@ -75,13 +75,13 @@ exports.inventairesPassesLots = async (req, res) => {
             WHERE
                 notifiationEnabled = true
         ;`);
-        
+
         res.send(result);
     } catch (error) {
-        logger.error(error)
+        logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 exports.inventairesPassesReserves = async (req, res) => {
     try {
@@ -99,13 +99,13 @@ exports.inventairesPassesReserves = async (req, res) => {
                 LEFT OUTER JOIN RESERVES_CONTENEUR c ON i.idConteneur = c.idConteneur
                 LEFT OUTER JOIN PERSONNE_REFERENTE p ON i.idPersonne = p.idPersonne
         ;`);
-        
+
         res.send(result);
     } catch (error) {
-        logger.error(error)
+        logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 exports.inventairesFutursLots = async (req, res) => {
     try {
@@ -120,13 +120,13 @@ exports.inventairesFutursLots = async (req, res) => {
             WHERE
                 notifiationEnabled = true
         ;`);
-        
+
         res.send(result);
     } catch (error) {
-        logger.error(error)
+        logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 exports.inventairesFutursReserves = async (req, res) => {
     try {
@@ -138,13 +138,13 @@ exports.inventairesFutursReserves = async (req, res) => {
             FROM
                 RESERVES_CONTENEUR
         ;`);
-        
+
         res.send(result);
     } catch (error) {
-        logger.error(error)
+        logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 exports.commandesLivraisons = async (req, res) => {
     try {
@@ -164,13 +164,13 @@ exports.commandesLivraisons = async (req, res) => {
                 AND
                 dateLivraisonPrevue IS NOT NULL
         ;`);
-        
+
         res.send(result);
     } catch (error) {
-        logger.error(error)
+        logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 exports.vehiculesMntPonctuelles = async (req, res) => {
     try {
@@ -191,13 +191,13 @@ exports.vehiculesMntPonctuelles = async (req, res) => {
             WHERE
                 notifiationEnabled = true
         ;`);
-        
+
         res.send(result);
     } catch (error) {
-        logger.error(error)
+        logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 exports.vehiculesMntRegPassees = async (req, res) => {
     try {
@@ -216,9 +216,9 @@ exports.vehiculesMntRegPassees = async (req, res) => {
             WHERE
                 v.affichageSyntheseHealth = 1
         `);
-        for(const mnt of result)
-        {
-            let details = await db.query(`
+        for (const mnt of result) {
+            let details = await db.query(
+                `
                 SELECT
                     t.libelleHealthType
                 FROM
@@ -226,17 +226,19 @@ exports.vehiculesMntRegPassees = async (req, res) => {
                     LEFT OUTER JOIN VEHICULES_HEALTH_TYPES t ON c.idHealthType = t.idHealthType
                 WHERE
                     c.idVehiculeHealth = :idVehiculeHealth
-            `,{
-                idVehiculeHealth: mnt.idVehiculeHealth,
-            });
+            `,
+                {
+                    idVehiculeHealth: mnt.idVehiculeHealth,
+                },
+            );
             mnt.contenu = details;
         }
         res.send(result);
     } catch (error) {
-        logger.error(error)
+        logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 exports.vehiculesMntRegFutures = async (req, res) => {
     try {
@@ -256,13 +258,13 @@ exports.vehiculesMntRegFutures = async (req, res) => {
             GROUP BY
                 a. idHealthAlerte
         `);
-        
+
         res.send(result);
     } catch (error) {
-        logger.error(error)
+        logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 exports.vehiculesDesinfectionsPassees = async (req, res) => {
     try {
@@ -281,13 +283,13 @@ exports.vehiculesDesinfectionsPassees = async (req, res) => {
                 LEFT OUTER JOIN VEHICULES v ON d.idVehicule = v.idVehicule
                 LEFT OUTER JOIN PERSONNE_REFERENTE p ON d.idExecutant = p.idPersonne
         `);
-        
+
         res.send(result);
     } catch (error) {
-        logger.error(error)
+        logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 exports.vehiculesDesinfectionsFutures = async (req, res) => {
     try {
@@ -307,13 +309,13 @@ exports.vehiculesDesinfectionsFutures = async (req, res) => {
             GROUP BY
                 a.idDesinfectionsAlerte
         `);
-        
+
         res.send(result);
     } catch (error) {
-        logger.error(error)
+        logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 exports.tenuesAffectations = async (req, res) => {
     try {
@@ -328,13 +330,13 @@ exports.tenuesAffectations = async (req, res) => {
             WHERE
                 dateAffectation IS NOT NULL
         `);
-        
+
         res.send(result);
     } catch (error) {
-        logger.error(error)
+        logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 exports.tenuesRetours = async (req, res) => {
     try {
@@ -349,13 +351,13 @@ exports.tenuesRetours = async (req, res) => {
             WHERE
                 dateRetour IS NOT NULL
         ;`);
-        
+
         res.send(result);
     } catch (error) {
-        logger.error(error)
+        logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 exports.cautionsEmissions = async (req, res) => {
     try {
@@ -370,13 +372,13 @@ exports.cautionsEmissions = async (req, res) => {
             WHERE
                 dateEmissionCaution IS NOT NULL
         `);
-        
+
         res.send(result);
     } catch (error) {
-        logger.error(error)
+        logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 exports.cautionsExpirations = async (req, res) => {
     try {
@@ -391,17 +393,18 @@ exports.cautionsExpirations = async (req, res) => {
             WHERE
                 dateExpirationCaution IS NOT NULL
         `);
-        
+
         res.send(result);
     } catch (error) {
-        logger.error(error)
+        logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 exports.toDoListOwn = async (req, res) => {
     try {
-        let result = await db.query(`
+        let result = await db.query(
+            `
             SELECT
                 t.idTache,
                 t.titre,
@@ -419,16 +422,18 @@ exports.toDoListOwn = async (req, res) => {
                 dateExecution IS NOT NULL
                 AND
                 dateCloture IS NULL
-        ;`,{
-            idExecutant: req.verifyJWTandProfile.idPersonne,
-        });
-        
+        ;`,
+            {
+                idExecutant: req.verifyJWTandProfile.idPersonne,
+            },
+        );
+
         res.send(result);
     } catch (error) {
-        logger.error(error)
+        logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 exports.toDoListAll = async (req, res) => {
     try {
@@ -448,10 +453,10 @@ exports.toDoListAll = async (req, res) => {
                 AND
                 dateCloture IS NULL
         `);
-        
+
         res.send(result);
     } catch (error) {
-        logger.error(error)
+        logger.error(error);
         res.sendStatus(500);
     }
-}
+};

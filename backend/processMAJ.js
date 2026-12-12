@@ -27,15 +27,15 @@ const runDBScript = async (fileURL) => {
     } finally {
         await connexion.end();
     }
-}
+};
 
 // Base vide : la table CONFIG n'existe pas (avant : toute table manquante pendant une migration relançait l'installation)
 const baseVide = async () => {
     const tables = await db.query(
-        `SELECT COUNT(*) AS nb FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'CONFIG'`
+        `SELECT COUNT(*) AS nb FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'CONFIG'`,
     );
     return Number(tables[0].nb) === 0;
-}
+};
 
 const installDB = async () => {
     try {
@@ -311,135 +311,136 @@ const installDB = async () => {
         logger.error('Installation initiale interrompue');
         throw error;
     }
-}
+};
 
 const majDB = async () => {
     try {
         logger.info('Lancement des mises à jour de version');
 
-        if(await baseVide())
-        {
+        if (await baseVide()) {
             await installDB();
-            logger.warn('Suite au process d\'installation de la DB, relancer le backend pour dépiler les MAJ');
+            logger.warn(
+                "Suite au process d'installation de la DB, relancer le backend pour dépiler les MAJ",
+            );
             return false;
         }
 
         let finalResult = true;
         logger.debug(finalResult);
 
-        let configDB = await db.query(
-            `SELECT version FROM CONFIG;`
-        );
+        let configDB = await db.query(`SELECT version FROM CONFIG;`);
         logger.debug(configDB);
-        if(configDB[0].version == BACKEND_VERSION)
-        {
-            logger.info('DB à jour, pas d\'action à mener');
+        if (configDB[0].version == BACKEND_VERSION) {
+            logger.info("DB à jour, pas d'action à mener");
             return true;
         }
 
         let update;
 
-        switch(configDB[0].version)
-        {
+        switch (configDB[0].version) {
             case '14.0':
-                logger.info('Version 14.0 détectée - Upgrade à la version suivante')
+                logger.info('Version 14.0 détectée - Upgrade à la version suivante');
                 update = await runDBScript('./dbScripts/update14.1.sql');
                 logger.debug(update);
-                finalResult = finalResult && await majDB();
+                finalResult = finalResult && (await majDB());
                 logger.debug(finalResult);
-            break;
+                break;
 
             case '14.1':
-                logger.info('Version 14.1 détectée - Upgrade à la version suivante')
+                logger.info('Version 14.1 détectée - Upgrade à la version suivante');
                 update = await runDBScript('./dbScripts/update14.2.sql');
                 logger.debug(update);
-                finalResult = finalResult && await majDB();
+                finalResult = finalResult && (await majDB());
                 logger.debug(finalResult);
-            break;
+                break;
 
             case '14.2':
-                logger.info('Version 14.2 détectée - Upgrade à la version suivante')
+                logger.info('Version 14.2 détectée - Upgrade à la version suivante');
                 update = await runDBScript('./dbScripts/update15.0.sql');
                 logger.debug(update);
-                finalResult = finalResult && await majDB();
+                finalResult = finalResult && (await majDB());
                 logger.debug(finalResult);
 
                 await circuitCommandes.calculerTousTotauxCommandes();
                 await circuitCommandes.calculerTousTotauxCentreDeCouts();
-            break;
+                break;
 
             case '15.0':
-                logger.info('Version 15.0 détectée - Upgrade à la version suivante')
+                logger.info('Version 15.0 détectée - Upgrade à la version suivante');
                 update = await runDBScript('./dbScripts/update15.1.sql');
                 logger.debug(update);
-                finalResult = finalResult && await majDB();
+                finalResult = finalResult && (await majDB());
                 logger.debug(finalResult);
-            break;
+                break;
 
             case '15.1':
-                logger.info('Version 15.1 détectée - Upgrade à la version suivante')
+                logger.info('Version 15.1 détectée - Upgrade à la version suivante');
                 update = await runDBScript('./dbScripts/update15.2.sql');
                 logger.debug(update);
-                finalResult = finalResult && await majDB();
+                finalResult = finalResult && (await majDB());
                 logger.debug(finalResult);
-            break;
+                break;
 
             case '15.2':
-                logger.info('Version 15.2 détectée - Upgrade à la version suivante')
+                logger.info('Version 15.2 détectée - Upgrade à la version suivante');
                 update = await runDBScript('./dbScripts/update15.3.sql');
                 logger.debug(update);
-                finalResult = finalResult && await majDB();
+                finalResult = finalResult && (await majDB());
                 logger.debug(finalResult);
-            break;
+                break;
 
             case '15.3':
-                logger.info('Version 15.3 détectée - Upgrade à la version suivante')
+                logger.info('Version 15.3 détectée - Upgrade à la version suivante');
                 update = await runDBScript('./dbScripts/update15.4.sql');
                 logger.debug(update);
-                finalResult = finalResult && await majDB();
+                finalResult = finalResult && (await majDB());
                 logger.debug(finalResult);
-            break;
+                break;
 
             case '15.4':
-                logger.info('Version 15.4 détectée - Upgrade à la version suivante')
+                logger.info('Version 15.4 détectée - Upgrade à la version suivante');
                 update = await runDBScript('./dbScripts/update15.5.sql');
                 logger.debug(update);
-                finalResult = finalResult && await majDB();
+                finalResult = finalResult && (await majDB());
                 logger.debug(finalResult);
-            break;
+                break;
 
             case '15.5':
-                logger.info('Version 15.5 détectée - Upgrade à la version suivante')
+                logger.info('Version 15.5 détectée - Upgrade à la version suivante');
                 update = await runDBScript('./dbScripts/update15.6.sql');
                 logger.debug(update);
-                finalResult = finalResult && await majDB();
+                finalResult = finalResult && (await majDB());
                 logger.debug(finalResult);
-            break;
+                break;
 
             case '15.6':
-                logger.info('Version 15.6 détectée - Upgrade à la version suivante')
+                logger.info('Version 15.6 détectée - Upgrade à la version suivante');
                 update = await runDBScript('./dbScripts/update15.7.sql');
                 logger.debug(update);
-                finalResult = finalResult && await majDB();
+                finalResult = finalResult && (await majDB());
                 logger.debug(finalResult);
-            break;
+                break;
 
             case '15.7': {
-                logger.info('Version 15.7 détectée - Upgrade à la version suivante')
+                logger.info('Version 15.7 détectée - Upgrade à la version suivante');
                 update = await runDBScript('./dbScripts/update16.0-1.sql');
                 logger.debug(update);
 
-                const createCat = await db.query(`INSERT INTO MATERIEL_CATEGORIES SET libelleCategorie = "MODULE TENUES IMPORT V16.0"`);
+                const createCat = await db.query(
+                    `INSERT INTO MATERIEL_CATEGORIES SET libelleCategorie = "MODULE TENUES IMPORT V16.0"`,
+                );
                 logger.debug(createCat);
-                let idCategorie = await db.query(`SELECT MAX(idCategorie) as idCategorie FROM MATERIEL_CATEGORIES`);
+                let idCategorie = await db.query(
+                    `SELECT MAX(idCategorie) as idCategorie FROM MATERIEL_CATEGORIES`,
+                );
                 logger.debug(idCategorie);
                 idCategorie = idCategorie[0].idCategorie;
 
                 const catalogueTenues = await db.query(`SELECT * FROM TENUES_CATALOGUE`);
                 logger.debug(catalogueTenues);
-                for(const catTenue of catalogueTenues)
-                {
-                    const createCatalogueEntry = await db.query(`
+                for (const catTenue of catalogueTenues) {
+                    const createCatalogueEntry = await db.query(
+                        `
                         INSERT INTO
                             MATERIEL_CATALOGUE
                         SET
@@ -452,42 +453,52 @@ const majDB = async () => {
                             modules_vehicules        = false,
                             modules_tenues           = true,
                             modules_vhf              = false
-                    ;`,{
-                        libelleMateriel: catTenue.libelleCatalogueTenue,
-                        idCategorie: idCategorie,
-                        taille: catTenue.tailleCatalogueTenue,
-                    });
-                    let idMaterielCatalogue = await db.query(`SELECT MAX(idMaterielCatalogue) as idMaterielCatalogue FROM MATERIEL_CATALOGUE`);
+                    ;`,
+                        {
+                            libelleMateriel: catTenue.libelleCatalogueTenue,
+                            idCategorie: idCategorie,
+                            taille: catTenue.tailleCatalogueTenue,
+                        },
+                    );
+                    let idMaterielCatalogue = await db.query(
+                        `SELECT MAX(idMaterielCatalogue) as idMaterielCatalogue FROM MATERIEL_CATALOGUE`,
+                    );
                     idMaterielCatalogue = idMaterielCatalogue[0].idMaterielCatalogue;
                     logger.debug(createCatalogueEntry);
-                    
+
                     logger.debug(idMaterielCatalogue);
                     logger.debug(catTenue.idCatalogueTenue);
 
-                    const updateTenueCatalogue = await db.query(`
+                    const updateTenueCatalogue = await db.query(
+                        `
                         UPDATE
                             TENUES_CATALOGUE
                         SET
                             idMaterielCatalogue = :idMaterielCatalogue
                         WHERE
                             idCatalogueTenue = :idCatalogueTenue
-                    ;`,{
-                        idMaterielCatalogue: idMaterielCatalogue,
-                        idCatalogueTenue: catTenue.idCatalogueTenue,
-                    });
+                    ;`,
+                        {
+                            idMaterielCatalogue: idMaterielCatalogue,
+                            idCatalogueTenue: catTenue.idCatalogueTenue,
+                        },
+                    );
                     logger.debug(updateTenueCatalogue);
 
-                    const updateTenueAffectations = await db.query(`
+                    const updateTenueAffectations = await db.query(
+                        `
                         UPDATE
                             TENUES_AFFECTATION
                         SET
                             idMaterielCatalogue = :idMaterielCatalogue
                         WHERE
                             idCatalogueTenue = :idCatalogueTenue
-                    ;`,{
-                        idMaterielCatalogue: idMaterielCatalogue,
-                        idCatalogueTenue: catTenue.idCatalogueTenue,
-                    });
+                    ;`,
+                        {
+                            idMaterielCatalogue: idMaterielCatalogue,
+                            idCatalogueTenue: catTenue.idCatalogueTenue,
+                        },
+                    );
                     logger.debug(updateTenueAffectations);
                 }
 
@@ -496,75 +507,74 @@ const majDB = async () => {
 
                 await comptesUtilisateurs.deconnecterToutLeMonde();
 
-                finalResult = finalResult && await majDB();
+                finalResult = finalResult && (await majDB());
                 logger.debug(finalResult);
-            break;
+                break;
             }
 
             case '16.0':
-                logger.info('Version 16.0 détectée - Upgrade à la version suivante')
+                logger.info('Version 16.0 détectée - Upgrade à la version suivante');
                 update = await runDBScript('./dbScripts/update16.1.sql');
                 logger.debug(update);
-                finalResult = finalResult && await majDB();
+                finalResult = finalResult && (await majDB());
                 logger.debug(finalResult);
-            break;
+                break;
 
             case '16.1':
-                logger.info('Version 16.1 détectée - Upgrade à la version suivante')
+                logger.info('Version 16.1 détectée - Upgrade à la version suivante');
                 update = await runDBScript('./dbScripts/update16.2.sql');
                 logger.debug(update);
-                finalResult = finalResult && await majDB();
+                finalResult = finalResult && (await majDB());
                 logger.debug(finalResult);
-            break;
+                break;
 
             case '16.2':
-                logger.info('Version 16.2 détectée - Upgrade à la version suivante')
+                logger.info('Version 16.2 détectée - Upgrade à la version suivante');
                 update = await runDBScript('./dbScripts/update16.3.sql');
                 logger.debug(update);
-                finalResult = finalResult && await majDB();
+                finalResult = finalResult && (await majDB());
                 logger.debug(finalResult);
-            break;
+                break;
 
             case '16.3':
-                logger.info('Version 16.3 détectée - Upgrade à la version suivante')
+                logger.info('Version 16.3 détectée - Upgrade à la version suivante');
                 update = await runDBScript('./dbScripts/update16.4.sql');
                 logger.debug(update);
-                finalResult = finalResult && await majDB();
+                finalResult = finalResult && (await majDB());
                 logger.debug(finalResult);
-            break;
+                break;
 
             case '16.4':
-                logger.info('Version 16.4 détectée - Upgrade à la version suivante')
+                logger.info('Version 16.4 détectée - Upgrade à la version suivante');
                 update = await runDBScript('./dbScripts/update16.5.sql');
                 logger.debug(update);
-                finalResult = finalResult && await majDB();
+                finalResult = finalResult && (await majDB());
                 logger.debug(finalResult);
-            break;
+                break;
 
             case '16.5':
-                logger.info('Version 16.5 détectée - Upgrade à la version 17.0')
+                logger.info('Version 16.5 détectée - Upgrade à la version 17.0');
                 update = await runDBScript('./dbScripts/update17.0.sql');
                 logger.debug(update);
-                finalResult = finalResult && await majDB();
+                finalResult = finalResult && (await majDB());
                 logger.debug(finalResult);
-            break;
+                break;
 
             default:
-                logger.error('Erreur sur l\'analyse de la version');
+                logger.error("Erreur sur l'analyse de la version");
                 return false;
         }
 
         logger.info('Fin des mises à jour de version');
         logger.debug(finalResult);
         return finalResult;
-        
     } catch (error) {
         // Migration ou installation interrompue : le serveur ne démarre pas, nouvel essai 10 s plus tard (index.js)
         logger.error('Mise à jour de la base interrompue, version inchangée');
         logger.error(error);
         return false;
     }
-}
+};
 
 module.exports = {
     majDB,

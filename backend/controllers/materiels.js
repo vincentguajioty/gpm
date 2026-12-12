@@ -3,7 +3,7 @@ const logger = require('../winstonLogger');
 const suppressionsStock = require('../helpers/suppressionsStock');
 const conformite = require('../helpers/conformite');
 
-exports.getMateriels = async (req, res)=>{
+exports.getMateriels = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -32,9 +32,8 @@ exports.getMateriels = async (req, res)=>{
                 libelleMateriel ASC
         ;`);
 
-        if(req.body.filterIdEmplacement > 0)
-        {
-            results = results.filter(item => item.idEmplacement == req.body.filterIdEmplacement)
+        if (req.body.filterIdEmplacement > 0) {
+            results = results.filter((item) => item.idEmplacement == req.body.filterIdEmplacement);
         }
 
         res.send(results);
@@ -42,11 +41,12 @@ exports.getMateriels = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getOneMateriel = async (req, res)=>{
+exports.getOneMateriel = async (req, res) => {
     try {
-        let results = await db.query(`
+        let results = await db.query(
+            `
             SELECT
                 m.*,
                 e.libelleEmplacement,
@@ -71,20 +71,23 @@ exports.getOneMateriel = async (req, res)=>{
                 LEFT OUTER JOIN MATERIEL_ETATS me ON m.idMaterielsEtat = me.idMaterielsEtat
             WHERE
                 idElement = :idElement
-        ;`,{
-            idElement: req.body.idElement
-        });
+        ;`,
+            {
+                idElement: req.body.idElement,
+            },
+        );
 
         res.send(results);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.addMateriels = async (req, res)=>{
+exports.addMateriels = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             INSERT INTO
                 MATERIEL_ELEMENT
             SET
@@ -98,25 +101,28 @@ exports.addMateriels = async (req, res)=>{
                 numeroSerie = :numeroSerie,
                 commentairesElement = :commentairesElement,
                 idMaterielsEtat = :idMaterielsEtat
-        ;`,{
-            idMaterielCatalogue: req.body.idMaterielCatalogue || null,
-            idEmplacement: req.body.idEmplacement || null,
-            idFournisseur: req.body.idFournisseur || null,
-            quantite: req.body.quantite || 0,
-            quantiteAlerte: req.body.quantiteAlerte || 0,
-            peremption: req.body.peremption || null,
-            peremptionAnticipation: req.body.peremptionAnticipation || null,
-            numeroSerie: req.body.numeroSerie || null,
-            commentairesElement: req.body.commentairesElement || null,
-            idMaterielsEtat: req.body.idMaterielsEtat || null,
-        });
+        ;`,
+            {
+                idMaterielCatalogue: req.body.idMaterielCatalogue || null,
+                idEmplacement: req.body.idEmplacement || null,
+                idFournisseur: req.body.idFournisseur || null,
+                quantite: req.body.quantite || 0,
+                quantiteAlerte: req.body.quantiteAlerte || 0,
+                peremption: req.body.peremption || null,
+                peremptionAnticipation: req.body.peremptionAnticipation || null,
+                numeroSerie: req.body.numeroSerie || null,
+                commentairesElement: req.body.commentairesElement || null,
+                idMaterielsEtat: req.body.idMaterielsEtat || null,
+            },
+        );
 
         let selectLast = await db.query(
-            'SELECT MAX(idElement) as idElement FROM MATERIEL_ELEMENT;'
+            'SELECT MAX(idElement) as idElement FROM MATERIEL_ELEMENT;',
         );
         await conformite.updateConformiteMaterielOpe(selectLast[0].idElement);
 
-        let newRecord = await db.query(`
+        let newRecord = await db.query(
+            `
             SELECT
                 *
             FROM
@@ -125,13 +131,14 @@ exports.addMateriels = async (req, res)=>{
                 LEFT OUTER JOIN MATERIEL_SAC s ON e.idSac = s.idSac
             WHERE
                 idElement = :idElement
-        ;`,{
-            idElement: selectLast[0].idElement
-        });
+        ;`,
+            {
+                idElement: selectLast[0].idElement,
+            },
+        );
         newRecord = newRecord[0];
 
-        if(newRecord.idLot != null)
-        {
+        if (newRecord.idLot != null) {
             await conformite.checkOneConf(newRecord.idLot);
         }
 
@@ -140,11 +147,12 @@ exports.addMateriels = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.updateMateriels = async (req, res)=>{
+exports.updateMateriels = async (req, res) => {
     try {
-        let oldRecord = await db.query(`
+        let oldRecord = await db.query(
+            `
             SELECT
                 *
             FROM
@@ -153,12 +161,15 @@ exports.updateMateriels = async (req, res)=>{
                 LEFT OUTER JOIN MATERIEL_SAC s ON e.idSac = s.idSac
             WHERE
                 idElement = :idElement
-        ;`,{
-            idElement: req.body.idElement
-        });
+        ;`,
+            {
+                idElement: req.body.idElement,
+            },
+        );
         oldRecord = oldRecord[0];
 
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 MATERIEL_ELEMENT
             SET
@@ -174,28 +185,30 @@ exports.updateMateriels = async (req, res)=>{
                 idMaterielsEtat = :idMaterielsEtat
             WHERE
                 idElement = :idElement
-        ;`,{
-            idMaterielCatalogue: req.body.idMaterielCatalogue || null,
-            idEmplacement: req.body.idEmplacement || null,
-            idFournisseur: req.body.idFournisseur || null,
-            quantite: req.body.quantite || 0,
-            quantiteAlerte: req.body.quantiteAlerte || 0,
-            peremption: req.body.peremption || null,
-            peremptionAnticipation: req.body.peremptionAnticipation || null,
-            numeroSerie: req.body.numeroSerie || null,
-            commentairesElement: req.body.commentairesElement || null,
-            idMaterielsEtat: req.body.idMaterielsEtat || null,
-            idElement: req.body.idElement || null,
-        });
+        ;`,
+            {
+                idMaterielCatalogue: req.body.idMaterielCatalogue || null,
+                idEmplacement: req.body.idEmplacement || null,
+                idFournisseur: req.body.idFournisseur || null,
+                quantite: req.body.quantite || 0,
+                quantiteAlerte: req.body.quantiteAlerte || 0,
+                peremption: req.body.peremption || null,
+                peremptionAnticipation: req.body.peremptionAnticipation || null,
+                numeroSerie: req.body.numeroSerie || null,
+                commentairesElement: req.body.commentairesElement || null,
+                idMaterielsEtat: req.body.idMaterielsEtat || null,
+                idElement: req.body.idElement || null,
+            },
+        );
         await conformite.updateConformiteMaterielOpe(req.body.idElement);
 
-        if(
-            oldRecord.idEmplacement != req.body.idEmplacement
-            || oldRecord.quantite != req.body.quantite
-            || oldRecord.peremption != req.body.peremption
-        )
-        {
-            let newRecord = await db.query(`
+        if (
+            oldRecord.idEmplacement != req.body.idEmplacement ||
+            oldRecord.quantite != req.body.quantite ||
+            oldRecord.peremption != req.body.peremption
+        ) {
+            let newRecord = await db.query(
+                `
                 SELECT
                     *
                 FROM
@@ -204,34 +217,41 @@ exports.updateMateriels = async (req, res)=>{
                     LEFT OUTER JOIN MATERIEL_SAC s ON e.idSac = s.idSac
                 WHERE
                     idElement = :idElement
-            ;`,{
-                idElement: req.body.idElement
-            });
+            ;`,
+                {
+                    idElement: req.body.idElement,
+                },
+            );
             newRecord = newRecord[0];
 
-            if(oldRecord.idLot != null && oldRecord.idLot != newRecord.idLot)
-            {
+            if (oldRecord.idLot != null && oldRecord.idLot != newRecord.idLot) {
                 await conformite.checkOneConf(oldRecord.idLot);
             }
-            if(newRecord.idLot != null)
-            {
+            if (newRecord.idLot != null) {
                 await conformite.checkOneConf(newRecord.idLot);
             }
         }
-        
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.materielsDelete = async (req, res)=>{
+exports.materielsDelete = async (req, res) => {
     try {
-        const deleteResult = await suppressionsStock.materielsDelete(req.verifyJWTandProfile.idPersonne , req.body.idElement);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsStock.materielsDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idElement,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};

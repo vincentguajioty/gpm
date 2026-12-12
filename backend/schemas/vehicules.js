@@ -1,5 +1,15 @@
 // Schémas des entrées des routes de controllers/vehicules.js (types et application : helpers/validation.js)
-const { z, id, entier, nombre, texte, date, liste, objet, facultatif } = require('../helpers/validation');
+const {
+    z,
+    id,
+    entier,
+    nombre,
+    texte,
+    date,
+    liste,
+    objet,
+    facultatif,
+} = require('../helpers/validation');
 
 exports.getOneVehicule = z.object({
     idVehicule: id(),
@@ -110,10 +120,14 @@ exports.addMaintenanceReguliere = z.object({
     idPersonne: facultatif(id()),
     releveKilometrique: facultatif(entier()),
     idVehicule: facultatif(id()),
-    checks: facultatif(liste(objet({
-        idHealthType: facultatif(id()),
-        remarquesCheck: facultatif(texte()),
-    }))),
+    checks: facultatif(
+        liste(
+            objet({
+                idHealthType: facultatif(id()),
+                remarquesCheck: facultatif(texte()),
+            }),
+        ),
+    ),
 });
 
 exports.updateMaintenanceReguliere = z.object({
@@ -121,10 +135,14 @@ exports.updateMaintenanceReguliere = z.object({
     idPersonne: facultatif(id()),
     releveKilometrique: facultatif(entier()),
     idVehiculeHealth: id(),
-    checks: facultatif(liste(objet({
-        idHealthType: facultatif(id()),
-        remarquesCheck: facultatif(texte()),
-    }))),
+    checks: facultatif(
+        liste(
+            objet({
+                idHealthType: facultatif(id()),
+                remarquesCheck: facultatif(texte()),
+            }),
+        ),
+    ),
     idVehicule: facultatif(id()),
 });
 
@@ -134,10 +152,14 @@ exports.deleteMaintenanceReguliere = z.object({
 
 exports.updateMaintenanceReguliereAlertes = z.object({
     idVehicule: id(),
-    typesMaintenance: facultatif(liste(objet({
-        frequenceHealth: facultatif(entier()),
-        value: facultatif(id()),
-    }))),
+    typesMaintenance: facultatif(
+        liste(
+            objet({
+                frequenceHealth: facultatif(entier()),
+                value: facultatif(id()),
+            }),
+        ),
+    ),
 });
 
 exports.addDesinfection = z.object({
@@ -163,10 +185,14 @@ exports.deleteDesinfection = z.object({
 
 exports.updateDesinfectionAlertes = z.object({
     idVehicule: id(),
-    typesDesinfection: facultatif(liste(objet({
-        frequenceDesinfection: facultatif(entier()),
-        value: facultatif(id()),
-    }))),
+    typesDesinfection: facultatif(
+        liste(
+            objet({
+                frequenceDesinfection: facultatif(entier()),
+                value: facultatif(id()),
+            }),
+        ),
+    ),
 });
 
 exports.addCGdetails = z.object({

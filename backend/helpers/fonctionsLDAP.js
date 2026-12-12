@@ -24,7 +24,9 @@ const updateProfilsFromAd = async (idPersonne) => {
         },
     );
     if (userToHandle.length !== 1 || !annuaire.identifiantValide(userToHandle[0].identifiant)) {
-        logger.warn('updateProfilsFromAd - utilisateur introuvable ou identifiant invalide', { idPersonne: idPersonne });
+        logger.warn('updateProfilsFromAd - utilisateur introuvable ou identifiant invalide', {
+            idPersonne: idPersonne,
+        });
         return false;
     }
     const identifiant = userToHandle[0].identifiant;
@@ -32,7 +34,9 @@ const updateProfilsFromAd = async (idPersonne) => {
     const groupes = await annuaire.groupesUtilisateur(identifiant);
     if (groupes === null) {
         // Profils laissés intacts : l'utilisateur n'est pas (ou plus) visible dans l'annuaire
-        logger.warn("updateProfilsFromAd - utilisateur non trouvé dans l'annuaire : " + identifiant);
+        logger.warn(
+            "updateProfilsFromAd - utilisateur non trouvé dans l'annuaire : " + identifiant,
+        );
         return false;
     }
 
@@ -41,7 +45,11 @@ const updateProfilsFromAd = async (idPersonne) => {
         groupes.some((groupe) => annuaire.groupeCorrespond(groupe, profil.LDAP_BINDDN)),
     );
     logger.debug(
-        'updateProfilsFromAd - ' + identifiant + ' : ' + groupes.length + ' groupe(s), profil(s) ' +
+        'updateProfilsFromAd - ' +
+            identifiant +
+            ' : ' +
+            groupes.length +
+            ' groupe(s), profil(s) ' +
             (profilsDonnes.map((p) => p.idProfil).join(', ') || 'aucun'),
     );
 
@@ -54,10 +62,13 @@ const updateProfilsFromAd = async (idPersonne) => {
             idPersonne: idPersonne,
         });
         for (const profil of profilsDonnes) {
-            await connexion.query('INSERT INTO PROFILS_PERSONNES SET idPersonne = :idPersonne, idProfil = :idProfil', {
-                idPersonne: idPersonne,
-                idProfil: profil.idProfil,
-            });
+            await connexion.query(
+                'INSERT INTO PROFILS_PERSONNES SET idPersonne = :idPersonne, idProfil = :idProfil',
+                {
+                    idPersonne: idPersonne,
+                    idProfil: profil.idProfil,
+                },
+            );
         }
         await connexion.commit();
     } catch (error) {
@@ -86,20 +97,33 @@ const updateAllUsersFromAD = async () => {
             try {
                 if (await updateProfilsFromAd(personne.idPersonne)) {
                     reussites++;
-                    logger.debug("Synchronisation de l'annuaire réussie pour l'utilisateur " + personne.idPersonne);
+                    logger.debug(
+                        "Synchronisation de l'annuaire réussie pour l'utilisateur " +
+                            personne.idPersonne,
+                    );
                 } else {
                     logger.warn(
-                        "Synchronisation de l'annuaire : utilisateur " + personne.idPersonne + ' non trouvé, profils inchangés',
+                        "Synchronisation de l'annuaire : utilisateur " +
+                            personne.idPersonne +
+                            ' non trouvé, profils inchangés',
                     );
                 }
             } catch (error) {
                 logger.error(
-                    "Synchronisation de l'annuaire impossible pour l'utilisateur " + personne.idPersonne +
-                        ', profils inchangés : ' + error.message,
+                    "Synchronisation de l'annuaire impossible pour l'utilisateur " +
+                        personne.idPersonne +
+                        ', profils inchangés : ' +
+                        error.message,
                 );
             }
         }
-        logger.info("Synchronisation de l'annuaire : " + reussites + ' compte(s) sur ' + allPersonnes.length + ' mis à jour');
+        logger.info(
+            "Synchronisation de l'annuaire : " +
+                reussites +
+                ' compte(s) sur ' +
+                allPersonnes.length +
+                ' mis à jour',
+        );
     } catch (error) {
         logger.error(error);
     }

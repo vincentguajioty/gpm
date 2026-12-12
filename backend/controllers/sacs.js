@@ -4,7 +4,7 @@ const suppressionsStock = require('../helpers/suppressionsStock');
 const conformite = require('../helpers/conformite');
 
 //sacs
-exports.getSacs = async (req, res)=>{
+exports.getSacs = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -26,9 +26,8 @@ exports.getSacs = async (req, res)=>{
                 libelleSac ASC
         ;`);
 
-        if(req.body.filterIdLot > 0)
-        {
-            results = results.filter(item => item.idLot == req.body.filterIdLot)
+        if (req.body.filterIdLot > 0) {
+            results = results.filter((item) => item.idLot == req.body.filterIdLot);
         }
 
         res.send(results);
@@ -36,11 +35,12 @@ exports.getSacs = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getOneSac = async (req, res)=>{
+exports.getOneSac = async (req, res) => {
     try {
-        let results = await db.query(`
+        let results = await db.query(
+            `
             SELECT
                 s.*,
                 l.libelleLot,
@@ -58,20 +58,23 @@ exports.getOneSac = async (req, res)=>{
                 s.idSac = :idSac
             GROUP BY
                 s.idSac
-        ;`,{
-            idSac: req.body.idSac
-        });
+        ;`,
+            {
+                idSac: req.body.idSac,
+            },
+        );
 
         res.send(results);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.addSacs = async (req, res)=>{
+exports.addSacs = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             INSERT INTO
                 MATERIEL_SAC
             SET
@@ -80,50 +83,57 @@ exports.addSacs = async (req, res)=>{
                 taille = :taille,
                 couleur = :couleur,
                 idFournisseur = :idFournisseur
-        ;`,{
-            libelleSac: req.body.libelleSac || null,
-            idLot: req.body.idLot || null,
-            taille: req.body.taille || null,
-            couleur: req.body.couleur || null,
-            idFournisseur: req.body.idFournisseur || null,
-        });
-
-        let selectLast = await db.query(
-            'SELECT MAX(idSac) as idSac FROM MATERIEL_SAC;'
+        ;`,
+            {
+                libelleSac: req.body.libelleSac || null,
+                idLot: req.body.idLot || null,
+                taille: req.body.taille || null,
+                couleur: req.body.couleur || null,
+                idFournisseur: req.body.idFournisseur || null,
+            },
         );
 
-        await db.query(`
+        let selectLast = await db.query('SELECT MAX(idSac) as idSac FROM MATERIEL_SAC;');
+
+        await db.query(
+            `
             INSERT INTO
                 MATERIEL_EMPLACEMENT
             SET
                 libelleEmplacement = "Défaut",
                 idSac = :idSac
-        ;`,{
-            idSac: selectLast[0].idSac,
-        });
+        ;`,
+            {
+                idSac: selectLast[0].idSac,
+            },
+        );
 
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.updateSacs = async (req, res)=>{
+exports.updateSacs = async (req, res) => {
     try {
-        let oldRecord = await db.query(`
+        let oldRecord = await db.query(
+            `
             SELECT
                 *
             FROM
                 MATERIEL_SAC
             WHERE
                 idSac = :idSac
-        ;`,{
-            idSac: req.body.idSac
-        });
+        ;`,
+            {
+                idSac: req.body.idSac,
+            },
+        );
         oldRecord = oldRecord[0];
-        
-        await db.query(`
+
+        await db.query(
+            `
             UPDATE
                 MATERIEL_SAC
             SET
@@ -134,48 +144,55 @@ exports.updateSacs = async (req, res)=>{
                 idFournisseur = :idFournisseur
             WHERE
                 idSac = :idSac
-        ;`,{
-            libelleSac: req.body.libelleSac || null,
-            idLot: req.body.idLot || null,
-            taille: req.body.taille || null,
-            couleur: req.body.couleur || null,
-            idFournisseur: req.body.idFournisseur || null,
-            idSac: req.body.idSac || null,
-        });
-
-        if(oldRecord.idLot != req.body.idLot)
-        {
-            if(oldRecord.idLot != null)
+        ;`,
             {
+                libelleSac: req.body.libelleSac || null,
+                idLot: req.body.idLot || null,
+                taille: req.body.taille || null,
+                couleur: req.body.couleur || null,
+                idFournisseur: req.body.idFournisseur || null,
+                idSac: req.body.idSac || null,
+            },
+        );
+
+        if (oldRecord.idLot != req.body.idLot) {
+            if (oldRecord.idLot != null) {
                 await conformite.checkOneConf(oldRecord.idLot);
             }
-            if(req.body.idLot != null)
-            {
+            if (req.body.idLot != null) {
                 await conformite.checkOneConf(req.body.idLot);
             }
         }
-        
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.sacDelete = async (req, res)=>{
+exports.sacDelete = async (req, res) => {
     try {
-        const deleteResult = await suppressionsStock.sacsDelete(req.verifyJWTandProfile.idPersonne , req.body.idSac);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsStock.sacsDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idSac,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 //emplacements
-exports.getEmplacementsOneSac = async (req, res)=>{
+exports.getEmplacementsOneSac = async (req, res) => {
     try {
-        let results = await db.query(`
+        let results = await db.query(
+            `
             SELECT
                 *
             FROM
@@ -184,45 +201,51 @@ exports.getEmplacementsOneSac = async (req, res)=>{
                 idSac = :idSac
             ORDER BY
                 libelleEmplacement ASC
-        ;`,{
-            idSac: req.body.idSac,
-        });
+        ;`,
+            {
+                idSac: req.body.idSac,
+            },
+        );
 
         res.send(results);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.addEmplacement = async (req, res)=>{
+exports.addEmplacement = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             INSERT INTO
                 MATERIEL_EMPLACEMENT
             SET
                 libelleEmplacement = :libelleEmplacement,
                 idSac = :idSac
-        ;`,{
-            libelleEmplacement: req.body.libelleEmplacement || null,
-            idSac: req.body.idSac || null,
-        });
+        ;`,
+            {
+                libelleEmplacement: req.body.libelleEmplacement || null,
+                idSac: req.body.idSac || null,
+            },
+        );
 
         let selectLast = await db.query(
-            'SELECT MAX(idEmplacement) as idEmplacement FROM MATERIEL_EMPLACEMENT;'
+            'SELECT MAX(idEmplacement) as idEmplacement FROM MATERIEL_EMPLACEMENT;',
         );
 
         res.status(201);
-        res.json({idEmplacement: selectLast[0].idEmplacement});
+        res.json({ idEmplacement: selectLast[0].idEmplacement });
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.updateEmplacement = async (req, res)=>{
+exports.updateEmplacement = async (req, res) => {
     try {
-        let oldRecord = await db.query(`
+        let oldRecord = await db.query(
+            `
             SELECT
                 *
             FROM
@@ -230,12 +253,15 @@ exports.updateEmplacement = async (req, res)=>{
                 LEFT OUTER JOIN MATERIEL_SAC s ON e.idSac = s.idSac
             WHERE
                 idEmplacement = :idEmplacement
-        ;`,{
-            idEmplacement: req.body.idEmplacement
-        });
+        ;`,
+            {
+                idEmplacement: req.body.idEmplacement,
+            },
+        );
         oldRecord = oldRecord[0];
-        
-        await db.query(`
+
+        await db.query(
+            `
             UPDATE
                 MATERIEL_EMPLACEMENT
             SET
@@ -243,15 +269,17 @@ exports.updateEmplacement = async (req, res)=>{
                 idSac = :idSac
             WHERE
                 idEmplacement = :idEmplacement
-        ;`,{
-            libelleEmplacement: req.body.libelleEmplacement || null,
-            idSac: req.body.idSac || null,
-            idEmplacement: req.body.idEmplacement || null,
-        });
+        ;`,
+            {
+                libelleEmplacement: req.body.libelleEmplacement || null,
+                idSac: req.body.idSac || null,
+                idEmplacement: req.body.idEmplacement || null,
+            },
+        );
 
-        if(oldRecord.idSac != req.body.idSac)
-        {
-            let newRecord = await db.query(`
+        if (oldRecord.idSac != req.body.idSac) {
+            let newRecord = await db.query(
+                `
                 SELECT
                     *
                 FROM
@@ -259,34 +287,41 @@ exports.updateEmplacement = async (req, res)=>{
                     LEFT OUTER JOIN MATERIEL_SAC s ON e.idSac = s.idSac
                 WHERE
                     idEmplacement = :idEmplacement
-            ;`,{
-                idEmplacement: req.body.idEmplacement
-            });
+            ;`,
+                {
+                    idEmplacement: req.body.idEmplacement,
+                },
+            );
             newRecord = newRecord[0];
 
-            if(oldRecord.idLot != null && oldRecord.idLot != newRecord.idLot)
-            {
+            if (oldRecord.idLot != null && oldRecord.idLot != newRecord.idLot) {
                 await conformite.checkOneConf(oldRecord.idLot);
             }
-            if(newRecord.idLot != null)
-            {
+            if (newRecord.idLot != null) {
                 await conformite.checkOneConf(newRecord.idLot);
             }
         }
-        
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.emplacementDelete = async (req, res)=>{
+exports.emplacementDelete = async (req, res) => {
     try {
-        const deleteResult = await suppressionsStock.emplacementsDelete(req.verifyJWTandProfile.idPersonne , req.body.idEmplacement);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsStock.emplacementsDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idEmplacement,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};

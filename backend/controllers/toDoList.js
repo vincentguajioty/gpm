@@ -2,7 +2,7 @@ const db = require('../db');
 const suppressionsAdministration = require('../helpers/suppressionsAdministration');
 const logger = require('../winstonLogger');
 
-exports.getPersonsForTDL = async (req, res)=>{
+exports.getPersonsForTDL = async (req, res) => {
     try {
         let result = await db.query(`
             SELECT
@@ -27,9 +27,9 @@ exports.getPersonsForTDL = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getPioritesForTDL = async (req, res)=>{
+exports.getPioritesForTDL = async (req, res) => {
     try {
         let result = await db.query(`
             SELECT
@@ -44,9 +44,9 @@ exports.getPioritesForTDL = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getAllTDL = async (req, res)=>{
+exports.getAllTDL = async (req, res) => {
     try {
         let result = await db.query(`
             SELECT
@@ -59,9 +59,9 @@ exports.getAllTDL = async (req, res)=>{
             ORDER BY
                 dateCreation
         `);
-        for(const tache of result)
-        {
-            let idExecutant = await db.query(`
+        for (const tache of result) {
+            let idExecutant = await db.query(
+                `
                 SELECT
                     p.idPersonne,    
                     p.identifiant,
@@ -74,9 +74,11 @@ exports.getAllTDL = async (req, res)=>{
                     tp.idTache = :idTache
                 ORDER BY
                     p.identifiant
-            `,{
-                idTache: tache.idTache
-            });
+            `,
+                {
+                    idTache: tache.idTache,
+                },
+            );
             tache.idExecutant = idExecutant;
         }
 
@@ -85,11 +87,12 @@ exports.getAllTDL = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getOneTDL = async (req, res)=>{
+exports.getOneTDL = async (req, res) => {
     try {
-        let result = await db.query(`
+        let result = await db.query(
+            `
             SELECT
                 tdl.*,
                 prio.libellePriorite,
@@ -99,12 +102,14 @@ exports.getOneTDL = async (req, res)=>{
                 LEFT OUTER JOIN TODOLIST_PRIORITES prio ON tdl.idTDLpriorite = prio.idTDLpriorite
             WHERE
                 idTache = :idTache
-        `,{
-            idTache: req.body.idTache,
-        });
-        for(const tache of result)
-        {
-            let idExecutant = await db.query(`
+        `,
+            {
+                idTache: req.body.idTache,
+            },
+        );
+        for (const tache of result) {
+            let idExecutant = await db.query(
+                `
                 SELECT
                     p.idPersonne,    
                     p.identifiant,
@@ -119,9 +124,11 @@ exports.getOneTDL = async (req, res)=>{
                     tp.idTache = :idTache
                 ORDER BY
                     p.identifiant
-            `,{
-                idTache: tache.idTache
-            });
+            `,
+                {
+                    idTache: tache.idTache,
+                },
+            );
             tache.idExecutant = idExecutant;
         }
 
@@ -130,9 +137,9 @@ exports.getOneTDL = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getUnaffectedTDL = async (req, res)=>{
+exports.getUnaffectedTDL = async (req, res) => {
     try {
         let result = await db.query(`
             SELECT
@@ -157,9 +164,9 @@ exports.getUnaffectedTDL = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getClosedTDL = async (req, res)=>{
+exports.getClosedTDL = async (req, res) => {
     try {
         let result = await db.query(`
             SELECT
@@ -174,9 +181,9 @@ exports.getClosedTDL = async (req, res)=>{
             ORDER BY
                 tdl.dateCloture DESC
         `);
-        for(const tache of result)
-        {
-            let idExecutant = await db.query(`
+        for (const tache of result) {
+            let idExecutant = await db.query(
+                `
                 SELECT
                     p.idPersonne,    
                     p.identifiant,
@@ -187,9 +194,11 @@ exports.getClosedTDL = async (req, res)=>{
                     LEFT OUTER JOIN PERSONNE_REFERENTE p ON tp.idExecutant = p.idPersonne
                 WHERE
                     tp.idTache = :idTache
-            `,{
-                idTache: tache.idTache
-            });
+            `,
+                {
+                    idTache: tache.idTache,
+                },
+            );
             tache.idExecutant = idExecutant;
         }
 
@@ -198,11 +207,12 @@ exports.getClosedTDL = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getTDLonePerson = async (req, res)=>{
+exports.getTDLonePerson = async (req, res) => {
     try {
-        let result = await db.query(`
+        let result = await db.query(
+            `
             SELECT
                 tdl.*,
                 tp.idExecutant,
@@ -218,12 +228,14 @@ exports.getTDLonePerson = async (req, res)=>{
                 tp.idExecutant = :idPersonne
                 AND
                 dateCloture IS NULL
-        `,{
-            idPersonne: req.body.idPersonne,
-        });
-        for(const tache of result)
-        {
-            let idExecutant = await db.query(`
+        `,
+            {
+                idPersonne: req.body.idPersonne,
+            },
+        );
+        for (const tache of result) {
+            let idExecutant = await db.query(
+                `
                 SELECT
                     p.idPersonne,    
                     p.identifiant,
@@ -234,9 +246,11 @@ exports.getTDLonePerson = async (req, res)=>{
                     LEFT OUTER JOIN PERSONNE_REFERENTE p ON tp.idExecutant = p.idPersonne
                 WHERE
                     tp.idTache = :idTache
-            `,{
-                idTache: tache.idTache
-            });
+            `,
+                {
+                    idTache: tache.idTache,
+                },
+            );
             tache.idExecutant = idExecutant;
         }
 
@@ -245,11 +259,12 @@ exports.getTDLonePerson = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.addTDL = async (req, res)=>{
+exports.addTDL = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             INSERT INTO
                 TODOLIST
             SET
@@ -260,30 +275,32 @@ exports.addTDL = async (req, res)=>{
                 titre         = :titre,
                 details       = :details,
                 idTDLpriorite = :idTDLpriorite
-        `,{
-            idCreateur: req.verifyJWTandProfile.idPersonne || null ,
-            dateExecution: req.body.dateExecution || null ,
-            titre: req.body.titre || null ,
-            details: req.body.details || null ,
-            idTDLpriorite: req.body.idTDLpriorite || null ,
-        });
+        `,
+            {
+                idCreateur: req.verifyJWTandProfile.idPersonne || null,
+                dateExecution: req.body.dateExecution || null,
+                titre: req.body.titre || null,
+                details: req.body.details || null,
+                idTDLpriorite: req.body.idTDLpriorite || null,
+            },
+        );
 
-        if(req.body.idExecutant != null && req.body.idExecutant > 0)
-        {
-            let selectLast = await db.query(
-                'SELECT MAX(idTache) as idTache FROM TODOLIST;'
-            );
+        if (req.body.idExecutant != null && req.body.idExecutant > 0) {
+            let selectLast = await db.query('SELECT MAX(idTache) as idTache FROM TODOLIST;');
 
-            await db.query(`
+            await db.query(
+                `
                 INSERT INTO
                     TODOLIST_PERSONNES
                 SET
                     idTache     = :idTache,
                     idExecutant = :idExecutant
-            `,{
-                idTache     : selectLast[0].idTache || null,
-                idExecutant : req.body.idExecutant || null,
-            });
+            `,
+                {
+                    idTache: selectLast[0].idTache || null,
+                    idExecutant: req.body.idExecutant || null,
+                },
+            );
         }
 
         res.sendStatus(201);
@@ -291,31 +308,36 @@ exports.addTDL = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.updateTDLAffectation = async (req, res)=>{
+exports.updateTDLAffectation = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             DELETE FROM
                 TODOLIST_PERSONNES
             WHERE
                 idTache     = :idTache
-        `,{
-            idTache     : req.body.idTache || null,
-        });
+        `,
+            {
+                idTache: req.body.idTache || null,
+            },
+        );
 
-        for(const entry of req.body.idExecutant)
-        {
-            await db.query(`
+        for (const entry of req.body.idExecutant) {
+            await db.query(
+                `
                 INSERT INTO
                     TODOLIST_PERSONNES
                 SET
                     idTache     = :idTache,
                     idExecutant = :idExecutant
-            `,{
-                idTache     : req.body.idTache || null,
-                idExecutant : entry.value || null,
-            });
+            `,
+                {
+                    idTache: req.body.idTache || null,
+                    idExecutant: entry.value || null,
+                },
+            );
         }
 
         res.sendStatus(201);
@@ -323,11 +345,12 @@ exports.updateTDLAffectation = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.updateTDL = async (req, res)=>{
+exports.updateTDL = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 TODOLIST
             SET
@@ -338,86 +361,101 @@ exports.updateTDL = async (req, res)=>{
                 idTDLpriorite = :idTDLpriorite
             WHERE
                 idTache       = :idTache
-        `,{
-            dateExecution: req.body.dateExecution || null ,
-            dateCloture: req.body.dateCloture || null ,
-            titre: req.body.titre || null ,
-            details: req.body.details || null ,
-            idTDLpriorite: req.body.idTDLpriorite || null ,
-            idTache: req.body.idTache || null,
-        });
+        `,
+            {
+                dateExecution: req.body.dateExecution || null,
+                dateCloture: req.body.dateCloture || null,
+                titre: req.body.titre || null,
+                details: req.body.details || null,
+                idTDLpriorite: req.body.idTDLpriorite || null,
+                idTache: req.body.idTache || null,
+            },
+        );
 
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.completedTDL = async (req, res)=>{
+exports.completedTDL = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 TODOLIST
             SET
                 dateCloture	  = CURRENT_TIMESTAMP
             WHERE
                 idTache       = :idTache
-        `,{
-            idTache: req.body.idTache || null,
-        });
+        `,
+            {
+                idTache: req.body.idTache || null,
+            },
+        );
 
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.unCompletedTDL = async (req, res)=>{
+exports.unCompletedTDL = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 TODOLIST
             SET
                 dateCloture	  = null
             WHERE
                 idTache       = :idTache
-        `,{
-            idTache: req.body.idTache || null,
-        });
+        `,
+            {
+                idTache: req.body.idTache || null,
+            },
+        );
 
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.duplicateTDL = async (req, res)=>{
+exports.duplicateTDL = async (req, res) => {
     try {
-        let initialTDL = await db.query(`
+        let initialTDL = await db.query(
+            `
             SELECT
                 *
             FROM
                 TODOLIST
             WHERE
                 idTache = :idTache
-        `,{
-            idTache: req.body.idTache || null ,
-        });
-        let initialTDLAffectations = await db.query(`
+        `,
+            {
+                idTache: req.body.idTache || null,
+            },
+        );
+        let initialTDLAffectations = await db.query(
+            `
             SELECT
                 *
             FROM
                 TODOLIST_PERSONNES
             WHERE
                 idTache = :idTache
-        `,{
-            idTache: req.body.idTache || null ,
-        });
+        `,
+            {
+                idTache: req.body.idTache || null,
+            },
+        );
 
-        await db.query(`
+        await db.query(
+            `
             INSERT INTO
                 TODOLIST
             SET
@@ -428,28 +466,30 @@ exports.duplicateTDL = async (req, res)=>{
                 titre         = :titre,
                 details       = :details,
                 idTDLpriorite = :idTDLpriorite
-        `,{
-            idCreateur: req.verifyJWTandProfile.idPersonne || null ,
-            dateExecution: initialTDL[0].dateExecution || null ,
-            titre: initialTDL[0].titre || null ,
-            details: initialTDL[0].details || null ,
-            idTDLpriorite: initialTDL[0].idTDLpriorite || null ,
-        });
-        let newTDL = await db.query(
-            'SELECT MAX(idTache) as idTache FROM TODOLIST;'
+        `,
+            {
+                idCreateur: req.verifyJWTandProfile.idPersonne || null,
+                dateExecution: initialTDL[0].dateExecution || null,
+                titre: initialTDL[0].titre || null,
+                details: initialTDL[0].details || null,
+                idTDLpriorite: initialTDL[0].idTDLpriorite || null,
+            },
         );
-        for(const entry of initialTDLAffectations)
-        {
-            await db.query(`
+        let newTDL = await db.query('SELECT MAX(idTache) as idTache FROM TODOLIST;');
+        for (const entry of initialTDLAffectations) {
+            await db.query(
+                `
                 INSERT INTO
                     TODOLIST_PERSONNES
                 SET
                     idTache     = :idTache,
                     idExecutant = :idExecutant
-            `,{
-                idTache     : newTDL[0].idTache || null,
-                idExecutant : entry.idExecutant || null,
-            });
+            `,
+                {
+                    idTache: newTDL[0].idTache || null,
+                    idExecutant: entry.idExecutant || null,
+                },
+            );
         }
 
         res.sendStatus(201);
@@ -457,14 +497,21 @@ exports.duplicateTDL = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.deleteTDL = async (req, res)=>{
+exports.deleteTDL = async (req, res) => {
     try {
-        const deleteResult = await suppressionsAdministration.todolistDelete(req.verifyJWTandProfile.idPersonne , req.body.idTache);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsAdministration.todolistDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idTache,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};

@@ -1,5 +1,14 @@
 // Schémas des entrées des routes de controllers/tenues.js (types et application : helpers/validation.js)
-const { z, id, entier, nombre, booleen, texte, date, facultatif } = require('../helpers/validation');
+const {
+    z,
+    id,
+    entier,
+    nombre,
+    booleen,
+    texte,
+    date,
+    facultatif,
+} = require('../helpers/validation');
 
 exports.addCatalogue = z.object({
     idMaterielCatalogue: facultatif(id()),

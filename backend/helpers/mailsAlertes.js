@@ -6,86 +6,89 @@ const { getTransporter, handlebarOptions, hbs } = require('./mailTransport');
 const confirmationAlerteLot = async (requestInfo) => {
     try {
         // use a template file with nodemailer
-        let configDB = await db.query(
-            `SELECT * FROM CONFIG;`
-        );
-        configDB = configDB[0]
+        let configDB = await db.query(`SELECT * FROM CONFIG;`);
+        configDB = configDB[0];
 
         const transporter = getTransporter();
-        transporter.use('compile', hbs(handlebarOptions))
+        transporter.use('compile', hbs(handlebarOptions));
 
-        //get users and send the mail to each one      
-        let mailOptions={};
+        //get users and send the mail to each one
+        let mailOptions = {};
         let emailErrors = 0;
         mailOptions = {
-            from: process.env.APP_NAME+' <'+process.env.SMTP_USER+'>', // sender address
+            from: process.env.APP_NAME + ' <' + process.env.SMTP_USER + '>', // sender address
             to: requestInfo.otherMail, // list of receivers
             cc: configDB.mailcopy ? configDB.mailserver : null,
-            subject: '['+process.env.APP_NAME+'] Alerte sur un lot opérationnel',
+            subject: '[' + process.env.APP_NAME + '] Alerte sur un lot opérationnel',
             template: 'confirmationAlerteLot', // the name of the template file i.e email.handlebars
-            context:{
+            context: {
                 appname: process.env.APP_NAME,
                 urlsite: configDB.urlsite,
             },
             list: {
                 unsubscribe: {
-                    url: 'mailto:'+process.env.SMTP_USER+'?subject=unsubscribe:'+process.env.APP_NAME+'-forUser:0',
+                    url:
+                        'mailto:' +
+                        process.env.SMTP_USER +
+                        '?subject=unsubscribe:' +
+                        process.env.APP_NAME +
+                        '-forUser:0',
                     comment: 'Ne plus recevoir de mails',
                 },
             },
         };
-        logger.debug({ to: mailOptions.to, subject: mailOptions.subject, template: mailOptions.template });
+        logger.debug({
+            to: mailOptions.to,
+            subject: mailOptions.subject,
+            template: mailOptions.template,
+        });
 
         // trigger the sending of the E-mail
         const sendMailResult = await transporter.sendMail(mailOptions);
-        if(sendMailResult.rejected.length == 0)
-        {
+        if (sendMailResult.rejected.length == 0) {
             logger.debug(sendMailResult);
-        }
-        else
-        {
+        } else {
             logger.error(sendMailResult);
             emailErrors += 1;
         }
 
-        if(emailErrors == 0)
-        {
+        if (emailErrors == 0) {
             return true;
-        }
-        else
-        {
+        } else {
             return false;
         }
     } catch (error) {
         logger.error(error);
         return false;
     }
-}
+};
 
 const alerteBenevolesLot = async (requestInfo) => {
     try {
         // use a template file with nodemailer
-        let configDB = await db.query(
-            `SELECT * FROM CONFIG;`
-        );
-        configDB = configDB[0]
+        let configDB = await db.query(`SELECT * FROM CONFIG;`);
+        configDB = configDB[0];
 
         const transporter = getTransporter();
-        transporter.use('compile', hbs(handlebarOptions))
+        transporter.use('compile', hbs(handlebarOptions));
 
         //get data for the email
-        const users = await db.query(`
+        const users = await db.query(
+            `
             SELECT
                 *
             FROM
                 PERSONNE_REFERENTE
             WHERE
                 idPersonne = :idPersonne
-        `,{
-            idPersonne: requestInfo.idPersonne,
-        });
+        `,
+            {
+                idPersonne: requestInfo.idPersonne,
+            },
+        );
 
-        let detailsAlerte = await db.query(`
+        let detailsAlerte = await db.query(
+            `
             SELECT
                 a.*,
                 e.libelleLotsAlertesEtat,
@@ -100,22 +103,24 @@ const alerteBenevolesLot = async (requestInfo) => {
                 LEFT OUTER JOIN PERSONNE_REFERENTE p ON a.idTraitant = p.idPersonne
             WHERE
                 a.idAlerte = :idAlerte
-        `,{
-            idAlerte: requestInfo.idObject,
-        });
+        `,
+            {
+                idAlerte: requestInfo.idObject,
+            },
+        );
         detailsAlerte = detailsAlerte[0];
-        
-        //get users and send the mail to each one      
-        let mailOptions={};
+
+        //get users and send the mail to each one
+        let mailOptions = {};
         let emailErrors = 0;
         for (const personne of users) {
             mailOptions = {
-                from: process.env.APP_NAME+' <'+process.env.SMTP_USER+'>', // sender address
+                from: process.env.APP_NAME + ' <' + process.env.SMTP_USER + '>', // sender address
                 to: personne.mailPersonne, // list of receivers
                 cc: configDB.mailcopy ? configDB.mailserver : null,
-                subject: '['+process.env.APP_NAME+'] Alerte sur '+detailsAlerte.libelleLot,
+                subject: '[' + process.env.APP_NAME + '] Alerte sur ' + detailsAlerte.libelleLot,
                 template: 'alerteBenevolesLot', // the name of the template file i.e email.handlebars
-                context:{
+                context: {
                     personne: personne,
                     detailsAlerte: detailsAlerte,
                     appname: process.env.APP_NAME,
@@ -123,123 +128,130 @@ const alerteBenevolesLot = async (requestInfo) => {
                 },
                 list: {
                     unsubscribe: {
-                        url: 'mailto:'+process.env.SMTP_USER+'?subject=unsubscribe:'+process.env.APP_NAME+'-forUser:'+personne.idUtilisateur,
+                        url:
+                            'mailto:' +
+                            process.env.SMTP_USER +
+                            '?subject=unsubscribe:' +
+                            process.env.APP_NAME +
+                            '-forUser:' +
+                            personne.idUtilisateur,
                         comment: 'Ne plus recevoir de mails',
                     },
                 },
             };
-            logger.debug({ to: mailOptions.to, subject: mailOptions.subject, template: mailOptions.template });
-    
+            logger.debug({
+                to: mailOptions.to,
+                subject: mailOptions.subject,
+                template: mailOptions.template,
+            });
+
             // trigger the sending of the E-mail
             const sendMailResult = await transporter.sendMail(mailOptions);
-            if(sendMailResult.rejected.length == 0)
-            {
+            if (sendMailResult.rejected.length == 0) {
                 logger.debug(sendMailResult);
-            }
-            else
-            {
+            } else {
                 logger.error(sendMailResult);
                 emailErrors += 1;
             }
         }
 
-        if(emailErrors == 0)
-        {
+        if (emailErrors == 0) {
             return true;
-        }
-        else
-        {
+        } else {
             return false;
         }
     } catch (error) {
         logger.error(error);
         return false;
     }
-}
+};
 
 const confirmationAlerteVehicule = async (requestInfo) => {
     try {
         // use a template file with nodemailer
-        let configDB = await db.query(
-            `SELECT * FROM CONFIG;`
-        );
-        configDB = configDB[0]
+        let configDB = await db.query(`SELECT * FROM CONFIG;`);
+        configDB = configDB[0];
 
         const transporter = getTransporter();
-        transporter.use('compile', hbs(handlebarOptions))
+        transporter.use('compile', hbs(handlebarOptions));
 
-        //get users and send the mail to each one      
-        let mailOptions={};
+        //get users and send the mail to each one
+        let mailOptions = {};
         let emailErrors = 0;
         mailOptions = {
-            from: process.env.APP_NAME+' <'+process.env.SMTP_USER+'>', // sender address
+            from: process.env.APP_NAME + ' <' + process.env.SMTP_USER + '>', // sender address
             to: requestInfo.otherMail, // list of receivers
             cc: configDB.mailcopy ? configDB.mailserver : null,
-            subject: '['+process.env.APP_NAME+'] Alerte sur un véhicule',
+            subject: '[' + process.env.APP_NAME + '] Alerte sur un véhicule',
             template: 'confirmationAlerteVehicule', // the name of the template file i.e email.handlebars
-            context:{
+            context: {
                 appname: process.env.APP_NAME,
                 urlsite: configDB.urlsite,
             },
             list: {
                 unsubscribe: {
-                    url: 'mailto:'+process.env.SMTP_USER+'?subject=unsubscribe:'+process.env.APP_NAME+'-forUser:0',
+                    url:
+                        'mailto:' +
+                        process.env.SMTP_USER +
+                        '?subject=unsubscribe:' +
+                        process.env.APP_NAME +
+                        '-forUser:0',
                     comment: 'Ne plus recevoir de mails',
                 },
             },
         };
-        logger.debug({ to: mailOptions.to, subject: mailOptions.subject, template: mailOptions.template });
+        logger.debug({
+            to: mailOptions.to,
+            subject: mailOptions.subject,
+            template: mailOptions.template,
+        });
 
         // trigger the sending of the E-mail
         const sendMailResult = await transporter.sendMail(mailOptions);
-        if(sendMailResult.rejected.length == 0)
-        {
+        if (sendMailResult.rejected.length == 0) {
             logger.debug(sendMailResult);
-        }
-        else
-        {
+        } else {
             logger.error(sendMailResult);
             emailErrors += 1;
         }
 
-        if(emailErrors == 0)
-        {
+        if (emailErrors == 0) {
             return true;
-        }
-        else
-        {
+        } else {
             return false;
         }
     } catch (error) {
         logger.error(error);
         return false;
     }
-}
+};
 
 const alerteBenevolesVehicule = async (requestInfo) => {
     try {
         // use a template file with nodemailer
-        let configDB = await db.query(
-            `SELECT * FROM CONFIG;`
-        );
-        configDB = configDB[0]
+        let configDB = await db.query(`SELECT * FROM CONFIG;`);
+        configDB = configDB[0];
 
         const transporter = getTransporter();
-        transporter.use('compile', hbs(handlebarOptions))
+        transporter.use('compile', hbs(handlebarOptions));
 
         //get data for the email
-        const users = await db.query(`
+        const users = await db.query(
+            `
             SELECT
                 *
             FROM
                 PERSONNE_REFERENTE
             WHERE
                 idPersonne = :idPersonne
-        `,{
-            idPersonne: requestInfo.idPersonne,
-        });
+        `,
+            {
+                idPersonne: requestInfo.idPersonne,
+            },
+        );
 
-        let detailsAlerte = await db.query(`
+        let detailsAlerte = await db.query(
+            `
             SELECT
                 a.*,
                 e.libelleVehiculesAlertesEtat,
@@ -254,22 +266,25 @@ const alerteBenevolesVehicule = async (requestInfo) => {
                 LEFT OUTER JOIN PERSONNE_REFERENTE p ON a.idTraitant = p.idPersonne
             WHERE
                 a.idAlerte = :idAlerte
-        `,{
-            idAlerte: requestInfo.idObject,
-        });
+        `,
+            {
+                idAlerte: requestInfo.idObject,
+            },
+        );
         detailsAlerte = detailsAlerte[0];
-        
-        //get users and send the mail to each one      
-        let mailOptions={};
+
+        //get users and send the mail to each one
+        let mailOptions = {};
         let emailErrors = 0;
         for (const personne of users) {
             mailOptions = {
-                from: process.env.APP_NAME+' <'+process.env.SMTP_USER+'>', // sender address
+                from: process.env.APP_NAME + ' <' + process.env.SMTP_USER + '>', // sender address
                 to: personne.mailPersonne, // list of receivers
                 cc: configDB.mailcopy ? configDB.mailserver : null,
-                subject: '['+process.env.APP_NAME+'] Alerte sur '+detailsAlerte.libelleVehicule,
+                subject:
+                    '[' + process.env.APP_NAME + '] Alerte sur ' + detailsAlerte.libelleVehicule,
                 template: 'alerteBenevolesVehicule', // the name of the template file i.e email.handlebars
-                context:{
+                context: {
                     personne: personne,
                     detailsAlerte: detailsAlerte,
                     appname: process.env.APP_NAME,
@@ -277,123 +292,130 @@ const alerteBenevolesVehicule = async (requestInfo) => {
                 },
                 list: {
                     unsubscribe: {
-                        url: 'mailto:'+process.env.SMTP_USER+'?subject=unsubscribe:'+process.env.APP_NAME+'-forUser:'+personne.idUtilisateur,
+                        url:
+                            'mailto:' +
+                            process.env.SMTP_USER +
+                            '?subject=unsubscribe:' +
+                            process.env.APP_NAME +
+                            '-forUser:' +
+                            personne.idUtilisateur,
                         comment: 'Ne plus recevoir de mails',
                     },
                 },
             };
-            logger.debug({ to: mailOptions.to, subject: mailOptions.subject, template: mailOptions.template });
-    
+            logger.debug({
+                to: mailOptions.to,
+                subject: mailOptions.subject,
+                template: mailOptions.template,
+            });
+
             // trigger the sending of the E-mail
             const sendMailResult = await transporter.sendMail(mailOptions);
-            if(sendMailResult.rejected.length == 0)
-            {
+            if (sendMailResult.rejected.length == 0) {
                 logger.debug(sendMailResult);
-            }
-            else
-            {
+            } else {
                 logger.error(sendMailResult);
                 emailErrors += 1;
             }
         }
 
-        if(emailErrors == 0)
-        {
+        if (emailErrors == 0) {
             return true;
-        }
-        else
-        {
+        } else {
             return false;
         }
     } catch (error) {
         logger.error(error);
         return false;
     }
-}
+};
 
 const confirmationAlerteVHF = async (requestInfo) => {
     try {
         // use a template file with nodemailer
-        let configDB = await db.query(
-            `SELECT * FROM CONFIG;`
-        );
-        configDB = configDB[0]
+        let configDB = await db.query(`SELECT * FROM CONFIG;`);
+        configDB = configDB[0];
 
         const transporter = getTransporter();
-        transporter.use('compile', hbs(handlebarOptions))
+        transporter.use('compile', hbs(handlebarOptions));
 
-        //get users and send the mail to each one      
-        let mailOptions={};
+        //get users and send the mail to each one
+        let mailOptions = {};
         let emailErrors = 0;
         mailOptions = {
-            from: process.env.APP_NAME+' <'+process.env.SMTP_USER+'>', // sender address
+            from: process.env.APP_NAME + ' <' + process.env.SMTP_USER + '>', // sender address
             to: requestInfo.otherMail, // list of receivers
             cc: configDB.mailcopy ? configDB.mailserver : null,
-            subject: '['+process.env.APP_NAME+'] Alerte sur un équipement de transmission',
+            subject: '[' + process.env.APP_NAME + '] Alerte sur un équipement de transmission',
             template: 'confirmationAlerteVHF', // the name of the template file i.e email.handlebars
-            context:{
+            context: {
                 appname: process.env.APP_NAME,
                 urlsite: configDB.urlsite,
             },
             list: {
                 unsubscribe: {
-                    url: 'mailto:'+process.env.SMTP_USER+'?subject=unsubscribe:'+process.env.APP_NAME+'-forUser:0',
+                    url:
+                        'mailto:' +
+                        process.env.SMTP_USER +
+                        '?subject=unsubscribe:' +
+                        process.env.APP_NAME +
+                        '-forUser:0',
                     comment: 'Ne plus recevoir de mails',
                 },
             },
         };
-        logger.debug({ to: mailOptions.to, subject: mailOptions.subject, template: mailOptions.template });
+        logger.debug({
+            to: mailOptions.to,
+            subject: mailOptions.subject,
+            template: mailOptions.template,
+        });
 
         // trigger the sending of the E-mail
         const sendMailResult = await transporter.sendMail(mailOptions);
-        if(sendMailResult.rejected.length == 0)
-        {
+        if (sendMailResult.rejected.length == 0) {
             logger.debug(sendMailResult);
-        }
-        else
-        {
+        } else {
             logger.error(sendMailResult);
             emailErrors += 1;
         }
 
-        if(emailErrors == 0)
-        {
+        if (emailErrors == 0) {
             return true;
-        }
-        else
-        {
+        } else {
             return false;
         }
     } catch (error) {
         logger.error(error);
         return false;
     }
-}
+};
 
 const alerteBenevolesVHF = async (requestInfo) => {
     try {
         // use a template file with nodemailer
-        let configDB = await db.query(
-            `SELECT * FROM CONFIG;`
-        );
-        configDB = configDB[0]
+        let configDB = await db.query(`SELECT * FROM CONFIG;`);
+        configDB = configDB[0];
 
         const transporter = getTransporter();
-        transporter.use('compile', hbs(handlebarOptions))
+        transporter.use('compile', hbs(handlebarOptions));
 
         //get data for the email
-        const users = await db.query(`
+        const users = await db.query(
+            `
             SELECT
                 *
             FROM
                 PERSONNE_REFERENTE
             WHERE
                 idPersonne = :idPersonne
-        `,{
-            idPersonne: requestInfo.idPersonne,
-        });
+        `,
+            {
+                idPersonne: requestInfo.idPersonne,
+            },
+        );
 
-        let detailsAlerte = await db.query(`
+        let detailsAlerte = await db.query(
+            `
             SELECT
                 a.*,
                 e.libelleVHFAlertesEtat,
@@ -408,22 +430,24 @@ const alerteBenevolesVHF = async (requestInfo) => {
                 LEFT OUTER JOIN PERSONNE_REFERENTE p ON a.idTraitant = p.idPersonne
             WHERE
                 a.idAlerte = :idAlerte
-        `,{
-            idAlerte: requestInfo.idObject,
-        });
+        `,
+            {
+                idAlerte: requestInfo.idObject,
+            },
+        );
         detailsAlerte = detailsAlerte[0];
-        
-        //get users and send the mail to each one      
-        let mailOptions={};
+
+        //get users and send the mail to each one
+        let mailOptions = {};
         let emailErrors = 0;
         for (const personne of users) {
             mailOptions = {
-                from: process.env.APP_NAME+' <'+process.env.SMTP_USER+'>', // sender address
+                from: process.env.APP_NAME + ' <' + process.env.SMTP_USER + '>', // sender address
                 to: personne.mailPersonne, // list of receivers
                 cc: configDB.mailcopy ? configDB.mailserver : null,
-                subject: '['+process.env.APP_NAME+'] Alerte sur '+detailsAlerte.vhfIndicatif,
+                subject: '[' + process.env.APP_NAME + '] Alerte sur ' + detailsAlerte.vhfIndicatif,
                 template: 'alerteBenevolesVHF', // the name of the template file i.e email.handlebars
-                context:{
+                context: {
                     personne: personne,
                     detailsAlerte: detailsAlerte,
                     appname: process.env.APP_NAME,
@@ -431,75 +455,84 @@ const alerteBenevolesVHF = async (requestInfo) => {
                 },
                 list: {
                     unsubscribe: {
-                        url: 'mailto:'+process.env.SMTP_USER+'?subject=unsubscribe:'+process.env.APP_NAME+'-forUser:'+personne.idUtilisateur,
+                        url:
+                            'mailto:' +
+                            process.env.SMTP_USER +
+                            '?subject=unsubscribe:' +
+                            process.env.APP_NAME +
+                            '-forUser:' +
+                            personne.idUtilisateur,
                         comment: 'Ne plus recevoir de mails',
                     },
                 },
             };
-            logger.debug({ to: mailOptions.to, subject: mailOptions.subject, template: mailOptions.template });
-    
+            logger.debug({
+                to: mailOptions.to,
+                subject: mailOptions.subject,
+                template: mailOptions.template,
+            });
+
             // trigger the sending of the E-mail
             const sendMailResult = await transporter.sendMail(mailOptions);
-            if(sendMailResult.rejected.length == 0)
-            {
+            if (sendMailResult.rejected.length == 0) {
                 logger.debug(sendMailResult);
-            }
-            else
-            {
+            } else {
                 logger.error(sendMailResult);
                 emailErrors += 1;
             }
         }
 
-        if(emailErrors == 0)
-        {
+        if (emailErrors == 0) {
             return true;
-        }
-        else
-        {
+        } else {
             return false;
         }
     } catch (error) {
         logger.error(error);
         return false;
     }
-}
+};
 
 const finDeclarationConso = async (requestInfo) => {
     try {
         // use a template file with nodemailer
-        let configDB = await db.query(
-            `SELECT * FROM CONFIG;`
-        );
-        configDB = configDB[0]
+        let configDB = await db.query(`SELECT * FROM CONFIG;`);
+        configDB = configDB[0];
 
         const transporter = getTransporter();
-        transporter.use('compile', hbs(handlebarOptions))
+        transporter.use('compile', hbs(handlebarOptions));
 
         //get data for the email
-        const users = await db.query(`
+        const users = await db.query(
+            `
             SELECT
                 *
             FROM
                 PERSONNE_REFERENTE
             WHERE
                 idPersonne = :idPersonne
-        `,{
-            idPersonne: requestInfo.idPersonne,
-        });
+        `,
+            {
+                idPersonne: requestInfo.idPersonne,
+            },
+        );
 
         //infos générales sur la déclaration
-        const consommation = await db.query(`
+        const consommation = await db.query(
+            `
             SELECT
                 *
             FROM
                 LOTS_CONSOMMATION
             WHERE
                 idConsommation = :idConsommation
-        `,{
-            idConsommation: requestInfo.idObject,
-        });
-        const qttMaterielsReconditionne = await db.query(`
+        `,
+            {
+                idConsommation: requestInfo.idObject,
+            },
+        );
+        const qttMaterielsReconditionne = await db.query(
+            `
             SELECT
                 COUNT(idConsommationMateriel) as nb
             FROM
@@ -508,11 +541,14 @@ const finDeclarationConso = async (requestInfo) => {
                 idConsommation = :idConsommation
                 AND
                 idConteneur IS NOT NULL
-        `,{
-            idConsommation: requestInfo.idObject
-        });
+        `,
+            {
+                idConsommation: requestInfo.idObject,
+            },
+        );
         consommation[0].qttMaterielsReconditionne = qttMaterielsReconditionne[0].nb;
-        const qttMaterielsNonReconditionne = await db.query(`
+        const qttMaterielsNonReconditionne = await db.query(
+            `
             SELECT
                 COUNT(idConsommationMateriel) as nb
             FROM
@@ -521,64 +557,75 @@ const finDeclarationConso = async (requestInfo) => {
                 idConsommation = :idConsommation
                 AND
                 idConteneur IS NULL
-        `,{
-            idConsommation: requestInfo.idObject
-        });
+        `,
+            {
+                idConsommation: requestInfo.idObject,
+            },
+        );
         consommation[0].qttMaterielsNonReconditionne = qttMaterielsNonReconditionne[0].nb;
 
-        //get users and send the mail to each one      
-        let mailOptions={};
+        //get users and send the mail to each one
+        let mailOptions = {};
         let emailErrors = 0;
         for (const personne of users) {
             mailOptions = {
-                from: process.env.APP_NAME+' <'+process.env.SMTP_USER+'>', // sender address
+                from: process.env.APP_NAME + ' <' + process.env.SMTP_USER + '>', // sender address
                 to: personne.mailPersonne, // list of receivers
                 cc: configDB.mailcopy ? configDB.mailserver : null,
-                subject: '['+process.env.APP_NAME+'] Consommation lors de '+consommation[0].evenementConsommation,
+                subject:
+                    '[' +
+                    process.env.APP_NAME +
+                    '] Consommation lors de ' +
+                    consommation[0].evenementConsommation,
                 template: 'finDeclarationConso', // the name of the template file i.e email.handlebars
-                context:{
+                context: {
                     personne: personne,
                     consommation: consommation[0],
                     appname: process.env.APP_NAME,
                     urlsite: configDB.urlsite,
-                    consommation_benevoles_auto: configDB.consommation_benevoles_auto == true ? 1 : 0,
+                    consommation_benevoles_auto:
+                        configDB.consommation_benevoles_auto == true ? 1 : 0,
                     cc: configDB.mailcopy ? configDB.mailserver : null,
                 },
                 list: {
                     unsubscribe: {
-                        url: 'mailto:'+process.env.SMTP_USER+'?subject=unsubscribe:'+process.env.APP_NAME+'-forUser:'+personne.idUtilisateur,
+                        url:
+                            'mailto:' +
+                            process.env.SMTP_USER +
+                            '?subject=unsubscribe:' +
+                            process.env.APP_NAME +
+                            '-forUser:' +
+                            personne.idUtilisateur,
                         comment: 'Ne plus recevoir de mails',
                     },
                 },
             };
-            logger.debug({ to: mailOptions.to, subject: mailOptions.subject, template: mailOptions.template });
-    
+            logger.debug({
+                to: mailOptions.to,
+                subject: mailOptions.subject,
+                template: mailOptions.template,
+            });
+
             // trigger the sending of the E-mail
             const sendMailResult = await transporter.sendMail(mailOptions);
-            if(sendMailResult.rejected.length == 0)
-            {
+            if (sendMailResult.rejected.length == 0) {
                 logger.debug(sendMailResult);
-            }
-            else
-            {
+            } else {
                 logger.error(sendMailResult);
                 emailErrors += 1;
             }
         }
 
-        if(emailErrors == 0)
-        {
+        if (emailErrors == 0) {
             return true;
-        }
-        else
-        {
+        } else {
             return false;
         }
     } catch (error) {
         logger.error(error);
         return false;
     }
-}
+};
 
 module.exports = {
     confirmationAlerteLot,

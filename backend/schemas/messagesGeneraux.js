@@ -19,14 +19,24 @@ exports.deleteMessage = z.object({
 });
 
 exports.messageMail = z.object({
-    data: facultatif(objet({
-        idPersonne: facultatif(liste(objet({
-            value: facultatif(id()),
-        }))),
-        idProfil: facultatif(liste(objet({
-            value: facultatif(id()),
-        }))),
-        sujet: facultatif(texte()),
-        message: facultatif(texte()),
-    })),
+    data: facultatif(
+        objet({
+            idPersonne: facultatif(
+                liste(
+                    objet({
+                        value: facultatif(id()),
+                    }),
+                ),
+            ),
+            idProfil: facultatif(
+                liste(
+                    objet({
+                        value: facultatif(id()),
+                    }),
+                ),
+            ),
+            sujet: facultatif(texte()),
+            message: facultatif(texte()),
+        }),
+    ),
 });

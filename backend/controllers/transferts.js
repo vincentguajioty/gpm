@@ -3,9 +3,10 @@ const logger = require('../winstonLogger');
 const conformite = require('../helpers/conformite');
 
 //Transferts LOTS
-exports.getReservesOpeForOneTransfert = async (req, res)=>{
+exports.getReservesOpeForOneTransfert = async (req, res) => {
     try {
-        let results = await db.query(`
+        let results = await db.query(
+            `
             SELECT
                 rm.*,
                 rm.idReserveElement as value,
@@ -21,20 +22,23 @@ exports.getReservesOpeForOneTransfert = async (req, res)=>{
                 rm.idMaterielCatalogue = :idMaterielCatalogue
             ORDER BY
                 c.libelleConteneur, cat.libelleMateriel
-        ;`,{
-            idMaterielCatalogue: req.body.idMaterielCatalogue
-        });
+        ;`,
+            {
+                idMaterielCatalogue: req.body.idMaterielCatalogue,
+            },
+        );
 
         res.send(results);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.opererTransfertReserveLot = async (req, res)=>{
+exports.opererTransfertReserveLot = async (req, res) => {
     try {
-        let element = await db.query(`
+        let element = await db.query(
+            `
             SELECT
                 m.*,
                 e.libelleEmplacement,
@@ -59,85 +63,97 @@ exports.opererTransfertReserveLot = async (req, res)=>{
                 LEFT OUTER JOIN MATERIEL_ETATS me ON m.idMaterielsEtat = me.idMaterielsEtat
             WHERE
                 m.idElement = :idElement
-        `,{
-            idElement: req.body.idElement,
-        });
+        `,
+            {
+                idElement: req.body.idElement,
+            },
+        );
         element = element[0];
 
-        let reserve = await db.query(`
+        let reserve = await db.query(
+            `
             SELECT
                 *
             FROM
                 RESERVES_MATERIEL
             WHERE
                 idReserveElement = :idReserveElement
-        `,{
-            idReserveElement: req.body.idReserveElement,
-        });
+        `,
+            {
+                idReserveElement: req.body.idReserveElement,
+            },
+        );
         reserve = reserve[0];
 
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 MATERIEL_ELEMENT
             SET
                 quantite = quantite + :ajout
             WHERE
                 idElement = :idElement
-        `,{
-            idElement: req.body.idElement,
-            ajout: req.body.qttTransfert || 0,
-        });
-        
-        await db.query(`
+        `,
+            {
+                idElement: req.body.idElement,
+                ajout: req.body.qttTransfert || 0,
+            },
+        );
+
+        await db.query(
+            `
             UPDATE
                 RESERVES_MATERIEL
             SET
                 quantiteReserve = quantiteReserve - :ajout
             WHERE
                 idReserveElement = :idReserveElement
-        `,{
-            idReserveElement: req.body.idReserveElement,
-            ajout: req.body.qttTransfert || 0,
-        });
+        `,
+            {
+                idReserveElement: req.body.idReserveElement,
+                ajout: req.body.qttTransfert || 0,
+            },
+        );
 
-        if(
-            (element.peremption == null && reserve.peremptionReserve != null)
-            ||
-            (
-                (element.peremption != null && reserve.peremptionReserve != null)
-                &&
-                (new Date(element.peremption) > new Date(reserve.peremptionReserve))
-            )
-        ){
-            await db.query(`
+        if (
+            (element.peremption == null && reserve.peremptionReserve != null) ||
+            (element.peremption != null &&
+                reserve.peremptionReserve != null &&
+                new Date(element.peremption) > new Date(reserve.peremptionReserve))
+        ) {
+            await db.query(
+                `
                 UPDATE
                     MATERIEL_ELEMENT
                 SET
                     peremption = :peremption
                 WHERE
                     idElement = :idElement
-            `,{
-                idElement: req.body.idElement,
-                peremption: reserve.peremptionReserve,
-            });
+            `,
+                {
+                    idElement: req.body.idElement,
+                    peremption: reserve.peremptionReserve,
+                },
+            );
         }
 
-        if(parseInt(reserve.quantiteReserve) - parseInt(req.body.qttTransfert) <= 0)
-        {
-            await db.query(`
+        if (parseInt(reserve.quantiteReserve) - parseInt(req.body.qttTransfert) <= 0) {
+            await db.query(
+                `
                 UPDATE
                     RESERVES_MATERIEL
                 SET
                     peremptionReserve = null
                 WHERE
                     idReserveElement = :idReserveElement
-            `,{
-                idReserveElement: req.body.idReserveElement,
-            });
+            `,
+                {
+                    idReserveElement: req.body.idReserveElement,
+                },
+            );
         }
 
-        if(element.idLot != null)
-        {
+        if (element.idLot != null) {
             await conformite.checkOneConf(element.idLot);
         }
 
@@ -146,4 +162,4 @@ exports.opererTransfertReserveLot = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};

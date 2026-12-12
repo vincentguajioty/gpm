@@ -34,20 +34,21 @@ let droitsConnus = null;
 const listeDroits = async (connexion = db) => {
     if (droitsConnus === null) {
         const colonnes = await connexion.query(
-            `SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'PROFILS' AND DATA_TYPE = 'tinyint'`
+            `SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'PROFILS' AND DATA_TYPE = 'tinyint'`,
         );
         droitsConnus = colonnes.map((colonne) => colonne.COLUMN_NAME);
     }
     return droitsConnus;
 };
 
-const infosDelegation = (delegant) => delegant
-    ? {
-        tokenDelegationActive: true,
-        tokenDelegationInitialIdPersonne: delegant.idPersonne,
-        tokenDelegationInitialIdentifiant: delegant.identifiant,
-    }
-    : {};
+const infosDelegation = (delegant) =>
+    delegant
+        ? {
+              tokenDelegationActive: true,
+              tokenDelegationInitialIdPersonne: delegant.idPersonne,
+              tokenDelegationInitialIdentifiant: delegant.identifiant,
+          }
+        : {};
 
 const contenuJeton = async (ligne, delegant, connexion) => {
     const contenu = {
@@ -143,10 +144,14 @@ const creerSession = async (connexion, ligne, client, delegant, origine = null) 
 
     return {
         idSession,
-        token: jwt.sign({ ...(await contenuJeton(ligne, delegant, connexion)), sid: idSession }, process.env.JWT_TOKEN, {
-            expiresIn: dureeAcces,
-            jwtid: crypto.randomUUID(),
-        }),
+        token: jwt.sign(
+            { ...(await contenuJeton(ligne, delegant, connexion)), sid: idSession },
+            process.env.JWT_TOKEN,
+            {
+                expiresIn: dureeAcces,
+                jwtid: crypto.randomUUID(),
+            },
+        ),
         refreshToken,
         tokenValidUntil,
     };
@@ -184,7 +189,12 @@ const enTransaction = async (traitement) => {
             if (!ERREURS_A_RELANCER.includes(error?.errno) || essai >= ESSAIS_CONFLIT) {
                 throw error;
             }
-            logger.debug('Conflit sur une transaction de session (' + error.errno + '), essai ' + (essai + 1));
+            logger.debug(
+                'Conflit sur une transaction de session (' +
+                    error.errno +
+                    '), essai ' +
+                    (essai + 1),
+            );
         } finally {
             connexion.release();
         }
@@ -196,7 +206,9 @@ const enTransaction = async (traitement) => {
 // options.disclaimerAccept : valeur imposée (nouvel utilisateur, délégation)
 const ouvrirSession = async (ligne, client, options = {}) => {
     const delegant = options.delegant || null;
-    const jetons = await enTransaction((connexion) => creerSession(connexion, ligne, client, delegant));
+    const jetons = await enTransaction((connexion) =>
+        creerSession(connexion, ligne, client, delegant),
+    );
     return reponse(
         jetons,
         ligne,
@@ -215,9 +227,12 @@ const revoquerSession = async (session, connexion = db) => {
 
 // Ferme toutes les sessions d'un utilisateur, et les délégations qu'il a ouvertes sur d'autres comptes
 const revoquerSessionsUtilisateur = async (idPersonne, connexion = db) => {
-    await connexion.query('DELETE FROM JWT_SESSIONS WHERE idPersonne = :idPersonne OR idDelegant = :idPersonne', {
-        idPersonne: idPersonne,
-    });
+    await connexion.query(
+        'DELETE FROM JWT_SESSIONS WHERE idPersonne = :idPersonne OR idDelegant = :idPersonne',
+        {
+            idPersonne: idPersonne,
+        },
+    );
 };
 
 // Ferme toutes les sessions
@@ -256,7 +271,14 @@ const renouvelerSession = async (refreshToken, client) => {
 
         if (dejaRemplacee && !session.dansLeDelaiDeGrace) {
             await revoquerSession(session, connexion);
-            logger.warn('Renouvellement refusé : jeton de renouvellement déjà utilisé (session ' + session.idSession + '), connexion ' + session.idSessionOrigine + ' fermée', {idPersonne: session.idPersonne});
+            logger.warn(
+                'Renouvellement refusé : jeton de renouvellement déjà utilisé (session ' +
+                    session.idSession +
+                    '), connexion ' +
+                    session.idSessionOrigine +
+                    ' fermée',
+                { idPersonne: session.idPersonne },
+            );
             return null;
         }
 
@@ -264,7 +286,10 @@ const renouvelerSession = async (refreshToken, client) => {
         const ligne = await lireHabilitations(session.idPersonne, connexion);
         if (ligne === null) {
             await revoquerSession(session, connexion);
-            logger.warn('Renouvellement refusé : utilisateur sans droit de connexion, connexion fermée', {idPersonne: session.idPersonne});
+            logger.warn(
+                'Renouvellement refusé : utilisateur sans droit de connexion, connexion fermée',
+                { idPersonne: session.idPersonne },
+            );
             return null;
         }
 
@@ -274,7 +299,10 @@ const renouvelerSession = async (refreshToken, client) => {
             delegant = await lireDelegant(session.idDelegant, connexion);
             if (delegant === null) {
                 await revoquerSession(session, connexion);
-                logger.warn('Renouvellement refusé : délégation par un utilisateur qui n\'en a plus le droit, connexion fermée', {idPersonne: session.idPersonne});
+                logger.warn(
+                    "Renouvellement refusé : délégation par un utilisateur qui n'en a plus le droit, connexion fermée",
+                    { idPersonne: session.idPersonne },
+                );
                 return null;
             }
         }

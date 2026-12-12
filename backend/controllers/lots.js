@@ -3,10 +3,10 @@ const logger = require('../winstonLogger');
 const suppressionsStock = require('../helpers/suppressionsStock');
 const conformite = require('../helpers/conformite');
 const fonctionsMail = require('../helpers/fonctionsMail');
-const excelJS = require("exceljs");
+const excelJS = require('exceljs');
 
 //LOTS - Gestion générale
-exports.getLots = async (req, res)=>{
+exports.getLots = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -37,9 +37,9 @@ exports.getLots = async (req, res)=>{
                 l.libelleLot ASC
         ;`);
 
-        for(const lot of results)
-        {
-            let conso = await db.query(`
+        for (const lot of results) {
+            let conso = await db.query(
+                `
                 SELECT
                     COUNT(*) as nb
                 FROM
@@ -51,12 +51,15 @@ exports.getLots = async (req, res)=>{
                     mat.traiteOperateur = false
                     AND
                     c.declarationEnCours = true
-            ;`,{
-                idLot: lot.idLot,
-            });
+            ;`,
+                {
+                    idLot: lot.idLot,
+                },
+            );
             lot.consoEnCours = conso[0].nb > 0 ? true : false;
-            
-            let materielsOK = await db.query(`
+
+            let materielsOK = await db.query(
+                `
                 SELECT
                     COUNT(*) as nb
                 FROM
@@ -74,10 +77,13 @@ exports.getLots = async (req, res)=>{
                             peremptionNotification IS NULL
                         )
                     )
-            ;`,{
-                idLot: lot.idLot,
-            });
-            let materielsLimites = await db.query(`
+            ;`,
+                {
+                    idLot: lot.idLot,
+                },
+            );
+            let materielsLimites = await db.query(
+                `
                 SELECT
                     COUNT(*) as nb
                 FROM
@@ -110,10 +116,13 @@ exports.getLots = async (req, res)=>{
                             peremptionNotification = CURRENT_DATE
                         )
                     )
-            ;`,{
-                idLot: lot.idLot,
-            });
-            let materielsAlerte = await db.query(`
+            ;`,
+                {
+                    idLot: lot.idLot,
+                },
+            );
+            let materielsAlerte = await db.query(
+                `
                 SELECT
                     COUNT(*) as nb
                 FROM
@@ -127,9 +136,11 @@ exports.getLots = async (req, res)=>{
                         quantite < quantiteAlerte OR
                         peremptionNotification < CURRENT_DATE
                     )
-            ;`,{
-                idLot: lot.idLot,
-            });
+            ;`,
+                {
+                    idLot: lot.idLot,
+                },
+            );
 
             lot.materielsOK = materielsOK[0].nb;
             lot.materielsLimites = materielsLimites[0].nb;
@@ -141,11 +152,12 @@ exports.getLots = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getOneLot = async (req, res)=>{
+exports.getOneLot = async (req, res) => {
     try {
-        let lot = await db.query(`
+        let lot = await db.query(
+            `
             SELECT
                 l.*,
                 DATE_ADD(l.dateDernierInventaire, INTERVAL frequenceInventaire DAY) as prochainInventaire,
@@ -172,12 +184,15 @@ exports.getOneLot = async (req, res)=>{
                 l.idLot = :idLot
             GROUP BY
                 l.idLot
-        ;`,{
-            idLot: req.body.idLot || null,
-        });
+        ;`,
+            {
+                idLot: req.body.idLot || null,
+            },
+        );
         lot = lot[0];
 
-        let conso = await db.query(`
+        let conso = await db.query(
+            `
             SELECT
                 COUNT(*) as nb
             FROM
@@ -186,12 +201,15 @@ exports.getOneLot = async (req, res)=>{
                 mat.idLot = :idLot
                 AND
                 mat.traiteOperateur = false
-        ;`,{
-            idLot: lot.idLot,
-        });
+        ;`,
+            {
+                idLot: lot.idLot,
+            },
+        );
         lot.consoEnCours = conso[0].nb > 0 ? true : false;
 
-        let materielsOK = await db.query(`
+        let materielsOK = await db.query(
+            `
             SELECT
                 COUNT(*) as nb
             FROM
@@ -209,10 +227,13 @@ exports.getOneLot = async (req, res)=>{
                         peremptionNotification IS NULL
                     )
                 )
-        ;`,{
-            idLot: lot.idLot,
-        });
-        let materielsLimites = await db.query(`
+        ;`,
+            {
+                idLot: lot.idLot,
+            },
+        );
+        let materielsLimites = await db.query(
+            `
             SELECT
                 COUNT(*) as nb
             FROM
@@ -245,10 +266,13 @@ exports.getOneLot = async (req, res)=>{
                         peremptionNotification = CURRENT_DATE
                     )
                 )
-        ;`,{
-            idLot: lot.idLot,
-        });
-        let materielsAlerte = await db.query(`
+        ;`,
+            {
+                idLot: lot.idLot,
+            },
+        );
+        let materielsAlerte = await db.query(
+            `
             SELECT
                 COUNT(*) as nb
             FROM
@@ -262,15 +286,18 @@ exports.getOneLot = async (req, res)=>{
                     quantite < quantiteAlerte OR
                     peremptionNotification < CURRENT_DATE
                 )
-        ;`,{
-            idLot: lot.idLot,
-        });
+        ;`,
+            {
+                idLot: lot.idLot,
+            },
+        );
 
         lot.materielsOK = materielsOK[0].nb;
         lot.materielsLimites = materielsLimites[0].nb;
         lot.materielsAlerte = materielsAlerte[0].nb;
 
-        let sacs = await db.query(`
+        let sacs = await db.query(
+            `
             SELECT
                 *
             FROM
@@ -279,11 +306,14 @@ exports.getOneLot = async (req, res)=>{
                 idLot = :idLot
             ORDER BY
                 libelleSac
-        ;`,{
-            idLot: req.body.idLot || null,
-        });
+        ;`,
+            {
+                idLot: req.body.idLot || null,
+            },
+        );
 
-        let inventaires = await db.query(`
+        let inventaires = await db.query(
+            `
             SELECT
                 i.*,
                 p.identifiant,
@@ -296,14 +326,16 @@ exports.getOneLot = async (req, res)=>{
                 idLot = :idLot
             ORDER BY
                 dateInventaire DESC
-        ;`,{
-            idLot: req.body.idLot || null,
-        });
+        ;`,
+            {
+                idLot: req.body.idLot || null,
+            },
+        );
 
         let analyseRef = [];
-        if(lot.idTypeLot != null && lot.idTypeLot > 0)
-        {
-            analyseRef = await db.query(`
+        if (lot.idTypeLot != null && lot.idTypeLot > 0) {
+            analyseRef = await db.query(
+                `
                 SELECT
                     r.idMaterielCatalogue,
                     c.libelleMateriel,
@@ -318,13 +350,15 @@ exports.getOneLot = async (req, res)=>{
                     r.obligatoire = 1
                 ORDER BY
                     c.libelleMateriel
-            ;`,{
-                idTypeLot: lot.idTypeLot,
-            });
+            ;`,
+                {
+                    idTypeLot: lot.idTypeLot,
+                },
+            );
 
-            for(const refItem of analyseRef)
-            {
-                let qttPresentDansLot = await db.query(`
+            for (const refItem of analyseRef) {
+                let qttPresentDansLot = await db.query(
+                    `
                     SELECT
                         SUM(quantite) as nb
                     FROM
@@ -335,13 +369,16 @@ exports.getOneLot = async (req, res)=>{
                         s.idLot = :idLot
                         AND
                         idMaterielCatalogue = :idMaterielCatalogue
-                ;`,{
-                    idLot: req.body.idLot,
-                    idMaterielCatalogue: refItem.idMaterielCatalogue,
-                });
+                ;`,
+                    {
+                        idLot: req.body.idLot,
+                        idMaterielCatalogue: refItem.idMaterielCatalogue,
+                    },
+                );
                 refItem.qttLot = qttPresentDansLot[0].nb;
 
-                let peremptionPresentDansLot = await db.query(`
+                let peremptionPresentDansLot = await db.query(
+                    `
                     SELECT
                         MIN(peremption) as peremption
                     FROM
@@ -352,15 +389,18 @@ exports.getOneLot = async (req, res)=>{
                         s.idLot = :idLot
                         AND
                         idMaterielCatalogue = :idMaterielCatalogue
-                ;`,{
-                    idLot: req.body.idLot,
-                    idMaterielCatalogue: refItem.idMaterielCatalogue,
-                });
+                ;`,
+                    {
+                        idLot: req.body.idLot,
+                        idMaterielCatalogue: refItem.idMaterielCatalogue,
+                    },
+                );
                 refItem.peremptionLot = peremptionPresentDansLot[0].peremption;
             }
         }
 
-        let alertesBenevoles = await db.query(`
+        let alertesBenevoles = await db.query(
+            `
                 SELECT
                     a.*,
                     p.identifiant,
@@ -376,9 +416,11 @@ exports.getOneLot = async (req, res)=>{
                     idLot = :idLot
                 ORDER BY
                     a.dateCreationAlerte DESC
-            ;`,{
-                idLot: req.body.idLot
-            });
+            ;`,
+            {
+                idLot: req.body.idLot,
+            },
+        );
 
         res.send({
             lot: lot,
@@ -391,11 +433,12 @@ exports.getOneLot = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.addLot = async (req, res)=>{
+exports.addLot = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             INSERT INTO
                 LOTS_LOTS
             SET
@@ -405,41 +448,45 @@ exports.addLot = async (req, res)=>{
                 dateDernierInventaire = :dateDernierInventaire,
                 frequenceInventaire = :frequenceInventaire,
                 dispoBenevoles = false
-        `,{
-            libelleLot: req.body.libelleLot || null,
-            idNotificationEnabled: req.body.idNotificationEnabled || null,
-            idLotsEtat: req.body.idLotsEtat || null,
-            dateDernierInventaire: req.body.dateDernierInventaire || null,
-            frequenceInventaire: req.body.frequenceInventaire || null,
-        });
-        
-        let selectLast = await db.query(
-            'SELECT MAX(idLot) as idLot FROM LOTS_LOTS;'
+        `,
+            {
+                libelleLot: req.body.libelleLot || null,
+                idNotificationEnabled: req.body.idNotificationEnabled || null,
+                idLotsEtat: req.body.idLotsEtat || null,
+                dateDernierInventaire: req.body.dateDernierInventaire || null,
+                frequenceInventaire: req.body.frequenceInventaire || null,
+            },
         );
 
+        let selectLast = await db.query('SELECT MAX(idLot) as idLot FROM LOTS_LOTS;');
+
         res.status(201);
-        res.json({idLot: selectLast[0].idLot});
+        res.json({ idLot: selectLast[0].idLot });
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.duplicateLot = async (req, res)=>{
+exports.duplicateLot = async (req, res) => {
     try {
-        const getInitialLot = await db.query(`
+        const getInitialLot = await db.query(
+            `
             SELECT
                 *
             FROM
                 LOTS_LOTS
             WHERE
                 idLot = :idLot
-        `,{
-            idLot: req.body.idLot || null,
-        });
+        `,
+            {
+                idLot: req.body.idLot || null,
+            },
+        );
         let lotSource = getInitialLot[0];
-        
-        await db.query(`
+
+        await db.query(
+            `
             INSERT INTO LOTS_LOTS (
                 libelleLot,
                 idTypeLot,
@@ -469,29 +516,32 @@ exports.duplicateLot = async (req, res)=>{
                 LOTS_LOTS
             WHERE
                 idLot = :idLot
-        `,{
-            idLot     : req.body.idLot || null,
-            libelleLot: req.body.libelleLot || null,
-        });
-        
-        let selectLast = await db.query(
-            'SELECT MAX(idLot) as idLot FROM LOTS_LOTS;'
+        `,
+            {
+                idLot: req.body.idLot || null,
+                libelleLot: req.body.libelleLot || null,
+            },
         );
-        let idLotDuplicate = selectLast[0].idLot
 
-        const sacs = await db.query(`
+        let selectLast = await db.query('SELECT MAX(idLot) as idLot FROM LOTS_LOTS;');
+        let idLotDuplicate = selectLast[0].idLot;
+
+        const sacs = await db.query(
+            `
             SELECT
                 *
             FROM
                 MATERIEL_SAC
             WHERE
                 idLot = :idLot;
-        `,{
-            idLot: lotSource.idLot,
-        });
-        for(const sac of sacs)
-        {
-            await db.query(`
+        `,
+            {
+                idLot: lotSource.idLot,
+            },
+        );
+        for (const sac of sacs) {
+            await db.query(
+                `
                 INSERT INTO
                     MATERIEL_SAC
                 SET
@@ -500,60 +550,70 @@ exports.duplicateLot = async (req, res)=>{
                     taille        = :taille,
                     couleur       = :couleur,
                     idFournisseur = :idFournisseur
-            `,{
-                libelleSac: sac.libelleSac,
-                idLot: idLotDuplicate,
-                taille: sac.taille,
-                couleur: sac.couleur,
-                idFournisseur: sac.idFournisseur,
-            });
+            `,
+                {
+                    libelleSac: sac.libelleSac,
+                    idLot: idLotDuplicate,
+                    taille: sac.taille,
+                    couleur: sac.couleur,
+                    idFournisseur: sac.idFournisseur,
+                },
+            );
 
             let createdSac = await db.query(`
                 SELECT MAX(idSac) as idSac FROM MATERIEL_SAC;
             `);
             let idSacDuplicate = createdSac[0].idSac;
 
-            const emplacements = await db.query(`
+            const emplacements = await db.query(
+                `
                 SELECT
                     *
                 FROM
                     MATERIEL_EMPLACEMENT
                 WHERE
                     idSac = :idSac;
-            `,{
-                idSac: sac.idSac,
-            });
-            for(const emplacement of emplacements)
-            {
-                await db.query(`
+            `,
+                {
+                    idSac: sac.idSac,
+                },
+            );
+            for (const emplacement of emplacements) {
+                await db.query(
+                    `
                     INSERT INTO
                         MATERIEL_EMPLACEMENT
                     SET
                         libelleEmplacement = :libelleEmplacement,
                         idSac = :idSac
-                `,{
-                    libelleEmplacement: emplacement.libelleEmplacement,
-                    idSac: idSacDuplicate,
-                });
+                `,
+                    {
+                        libelleEmplacement: emplacement.libelleEmplacement,
+                        idSac: idSacDuplicate,
+                    },
+                );
 
                 let createdEmplacement = await db.query(`
                     SELECT MAX(idEmplacement) as idEmplacement FROM MATERIEL_EMPLACEMENT;
                 `);
                 let idEmplacementDuplicate = createdEmplacement[0].idEmplacement;
 
-                const elements = await db.query(`
+                const elements = await db.query(
+                    `
                     SELECT
                         *
                     FROM
                         MATERIEL_ELEMENT
                     WHERE
                         idEmplacement = :idEmplacement;
-                `,{
-                    idEmplacement: emplacement.idEmplacement,
-                });
-                for(const element of elements)
-                {
-                    await db.query(`
+                `,
+                    {
+                        idEmplacement: emplacement.idEmplacement,
+                    },
+                );
+                for (const element of elements) {
+                    await db.query(
+                        `
                         INSERT INTO
                             MATERIEL_ELEMENT
                         SET
@@ -566,17 +626,19 @@ exports.duplicateLot = async (req, res)=>{
                             peremptionAnticipation = :peremptionAnticipation,
                             commentairesElement = :commentairesElement,
                             idMaterielsEtat = :idMaterielsEtat
-                    `,{
-                        idMaterielCatalogue: element.idMaterielCatalogue,
-                        idEmplacement: idEmplacementDuplicate,
-                        idFournisseur: element.idFournisseur,
-                        quantite: element.quantite,
-                        quantiteAlerte: element.quantiteAlerte,
-                        peremption: element.peremption,
-                        peremptionAnticipation: element.peremptionAnticipation,
-                        commentairesElement: element.commentairesElement,
-                        idMaterielsEtat: element.idMaterielsEtat,
-                    });
+                    `,
+                        {
+                            idMaterielCatalogue: element.idMaterielCatalogue,
+                            idEmplacement: idEmplacementDuplicate,
+                            idFournisseur: element.idFournisseur,
+                            quantite: element.quantite,
+                            quantiteAlerte: element.quantiteAlerte,
+                            peremption: element.peremption,
+                            peremptionAnticipation: element.peremptionAnticipation,
+                            commentairesElement: element.commentairesElement,
+                            idMaterielsEtat: element.idMaterielsEtat,
+                        },
+                    );
                 }
             }
         }
@@ -584,20 +646,19 @@ exports.duplicateLot = async (req, res)=>{
         await conformite.checkOneConf(idLotDuplicate);
 
         res.status(201);
-        res.json({idLot: idLotDuplicate});
+        res.json({ idLot: idLotDuplicate });
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.importRef = async (req, res)=>{
+exports.importRef = async (req, res) => {
     try {
-        for(const materiel of req.body.importArray)
-        {
-            if(materiel.idEmplacement != null && materiel.quantite != null)
-            {
-                await db.query(`
+        for (const materiel of req.body.importArray) {
+            if (materiel.idEmplacement != null && materiel.quantite != null) {
+                await db.query(
+                    `
                     INSERT INTO
                         MATERIEL_ELEMENT
                     SET
@@ -606,16 +667,18 @@ exports.importRef = async (req, res)=>{
                         quantite = :quantite,
                         quantiteAlerte = :quantiteAlerte,
                         peremption = :peremption
-                ;`,{
-                    idMaterielCatalogue: materiel.idMaterielCatalogue || null,
-                    idEmplacement: materiel.idEmplacement || null,
-                    quantite: materiel.quantite || 0,
-                    quantiteAlerte: materiel.quantiteAlerte || 0,
-                    peremption: materiel.peremption || null,
-                });
+                ;`,
+                    {
+                        idMaterielCatalogue: materiel.idMaterielCatalogue || null,
+                        idEmplacement: materiel.idEmplacement || null,
+                        quantite: materiel.quantite || 0,
+                        quantiteAlerte: materiel.quantiteAlerte || 0,
+                        peremption: materiel.peremption || null,
+                    },
+                );
 
                 let selectLast = await db.query(
-                    'SELECT MAX(idElement) as idElement FROM MATERIEL_ELEMENT;'
+                    'SELECT MAX(idElement) as idElement FROM MATERIEL_ELEMENT;',
                 );
                 await conformite.updateConformiteMaterielOpe(selectLast[0].idElement);
             }
@@ -627,23 +690,27 @@ exports.importRef = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.updateLot = async (req, res)=>{
+exports.updateLot = async (req, res) => {
     try {
-        let oldRecord = await db.query(`
+        let oldRecord = await db.query(
+            `
             SELECT
                 *
             FROM
                 LOTS_LOTS
             WHERE
                 idLot = :idLot
-        ;`,{
-            idLot: req.body.idLot
-        });
+        ;`,
+            {
+                idLot: req.body.idLot,
+            },
+        );
         oldRecord = oldRecord[0];
-        
-        await db.query(`
+
+        await db.query(
+            `
             UPDATE
                 LOTS_LOTS
             SET
@@ -660,45 +727,53 @@ exports.updateLot = async (req, res)=>{
                 dispoBenevoles = :dispoBenevoles
             WHERE
                 idLot = :idLot
-        `,{
-            libelleLot: req.body.libelleLot || null,
-            idTypeLot: req.body.idTypeLot || null,
-            idNotificationEnabled: req.body.idNotificationEnabled || null,
-            idLieu: req.body.idLieu || null,
-            idPersonne: req.body.idPersonne || null,
-            dateDernierInventaire: req.body.dateDernierInventaire || null,
-            frequenceInventaire: req.body.frequenceInventaire || null,
-            commentairesLots: req.body.commentairesLots || null,
-            idVehicule: req.body.idVehicule || null,
-            idLotsEtat: req.body.idLotsEtat || null,
-            dispoBenevoles: req.body.dispoBenevoles || false,
-            idLot: req.body.idLot || null,
-        });
+        `,
+            {
+                libelleLot: req.body.libelleLot || null,
+                idTypeLot: req.body.idTypeLot || null,
+                idNotificationEnabled: req.body.idNotificationEnabled || null,
+                idLieu: req.body.idLieu || null,
+                idPersonne: req.body.idPersonne || null,
+                dateDernierInventaire: req.body.dateDernierInventaire || null,
+                frequenceInventaire: req.body.frequenceInventaire || null,
+                commentairesLots: req.body.commentairesLots || null,
+                idVehicule: req.body.idVehicule || null,
+                idLotsEtat: req.body.idLotsEtat || null,
+                dispoBenevoles: req.body.dispoBenevoles || false,
+                idLot: req.body.idLot || null,
+            },
+        );
 
-        if(oldRecord.idTypeLot != req.body.idTypeLot)
-        {
+        if (oldRecord.idTypeLot != req.body.idTypeLot) {
             await conformite.checkOneConf(req.body.idLot);
         }
-        
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.lotsDelete = async (req, res)=>{
+exports.lotsDelete = async (req, res) => {
     try {
-        const deleteResult = await suppressionsStock.lotsDelete(req.verifyJWTandProfile.idPersonne , req.body.idLot);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsStock.lotsDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idLot,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 //LOTS - Alertes bénévoles
-exports.getLotsAlertes = async (req, res)=>{
+exports.getLotsAlertes = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -717,9 +792,8 @@ exports.getLotsAlertes = async (req, res)=>{
                 a.dateCreationAlerte DESC
         ;`);
 
-        if(req.body.idLot && req.body.idLot != null && req.body.idLot > 0)
-        {
-            results = results.filter(alerte => alerte.idLot == req.body.idLot)
+        if (req.body.idLot && req.body.idLot != null && req.body.idLot > 0) {
+            results = results.filter((alerte) => alerte.idLot == req.body.idLot);
         }
 
         res.send(results);
@@ -727,11 +801,12 @@ exports.getLotsAlertes = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.autoAffect = async (req, res)=>{
+exports.autoAffect = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 LOTS_ALERTES
             SET
@@ -740,21 +815,24 @@ exports.autoAffect = async (req, res)=>{
                 datePriseEnCompteAlerte = CURRENT_TIMESTAMP
             WHERE
                 idAlerte = :idAlerte
-        `,{
-            idTraitant : req.verifyJWTandProfile.idPersonne,
-            idAlerte: req.body.idAlerte,
-        });
+        `,
+            {
+                idTraitant: req.verifyJWTandProfile.idPersonne,
+                idAlerte: req.body.idAlerte,
+            },
+        );
 
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.affectationTier = async (req, res)=>{
+exports.affectationTier = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 LOTS_ALERTES
             SET
@@ -763,44 +841,51 @@ exports.affectationTier = async (req, res)=>{
                 datePriseEnCompteAlerte = CURRENT_TIMESTAMP
             WHERE
                 idAlerte = :idAlerte
-        `,{
-            idTraitant : req.body.idTraitant,
-            idAlerte: req.body.idAlerte,
-        });
+        `,
+            {
+                idTraitant: req.body.idTraitant,
+                idAlerte: req.body.idAlerte,
+            },
+        );
 
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.udpateStatut = async (req, res)=>{
+exports.udpateStatut = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 LOTS_ALERTES
             SET
                 idLotsAlertesEtat = :idLotsAlertesEtat
             WHERE
                 idAlerte = :idAlerte
-        `,{
-            idAlerte: req.body.idAlerte,
-            idLotsAlertesEtat: req.body.idLotsAlertesEtat,
-        });
+        `,
+            {
+                idAlerte: req.body.idAlerte,
+                idLotsAlertesEtat: req.body.idLotsAlertesEtat,
+            },
+        );
 
-        if(req.body.idLotsAlertesEtat == 4 || req.body.idLotsAlertesEtat == 5)
-        {
-            await db.query(`
+        if (req.body.idLotsAlertesEtat == 4 || req.body.idLotsAlertesEtat == 5) {
+            await db.query(
+                `
                 UPDATE
                     LOTS_ALERTES
                 SET
                     dateResolutionAlerte = CURRENT_TIMESTAMP
                 WHERE
                     idAlerte = :idAlerte
-            `,{
-                idAlerte: req.body.idAlerte,
-            });
+            `,
+                {
+                    idAlerte: req.body.idAlerte,
+                },
+            );
         }
 
         res.sendStatus(201);
@@ -808,12 +893,13 @@ exports.udpateStatut = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 //LOTS - Alertes bénévoles Création publique
-exports.createAlerte = async (req, res)=>{
+exports.createAlerte = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             INSERT INTO
                 LOTS_ALERTES
             SET
@@ -823,26 +909,29 @@ exports.createAlerte = async (req, res)=>{
                 mailDeclarant = :mailDeclarant,
                 idLot = :idLot,
                 messageAlerteLot = :messageAlerteLot
-        `,{
-            nomDeclarant: req.body.nomDeclarant || null,
-            mailDeclarant: req.body.mailDeclarant || null,
-            idLot: req.body.idLot || null,
-            messageAlerteLot: req.body.messageAlerteLot || null,
-        });
-
-        let selectLast = await db.query(
-            'SELECT MAX(idAlerte) as idAlerte FROM LOTS_ALERTES;'
+        `,
+            {
+                nomDeclarant: req.body.nomDeclarant || null,
+                mailDeclarant: req.body.mailDeclarant || null,
+                idLot: req.body.idLot || null,
+                messageAlerteLot: req.body.messageAlerteLot || null,
+            },
         );
 
-        if(req.body.mailDeclarant && req.body.mailDeclarant != null && req.body.mailDeclarant != "")
-        {
+        let selectLast = await db.query('SELECT MAX(idAlerte) as idAlerte FROM LOTS_ALERTES;');
+
+        if (
+            req.body.mailDeclarant &&
+            req.body.mailDeclarant != null &&
+            req.body.mailDeclarant != ''
+        ) {
             await fonctionsMail.registerToMailQueue({
                 typeMail: 'confirmationAlerteLot',
                 idObject: selectLast[0].idAlerte,
                 otherMail: req.body.mailDeclarant,
             });
         }
-        
+
         const usersToNotify = await db.query(`
             SELECT
                 idPersonne
@@ -857,8 +946,7 @@ exports.createAlerte = async (req, res)=>{
                 AND
                 mailPersonne <> ""
         `);
-        for(const personne of usersToNotify)
-        {
+        for (const personne of usersToNotify) {
             await fonctionsMail.registerToMailQueue({
                 typeMail: 'alerteBenevolesLot',
                 idPersonne: personne.idPersonne,
@@ -871,12 +959,13 @@ exports.createAlerte = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 //LOTS - Inventaires
-exports.getOneInventaireForDisplay = async (req, res)=>{
+exports.getOneInventaireForDisplay = async (req, res) => {
     try {
-        let inventaire = await db.query(`
+        let inventaire = await db.query(
+            `
             SELECT
                 i.*,
                 l.libelleLot,
@@ -889,11 +978,14 @@ exports.getOneInventaireForDisplay = async (req, res)=>{
                 LEFT OUTER JOIN PERSONNE_REFERENTE p ON i.idPersonne = p.idPersonne
             WHERE
                 idInventaire = :idInventaire
-        ;`,{
-            idInventaire: req.body.idInventaire,
-        });
+        ;`,
+            {
+                idInventaire: req.body.idInventaire,
+            },
+        );
 
-        let contenu = await db.query(`
+        let contenu = await db.query(
+            `
             SELECT
                 i.*,
                 c.libelleMateriel,
@@ -907,9 +999,11 @@ exports.getOneInventaireForDisplay = async (req, res)=>{
             ORDER BY
                 cat.libelleCategorie,
                 c.libelleMateriel
-        ;`,{
-            idInventaire: req.body.idInventaire,
-        });
+        ;`,
+            {
+                idInventaire: req.body.idInventaire,
+            },
+        );
 
         res.send({
             inventaire: inventaire[0],
@@ -919,11 +1013,12 @@ exports.getOneInventaireForDisplay = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.startInventaire = async (req, res)=>{
+exports.startInventaire = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             INSERT INTO
                 INVENTAIRES
             SET
@@ -931,43 +1026,51 @@ exports.startInventaire = async (req, res)=>{
                 dateInventaire = :dateInventaire,
                 idPersonne = :idPersonne,
                 inventaireEnCours = true
-        `,{
-            idLot: req.body.idLot || null,
-            dateInventaire: req.body.dateInventaire || null,
-            idPersonne: req.body.idPersonne || null,
-        });
-        
-        let selectLast = await db.query(
-            'SELECT MAX(idInventaire) as idInventaire FROM INVENTAIRES;'
+        `,
+            {
+                idLot: req.body.idLot || null,
+                dateInventaire: req.body.dateInventaire || null,
+                idPersonne: req.body.idPersonne || null,
+            },
         );
 
-        await db.query(`
+        let selectLast = await db.query(
+            'SELECT MAX(idInventaire) as idInventaire FROM INVENTAIRES;',
+        );
+
+        await db.query(
+            `
             UPDATE
                 LOTS_LOTS
             SET
                 inventaireEnCours = true
             WHERE
                 idLot = :idLot
-        `,{
-            idLot: req.body.idLot || null,
-        });
+        `,
+            {
+                idLot: req.body.idLot || null,
+            },
+        );
 
-        if(req.body.isLastInventaire && req.body.isLastInventaire == true)
-        {
-            await db.query(`
+        if (req.body.isLastInventaire && req.body.isLastInventaire == true) {
+            await db.query(
+                `
                 UPDATE
                     LOTS_LOTS
                 SET
                     dateDernierInventaire = :dateInventaire
                 WHERE
                     idLot = :idLot
-            `,{
-                idLot: req.body.idLot || null,
-                dateInventaire: req.body.dateInventaire || null,
-            });
+            `,
+                {
+                    idLot: req.body.idLot || null,
+                    dateInventaire: req.body.dateInventaire || null,
+                },
+            );
         }
 
-        await db.query(`
+        await db.query(
+            `
             INSERT INTO
                 LOTS_INVENTAIRES_TEMP
             (
@@ -1000,34 +1103,40 @@ exports.startInventaire = async (req, res)=>{
                 LEFT OUTER JOIN VIEW_MATERIEL_CATALOGUE_OPE cat ON e.idMaterielCatalogue = cat.idMaterielCatalogue
             WHERE
                 s.idLot = :idLot
-        `,{
-            idInventaire: selectLast[0].idInventaire,
-            idLot: req.body.idLot,
-        });
+        `,
+            {
+                idInventaire: selectLast[0].idInventaire,
+                idLot: req.body.idLot,
+            },
+        );
 
         res.status(201);
-        res.json({idInventaire: selectLast[0].idInventaire});
+        res.json({ idInventaire: selectLast[0].idInventaire });
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getArborescenceSacs = async (req, res)=>{
+exports.getArborescenceSacs = async (req, res) => {
     try {
-        let idLot = await db.query(`
+        let idLot = await db.query(
+            `
             SELECT
                 idLot
             FROM
                 INVENTAIRES
             WHERE
                 idInventaire = :idInventaire
-        ;`,{
-            idInventaire: req.body.idInventaire || null,
-        });
-        idLot = idLot[0].idLot
+        ;`,
+            {
+                idInventaire: req.body.idInventaire || null,
+            },
+        );
+        idLot = idLot[0].idLot;
 
-        let sacs = await db.query(`
+        let sacs = await db.query(
+            `
             SELECT
                 *
             FROM
@@ -1036,12 +1145,14 @@ exports.getArborescenceSacs = async (req, res)=>{
                 idLot = :idLot
             ORDER BY
                 libelleSac
-        ;`,{
-            idLot: idLot || null,
-        });
-        for(const sac of sacs)
-        {
-            let emplacements = await db.query(`
+        ;`,
+            {
+                idLot: idLot || null,
+            },
+        );
+        for (const sac of sacs) {
+            let emplacements = await db.query(
+                `
                 SELECT
                     *
                 FROM
@@ -1050,9 +1161,11 @@ exports.getArborescenceSacs = async (req, res)=>{
                     idSac = :idSac
                 ORDER BY
                     libelleEmplacement
-            ;`,{
-                idSac: sac.idSac || null,
-            });
+            ;`,
+                {
+                    idSac: sac.idSac || null,
+                },
+            );
             sac.emplacements = emplacements;
         }
 
@@ -1061,77 +1174,92 @@ exports.getArborescenceSacs = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getAllElementsInventaireEnCours = async (req, res)=>{
+exports.getAllElementsInventaireEnCours = async (req, res) => {
     try {
-        let elements = await db.query(`
+        let elements = await db.query(
+            `
             SELECT
                 *
             FROM
                 LOTS_INVENTAIRES_TEMP
             WHERE
                 idInventaire = :idInventaire
-        ;`,{
-            idInventaire: req.body.idInventaire || null,
-        });
+        ;`,
+            {
+                idInventaire: req.body.idInventaire || null,
+            },
+        );
 
         res.send(elements);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.lotsInventaireCancel = async (req, res)=>{
+exports.lotsInventaireCancel = async (req, res) => {
     try {
         let idLot = await db.query(
-            'SELECT idLot FROM INVENTAIRES WHERE idInventaire = :idInventaire;'
-        ,{
-            idInventaire: req.body.idInventaire,
-        });
+            'SELECT idLot FROM INVENTAIRES WHERE idInventaire = :idInventaire;',
+            {
+                idInventaire: req.body.idInventaire,
+            },
+        );
         idLot = idLot[0].idLot;
 
-        const deleteResult = await suppressionsStock.lotsInventaireDelete(req.verifyJWTandProfile.idPersonne , req.body.idInventaire);
-        
-        if(deleteResult){
-            await db.query(`
+        const deleteResult = await suppressionsStock.lotsInventaireDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idInventaire,
+        );
+
+        if (deleteResult) {
+            await db.query(
+                `
                 UPDATE
                     LOTS_LOTS
                 SET
                     inventaireEnCours = false
                 WHERE
                     idLot = :idLot
-            `,{
-                idLot: idLot || null,
-            });
-            
-            res.status(201);
-            res.json({idLot: idLot});
+            `,
+                {
+                    idLot: idLot || null,
+                },
+            );
 
-        }else{
+            res.status(201);
+            res.json({ idLot: idLot });
+        } else {
             res.sendStatus(500);
         }
-
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.lotsInventaireDelete = async (req, res)=>{
+exports.lotsInventaireDelete = async (req, res) => {
     try {
-        const deleteResult = await suppressionsStock.lotsInventaireDelete(req.verifyJWTandProfile.idPersonne , req.body.idInventaire);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsStock.lotsInventaireDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idInventaire,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 //LOTS - Exports données lots et matériels
 
-exports.exporterLotsEtendus = async (req, res)=>{
+exports.exporterLotsEtendus = async (req, res) => {
     try {
         const lots = await db.query(`
             SELECT
@@ -1163,25 +1291,24 @@ exports.exporterLotsEtendus = async (req, res)=>{
         ;`);
 
         const workbook = new excelJS.Workbook();
-        
+
         //FEUILLE LOTS
         const worksheetLots = workbook.addWorksheet('Lots');
         worksheetLots.columns = [
-            { header: "Numéro interne",           key: "idLot",                      width: 15 },
-            { header: "Libellé",                  key: "libelleLot",                 width: 30 },
-            { header: "Etat",                     key: "libelleLotsEtat",            width: 20 },
-            { header: "Référentiel",              key: "libelleTypeLot",             width: 20 },
-            { header: "Notifications",            key: "libelleNotificationEnabled", width: 15 },
-            { header: "Lieu de stockage",         key: "libelleLieu",                width: 30 },
-            { header: "Gérant",                   key: "identifiant",                width: 30 },
-            { header: "Dernier inventaire",       key: "dateDernierInventaire",      width: 20 },
-            { header: "Fréquence inventaire (j)", key: "frequenceInventaire",        width: 20 },
-            { header: "Prochain inventaire",      key: "prochainInventaire",         width: 20 },
-            { header: "Véhicule de rattachement", key: "libelleVehicule",            width: 30 },
+            { header: 'Numéro interne', key: 'idLot', width: 15 },
+            { header: 'Libellé', key: 'libelleLot', width: 30 },
+            { header: 'Etat', key: 'libelleLotsEtat', width: 20 },
+            { header: 'Référentiel', key: 'libelleTypeLot', width: 20 },
+            { header: 'Notifications', key: 'libelleNotificationEnabled', width: 15 },
+            { header: 'Lieu de stockage', key: 'libelleLieu', width: 30 },
+            { header: 'Gérant', key: 'identifiant', width: 30 },
+            { header: 'Dernier inventaire', key: 'dateDernierInventaire', width: 20 },
+            { header: 'Fréquence inventaire (j)', key: 'frequenceInventaire', width: 20 },
+            { header: 'Prochain inventaire', key: 'prochainInventaire', width: 20 },
+            { header: 'Véhicule de rattachement', key: 'libelleVehicule', width: 30 },
         ];
 
-        for(const lot of lots)
-        {
+        for (const lot of lots) {
             worksheetLots.addRow(lot);
         }
 
@@ -1189,12 +1316,11 @@ exports.exporterLotsEtendus = async (req, res)=>{
             cell.font = { bold: true };
         });
 
-
         //FEUILLES INDIVIDUELLES PAR LOTS
-        for(const lot of lots)
-        {
+        for (const lot of lots) {
             const worksheetLotIndiv = workbook.addWorksheet(lot.libelleLot);
-            const materiels = await db.query(`
+            const materiels = await db.query(
+                `
                 SELECT
                     *
                 FROM
@@ -1210,40 +1336,52 @@ exports.exporterLotsEtendus = async (req, res)=>{
                     s.libelleSac ASC,
                     emp.libelleEmplacement ASC,
                     cat.libelleMateriel ASC
-            ;`,{
-                idLot: lot.idLot,
-            });
+            ;`,
+                {
+                    idLot: lot.idLot,
+                },
+            );
             worksheetLotIndiv.columns = [
-                { header: "Lot",                                       key: "libelleLot",             width: 30 },
-                { header: "Sac",                                       key: "libelleSac",             width: 30 },
-                { header: "Emplacement",                               key: "libelleEmplacement",     width: 30 },
-                { header: "Matériel",                                  key: "libelleMateriel",        width: 30 },
-                { header: "Quantité",                                  key: "quantite",               width: 10 },
-                { header: "Quantité d'alerte",                         key: "quantiteAlerte",         width: 20 },
-                { header: "Péremption",                                key: "peremption",             width: 15 },
-                { header: "Anticpation de la péremption (j)",          key: "peremptionAnticipation", width: 20 },
-                { header: "Notification prévisionnelle de péremption", key: "peremptionNotification", width: 20 },
-                { header: "Numéro de série",                           key: "numeroSerie",            width: 15 },
+                { header: 'Lot', key: 'libelleLot', width: 30 },
+                { header: 'Sac', key: 'libelleSac', width: 30 },
+                { header: 'Emplacement', key: 'libelleEmplacement', width: 30 },
+                { header: 'Matériel', key: 'libelleMateriel', width: 30 },
+                { header: 'Quantité', key: 'quantite', width: 10 },
+                { header: "Quantité d'alerte", key: 'quantiteAlerte', width: 20 },
+                { header: 'Péremption', key: 'peremption', width: 15 },
+                {
+                    header: 'Anticpation de la péremption (j)',
+                    key: 'peremptionAnticipation',
+                    width: 20,
+                },
+                {
+                    header: 'Notification prévisionnelle de péremption',
+                    key: 'peremptionNotification',
+                    width: 20,
+                },
+                { header: 'Numéro de série', key: 'numeroSerie', width: 15 },
             ];
 
-            for(const materiel of materiels)
-                {
-                    worksheetLotIndiv.addRow(materiel);
-                }
+            for (const materiel of materiels) {
+                worksheetLotIndiv.addRow(materiel);
+            }
 
             worksheetLotIndiv.getRow(1).eachCell((cell) => {
                 cell.font = { bold: true };
             });
         }
 
-        let fileName = Date.now() + '-' + require('crypto').randomBytes(8).toString('hex') + '-ExportLots.xlsx';
+        let fileName =
+            Date.now() +
+            '-' +
+            require('crypto').randomBytes(8).toString('hex') +
+            '-ExportLots.xlsx';
 
-        await workbook.xlsx.writeFile('temp/'+fileName);
+        await workbook.xlsx.writeFile('temp/' + fileName);
 
-        res.send({fileName: fileName});
-
+        res.send({ fileName: fileName });
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};

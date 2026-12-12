@@ -3,10 +3,10 @@ const logger = require('../winstonLogger');
 const secureUpload = require('../helpers/secureUpload');
 const circuitCommandes = require('../helpers/circuitCommandes');
 const suppressionsCommandes = require('../helpers/suppressionsCommandes');
-const excelJS = require("exceljs");
+const excelJS = require('exceljs');
 
 //CENTRE
-exports.getCentres = async (req, res)=>{
+exports.getCentres = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -21,19 +21,25 @@ exports.getCentres = async (req, res)=>{
                 libelleCentreDecout
         ;`);
 
-        for(const centre of results)
-        {
+        for (const centre of results) {
             let statutOuverture = '1 - Ouvert';
-            if(centre.dateOuverture && centre.dateOuverture != null && new Date(centre.dateOuverture) > new Date())
-            {
+            if (
+                centre.dateOuverture &&
+                centre.dateOuverture != null &&
+                new Date(centre.dateOuverture) > new Date()
+            ) {
                 statutOuverture = '2 - Futur';
-            }else if(centre.dateFermeture && centre.dateFermeture != null && new Date(centre.dateFermeture) < new Date())
-            {
+            } else if (
+                centre.dateFermeture &&
+                centre.dateFermeture != null &&
+                new Date(centre.dateFermeture) < new Date()
+            ) {
                 statutOuverture = '3 - Clos';
             }
             centre.statutOuverture = statutOuverture;
 
-            let gestionnaires = await db.query(`
+            let gestionnaires = await db.query(
+                `
                 SELECT
                     cp.*,
                     p.nomPersonne,
@@ -44,12 +50,13 @@ exports.getCentres = async (req, res)=>{
                     LEFT OUTER JOIN PERSONNE_REFERENTE p ON cp.idPersonne = p.idPersonne
                 WHERE
                     idCentreDeCout = :idCentreDeCout
-            ;`,{
-                idCentreDeCout: centre.idCentreDeCout
-            });
+            ;`,
+                {
+                    idCentreDeCout: centre.idCentreDeCout,
+                },
+            );
             centre.gestionnaires = gestionnaires;
-            for(const gestionnaire of gestionnaires)
-            {
+            for (const gestionnaire of gestionnaires) {
                 gestionnaire.actif = circuitCommandes.checkGestionnaireStatut(centre, gestionnaire);
             }
         }
@@ -59,33 +66,43 @@ exports.getCentres = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getOneCentre = async (req, res)=>{
+exports.getOneCentre = async (req, res) => {
     try {
-        let centreDetails = await db.query(`
+        let centreDetails = await db.query(
+            `
             SELECT
                 *
             FROM
                 CENTRE_COUTS
             WHERE
                 idCentreDeCout = :idCentreDeCout
-        ;`,{
-            idCentreDeCout: req.body.idCentreDeCout || null,
-        });
+        ;`,
+            {
+                idCentreDeCout: req.body.idCentreDeCout || null,
+            },
+        );
         centreDetails = centreDetails[0];
 
         let statutOuverture = '1 - Ouvert';
-        if(centreDetails.dateOuverture && centreDetails.dateOuverture != null && new Date(centreDetails.dateOuverture) > new Date())
-        {
+        if (
+            centreDetails.dateOuverture &&
+            centreDetails.dateOuverture != null &&
+            new Date(centreDetails.dateOuverture) > new Date()
+        ) {
             statutOuverture = '2 - Futur';
-        }else if(centreDetails.dateFermeture && centreDetails.dateFermeture != null && new Date(centreDetails.dateFermeture) < new Date())
-        {
+        } else if (
+            centreDetails.dateFermeture &&
+            centreDetails.dateFermeture != null &&
+            new Date(centreDetails.dateFermeture) < new Date()
+        ) {
             statutOuverture = '3 - Clos';
         }
         centreDetails.statutOuverture = statutOuverture;
 
-        let gestionnaires = await db.query(`
+        let gestionnaires = await db.query(
+            `
             SELECT
                 cp.*,
                 p.nomPersonne,
@@ -98,15 +115,20 @@ exports.getOneCentre = async (req, res)=>{
                 idCentreDeCout = :idCentreDeCout
             ORDER BY
                 p.identifiant
-        ;`,{
-            idCentreDeCout: req.body.idCentreDeCout
-        });
-        for(const gestionnaire of gestionnaires)
-        {
-            gestionnaire.actif = circuitCommandes.checkGestionnaireStatut(centreDetails, gestionnaire);
+        ;`,
+            {
+                idCentreDeCout: req.body.idCentreDeCout,
+            },
+        );
+        for (const gestionnaire of gestionnaires) {
+            gestionnaire.actif = circuitCommandes.checkGestionnaireStatut(
+                centreDetails,
+                gestionnaire,
+            );
         }
 
-        let operations = await db.query(`
+        let operations = await db.query(
+            `
             SELECT
                 o.*,
                 p.nomPersonne,
@@ -119,11 +141,14 @@ exports.getOneCentre = async (req, res)=>{
                 idCentreDeCout = :idCentreDeCout
             ORDER BY
                 dateOperation DESC
-        ;`,{
-            idCentreDeCout: req.body.idCentreDeCout
-        });
+        ;`,
+            {
+                idCentreDeCout: req.body.idCentreDeCout,
+            },
+        );
 
-        let commandesAIntegrer = await db.query(`
+        let commandesAIntegrer = await db.query(
+            `
             SELECT
                 c.*,
                 f.nomFournisseur,
@@ -137,12 +162,14 @@ exports.getOneCentre = async (req, res)=>{
                 AND c.integreCentreCouts = false
                 AND c.idEtat > 3
                 AND c.idEtat < 8
-        ;`,{
-            idCentreDeCout: req.body.idCentreDeCout
-        });
-        for(const cmd of commandesAIntegrer)
-        {
-            let affectees = await db.query(`
+        ;`,
+            {
+                idCentreDeCout: req.body.idCentreDeCout,
+            },
+        );
+        for (const cmd of commandesAIntegrer) {
+            let affectees = await db.query(
+                `
                 SELECT
                     p.idPersonne as value,
                     p.identifiant as label
@@ -153,13 +180,16 @@ exports.getOneCentre = async (req, res)=>{
                     c.idCommande = :idCommande
                 ORDER BY
                     p.identifiant
-            ;`,{
-                idCommande: cmd.idCommande,
-            });
+            ;`,
+                {
+                    idCommande: cmd.idCommande,
+                },
+            );
             cmd.affectees = affectees;
         }
 
-        let commandesRefusees = await db.query(`
+        let commandesRefusees = await db.query(
+            `
             SELECT
                 c.*,
                 f.nomFournisseur,
@@ -173,12 +203,14 @@ exports.getOneCentre = async (req, res)=>{
                 c.idCentreDeCout = :idCentreDeCout
                 AND c.integreCentreCouts = true
                 AND op.idOperations IS NULL
-        ;`,{
-            idCentreDeCout: req.body.idCentreDeCout
-        });
-        for(const cmd of commandesRefusees)
-        {
-            let affectees = await db.query(`
+        ;`,
+            {
+                idCentreDeCout: req.body.idCentreDeCout,
+            },
+        );
+        for (const cmd of commandesRefusees) {
+            let affectees = await db.query(
+                `
                 SELECT
                     p.idPersonne as value,
                     p.identifiant as label
@@ -189,13 +221,16 @@ exports.getOneCentre = async (req, res)=>{
                     c.idCommande = :idCommande
                 ORDER BY
                     p.identifiant
-            ;`,{
-                idCommande: cmd.idCommande,
-            });
+            ;`,
+                {
+                    idCommande: cmd.idCommande,
+                },
+            );
             cmd.affectees = affectees;
         }
-        
-        let commandesValideesNonIntegrees = await db.query(`
+
+        let commandesValideesNonIntegrees = await db.query(
+            `
             SELECT
                 *
             FROM
@@ -205,11 +240,14 @@ exports.getOneCentre = async (req, res)=>{
                 AND integreCentreCouts = false
                 AND idEtat > 2
                 AND idEtat < 8
-        ;`,{
-            idCentreDeCout: req.body.idCentreDeCout
-        });
+        ;`,
+            {
+                idCentreDeCout: req.body.idCentreDeCout,
+            },
+        );
 
-        let commandesNonValidees = await db.query(`
+        let commandesNonValidees = await db.query(
+            `
             SELECT
                 *
             FROM
@@ -217,11 +255,14 @@ exports.getOneCentre = async (req, res)=>{
             WHERE
                 idCentreDeCout = :idCentreDeCout
                 AND idEtat <= 2
-        ;`,{
-            idCentreDeCout: req.body.idCentreDeCout
-        });
+        ;`,
+            {
+                idCentreDeCout: req.body.idCentreDeCout,
+            },
+        );
 
-        let documents = await db.query(`
+        let documents = await db.query(
+            `
             SELECT
                 *
             FROM
@@ -230,9 +271,11 @@ exports.getOneCentre = async (req, res)=>{
                 idCentreDeCout = :idCentreDeCout
             ORDER BY
                 nomDocCouts
-        ;`,{
-            idCentreDeCout: req.body.idCentreDeCout
-        });
+        ;`,
+            {
+                idCentreDeCout: req.body.idCentreDeCout,
+            },
+        );
 
         res.send({
             centreDetails: centreDetails,
@@ -248,11 +291,12 @@ exports.getOneCentre = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.addCentre = async (req, res)=>{
+exports.addCentre = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             INSERT INTO
                 CENTRE_COUTS
             SET
@@ -261,28 +305,31 @@ exports.addCentre = async (req, res)=>{
                 dateOuverture = :dateOuverture,
                 dateFermeture = :dateFermeture,
                 soldeActuel = 0
-        `,{
-            libelleCentreDecout: req.body.libelleCentreDecout || null,
-            commentairesCentreCout: req.body.commentairesCentreCout || null,
-            dateOuverture: req.body.dateOuverture || null,
-            dateFermeture: req.body.dateFermeture || null,
-        });
-        
+        `,
+            {
+                libelleCentreDecout: req.body.libelleCentreDecout || null,
+                commentairesCentreCout: req.body.commentairesCentreCout || null,
+                dateOuverture: req.body.dateOuverture || null,
+                dateFermeture: req.body.dateFermeture || null,
+            },
+        );
+
         let selectLast = await db.query(
-            'SELECT MAX(idCentreDeCout) as idCentreDeCout FROM CENTRE_COUTS;'
+            'SELECT MAX(idCentreDeCout) as idCentreDeCout FROM CENTRE_COUTS;',
         );
 
         res.status(201);
-        res.json({idCentreDeCout: selectLast[0].idCentreDeCout});
+        res.json({ idCentreDeCout: selectLast[0].idCentreDeCout });
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.updateCentre = async (req, res)=>{
+exports.updateCentre = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 CENTRE_COUTS
             SET
@@ -292,35 +339,45 @@ exports.updateCentre = async (req, res)=>{
                 dateFermeture = :dateFermeture
             WHERE
                 idCentreDeCout = :idCentreDeCout
-        `,{
-            libelleCentreDecout: req.body.libelleCentreDecout || null,
-            commentairesCentreCout: req.body.commentairesCentreCout || null,
-            dateOuverture: req.body.dateOuverture || null,
-            dateFermeture: req.body.dateFermeture || null,
-            idCentreDeCout: req.body.idCentreDeCout || null,
-        });
-        
+        `,
+            {
+                libelleCentreDecout: req.body.libelleCentreDecout || null,
+                commentairesCentreCout: req.body.commentairesCentreCout || null,
+                dateOuverture: req.body.dateOuverture || null,
+                dateFermeture: req.body.dateFermeture || null,
+                idCentreDeCout: req.body.idCentreDeCout || null,
+            },
+        );
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.centreCoutsDelete = async (req, res)=>{
+exports.centreCoutsDelete = async (req, res) => {
     try {
-        const deleteResult = await suppressionsCommandes.centreCoutsDelete(req.verifyJWTandProfile.idPersonne , req.body.idCentreDeCout);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsCommandes.centreCoutsDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idCentreDeCout,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 //OPERATIONS
-exports.addOperation = async (req, res)=>{
+exports.addOperation = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             INSERT INTO
                 CENTRE_COUTS_OPERATIONS
             SET
@@ -331,28 +388,31 @@ exports.addOperation = async (req, res)=>{
                 montantSortant = :montantSortant,
                 detailsMoyenTransaction = :detailsMoyenTransaction,
                 idPersonne = :idPersonne
-        `,{
-            idCentreDeCout: req.body.idCentreDeCout || null,
-            dateOperation: req.body.dateOperation || null,
-            libelleOperation: req.body.libelleOperation || null,
-            montantEntrant: req.body.montantEntrant || null,
-            montantSortant: req.body.montantSortant || null,
-            detailsMoyenTransaction: req.body.detailsMoyenTransaction || null,
-            idPersonne: req.body.idPersonne || null,
-        });
-        
+        `,
+            {
+                idCentreDeCout: req.body.idCentreDeCout || null,
+                dateOperation: req.body.dateOperation || null,
+                libelleOperation: req.body.libelleOperation || null,
+                montantEntrant: req.body.montantEntrant || null,
+                montantSortant: req.body.montantSortant || null,
+                detailsMoyenTransaction: req.body.detailsMoyenTransaction || null,
+                idPersonne: req.body.idPersonne || null,
+            },
+        );
+
         await circuitCommandes.calculerTotalCentreDeCouts(req.body.idCentreDeCout);
-        
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.updateOperation = async (req, res)=>{
+exports.updateOperation = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 CENTRE_COUTS_OPERATIONS
             SET
@@ -364,39 +424,49 @@ exports.updateOperation = async (req, res)=>{
                 idPersonne = :idPersonne
             WHERE
                 idOperations = :idOperations
-        `,{
-            idOperations: req.body.idOperations || null,
-            dateOperation: req.body.dateOperation || null,
-            libelleOperation: req.body.libelleOperation || null,
-            montantEntrant: req.body.montantEntrant || null,
-            montantSortant: req.body.montantSortant || null,
-            detailsMoyenTransaction: req.body.detailsMoyenTransaction || null,
-            idPersonne: req.body.idPersonne || null,
-        });
-        
+        `,
+            {
+                idOperations: req.body.idOperations || null,
+                dateOperation: req.body.dateOperation || null,
+                libelleOperation: req.body.libelleOperation || null,
+                montantEntrant: req.body.montantEntrant || null,
+                montantSortant: req.body.montantSortant || null,
+                detailsMoyenTransaction: req.body.detailsMoyenTransaction || null,
+                idPersonne: req.body.idPersonne || null,
+            },
+        );
+
         await circuitCommandes.calculerTotalCentreDeCouts(req.body.idCentreDeCout);
-        
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.centreCoutsOperationsDelete = async (req, res)=>{
+exports.centreCoutsOperationsDelete = async (req, res) => {
     try {
-        const deleteResult = await suppressionsCommandes.centreCoutsOperationsDelete(req.verifyJWTandProfile.idPersonne , req.body.idOperations);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsCommandes.centreCoutsOperationsDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idOperations,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 //GESTIONNAIRES
-exports.addGerant = async (req, res)=>{
+exports.addGerant = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             INSERT INTO
                 CENTRE_COUTS_PERSONNES
             SET
@@ -405,24 +475,27 @@ exports.addGerant = async (req, res)=>{
                 montantMaxValidation = :montantMaxValidation,
                 depasseBudget = :depasseBudget,
                 validerClos = :validerClos
-        `,{
-            idCentreDeCout: req.body.idCentreDeCout || null,
-            idPersonne: req.body.idPersonne || null,
-            montantMaxValidation: req.body.montantMaxValidation || null,
-            depasseBudget: req.body.depasseBudget || false,
-            validerClos: req.body.validerClos || false,
-        });
-        
+        `,
+            {
+                idCentreDeCout: req.body.idCentreDeCout || null,
+                idPersonne: req.body.idPersonne || null,
+                montantMaxValidation: req.body.montantMaxValidation || null,
+                depasseBudget: req.body.depasseBudget || false,
+                validerClos: req.body.validerClos || false,
+            },
+        );
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.updateGerant = async (req, res)=>{
+exports.updateGerant = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 CENTRE_COUTS_PERSONNES
             SET
@@ -432,35 +505,45 @@ exports.updateGerant = async (req, res)=>{
                 validerClos = :validerClos
             WHERE
                 idGerant = :idGerant
-        `,{
-            idGerant: req.body.idGerant || null,
-            idPersonne: req.body.idPersonne || null,
-            montantMaxValidation: req.body.montantMaxValidation || null,
-            depasseBudget: req.body.depasseBudget || false,
-            validerClos: req.body.validerClos || false,
-        });
-        
+        `,
+            {
+                idGerant: req.body.idGerant || null,
+                idPersonne: req.body.idPersonne || null,
+                montantMaxValidation: req.body.montantMaxValidation || null,
+                depasseBudget: req.body.depasseBudget || false,
+                validerClos: req.body.validerClos || false,
+            },
+        );
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.centreCoutsGerantDelete = async (req, res)=>{
+exports.centreCoutsGerantDelete = async (req, res) => {
     try {
-        const deleteResult = await suppressionsCommandes.centreCoutsGerantDelete(req.verifyJWTandProfile.idPersonne , req.body.idGerant);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsCommandes.centreCoutsGerantDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idGerant,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 //COMMANDES
-exports.integrerCommande = async (req, res)=>{
+exports.integrerCommande = async (req, res) => {
     try {
-        let commande = await db.query(`
+        let commande = await db.query(
+            `
             SELECT
                 c.*,
                 f.nomFournisseur
@@ -469,12 +552,15 @@ exports.integrerCommande = async (req, res)=>{
                 LEFT OUTER JOIN FOURNISSEURS f ON c.idFournisseur = f.idFournisseur
             WHERE
                 idCommande = :idCommande
-        `,{
-            idCommande: req.body.idCommande || null,
-        });
-        commande = commande[0]
+        `,
+            {
+                idCommande: req.body.idCommande || null,
+            },
+        );
+        commande = commande[0];
 
-        await db.query(`
+        await db.query(
+            `
             INSERT INTO
                 CENTRE_COUTS_OPERATIONS
             SET
@@ -485,109 +571,125 @@ exports.integrerCommande = async (req, res)=>{
                 detailsMoyenTransaction = :detailsMoyenTransaction,
                 idPersonne = :idPersonne,
                 idCommande = :idCommande
-        `,{
-            idCentreDeCout: req.body.idCentreDeCout || null,
-            libelleOperation: 'Commande '+req.body.idCommande+' ('+commande.nomFournisseur+')',
-            montantSortant: commande.montantTotal || null,
-            detailsMoyenTransaction: commande.nomCommande || null,
-            idPersonne: req.verifyJWTandProfile.idPersonne,
-            idCommande: req.body.idCommande || null,
-        });
+        `,
+            {
+                idCentreDeCout: req.body.idCentreDeCout || null,
+                libelleOperation:
+                    'Commande ' + req.body.idCommande + ' (' + commande.nomFournisseur + ')',
+                montantSortant: commande.montantTotal || null,
+                detailsMoyenTransaction: commande.nomCommande || null,
+                idPersonne: req.verifyJWTandProfile.idPersonne,
+                idCommande: req.body.idCommande || null,
+            },
+        );
 
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 COMMANDES
             SET
                 integreCentreCouts = 1
             WHERE
                 idCommande = :idCommande
-        `,{
-            idCommande: req.body.idCommande || null,
-        });
-        
+        `,
+            {
+                idCommande: req.body.idCommande || null,
+            },
+        );
+
         await circuitCommandes.calculerTotalCentreDeCouts(req.body.idCentreDeCout);
-        
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.refuserCommande = async (req, res)=>{
+exports.refuserCommande = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 COMMANDES
             SET
                 integreCentreCouts = 1
             WHERE
                 idCommande = :idCommande
-        `,{
-            idCommande: req.body.idCommande || null,
-        });
-        
+        `,
+            {
+                idCommande: req.body.idCommande || null,
+            },
+        );
+
         await circuitCommandes.calculerTotalCentreDeCouts(req.body.idCentreDeCout);
-        
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.recyclerCommande = async (req, res)=>{
+exports.recyclerCommande = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 COMMANDES
             SET
                 integreCentreCouts = 0
             WHERE
                 idCommande = :idCommande
-        `,{
-            idCommande: req.body.idCommande || null,
-        });
-        
+        `,
+            {
+                idCommande: req.body.idCommande || null,
+            },
+        );
+
         await circuitCommandes.calculerTotalCentreDeCouts(req.body.idCentreDeCout);
-        
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 //PJ
 // Extension prise dans le nom d'origine et vérifiée sur liste, taille limitée, nom généré (helpers/secureUpload.js)
 exports.uploadCDCAttachedMulter = secureUpload.documentUpload('uploads/centresCouts', 'cdc');
 
-exports.uploadCentreCoutsAttached = async (req, res)=>{
+exports.uploadCentreCoutsAttached = async (req, res) => {
     try {
         // Fichier supprimé si l'enregistrement en base échoue
-        const newFileToDB = await secureUpload.enregistrerOuSupprimer(req.file, () => db.query(
-            `INSERT INTO
+        const newFileToDB = await secureUpload.enregistrerOuSupprimer(req.file, () =>
+            db.query(
+                `INSERT INTO
                 DOCUMENTS_CENTRE_COUTS
             SET
                 urlFichierDocCouts = :filename,
                 idCentreDeCout     = :idCentreDeCout
-        `,{
-            filename : req.file.filename,
-            idCentreDeCout : req.query.idCentreDeCout,
-        }));
+        `,
+                {
+                    filename: req.file.filename,
+                    idCentreDeCout: req.query.idCentreDeCout,
+                },
+            ),
+        );
 
         // Identifiant de la ligne insérée (et non le plus grand de la table : envois simultanés)
         const lastSelect = [{ idDocCouts: Number(newFileToDB.insertId) }];
 
         res.status(200);
-        res.json({idDocCouts: lastSelect[0].idDocCouts})
+        res.json({ idDocCouts: lastSelect[0].idDocCouts });
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.updateMetaDataCentreCouts = async (req, res)=>{
+exports.updateMetaDataCentreCouts = async (req, res) => {
     try {
         const document = await db.query(
             `SELECT
@@ -596,9 +698,11 @@ exports.updateMetaDataCentreCouts = async (req, res)=>{
                 DOCUMENTS_CENTRE_COUTS
             WHERE
                 idDocCouts = :idDocCouts
-        `,{
-            idDocCouts : req.body.idDocCouts,
-        });
+        `,
+            {
+                idDocCouts: req.body.idDocCouts,
+            },
+        );
 
         await db.query(
             `UPDATE
@@ -610,35 +714,45 @@ exports.updateMetaDataCentreCouts = async (req, res)=>{
                 idTypeDocument = :idTypeDocument
             WHERE
                 idDocCouts        = :idDocCouts
-        `,{
-            nomDocCouts    : req.body.nomDocCouts || null,
-            formatDocCouts : document[0].urlFichierDocCouts.split('.')[1],
-            dateDocCouts   : req.body.dateDocCouts || new Date(),
-            idDocCouts     : req.body.idDocCouts,
-            idTypeDocument    : req.body.idTypeDocument || null,
-        });
+        `,
+            {
+                nomDocCouts: req.body.nomDocCouts || null,
+                formatDocCouts: document[0].urlFichierDocCouts.split('.')[1],
+                dateDocCouts: req.body.dateDocCouts || new Date(),
+                idDocCouts: req.body.idDocCouts,
+                idTypeDocument: req.body.idTypeDocument || null,
+            },
+        );
 
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.dropCentreCoutsDocument = async (req, res)=>{
+exports.dropCentreCoutsDocument = async (req, res) => {
     try {
-        const deleteResult = await suppressionsCommandes.centreCoutsDocDelete(req.verifyJWTandProfile.idPersonne , req.body.idDocCouts);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsCommandes.centreCoutsDocDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idDocCouts,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 //Export
-exports.genererExport = async (req, res)=>{
+exports.genererExport = async (req, res) => {
     try {
-        const operations = await db.query(`
+        const operations = await db.query(
+            `
             SELECT
                 o.*,
                 p.nomPersonne,
@@ -651,26 +765,27 @@ exports.genererExport = async (req, res)=>{
                 idCentreDeCout = :idCentreDeCout
             ORDER BY
                 dateOperation DESC
-        ;`,{
-            idCentreDeCout: req.body.idCentreDeCout
-        });
+        ;`,
+            {
+                idCentreDeCout: req.body.idCentreDeCout,
+            },
+        );
 
         const workbook = new excelJS.Workbook();
         const worksheet = workbook.addWorksheet('Export CDC');
 
         worksheet.columns = [
-            { header: "Référence opération",   key: "idOperations",            width: 10 },
-            { header: "Date",                  key: "dateOperation",           width: 20 }, 
-            { header: "Libellé",               key: "libelleOperation",        width: 60 },
-            { header: "Montant Entrant",       key: "montantEntrant",          width: 15 },
-            { header: "Montant Sortant",       key: "montantSortant",          width: 15 },
-            { header: "Détails",               key: "detailsMoyenTransaction", width: 60 },
-            { header: "Personnes responsable", key: "identifiant",             width: 20 },
-            { header: "Référence commande",    key: "idCommande",              width: 20 },
+            { header: 'Référence opération', key: 'idOperations', width: 10 },
+            { header: 'Date', key: 'dateOperation', width: 20 },
+            { header: 'Libellé', key: 'libelleOperation', width: 60 },
+            { header: 'Montant Entrant', key: 'montantEntrant', width: 15 },
+            { header: 'Montant Sortant', key: 'montantSortant', width: 15 },
+            { header: 'Détails', key: 'detailsMoyenTransaction', width: 60 },
+            { header: 'Personnes responsable', key: 'identifiant', width: 20 },
+            { header: 'Référence commande', key: 'idCommande', width: 20 },
         ];
 
-        for(const ope of operations)
-        {
+        for (const ope of operations) {
             worksheet.addRow(ope);
         }
 
@@ -678,13 +793,14 @@ exports.genererExport = async (req, res)=>{
             cell.font = { bold: true };
         });
 
-        let fileName = Date.now() + '-' + require('crypto').randomBytes(8).toString('hex') + '-ExportCDC.xlsx';
+        let fileName =
+            Date.now() + '-' + require('crypto').randomBytes(8).toString('hex') + '-ExportCDC.xlsx';
 
-        await workbook.xlsx.writeFile('temp/'+fileName);
+        await workbook.xlsx.writeFile('temp/' + fileName);
 
-        res.send({fileName: fileName});
+        res.send({ fileName: fileName });
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};

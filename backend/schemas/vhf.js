@@ -1,5 +1,15 @@
 // Schémas des entrées des routes de controllers/vhf.js (types et application : helpers/validation.js)
-const { z, id, entier, nombre, texte, date, liste, objet, facultatif } = require('../helpers/validation');
+const {
+    z,
+    id,
+    entier,
+    nombre,
+    texte,
+    date,
+    liste,
+    objet,
+    facultatif,
+} = require('../helpers/validation');
 
 exports.addCanal = z.object({
     rxFreq: facultatif(nombre()),
@@ -97,10 +107,14 @@ exports.getCanauxOnePlan = z.object({
 
 exports.updateCanauxOnePlan = z.object({
     idVhfPlan: id(),
-    canaux: facultatif(liste(objet({
-        idVhfCanal: facultatif(id()),
-        numeroCanal: facultatif(entier()),
-    }))),
+    canaux: facultatif(
+        liste(
+            objet({
+                idVhfCanal: facultatif(id()),
+                numeroCanal: facultatif(entier()),
+            }),
+        ),
+    ),
 });
 
 exports.getOneEquipement = z.object({

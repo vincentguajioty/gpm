@@ -15,78 +15,530 @@ const fournisseursAesSch = require('../schemas/fournisseursAes');
 const router = express.Router();
 
 //COMMANDES
-router.get('/commandes/getCommandes',                      loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['commande_lecture']),                                                                                                                                                                                              commandesCtrl.getCommandes);
-router.get('/commandes/getCommandesToApprouveOnePerson',   loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['commande_lecture']),                                                                                                                                                                                              commandesCtrl.getCommandesToApprouveOnePerson);
-router.post('/commandes/getOneCommande',                   loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['commande_lecture']),                                                                                                                                                                                              validerCorps(commandesSch.getOneCommande), commandesCtrl.getOneCommande);
-router.post('/commandes/addCommande',                      loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['commande_ajout']),                                                                                                                                                         loggerMiddleware.modificationLogger(), validerCorps(commandesSch.addCommande), commandesCtrl.addCommande);
-router.post('/commandes/addComment',                       loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['connexion_connexion']),                                            middlewaresFunctions.checkCmdRole(['demandeur','affectee', 'valideur', 'observateur']),                 loggerMiddleware.modificationLogger(), validerCorps(commandesSch.addComment), commandesCtrl.addComment);
-router.post('/commandes/abandonnerCommande',               loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['commande_abandonner']),                                                                                                                                                    loggerMiddleware.modificationLogger(), validerCorps(commandesSch.abandonnerCommande), commandesCtrl.abandonnerCommande);
-router.post('/commandes/commandesDelete',                  loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['commande_abandonner']),                                                                                                                                                    loggerMiddleware.suppressionLogger(),  validerCorps(commandesSch.commandesDelete), commandesCtrl.commandesDelete);
-router.post('/commandes/updateInfoGenerales',              loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['connexion_connexion']), middlewaresFunctions.checkCmdStage([1]),   middlewaresFunctions.checkCmdRole(['demandeur','affectee']),                                            loggerMiddleware.modificationLogger(), validerCorps(commandesSch.updateInfoGenerales), commandesCtrl.updateInfoGenerales);
-router.post('/commandes/addMateriels',                     loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['connexion_connexion']), middlewaresFunctions.checkCmdStage([1]),   middlewaresFunctions.checkCmdRole(['demandeur','affectee']),                                            loggerMiddleware.modificationLogger(), validerCorps(commandesSch.addMateriels), commandesCtrl.addMateriels);
-router.post('/commandes/updateMateriels',                  loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['connexion_connexion']), middlewaresFunctions.checkCmdStage([1]),   middlewaresFunctions.checkCmdRole(['demandeur','affectee']),                                            loggerMiddleware.modificationLogger(), validerCorps(commandesSch.updateMateriels), commandesCtrl.updateMateriels);
-router.post('/commandes/removeMateriels',                  loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['connexion_connexion']), middlewaresFunctions.checkCmdStage([1]),   middlewaresFunctions.checkCmdRole(['demandeur','affectee']),                                            loggerMiddleware.modificationLogger(), validerCorps(commandesSch.removeMateriels), commandesCtrl.removeMateriels);
-router.post('/commandes/demandeValidation',                loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['connexion_connexion']), middlewaresFunctions.checkCmdStage([1]),   middlewaresFunctions.checkCmdRole(['affectee']),             middlewaresFunctions.checkCmdCanMoveTo(2), loggerMiddleware.modificationLogger(), validerCorps(commandesSch.demandeValidation), commandesCtrl.demandeValidation);
-router.post('/commandes/updateRemarquesValidation',        loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['connexion_connexion']), middlewaresFunctions.checkCmdStage([2]),   middlewaresFunctions.checkCmdRole(['valideur']),                                                        loggerMiddleware.modificationLogger(), validerCorps(commandesSch.updateRemarquesValidation), commandesCtrl.updateRemarquesValidation);
-router.post('/commandes/rejeterCommande',                  loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['connexion_connexion']), middlewaresFunctions.checkCmdStage([2]),   middlewaresFunctions.checkCmdRole(['valideur']),             middlewaresFunctions.checkCmdCanMoveTo(1), loggerMiddleware.modificationLogger(), validerCorps(commandesSch.rejeterCommande), commandesCtrl.rejeterCommande);
-router.post('/commandes/approuverCommande',                loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['connexion_connexion']), middlewaresFunctions.checkCmdStage([2]),   middlewaresFunctions.checkCmdRole(['valideur']),             middlewaresFunctions.checkCmdCanMoveTo(3), loggerMiddleware.modificationLogger(), validerCorps(commandesSch.approuverCommande), commandesCtrl.approuverCommande);
-router.post('/commandes/updatePassageCommande',            loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['connexion_connexion']), middlewaresFunctions.checkCmdStage([3]),   middlewaresFunctions.checkCmdRole(['affectee']),                                                        loggerMiddleware.modificationLogger(), validerCorps(commandesSch.updatePassageCommande), commandesCtrl.updatePassageCommande);
-router.post('/commandes/passerCommande',                   loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['connexion_connexion']), middlewaresFunctions.checkCmdStage([3]),   middlewaresFunctions.checkCmdRole(['affectee']),             middlewaresFunctions.checkCmdCanMoveTo(4), loggerMiddleware.modificationLogger(), validerCorps(commandesSch.passerCommande), commandesCtrl.passerCommande);
-router.post('/commandes/updateInfosLivraison',             loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['connexion_connexion']), middlewaresFunctions.checkCmdStage([4,6]), middlewaresFunctions.checkCmdRole(['affectee']),                                                        loggerMiddleware.modificationLogger(), validerCorps(commandesSch.updateInfosLivraison), commandesCtrl.updateInfosLivraison);
-router.post('/commandes/livraisonOKCommande',              loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['connexion_connexion']), middlewaresFunctions.checkCmdStage([4,6]), middlewaresFunctions.checkCmdRole(['affectee']),             middlewaresFunctions.checkCmdCanMoveTo(5), loggerMiddleware.modificationLogger(), validerCorps(commandesSch.livraisonOKCommande), commandesCtrl.livraisonOKCommande);
-router.post('/commandes/livraisonSAVCommande',             loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['connexion_connexion']), middlewaresFunctions.checkCmdStage([4]),   middlewaresFunctions.checkCmdRole(['affectee']),             middlewaresFunctions.checkCmdCanMoveTo(6), loggerMiddleware.modificationLogger(), validerCorps(commandesSch.livraisonSAVCommande), commandesCtrl.livraisonSAVCommande);
-router.post('/commandes/transfertManuel',                  loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['connexion_connexion']), middlewaresFunctions.checkCmdStage([5]),   middlewaresFunctions.checkCmdRole(['affectee']),                                                        loggerMiddleware.modificationLogger(), validerCorps(commandesSch.transfertManuel), commandesCtrl.transfertManuel);
-router.post('/commandes/cloreCommande',                    loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['connexion_connexion']), middlewaresFunctions.checkCmdStage([5]),   middlewaresFunctions.checkCmdRole(['affectee']),             middlewaresFunctions.checkCmdCanMoveTo(7), loggerMiddleware.modificationLogger(), validerCorps(commandesSch.cloreCommande), commandesCtrl.cloreCommande);
+router.get(
+    '/commandes/getCommandes',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['commande_lecture']),
+    commandesCtrl.getCommandes,
+);
+router.get(
+    '/commandes/getCommandesToApprouveOnePerson',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['commande_lecture']),
+    commandesCtrl.getCommandesToApprouveOnePerson,
+);
+router.post(
+    '/commandes/getOneCommande',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['commande_lecture']),
+    validerCorps(commandesSch.getOneCommande),
+    commandesCtrl.getOneCommande,
+);
+router.post(
+    '/commandes/addCommande',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['commande_ajout']),
+    loggerMiddleware.modificationLogger(),
+    validerCorps(commandesSch.addCommande),
+    commandesCtrl.addCommande,
+);
+router.post(
+    '/commandes/addComment',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['connexion_connexion']),
+    middlewaresFunctions.checkCmdRole(['demandeur', 'affectee', 'valideur', 'observateur']),
+    loggerMiddleware.modificationLogger(),
+    validerCorps(commandesSch.addComment),
+    commandesCtrl.addComment,
+);
+router.post(
+    '/commandes/abandonnerCommande',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['commande_abandonner']),
+    loggerMiddleware.modificationLogger(),
+    validerCorps(commandesSch.abandonnerCommande),
+    commandesCtrl.abandonnerCommande,
+);
+router.post(
+    '/commandes/commandesDelete',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['commande_abandonner']),
+    loggerMiddleware.suppressionLogger(),
+    validerCorps(commandesSch.commandesDelete),
+    commandesCtrl.commandesDelete,
+);
+router.post(
+    '/commandes/updateInfoGenerales',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['connexion_connexion']),
+    middlewaresFunctions.checkCmdStage([1]),
+    middlewaresFunctions.checkCmdRole(['demandeur', 'affectee']),
+    loggerMiddleware.modificationLogger(),
+    validerCorps(commandesSch.updateInfoGenerales),
+    commandesCtrl.updateInfoGenerales,
+);
+router.post(
+    '/commandes/addMateriels',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['connexion_connexion']),
+    middlewaresFunctions.checkCmdStage([1]),
+    middlewaresFunctions.checkCmdRole(['demandeur', 'affectee']),
+    loggerMiddleware.modificationLogger(),
+    validerCorps(commandesSch.addMateriels),
+    commandesCtrl.addMateriels,
+);
+router.post(
+    '/commandes/updateMateriels',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['connexion_connexion']),
+    middlewaresFunctions.checkCmdStage([1]),
+    middlewaresFunctions.checkCmdRole(['demandeur', 'affectee']),
+    loggerMiddleware.modificationLogger(),
+    validerCorps(commandesSch.updateMateriels),
+    commandesCtrl.updateMateriels,
+);
+router.post(
+    '/commandes/removeMateriels',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['connexion_connexion']),
+    middlewaresFunctions.checkCmdStage([1]),
+    middlewaresFunctions.checkCmdRole(['demandeur', 'affectee']),
+    loggerMiddleware.modificationLogger(),
+    validerCorps(commandesSch.removeMateriels),
+    commandesCtrl.removeMateriels,
+);
+router.post(
+    '/commandes/demandeValidation',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['connexion_connexion']),
+    middlewaresFunctions.checkCmdStage([1]),
+    middlewaresFunctions.checkCmdRole(['affectee']),
+    middlewaresFunctions.checkCmdCanMoveTo(2),
+    loggerMiddleware.modificationLogger(),
+    validerCorps(commandesSch.demandeValidation),
+    commandesCtrl.demandeValidation,
+);
+router.post(
+    '/commandes/updateRemarquesValidation',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['connexion_connexion']),
+    middlewaresFunctions.checkCmdStage([2]),
+    middlewaresFunctions.checkCmdRole(['valideur']),
+    loggerMiddleware.modificationLogger(),
+    validerCorps(commandesSch.updateRemarquesValidation),
+    commandesCtrl.updateRemarquesValidation,
+);
+router.post(
+    '/commandes/rejeterCommande',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['connexion_connexion']),
+    middlewaresFunctions.checkCmdStage([2]),
+    middlewaresFunctions.checkCmdRole(['valideur']),
+    middlewaresFunctions.checkCmdCanMoveTo(1),
+    loggerMiddleware.modificationLogger(),
+    validerCorps(commandesSch.rejeterCommande),
+    commandesCtrl.rejeterCommande,
+);
+router.post(
+    '/commandes/approuverCommande',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['connexion_connexion']),
+    middlewaresFunctions.checkCmdStage([2]),
+    middlewaresFunctions.checkCmdRole(['valideur']),
+    middlewaresFunctions.checkCmdCanMoveTo(3),
+    loggerMiddleware.modificationLogger(),
+    validerCorps(commandesSch.approuverCommande),
+    commandesCtrl.approuverCommande,
+);
+router.post(
+    '/commandes/updatePassageCommande',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['connexion_connexion']),
+    middlewaresFunctions.checkCmdStage([3]),
+    middlewaresFunctions.checkCmdRole(['affectee']),
+    loggerMiddleware.modificationLogger(),
+    validerCorps(commandesSch.updatePassageCommande),
+    commandesCtrl.updatePassageCommande,
+);
+router.post(
+    '/commandes/passerCommande',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['connexion_connexion']),
+    middlewaresFunctions.checkCmdStage([3]),
+    middlewaresFunctions.checkCmdRole(['affectee']),
+    middlewaresFunctions.checkCmdCanMoveTo(4),
+    loggerMiddleware.modificationLogger(),
+    validerCorps(commandesSch.passerCommande),
+    commandesCtrl.passerCommande,
+);
+router.post(
+    '/commandes/updateInfosLivraison',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['connexion_connexion']),
+    middlewaresFunctions.checkCmdStage([4, 6]),
+    middlewaresFunctions.checkCmdRole(['affectee']),
+    loggerMiddleware.modificationLogger(),
+    validerCorps(commandesSch.updateInfosLivraison),
+    commandesCtrl.updateInfosLivraison,
+);
+router.post(
+    '/commandes/livraisonOKCommande',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['connexion_connexion']),
+    middlewaresFunctions.checkCmdStage([4, 6]),
+    middlewaresFunctions.checkCmdRole(['affectee']),
+    middlewaresFunctions.checkCmdCanMoveTo(5),
+    loggerMiddleware.modificationLogger(),
+    validerCorps(commandesSch.livraisonOKCommande),
+    commandesCtrl.livraisonOKCommande,
+);
+router.post(
+    '/commandes/livraisonSAVCommande',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['connexion_connexion']),
+    middlewaresFunctions.checkCmdStage([4]),
+    middlewaresFunctions.checkCmdRole(['affectee']),
+    middlewaresFunctions.checkCmdCanMoveTo(6),
+    loggerMiddleware.modificationLogger(),
+    validerCorps(commandesSch.livraisonSAVCommande),
+    commandesCtrl.livraisonSAVCommande,
+);
+router.post(
+    '/commandes/transfertManuel',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['connexion_connexion']),
+    middlewaresFunctions.checkCmdStage([5]),
+    middlewaresFunctions.checkCmdRole(['affectee']),
+    loggerMiddleware.modificationLogger(),
+    validerCorps(commandesSch.transfertManuel),
+    commandesCtrl.transfertManuel,
+);
+router.post(
+    '/commandes/cloreCommande',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['connexion_connexion']),
+    middlewaresFunctions.checkCmdStage([5]),
+    middlewaresFunctions.checkCmdRole(['affectee']),
+    middlewaresFunctions.checkCmdCanMoveTo(7),
+    loggerMiddleware.modificationLogger(),
+    validerCorps(commandesSch.cloreCommande),
+    commandesCtrl.cloreCommande,
+);
 //COMMANDES - transferts vers la réserve opé
-router.post('/transferts/getReservesOpeForOneIntegration', loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['reserve_cmdVersReserve']), validerCorps(commandesSch.getReservesOpeForOneIntegration), commandesCtrl.getReservesOpeForOneIntegration);
-router.post('/transferts/enregistrerTransfertOPE',         loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['reserve_cmdVersReserve']), validerCorps(commandesSch.enregistrerTransfertOPE), commandesCtrl.enregistrerTransfertOPE);
+router.post(
+    '/transferts/getReservesOpeForOneIntegration',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['reserve_cmdVersReserve']),
+    validerCorps(commandesSch.getReservesOpeForOneIntegration),
+    commandesCtrl.getReservesOpeForOneIntegration,
+);
+router.post(
+    '/transferts/enregistrerTransfertOPE',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['reserve_cmdVersReserve']),
+    validerCorps(commandesSch.enregistrerTransfertOPE),
+    commandesCtrl.enregistrerTransfertOPE,
+);
 //COMMANDES - transferts vers la réserve tenues
-router.post('/transferts/getReservesTenForOneIntegration', loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['reserve_cmdVersReserve']), validerCorps(commandesSch.getReservesTenForOneIntegration), commandesCtrl.getReservesTenForOneIntegration);
-router.post('/transferts/enregistrerTransfertTEN',         loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['reserve_cmdVersReserve']), validerCorps(commandesSch.enregistrerTransfertTEN), commandesCtrl.enregistrerTransfertTEN);
+router.post(
+    '/transferts/getReservesTenForOneIntegration',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['reserve_cmdVersReserve']),
+    validerCorps(commandesSch.getReservesTenForOneIntegration),
+    commandesCtrl.getReservesTenForOneIntegration,
+);
+router.post(
+    '/transferts/enregistrerTransfertTEN',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['reserve_cmdVersReserve']),
+    validerCorps(commandesSch.enregistrerTransfertTEN),
+    commandesCtrl.enregistrerTransfertTEN,
+);
 //COMMANDES - transferts vers la réserve véhicules
-router.post('/transferts/getReservesVehiculesForOneIntegration', loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['reserve_cmdVersReserve']), validerCorps(commandesSch.getReservesVehiculesForOneIntegration), commandesCtrl.getReservesVehiculesForOneIntegration);
-router.post('/transferts/enregistrerTransfertVehicules',         loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['reserve_cmdVersReserve']), validerCorps(commandesSch.enregistrerTransfertVehicules), commandesCtrl.enregistrerTransfertVehicules);
+router.post(
+    '/transferts/getReservesVehiculesForOneIntegration',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['reserve_cmdVersReserve']),
+    validerCorps(commandesSch.getReservesVehiculesForOneIntegration),
+    commandesCtrl.getReservesVehiculesForOneIntegration,
+);
+router.post(
+    '/transferts/enregistrerTransfertVehicules',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['reserve_cmdVersReserve']),
+    validerCorps(commandesSch.enregistrerTransfertVehicules),
+    commandesCtrl.enregistrerTransfertVehicules,
+);
 //COMMANDES - transferts vers la réserve VHF
-router.post('/transferts/getReservesVhfForOneIntegration', loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['reserve_cmdVersReserve']), validerCorps(commandesSch.getReservesVhfForOneIntegration), commandesCtrl.getReservesVhfForOneIntegration);
-router.post('/transferts/enregistrerTransfertVhf',         loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['reserve_cmdVersReserve']), validerCorps(commandesSch.enregistrerTransfertVhf), commandesCtrl.enregistrerTransfertVhf);
+router.post(
+    '/transferts/getReservesVhfForOneIntegration',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['reserve_cmdVersReserve']),
+    validerCorps(commandesSch.getReservesVhfForOneIntegration),
+    commandesCtrl.getReservesVhfForOneIntegration,
+);
+router.post(
+    '/transferts/enregistrerTransfertVhf',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['reserve_cmdVersReserve']),
+    validerCorps(commandesSch.enregistrerTransfertVhf),
+    commandesCtrl.enregistrerTransfertVhf,
+);
 //COMMANDES Attachements
-router.post('/commandes/uploadCommandesAttached',     loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['commande_etreEnCharge',]), loggerMiddleware.modificationLogger(), validerQuery(commandesSch.uploadCommandesAttachedQuery), commandesCtrl.uploadCommandesAttachedMulter, commandesCtrl.uploadCommandesAttached);
-router.post('/commandes/updateMetaDataCommandes',     loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['commande_etreEnCharge',]), loggerMiddleware.modificationLogger(), validerCorps(commandesSch.updateMetaDataCommandes), commandesCtrl.updateMetaDataCommandes);
-router.post('/commandes/dropCommandesDocument',       loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['commande_etreEnCharge',]), loggerMiddleware.suppressionLogger(),  validerCorps(commandesSch.dropCommandesDocument), commandesCtrl.dropCommandesDocument);
+router.post(
+    '/commandes/uploadCommandesAttached',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['commande_etreEnCharge']),
+    loggerMiddleware.modificationLogger(),
+    validerQuery(commandesSch.uploadCommandesAttachedQuery),
+    commandesCtrl.uploadCommandesAttachedMulter,
+    commandesCtrl.uploadCommandesAttached,
+);
+router.post(
+    '/commandes/updateMetaDataCommandes',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['commande_etreEnCharge']),
+    loggerMiddleware.modificationLogger(),
+    validerCorps(commandesSch.updateMetaDataCommandes),
+    commandesCtrl.updateMetaDataCommandes,
+);
+router.post(
+    '/commandes/dropCommandesDocument',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['commande_etreEnCharge']),
+    loggerMiddleware.suppressionLogger(),
+    validerCorps(commandesSch.dropCommandesDocument),
+    commandesCtrl.dropCommandesDocument,
+);
 
 //CENTRES DE COUTS
-router.get('/centresCouts/getCentres',                      loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['cout_lecture']),                                             centresCoutsCtrl.getCentres);
-router.post('/centresCouts/getOneCentre',                   loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['cout_lecture']),                                             validerCorps(centresCoutsSch.getOneCentre), centresCoutsCtrl.getOneCentre);
-router.post('/centresCouts/addCentre',                      loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['cout_ajout']),        loggerMiddleware.modificationLogger(), validerCorps(centresCoutsSch.addCentre), centresCoutsCtrl.addCentre);
-router.post('/centresCouts/updateCentre',                   loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['cout_ajout']),        loggerMiddleware.modificationLogger(), validerCorps(centresCoutsSch.updateCentre), centresCoutsCtrl.updateCentre);
-router.post('/centresCouts/centreCoutsDelete',              loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['cout_supprimer']),    loggerMiddleware.suppressionLogger(),  validerCorps(centresCoutsSch.centreCoutsDelete), centresCoutsCtrl.centreCoutsDelete);
-router.post('/centresCouts/addOperation',                   loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['cout_etreEnCharge']), loggerMiddleware.modificationLogger(), validerCorps(centresCoutsSch.addOperation), centresCoutsCtrl.addOperation);
-router.post('/centresCouts/updateOperation',                loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['cout_etreEnCharge']), loggerMiddleware.modificationLogger(), validerCorps(centresCoutsSch.updateOperation), centresCoutsCtrl.updateOperation);
-router.post('/centresCouts/centreCoutsOperationsDelete',    loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['cout_etreEnCharge']), loggerMiddleware.suppressionLogger(),  validerCorps(centresCoutsSch.centreCoutsOperationsDelete), centresCoutsCtrl.centreCoutsOperationsDelete);
-router.post('/centresCouts/addGerant',                      loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['cout_ajout']),        loggerMiddleware.modificationLogger(), validerCorps(centresCoutsSch.addGerant), centresCoutsCtrl.addGerant);
-router.post('/centresCouts/updateGerant',                   loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['cout_ajout']),        loggerMiddleware.modificationLogger(), validerCorps(centresCoutsSch.updateGerant), centresCoutsCtrl.updateGerant);
-router.post('/centresCouts/centreCoutsGerantDelete',        loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['cout_ajout']),        loggerMiddleware.modificationLogger(), validerCorps(centresCoutsSch.centreCoutsGerantDelete), centresCoutsCtrl.centreCoutsGerantDelete);
-router.post('/centresCouts/integrerCommande',               loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['cout_etreEnCharge']), loggerMiddleware.modificationLogger(), validerCorps(centresCoutsSch.integrerCommande), centresCoutsCtrl.integrerCommande);
-router.post('/centresCouts/refuserCommande',                loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['cout_etreEnCharge']), loggerMiddleware.modificationLogger(), validerCorps(centresCoutsSch.refuserCommande), centresCoutsCtrl.refuserCommande);
-router.post('/centresCouts/recyclerCommande',               loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['cout_etreEnCharge']), loggerMiddleware.modificationLogger(), validerCorps(centresCoutsSch.recyclerCommande), centresCoutsCtrl.recyclerCommande);
+router.get(
+    '/centresCouts/getCentres',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['cout_lecture']),
+    centresCoutsCtrl.getCentres,
+);
+router.post(
+    '/centresCouts/getOneCentre',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['cout_lecture']),
+    validerCorps(centresCoutsSch.getOneCentre),
+    centresCoutsCtrl.getOneCentre,
+);
+router.post(
+    '/centresCouts/addCentre',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['cout_ajout']),
+    loggerMiddleware.modificationLogger(),
+    validerCorps(centresCoutsSch.addCentre),
+    centresCoutsCtrl.addCentre,
+);
+router.post(
+    '/centresCouts/updateCentre',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['cout_ajout']),
+    loggerMiddleware.modificationLogger(),
+    validerCorps(centresCoutsSch.updateCentre),
+    centresCoutsCtrl.updateCentre,
+);
+router.post(
+    '/centresCouts/centreCoutsDelete',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['cout_supprimer']),
+    loggerMiddleware.suppressionLogger(),
+    validerCorps(centresCoutsSch.centreCoutsDelete),
+    centresCoutsCtrl.centreCoutsDelete,
+);
+router.post(
+    '/centresCouts/addOperation',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['cout_etreEnCharge']),
+    loggerMiddleware.modificationLogger(),
+    validerCorps(centresCoutsSch.addOperation),
+    centresCoutsCtrl.addOperation,
+);
+router.post(
+    '/centresCouts/updateOperation',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['cout_etreEnCharge']),
+    loggerMiddleware.modificationLogger(),
+    validerCorps(centresCoutsSch.updateOperation),
+    centresCoutsCtrl.updateOperation,
+);
+router.post(
+    '/centresCouts/centreCoutsOperationsDelete',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['cout_etreEnCharge']),
+    loggerMiddleware.suppressionLogger(),
+    validerCorps(centresCoutsSch.centreCoutsOperationsDelete),
+    centresCoutsCtrl.centreCoutsOperationsDelete,
+);
+router.post(
+    '/centresCouts/addGerant',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['cout_ajout']),
+    loggerMiddleware.modificationLogger(),
+    validerCorps(centresCoutsSch.addGerant),
+    centresCoutsCtrl.addGerant,
+);
+router.post(
+    '/centresCouts/updateGerant',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['cout_ajout']),
+    loggerMiddleware.modificationLogger(),
+    validerCorps(centresCoutsSch.updateGerant),
+    centresCoutsCtrl.updateGerant,
+);
+router.post(
+    '/centresCouts/centreCoutsGerantDelete',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['cout_ajout']),
+    loggerMiddleware.modificationLogger(),
+    validerCorps(centresCoutsSch.centreCoutsGerantDelete),
+    centresCoutsCtrl.centreCoutsGerantDelete,
+);
+router.post(
+    '/centresCouts/integrerCommande',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['cout_etreEnCharge']),
+    loggerMiddleware.modificationLogger(),
+    validerCorps(centresCoutsSch.integrerCommande),
+    centresCoutsCtrl.integrerCommande,
+);
+router.post(
+    '/centresCouts/refuserCommande',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['cout_etreEnCharge']),
+    loggerMiddleware.modificationLogger(),
+    validerCorps(centresCoutsSch.refuserCommande),
+    centresCoutsCtrl.refuserCommande,
+);
+router.post(
+    '/centresCouts/recyclerCommande',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['cout_etreEnCharge']),
+    loggerMiddleware.modificationLogger(),
+    validerCorps(centresCoutsSch.recyclerCommande),
+    centresCoutsCtrl.recyclerCommande,
+);
 //PJ
-router.post('/centresCouts/uploadCentreCoutsAttached',   loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['commande_etreEnCharge',]), loggerMiddleware.modificationLogger(), validerQuery(centresCoutsSch.uploadCentreCoutsAttachedQuery), centresCoutsCtrl.uploadCDCAttachedMulter, centresCoutsCtrl.uploadCentreCoutsAttached);
-router.post('/centresCouts/updateMetaDataCentreCouts',   loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['commande_etreEnCharge',]), loggerMiddleware.modificationLogger(), validerCorps(centresCoutsSch.updateMetaDataCentreCouts), centresCoutsCtrl.updateMetaDataCentreCouts);
-router.post('/centresCouts/dropCentreCoutsDocument',     loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['commande_etreEnCharge',]), loggerMiddleware.suppressionLogger(),  validerCorps(centresCoutsSch.dropCentreCoutsDocument), centresCoutsCtrl.dropCentreCoutsDocument);
+router.post(
+    '/centresCouts/uploadCentreCoutsAttached',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['commande_etreEnCharge']),
+    loggerMiddleware.modificationLogger(),
+    validerQuery(centresCoutsSch.uploadCentreCoutsAttachedQuery),
+    centresCoutsCtrl.uploadCDCAttachedMulter,
+    centresCoutsCtrl.uploadCentreCoutsAttached,
+);
+router.post(
+    '/centresCouts/updateMetaDataCentreCouts',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['commande_etreEnCharge']),
+    loggerMiddleware.modificationLogger(),
+    validerCorps(centresCoutsSch.updateMetaDataCentreCouts),
+    centresCoutsCtrl.updateMetaDataCentreCouts,
+);
+router.post(
+    '/centresCouts/dropCentreCoutsDocument',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['commande_etreEnCharge']),
+    loggerMiddleware.suppressionLogger(),
+    validerCorps(centresCoutsSch.dropCentreCoutsDocument),
+    centresCoutsCtrl.dropCentreCoutsDocument,
+);
 //Export
-router.post('/centresCouts/genererExport',               loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['cout_lecture']),  validerCorps(centresCoutsSch.genererExport), centresCoutsCtrl.genererExport);
+router.post(
+    '/centresCouts/genererExport',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['cout_lecture']),
+    validerCorps(centresCoutsSch.genererExport),
+    centresCoutsCtrl.genererExport,
+);
 
 //Fournisseurs - Informations de base
-router.get('/fournisseurs/getFournisseurs',                   loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['fournisseurs_lecture']),      jwtFunctions.decryptAesToken(),        fournisseursCtrl.getFournisseurs);
-router.post('/fournisseurs/getOneFournisseur',                loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['fournisseurs_lecture']),      jwtFunctions.decryptAesToken(),        validerCorps(fournisseursSch.getOneFournisseur), fournisseursCtrl.getOneFournisseur);
-router.post('/fournisseurs/addFournisseur',                   loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['fournisseurs_ajout']),        loggerMiddleware.modificationLogger(), validerCorps(fournisseursSch.addFournisseur), fournisseursCtrl.addFournisseur);
-router.post('/fournisseurs/updateFournisseur',                loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['fournisseurs_modification']), loggerMiddleware.modificationLogger(), validerCorps(fournisseursSch.updateFournisseur), fournisseursCtrl.updateFournisseur);
-router.post('/fournisseurs/deleteFournisseur',                loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['fournisseurs_suppression']),  loggerMiddleware.suppressionLogger(),  validerCorps(fournisseursSch.deleteFournisseur), fournisseursCtrl.deleteFournisseur);
+router.get(
+    '/fournisseurs/getFournisseurs',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['fournisseurs_lecture']),
+    jwtFunctions.decryptAesToken(),
+    fournisseursCtrl.getFournisseurs,
+);
+router.post(
+    '/fournisseurs/getOneFournisseur',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['fournisseurs_lecture']),
+    jwtFunctions.decryptAesToken(),
+    validerCorps(fournisseursSch.getOneFournisseur),
+    fournisseursCtrl.getOneFournisseur,
+);
+router.post(
+    '/fournisseurs/addFournisseur',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['fournisseurs_ajout']),
+    loggerMiddleware.modificationLogger(),
+    validerCorps(fournisseursSch.addFournisseur),
+    fournisseursCtrl.addFournisseur,
+);
+router.post(
+    '/fournisseurs/updateFournisseur',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['fournisseurs_modification']),
+    loggerMiddleware.modificationLogger(),
+    validerCorps(fournisseursSch.updateFournisseur),
+    fournisseursCtrl.updateFournisseur,
+);
+router.post(
+    '/fournisseurs/deleteFournisseur',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['fournisseurs_suppression']),
+    loggerMiddleware.suppressionLogger(),
+    validerCorps(fournisseursSch.deleteFournisseur),
+    fournisseursCtrl.deleteFournisseur,
+);
 //Fournisseurs - Gestion des informations chiffrées
-router.post('/fournisseurs/authenticateForAES',       loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['fournisseurs_lecture']),                                                                             validerCorps(fournisseursAesSch.authenticateForAES), fournisseursAesCtrl.authenticateForAES);
-router.post('/fournisseurs/initKey',                  loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['appli_conf']),                                                loggerMiddleware.modificationLogger(), fournisseursAesCtrl.initKey, validerCorps(fournisseursAesSch.authenticateForAES), fournisseursAesCtrl.authenticateForAES);
-router.post('/fournisseurs/changeKey',                loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['appli_conf']),                jwtFunctions.decryptAesToken(), loggerMiddleware.modificationLogger(), fournisseursAesCtrl.updateAesKey, validerCorps(fournisseursAesSch.authenticateForAES), fournisseursAesCtrl.authenticateForAES);
-router.post('/fournisseurs/disableAesAndDelete',      loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['appli_conf']),                jwtFunctions.decryptAesToken(), loggerMiddleware.suppressionLogger(),  fournisseursAesCtrl.disableAesAndDelete);
-router.post('/fournisseurs/updateFournisseurAesData', loggerMiddleware.httpLogger(), jwtFunctions.verifyJWTandProfile(['fournisseurs_modification']), jwtFunctions.decryptAesToken(), loggerMiddleware.modificationLogger(), validerCorps(fournisseursAesSch.updateFournisseurAesData), fournisseursAesCtrl.updateFournisseurAesData);
+router.post(
+    '/fournisseurs/authenticateForAES',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['fournisseurs_lecture']),
+    validerCorps(fournisseursAesSch.authenticateForAES),
+    fournisseursAesCtrl.authenticateForAES,
+);
+router.post(
+    '/fournisseurs/initKey',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['appli_conf']),
+    loggerMiddleware.modificationLogger(),
+    fournisseursAesCtrl.initKey,
+    validerCorps(fournisseursAesSch.authenticateForAES),
+    fournisseursAesCtrl.authenticateForAES,
+);
+router.post(
+    '/fournisseurs/changeKey',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['appli_conf']),
+    jwtFunctions.decryptAesToken(),
+    loggerMiddleware.modificationLogger(),
+    fournisseursAesCtrl.updateAesKey,
+    validerCorps(fournisseursAesSch.authenticateForAES),
+    fournisseursAesCtrl.authenticateForAES,
+);
+router.post(
+    '/fournisseurs/disableAesAndDelete',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['appli_conf']),
+    jwtFunctions.decryptAesToken(),
+    loggerMiddleware.suppressionLogger(),
+    fournisseursAesCtrl.disableAesAndDelete,
+);
+router.post(
+    '/fournisseurs/updateFournisseurAesData',
+    loggerMiddleware.httpLogger(),
+    jwtFunctions.verifyJWTandProfile(['fournisseurs_modification']),
+    jwtFunctions.decryptAesToken(),
+    loggerMiddleware.modificationLogger(),
+    validerCorps(fournisseursAesSch.updateFournisseurAesData),
+    fournisseursAesCtrl.updateFournisseurAesData,
+);
 
 module.exports = router;

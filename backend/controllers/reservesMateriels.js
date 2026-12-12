@@ -2,7 +2,7 @@ const db = require('../db');
 const logger = require('../winstonLogger');
 const suppressionsStock = require('../helpers/suppressionsStock');
 
-exports.getReservesMateriels = async (req, res)=>{
+exports.getReservesMateriels = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -21,9 +21,8 @@ exports.getReservesMateriels = async (req, res)=>{
                 libelleMateriel ASC
         ;`);
 
-        if(req.body.filterIdConteneur > 0)
-        {
-            results = results.filter(item => item.idConteneur == req.body.filterIdConteneur)
+        if (req.body.filterIdConteneur > 0) {
+            results = results.filter((item) => item.idConteneur == req.body.filterIdConteneur);
         }
 
         res.send(results);
@@ -31,11 +30,12 @@ exports.getReservesMateriels = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getOneReservesMateriel = async (req, res)=>{
+exports.getOneReservesMateriel = async (req, res) => {
     try {
-        let results = await db.query(`
+        let results = await db.query(
+            `
             SELECT
                 m.*,
                 e.libelleConteneur,
@@ -50,20 +50,23 @@ exports.getOneReservesMateriel = async (req, res)=>{
                 LEFT OUTER JOIN VIEW_MATERIEL_CATALOGUE_OPE c ON m.idMaterielCatalogue = c.idMaterielCatalogue
             WHERE
                 idReserveElement = :idReserveElement
-        ;`,{
-            idReserveElement: req.body.idReserveElement
-        });
+        ;`,
+            {
+                idReserveElement: req.body.idReserveElement,
+            },
+        );
 
         res.send(results);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.addReservesMateriels = async (req, res)=>{
+exports.addReservesMateriels = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             INSERT INTO
                 RESERVES_MATERIEL
             SET
@@ -76,28 +79,31 @@ exports.addReservesMateriels = async (req, res)=>{
                 peremptionReserveAnticipation = :peremptionReserveAnticipation,
                 numeroSerie = :numeroSerie,
                 commentairesReserveElement = :commentairesReserveElement
-        ;`,{
-            idMaterielCatalogue: req.body.idMaterielCatalogue || null,
-            idConteneur: req.body.idConteneur || null,
-            idFournisseur: req.body.idFournisseur || null,
-            quantiteReserve: req.body.quantiteReserve || 0,
-            quantiteAlerteReserve: req.body.quantiteAlerteReserve || 0,
-            peremptionReserve: req.body.peremptionReserve || null,
-            peremptionReserveAnticipation: req.body.peremptionReserveAnticipation || null,
-            numeroSerie: req.body.numeroSerie || null,
-            commentairesReserveElement: req.body.commentairesReserveElement || null,
-        });
+        ;`,
+            {
+                idMaterielCatalogue: req.body.idMaterielCatalogue || null,
+                idConteneur: req.body.idConteneur || null,
+                idFournisseur: req.body.idFournisseur || null,
+                quantiteReserve: req.body.quantiteReserve || 0,
+                quantiteAlerteReserve: req.body.quantiteAlerteReserve || 0,
+                peremptionReserve: req.body.peremptionReserve || null,
+                peremptionReserveAnticipation: req.body.peremptionReserveAnticipation || null,
+                numeroSerie: req.body.numeroSerie || null,
+                commentairesReserveElement: req.body.commentairesReserveElement || null,
+            },
+        );
 
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.updateReservesMateriels = async (req, res)=>{
+exports.updateReservesMateriels = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 RESERVES_MATERIEL
             SET
@@ -112,32 +118,41 @@ exports.updateReservesMateriels = async (req, res)=>{
                 commentairesReserveElement = :commentairesReserveElement
             WHERE
                 idReserveElement = :idReserveElement
-        ;`,{
-            idMaterielCatalogue: req.body.idMaterielCatalogue || null,
-            idConteneur: req.body.idConteneur || null,
-            idFournisseur: req.body.idFournisseur || null,
-            quantiteReserve: req.body.quantiteReserve || 0,
-            quantiteAlerteReserve: req.body.quantiteAlerteReserve || 0,
-            peremptionReserve: req.body.peremptionReserve || null,
-            peremptionReserveAnticipation: req.body.peremptionReserveAnticipation || null,
-            commentairesReserveElement: req.body.commentairesReserveElement || null,
-            numeroSerie: req.body.numeroSerie || null,
-            idReserveElement: req.body.idReserveElement || null,
-        });
-        
+        ;`,
+            {
+                idMaterielCatalogue: req.body.idMaterielCatalogue || null,
+                idConteneur: req.body.idConteneur || null,
+                idFournisseur: req.body.idFournisseur || null,
+                quantiteReserve: req.body.quantiteReserve || 0,
+                quantiteAlerteReserve: req.body.quantiteAlerteReserve || 0,
+                peremptionReserve: req.body.peremptionReserve || null,
+                peremptionReserveAnticipation: req.body.peremptionReserveAnticipation || null,
+                commentairesReserveElement: req.body.commentairesReserveElement || null,
+                numeroSerie: req.body.numeroSerie || null,
+                idReserveElement: req.body.idReserveElement || null,
+            },
+        );
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.materielsReservesDelete = async (req, res)=>{
+exports.materielsReservesDelete = async (req, res) => {
     try {
-        const deleteResult = await suppressionsStock.reserveMaterielDelete(req.verifyJWTandProfile.idPersonne , req.body.idReserveElement);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsStock.reserveMaterielDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idReserveElement,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};

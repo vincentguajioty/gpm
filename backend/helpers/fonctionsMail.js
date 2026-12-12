@@ -2,13 +2,42 @@
 // mailsAlertes, mailsTenues), purge
 const db = require('../db');
 const logger = require('../winstonLogger');
-const { autoResetPwd, commandeNotif, contactDev, mailDeGroupe, notifJournaliere, resetPassword } = require('./mailsUtilisateurs');
-const { alerteBenevolesLot, alerteBenevolesVHF, alerteBenevolesVehicule, confirmationAlerteLot, confirmationAlerteVHF, confirmationAlerteVehicule, finDeclarationConso } = require('./mailsAlertes');
-const { acceptationDemandePretTenue, acceptationDemandeRemplacementTenue, authentTenuesPublic, benevoleDemandePretTenue, benevoleDemandeRemplacementTenue, confirmationDemandeRemplacementTenue, etatDesPretsPublicsTenue, rejetDemandePretTenue, rejetDemandeRemplacementTenue, tenuesAffectation, tenuesRetourAnticipation, tenuesRetourRetard } = require('./mailsTenues');
+const {
+    autoResetPwd,
+    commandeNotif,
+    contactDev,
+    mailDeGroupe,
+    notifJournaliere,
+    resetPassword,
+} = require('./mailsUtilisateurs');
+const {
+    alerteBenevolesLot,
+    alerteBenevolesVHF,
+    alerteBenevolesVehicule,
+    confirmationAlerteLot,
+    confirmationAlerteVHF,
+    confirmationAlerteVehicule,
+    finDeclarationConso,
+} = require('./mailsAlertes');
+const {
+    acceptationDemandePretTenue,
+    acceptationDemandeRemplacementTenue,
+    authentTenuesPublic,
+    benevoleDemandePretTenue,
+    benevoleDemandeRemplacementTenue,
+    confirmationDemandeRemplacementTenue,
+    etatDesPretsPublicsTenue,
+    rejetDemandePretTenue,
+    rejetDemandeRemplacementTenue,
+    tenuesAffectation,
+    tenuesRetourAnticipation,
+    tenuesRetourRetard,
+} = require('./mailsTenues');
 
 const sendMailQueue = async () => {
     try {
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 MAIL_QUEUE
             SET
@@ -19,10 +48,12 @@ const sendMailQueue = async () => {
                 successSend IS NULL
                 AND
                 retryCounter >= :MAX_RETRY
-        ;`,{
-            MAX_RETRY: process.env.MAX_RETRY,
-        });
-        
+        ;`,
+            {
+                MAX_RETRY: process.env.MAX_RETRY,
+            },
+        );
+
         const mailQueue = await db.query(`
             SELECT
                 *
@@ -33,130 +64,135 @@ const sendMailQueue = async () => {
                 AND
                 successSend IS NULL
         ;`);
-        for(const mailNeeded of mailQueue)
-        {
+        for (const mailNeeded of mailQueue) {
             let successCheck;
             switch (mailNeeded.typeMail) {
                 case 'autoResetPwd':
                     successCheck = await autoResetPwd(mailNeeded);
-                break;
+                    break;
 
                 case 'resetPassword':
                     successCheck = await resetPassword(mailNeeded);
-                break;
+                    break;
 
                 case 'confirmationAlerteLot':
                     successCheck = await confirmationAlerteLot(mailNeeded);
-                break;
+                    break;
 
                 case 'alerteBenevolesLot':
                     successCheck = await alerteBenevolesLot(mailNeeded);
-                break;
+                    break;
 
                 case 'confirmationAlerteVehicule':
                     successCheck = await confirmationAlerteVehicule(mailNeeded);
-                break;
+                    break;
 
                 case 'alerteBenevolesVehicule':
                     successCheck = await alerteBenevolesVehicule(mailNeeded);
-                break;
+                    break;
 
                 case 'confirmationAlerteVHF':
                     successCheck = await confirmationAlerteVHF(mailNeeded);
-                break;
+                    break;
 
                 case 'alerteBenevolesVHF':
                     successCheck = await alerteBenevolesVHF(mailNeeded);
-                break;
+                    break;
 
                 case 'finDeclarationConso':
                     successCheck = await finDeclarationConso(mailNeeded);
-                break;
+                    break;
 
                 case 'notifJournaliere':
                     successCheck = await notifJournaliere(mailNeeded);
-                break;
+                    break;
 
                 case 'contactDev':
                     successCheck = await contactDev(mailNeeded);
-                break;
+                    break;
 
                 case 'mailDeGroupe':
                     successCheck = await mailDeGroupe(mailNeeded);
-                break;
+                    break;
 
                 case 'commandeNotif':
                     successCheck = await commandeNotif(mailNeeded);
-                break;
+                    break;
 
                 case 'tenuesAffectation':
                     successCheck = await tenuesAffectation(mailNeeded);
-                break;
+                    break;
 
                 case 'tenuesRetourAnticipation':
                     successCheck = await tenuesRetourAnticipation(mailNeeded);
-                break;
+                    break;
 
                 case 'tenuesRetourRetard':
                     successCheck = await tenuesRetourRetard(mailNeeded);
-                break;
+                    break;
 
                 case 'authentTenuesPublic':
                     successCheck = await authentTenuesPublic(mailNeeded);
-                break;
+                    break;
 
                 case 'confirmationDemandeRemplacementTenue':
                     successCheck = await confirmationDemandeRemplacementTenue(mailNeeded);
-                break;
+                    break;
 
                 case 'benevoleDemandeRemplacementTenue':
                     successCheck = await benevoleDemandeRemplacementTenue(mailNeeded);
-                break;
+                    break;
 
                 case 'acceptationDemandeRemplacementTenue':
                     successCheck = await acceptationDemandeRemplacementTenue(mailNeeded);
-                break;
+                    break;
 
                 case 'rejetDemandeRemplacementTenue':
                     successCheck = await rejetDemandeRemplacementTenue(mailNeeded);
-                break;
+                    break;
 
                 case 'etatDesPretsPublicsTenue':
                     successCheck = await etatDesPretsPublicsTenue(mailNeeded);
-                break;
+                    break;
 
                 case 'benevoleDemandePretTenue':
                     successCheck = await benevoleDemandePretTenue(mailNeeded);
-                break;
+                    break;
 
                 case 'acceptationDemandePretTenue':
                     successCheck = await acceptationDemandePretTenue(mailNeeded);
-                break;
+                    break;
 
                 case 'rejetDemandePretTenue':
                     successCheck = await rejetDemandePretTenue(mailNeeded);
-                break;
-
+                    break;
 
                 default:
-                    logger.warn('Mail '+mailNeeded.idMailQueue+' ne peut pas être envoyé pour cause d\'erreur dans le type de mail')
+                    logger.warn(
+                        'Mail ' +
+                            mailNeeded.idMailQueue +
+                            " ne peut pas être envoyé pour cause d'erreur dans le type de mail",
+                    );
                     successCheck = false;
                     break;
             }
 
-            if(successCheck == true)
-            {
-                await db.query(`UPDATE MAIL_QUEUE SET successSend=CURRENT_TIMESTAMP WHERE idMailQueue = :idMailQueue;`,{idMailQueue: mailNeeded.idMailQueue});
-            }
-            else
-            {
-                await db.query(`UPDATE MAIL_QUEUE SET lastTry=CURRENT_TIMESTAMP, retryCounter = retryCounter + 1 WHERE idMailQueue = :idMailQueue;`,{idMailQueue: mailNeeded.idMailQueue});
+            if (successCheck == true) {
+                await db.query(
+                    `UPDATE MAIL_QUEUE SET successSend=CURRENT_TIMESTAMP WHERE idMailQueue = :idMailQueue;`,
+                    { idMailQueue: mailNeeded.idMailQueue },
+                );
+            } else {
+                await db.query(
+                    `UPDATE MAIL_QUEUE SET lastTry=CURRENT_TIMESTAMP, retryCounter = retryCounter + 1 WHERE idMailQueue = :idMailQueue;`,
+                    { idMailQueue: mailNeeded.idMailQueue },
+                );
             }
         }
     } catch (error) {
         logger.error(error);
     }
-}
+};
 
 const registerToMailQueue = async ({
     typeMail,
@@ -167,7 +203,8 @@ const registerToMailQueue = async ({
     otherContent,
 }) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             INSERT INTO
                 MAIL_QUEUE
             SET
@@ -182,18 +219,20 @@ const registerToMailQueue = async ({
                 successSend = null,
                 abordSend = null,
                 retryCounter = 0
-        ;`,{
-            typeMail: typeMail || 'ERROR',
-            idObject: idObject || null,
-            idPersonne: idPersonne || null,
-            otherMail: otherMail || null,
-            otherSubject: otherSubject || null,
-            otherContent: otherContent || null,
-        });
+        ;`,
+            {
+                typeMail: typeMail || 'ERROR',
+                idObject: idObject || null,
+                idPersonne: idPersonne || null,
+                otherMail: otherMail || null,
+                otherSubject: otherSubject || null,
+                otherContent: otherContent || null,
+            },
+        );
     } catch (error) {
-        logger.error(error)
+        logger.error(error);
     }
-}
+};
 
 const clearMailQueue = async () => {
     try {
@@ -208,9 +247,9 @@ const clearMailQueue = async () => {
                 successSend IS NULL
         ;`);
     } catch (error) {
-        logger.error(error)
+        logger.error(error);
     }
-}
+};
 
 module.exports = {
     sendMailQueue,

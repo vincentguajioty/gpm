@@ -16,26 +16,32 @@ const checkFunctionnalityBenevolesEnabled = async () => {
             FROM
                 CONFIG
         `);
-        if(getConfig[0].consommation_benevoles == true || getConfig[0].alertes_benevoles_lots == true || getConfig[0].alertes_benevoles_vehicules == true || getConfig[0].alertes_benevoles_vhf == true || getConfig[0].tenues_benevoles_suivi == true)
-        {
+        if (
+            getConfig[0].consommation_benevoles == true ||
+            getConfig[0].alertes_benevoles_lots == true ||
+            getConfig[0].alertes_benevoles_vehicules == true ||
+            getConfig[0].alertes_benevoles_vhf == true ||
+            getConfig[0].tenues_benevoles_suivi == true
+        ) {
             return true;
-        }
-        else
-        {
+        } else {
             return false;
         }
     } catch (error) {
-        logger.error(error)
+        logger.error(error);
         return false;
     }
-}
+};
 
 const ajouterItemConsommation = async (element) => {
     try {
         let verifFonctionnalite = await checkFunctionnalityBenevolesEnabled();
-        if(verifFonctionnalite == false){return;}
-        
-        const getExistingElement = await db.query(`
+        if (verifFonctionnalite == false) {
+            return;
+        }
+
+        const getExistingElement = await db.query(
+            `
             SELECT
                 *
             FROM
@@ -46,15 +52,17 @@ const ajouterItemConsommation = async (element) => {
                 idMaterielCatalogue = :idMaterielCatalogue
                 AND
                 idConsommation = :idConsommation
-        `,{
-            idLot: element.idLot,
-            idMaterielCatalogue: element.idMaterielCatalogue,
-            idConsommation: element.idConsommation,
-        });
+        `,
+            {
+                idLot: element.idLot,
+                idMaterielCatalogue: element.idMaterielCatalogue,
+                idConsommation: element.idConsommation,
+            },
+        );
 
-        if(getExistingElement.length == 0)
-        {
-            await db.query(`
+        if (getExistingElement.length == 0) {
+            await db.query(
+                `
                 INSERT INTO
                     LOTS_CONSOMMATION_MATERIEL
                 SET
@@ -64,12 +72,14 @@ const ajouterItemConsommation = async (element) => {
                     quantiteConsommation = :quantiteConsommation,
                     idConteneur = null,
                     traiteOperateur = false
-            `,{
-                idConsommation: element.idConsommation || null,
-                idMaterielCatalogue: element.idMaterielCatalogue || null,
-                idLot: element.idLot || null,
-                quantiteConsommation: element.quantiteConsommation || null,
-            });
+            `,
+                {
+                    idConsommation: element.idConsommation || null,
+                    idMaterielCatalogue: element.idMaterielCatalogue || null,
+                    idLot: element.idLot || null,
+                    quantiteConsommation: element.quantiteConsommation || null,
+                },
+            );
 
             const getLast = await db.query(`
                 SELECT
@@ -86,23 +96,25 @@ const ajouterItemConsommation = async (element) => {
                     m.idConsommationMateriel DESC
                 LIMIT 1
             `);
-            return(getLast[0]);
-        }
-        else
-        {
-            await db.query(`
+            return getLast[0];
+        } else {
+            await db.query(
+                `
                 UPDATE
                     LOTS_CONSOMMATION_MATERIEL
                 SET
                     quantiteConsommation = quantiteConsommation + :quantiteConsommation
                 WHERE
                     idConsommationMateriel = :idConsommationMateriel
-            `,{
-                idConsommationMateriel: getExistingElement[0].idConsommationMateriel || null,
-                quantiteConsommation: element.quantiteConsommation || null,
-            });
+            `,
+                {
+                    idConsommationMateriel: getExistingElement[0].idConsommationMateriel || null,
+                    quantiteConsommation: element.quantiteConsommation || null,
+                },
+            );
 
-            const getUpdated = await db.query(`
+            const getUpdated = await db.query(
+                `
                 SELECT
                     m.*,
                     l.libelleLot,
@@ -115,23 +127,27 @@ const ajouterItemConsommation = async (element) => {
                     LEFT OUTER JOIN RESERVES_CONTENEUR res ON m.idConteneur = res.idConteneur
                 WHERE
                     m.idConsommationMateriel = :idConsommationMateriel
-            `,{
-                idConsommationMateriel: getExistingElement[0].idConsommationMateriel || null,
-            });
-            return(getUpdated[0]);
+            `,
+                {
+                    idConsommationMateriel: getExistingElement[0].idConsommationMateriel || null,
+                },
+            );
+            return getUpdated[0];
         }
-
     } catch (error) {
-        logger.error(error)
+        logger.error(error);
     }
-}
+};
 
 const updateItemConsommation = async (element) => {
     try {
         let verifFonctionnalite = await checkFunctionnalityBenevolesEnabled();
-        if(verifFonctionnalite == false){return;}
+        if (verifFonctionnalite == false) {
+            return;
+        }
 
-        const getExistingElement = await db.query(`
+        const getExistingElement = await db.query(
+            `
             SELECT
                 *
             FROM
@@ -142,15 +158,21 @@ const updateItemConsommation = async (element) => {
                 idMaterielCatalogue = :idMaterielCatalogue
                 AND
                 idConsommation = :idConsommation
-        `,{
-            idLot: element.idLot,
-            idMaterielCatalogue: element.idMaterielCatalogue,
-            idConsommation: element.idConsommation,
-        });
+        `,
+            {
+                idLot: element.idLot,
+                idMaterielCatalogue: element.idMaterielCatalogue,
+                idConsommation: element.idConsommation,
+            },
+        );
 
-        if(getExistingElement.length == 0 || (getExistingElement.length == 1 && getExistingElement[0].idConsommationMateriel == element.idConsommationMateriel))
-        {
-            await db.query(`
+        if (
+            getExistingElement.length == 0 ||
+            (getExistingElement.length == 1 &&
+                getExistingElement[0].idConsommationMateriel == element.idConsommationMateriel)
+        ) {
+            await db.query(
+                `
                 UPDATE
                     LOTS_CONSOMMATION_MATERIEL
                 SET
@@ -158,13 +180,16 @@ const updateItemConsommation = async (element) => {
                     quantiteConsommation = :quantiteConsommation
                 WHERE
                     idConsommationMateriel = :idConsommationMateriel
-            `,{
-                idConsommationMateriel: element.idConsommationMateriel || null,
-                idLot: element.idLot || null,
-                quantiteConsommation: element.quantiteConsommation || null,
-            });
+            `,
+                {
+                    idConsommationMateriel: element.idConsommationMateriel || null,
+                    idLot: element.idLot || null,
+                    quantiteConsommation: element.quantiteConsommation || null,
+                },
+            );
 
-            const getItem = await db.query(`
+            const getItem = await db.query(
+                `
                 SELECT
                     m.*,
                     l.libelleLot,
@@ -177,35 +202,42 @@ const updateItemConsommation = async (element) => {
                     LEFT OUTER JOIN RESERVES_CONTENEUR res ON m.idConteneur = res.idConteneur
                 WHERE
                     idConsommationMateriel = :idConsommationMateriel
-            `,{
-                idConsommationMateriel: element.idConsommationMateriel || null,
-            });
-            return({toUpdate: getItem[0], toDelete: null});
-        }
-        else
-        {
-            await db.query(`
+            `,
+                {
+                    idConsommationMateriel: element.idConsommationMateriel || null,
+                },
+            );
+            return { toUpdate: getItem[0], toDelete: null };
+        } else {
+            await db.query(
+                `
                 UPDATE
                     LOTS_CONSOMMATION_MATERIEL
                 SET
                     quantiteConsommation = quantiteConsommation + :quantiteConsommation
                 WHERE
                     idConsommationMateriel = :idConsommationMateriel
-            `,{
-                idConsommationMateriel: getExistingElement[0].idConsommationMateriel || null,
-                quantiteConsommation: element.quantiteConsommation || null,
-            });
+            `,
+                {
+                    idConsommationMateriel: getExistingElement[0].idConsommationMateriel || null,
+                    quantiteConsommation: element.quantiteConsommation || null,
+                },
+            );
 
-            await db.query(`
+            await db.query(
+                `
                 DELETE FROM
                     LOTS_CONSOMMATION_MATERIEL
                 WHERE
                     idConsommationMateriel = :idConsommationMateriel
-            `,{
-                idConsommationMateriel: element.idConsommationMateriel || null,
-            });
+            `,
+                {
+                    idConsommationMateriel: element.idConsommationMateriel || null,
+                },
+            );
 
-            const getUpdated = await db.query(`
+            const getUpdated = await db.query(
+                `
                 SELECT
                     m.*,
                     l.libelleLot,
@@ -218,41 +250,50 @@ const updateItemConsommation = async (element) => {
                     LEFT OUTER JOIN RESERVES_CONTENEUR res ON m.idConteneur = res.idConteneur
                 WHERE
                     m.idConsommationMateriel = :idConsommationMateriel
-            `,{
-                idConsommationMateriel: getExistingElement[0].idConsommationMateriel || null,
-            });
-            return({toUpdate: getUpdated[0], toDelete: element.idConsommationMateriel});
+            `,
+                {
+                    idConsommationMateriel: getExistingElement[0].idConsommationMateriel || null,
+                },
+            );
+            return { toUpdate: getUpdated[0], toDelete: element.idConsommationMateriel };
         }
-
     } catch (error) {
-        logger.error(error)
+        logger.error(error);
     }
-}
+};
 
 const supprimerItemConsommation = async (idConsommationMateriel) => {
     try {
         let verifFonctionnalite = await checkFunctionnalityBenevolesEnabled();
-        if(verifFonctionnalite == false){return;}
+        if (verifFonctionnalite == false) {
+            return;
+        }
 
-        await db.query(`
+        await db.query(
+            `
             DELETE FROM
                 LOTS_CONSOMMATION_MATERIEL
             WHERE
                 idConsommationMateriel = :idConsommationMateriel
-        `,{
-            idConsommationMateriel: idConsommationMateriel,
-        });
+        `,
+            {
+                idConsommationMateriel: idConsommationMateriel,
+            },
+        );
     } catch (error) {
-        logger.error(error)
+        logger.error(error);
     }
-}
+};
 
 const terminerSaisieConsommation = async (data) => {
     try {
         let verifFonctionnalite = await checkFunctionnalityBenevolesEnabled();
-        if(verifFonctionnalite == false){return;}
+        if (verifFonctionnalite == false) {
+            return;
+        }
 
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 LOTS_CONSOMMATION
             SET
@@ -261,33 +302,41 @@ const terminerSaisieConsommation = async (data) => {
                 reapproEnCours = true
             WHERE
                 idConsommation = :idConsommation
-        `,{
-            idConsommation: data.idConsommation || null,
-            commentairesConsommation: data.commentairesConsommation || null,
-        });
+        `,
+            {
+                idConsommation: data.idConsommation || null,
+                commentairesConsommation: data.commentairesConsommation || null,
+            },
+        );
     } catch (error) {
-        logger.error(error)
+        logger.error(error);
     }
-}
+};
 
 const updateReconditionnementConsommation = async (element) => {
     try {
         let verifFonctionnalite = await checkFunctionnalityBenevolesEnabled();
-        if(verifFonctionnalite == false){return;}
+        if (verifFonctionnalite == false) {
+            return;
+        }
 
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 LOTS_CONSOMMATION_MATERIEL
             SET
                 idConteneur = :idConteneur
             WHERE
                 idConsommationMateriel = :idConsommationMateriel
-        `,{
-            idConsommationMateriel: element.idConsommationMateriel || null,
-            idConteneur: element.idConteneur > 0 ? element.idConteneur : null,
-        });
+        `,
+            {
+                idConsommationMateriel: element.idConsommationMateriel || null,
+                idConteneur: element.idConteneur > 0 ? element.idConteneur : null,
+            },
+        );
 
-        const getItem = await db.query(`
+        const getItem = await db.query(
+            `
             SELECT
                 m.*,
                 l.libelleLot,
@@ -300,22 +349,26 @@ const updateReconditionnementConsommation = async (element) => {
                 LEFT OUTER JOIN RESERVES_CONTENEUR res ON m.idConteneur = res.idConteneur
             WHERE
                 idConsommationMateriel = :idConsommationMateriel
-        `,{
-            idConsommationMateriel: element.idConsommationMateriel || null,
-        });
-        return({toUpdate: getItem[0], toDelete: null});
-
+        `,
+            {
+                idConsommationMateriel: element.idConsommationMateriel || null,
+            },
+        );
+        return { toUpdate: getItem[0], toDelete: null };
     } catch (error) {
-        logger.error(error)
+        logger.error(error);
     }
-}
+};
 
 const terminerReconditionnementConsommation = async (data) => {
     try {
         let verifFonctionnalite = await checkFunctionnalityBenevolesEnabled();
-        if(verifFonctionnalite == false){return;}
-        
-        await db.query(`
+        if (verifFonctionnalite == false) {
+            return;
+        }
+
+        await db.query(
+            `
             UPDATE
                 LOTS_CONSOMMATION
             SET
@@ -324,11 +377,13 @@ const terminerReconditionnementConsommation = async (data) => {
                 reapproEnCours = false
             WHERE
                 idConsommation = :idConsommation
-        `,{
-            idConsommation: data.idConsommation || null,
-            commentairesConsommation: data.commentairesConsommation || null,
-        });
-        
+        `,
+            {
+                idConsommation: data.idConsommation || null,
+                commentairesConsommation: data.commentairesConsommation || null,
+            },
+        );
+
         const usersToNotify = await db.query(`
             SELECT
                 idPersonne
@@ -343,8 +398,7 @@ const terminerReconditionnementConsommation = async (data) => {
                 AND
                 mailPersonne <> ""
         `);
-        for(const personne of usersToNotify)
-        {
+        for (const personne of usersToNotify) {
             await fonctionsMail.registerToMailQueue({
                 typeMail: 'finDeclarationConso',
                 idPersonne: personne.idPersonne,
@@ -352,29 +406,35 @@ const terminerReconditionnementConsommation = async (data) => {
             });
         }
     } catch (error) {
-        logger.error(error)
+        logger.error(error);
     }
-}
+};
 
 const validerUnElementConsomme = async (idConsommationMateriel) => {
     try {
-        let itemFromConso = await db.query(`
+        let itemFromConso = await db.query(
+            `
             SELECT
                 *
             FROM
                 LOTS_CONSOMMATION_MATERIEL
             WHERE
                 idConsommationMateriel = :idConsommationMateriel
-        `,{
-            idConsommationMateriel: idConsommationMateriel || null,
-        });
+        `,
+            {
+                idConsommationMateriel: idConsommationMateriel || null,
+            },
+        );
         itemFromConso = itemFromConso[0];
 
-        if(itemFromConso.traiteOperateur == false)
-        {
-            if(itemFromConso.idConteneur && itemFromConso.idConteneur != null && itemFromConso.idConteneur > 0)
-            {
-                await db.query(`
+        if (itemFromConso.traiteOperateur == false) {
+            if (
+                itemFromConso.idConteneur &&
+                itemFromConso.idConteneur != null &&
+                itemFromConso.idConteneur > 0
+            ) {
+                await db.query(
+                    `
                     UPDATE
                         RESERVES_MATERIEL
                     SET
@@ -383,14 +443,17 @@ const validerUnElementConsomme = async (idConsommationMateriel) => {
                         idConteneur = :idConteneur
                         AND
                         idMaterielCatalogue = :idMaterielCatalogue
-                `,{
-                    quantiteConsommation: itemFromConso.quantiteConsommation || 0,
-                    idConteneur: itemFromConso.idConteneur || null,
-                    idMaterielCatalogue: itemFromConso.idMaterielCatalogue || null,
-                });
-            }else{
+                `,
+                    {
+                        quantiteConsommation: itemFromConso.quantiteConsommation || 0,
+                        idConteneur: itemFromConso.idConteneur || null,
+                        idMaterielCatalogue: itemFromConso.idMaterielCatalogue || null,
+                    },
+                );
+            } else {
                 //décompte le lot
-                await db.query(`
+                await db.query(
+                    `
                     UPDATE
                         MATERIEL_ELEMENT e
                         LEFT OUTER JOIN MATERIEL_EMPLACEMENT em ON e.idEmplacement = em.idEmplacement
@@ -401,33 +464,38 @@ const validerUnElementConsomme = async (idConsommationMateriel) => {
                         s.idLot = :idLot
                         AND
                         idMaterielCatalogue = :idMaterielCatalogue
-                `,{
-                    quantiteConsommation: itemFromConso.quantiteConsommation || 0,
-                    idLot: itemFromConso.idLot || null,
-                    idMaterielCatalogue: itemFromConso.idMaterielCatalogue || null,
-                });
+                `,
+                    {
+                        quantiteConsommation: itemFromConso.quantiteConsommation || 0,
+                        idLot: itemFromConso.idLot || null,
+                        idMaterielCatalogue: itemFromConso.idMaterielCatalogue || null,
+                    },
+                );
                 await checkOneConf(itemFromConso.idLot);
             }
 
-            await db.query(`
+            await db.query(
+                `
                 UPDATE
                     LOTS_CONSOMMATION_MATERIEL
                 SET
                     traiteOperateur = true
                 WHERE
                     idConsommationMateriel = :idConsommationMateriel
-            `,{
-                idConsommationMateriel: idConsommationMateriel || null,
-            });
-            
+            `,
+                {
+                    idConsommationMateriel: idConsommationMateriel || null,
+                },
+            );
+
             return true;
-        }else{
+        } else {
             return false;
         }
     } catch (error) {
-        logger.error(error)
+        logger.error(error);
     }
-}
+};
 
 const comptabiliserToutesConsommations = async () => {
     try {
@@ -437,9 +505,10 @@ const comptabiliserToutesConsommations = async () => {
             FROM
                 CONFIG
         `);
-        if(getConfig[0].consommation_benevoles_auto == true)
-        {
-            logger.debug('Lancement du traitement auto des consommations de bénévoles car paramètre actif');
+        if (getConfig[0].consommation_benevoles_auto == true) {
+            logger.debug(
+                'Lancement du traitement auto des consommations de bénévoles car paramètre actif',
+            );
             let elements = await db.query(`
                 SELECT
                     idConsommationMateriel
@@ -453,17 +522,18 @@ const comptabiliserToutesConsommations = async () => {
                     AND
                     m.traiteOperateur = false
             `);
-            for(const element of elements)
-            {
+            for (const element of elements) {
                 await validerUnElementConsomme(element.idConsommationMateriel);
             }
-        }else{
-            logger.debug('Annulation du traitement auto des consommations de bénévoles car paramètre désactivé');
+        } else {
+            logger.debug(
+                'Annulation du traitement auto des consommations de bénévoles car paramètre désactivé',
+            );
         }
     } catch (error) {
-        logger.error(error)
+        logger.error(error);
     }
-}
+};
 
 module.exports = {
     checkFunctionnalityBenevolesEnabled,

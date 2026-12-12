@@ -14,7 +14,7 @@ const retirerSecrets = (utilisateur) => {
     return utilisateur;
 };
 
-exports.getAllUsers = async (req, res)=>{
+exports.getAllUsers = async (req, res) => {
     try {
         let result = await db.query(`
             SELECT
@@ -26,9 +26,9 @@ exports.getAllUsers = async (req, res)=>{
             ORDER BY
                 pr.identifiant
         `);
-        for(const user of result)
-        {
-            let profils = await db.query(`
+        for (const user of result) {
+            let profils = await db.query(
+                `
                 SELECT
                     p.*,
                     p.idProfil as value,
@@ -40,9 +40,11 @@ exports.getAllUsers = async (req, res)=>{
                     pp.idPersonne = :idPersonne
                 ORDER BY
                     p.libelleProfil
-            `,{
-                idPersonne: user.idPersonne
-            });
+            `,
+                {
+                    idPersonne: user.idPersonne,
+                },
+            );
             user.profils = profils;
             retirerSecrets(user);
         }
@@ -51,11 +53,12 @@ exports.getAllUsers = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getOneUser = async (req, res)=>{
+exports.getOneUser = async (req, res) => {
     try {
-        let result = await db.query(`
+        let result = await db.query(
+            `
             SELECT
                 v.*,
                 pr.notif_lots_manquants,
@@ -90,13 +93,14 @@ exports.getOneUser = async (req, res)=>{
             WHERE
                 v.idPersonne = :idPersonne
         `,
-        {
-            idPersonne : req.body.idPersonne
-        });
+            {
+                idPersonne: req.body.idPersonne,
+            },
+        );
 
-        for(const user of result)
-        {
-            let profils = await db.query(`
+        for (const user of result) {
+            let profils = await db.query(
+                `
                 SELECT
                     p.*,
                     p.idProfil as value,
@@ -108,22 +112,23 @@ exports.getOneUser = async (req, res)=>{
                     pp.idPersonne = :idPersonne
                 ORDER BY
                     p.libelleProfil
-            `,{
-                idPersonne: user.idPersonne
-            });
+            `,
+                {
+                    idPersonne: user.idPersonne,
+                },
+            );
             user.profils = profils;
         }
 
         // Le jeton d'une réinitialisation en cours n'est plus renvoyé (avant : il permettait de la valider à la place de
         // l'utilisateur, et le mot de passe devenait l'identifiant)
-        for(const user of result)
-        {
+        for (const user of result) {
             retirerSecrets(user);
         }
 
-        for(const user of result)
-        {
-            let abonnementsNotificationsJournalieres = await db.query(`
+        for (const user of result) {
+            let abonnementsNotificationsJournalieres = await db.query(
+                `
                 SELECT
                     abo.idCondition as value,
                     cond.libelleCondition as label
@@ -132,9 +137,11 @@ exports.getOneUser = async (req, res)=>{
                     LEFT OUTER JOIN NOTIFICATIONS_CONDITIONS cond ON abo.idCondition = cond.idCondition
                 WHERE
                     idPersonne = :idPersonne
-            `,{
-                idPersonne: user.idPersonne
-            });
+            `,
+                {
+                    idPersonne: user.idPersonne,
+                },
+            );
             user.abonnementsNotificationsJournalieres = abonnementsNotificationsJournalieres;
         }
 
@@ -143,11 +150,12 @@ exports.getOneUser = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getProfilsOneUser = async (req, res)=>{
+exports.getProfilsOneUser = async (req, res) => {
     try {
-        const result = await db.query(`
+        const result = await db.query(
+            `
             SELECT
                 t.idProfil as value,
                 t.nomProfil as label
@@ -159,97 +167,101 @@ exports.getProfilsOneUser = async (req, res)=>{
             ORDER BY
                 nomProfil ASC
         `,
-        {
-            idPersonne : req.body.idPersonne
-        });
+            {
+                idPersonne: req.body.idPersonne,
+            },
+        );
         res.send(result);
-        
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 // Activation du MFA : pour soi uniquement (compte du jeton). Avant : idPersonne de la requête, sans contrôle
-exports.getMfaUrl = async (req, res)=>{
+exports.getMfaUrl = async (req, res) => {
     try {
         const utilisateur = await db.query(
             'SELECT * FROM PERSONNE_REFERENTE WHERE idPersonne = :idPersonne;',
-        {
-            idPersonne : req.verifyJWTandProfile.idPersonne,
-        });
+            {
+                idPersonne: req.verifyJWTandProfile.idPersonne,
+            },
+        );
 
-        if(utilisateur[0].mfaEnabled)
-        {
+        if (utilisateur[0].mfaEnabled) {
             res.sendStatus(400);
-        }
-        else
-        {
+        } else {
             const formattedKey = mfa.genererSecret();
             await db.query(
                 'UPDATE PERSONNE_REFERENTE SET mfaSecret = :mfaSecret WHERE idPersonne = :idPersonne;',
-            {
-                mfaSecret : formattedKey,
-                idPersonne : req.verifyJWTandProfile.idPersonne,
-            });
+                {
+                    mfaSecret: formattedKey,
+                    idPersonne: req.verifyJWTandProfile.idPersonne,
+                },
+            );
 
-            const url = mfa.urlEnrolement(formattedKey, utilisateur[0].identifiant, process.env.APP_NAME);
+            const url = mfa.urlEnrolement(
+                formattedKey,
+                utilisateur[0].identifiant,
+                process.env.APP_NAME,
+            );
 
-            return res.json({url: url});
+            return res.json({ url: url });
         }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.enableMfa = async (req, res)=>{
+exports.enableMfa = async (req, res) => {
     try {
         const idPersonne = req.verifyJWTandProfile.idPersonne;
         const utilisateur = await db.query(
             'SELECT * FROM PERSONNE_REFERENTE WHERE idPersonne = :idPersonne;',
-        {
-            idPersonne : idPersonne,
-        });
+            {
+                idPersonne: idPersonne,
+            },
+        );
 
-        if(mfa.codeValide(utilisateur[0].mfaSecret, req.body.confirmation))
-        {
+        if (mfa.codeValide(utilisateur[0].mfaSecret, req.body.confirmation)) {
             await db.query(
                 'UPDATE PERSONNE_REFERENTE SET mfaEnabled = true WHERE idPersonne = :idPersonne;',
-            {
-                idPersonne : idPersonne,
-            });
+                {
+                    idPersonne: idPersonne,
+                },
+            );
             await comptesUtilisateurs.deconnecterUtilisateur(idPersonne);
             res.sendStatus(201);
-        }
-        else
-        {
+        } else {
             res.sendStatus(400);
         }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.disableMfa = async (req, res)=>{
+exports.disableMfa = async (req, res) => {
     try {
         await db.query(
             'UPDATE PERSONNE_REFERENTE SET mfaEnabled = false, mfaSecret = null WHERE idPersonne = :idPersonne;',
-        {
-            idPersonne : req.body.idPersonne,
-        });
+            {
+                idPersonne: req.body.idPersonne,
+            },
+        );
         await comptesUtilisateurs.deconnecterUtilisateur(req.body.idPersonne);
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.updateMonCompte = async (req, res)=>{
+exports.updateMonCompte = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 PERSONNE_REFERENTE
             SET
@@ -286,62 +298,71 @@ exports.updateMonCompte = async (req, res)=>{
                 conf_indicateur12Accueil = :conf_indicateur12Accueil
             WHERE
                 idPersonne = :idPersonne
-        ;`,{
-            idPersonne: req.body.idPersonne,
-            nomPersonne: req.body.data.nomPersonne || null,
-            prenomPersonne: req.body.data.prenomPersonne || null,
-            mailPersonne: req.body.data.mailPersonne || null,
-            telPersonne: req.body.data.telPersonne || null,
-            fonction: req.body.data.fonction || null,
-            notif_lots_manquants: req.body.data.notif_lots_manquants ? true : false,
-            notif_lots_peremptions: req.body.data.notif_lots_peremptions ? true : false,
-            notif_lots_inventaires: req.body.data.notif_lots_inventaires ? true : false,
-            notif_lots_conformites: req.body.data.notif_lots_conformites ? true : false,
-            notif_reserves_manquants: req.body.data.notif_reserves_manquants ? true : false,
-            notif_reserves_peremptions: req.body.data.notif_reserves_peremptions ? true : false,
-            notif_reserves_inventaires: req.body.data.notif_reserves_inventaires ? true : false,
-            notif_vehicules_desinfections: req.body.data.notif_vehicules_desinfections ? true : false,
-            notif_vehicules_health: req.body.data.notif_vehicules_health ? true : false,
-            notif_tenues_stock: req.body.data.notif_tenues_stock ? true : false,
-            notif_tenues_retours: req.body.data.notif_tenues_retours ? true : false,
-            notif_benevoles_lots: req.body.data.notif_benevoles_lots ? true : false,
-            notif_benevoles_vehicules: req.body.data.notif_benevoles_vehicules ? true : false,
-            notif_benevoles_vhf: req.body.data.notif_benevoles_vhf ? true : false,
-            notif_benevoles_tenues: req.body.data.notif_benevoles_tenues ? true : false,
-            notif_consommations_lots: req.body.data.notif_consommations_lots ? true : false,
-            conf_indicateur1Accueil: req.body.data.conf_indicateur1Accueil ? true : false,
-            conf_indicateur2Accueil: req.body.data.conf_indicateur2Accueil ? true : false,
-            conf_indicateur3Accueil: req.body.data.conf_indicateur3Accueil ? true : false,
-            conf_indicateur4Accueil: req.body.data.conf_indicateur4Accueil ? true : false,
-            conf_indicateur5Accueil: req.body.data.conf_indicateur5Accueil ? true : false,
-            conf_indicateur6Accueil: req.body.data.conf_indicateur6Accueil ? true : false,
-            conf_indicateur9Accueil: req.body.data.conf_indicateur9Accueil ? true : false,
-            conf_indicateur10Accueil: req.body.data.conf_indicateur10Accueil ? true : false,
-            conf_indicateur11Accueil: req.body.data.conf_indicateur11Accueil ? true : false,
-            conf_indicateur12Accueil: req.body.data.conf_indicateur12Accueil ? true : false,
-        });
+        ;`,
+            {
+                idPersonne: req.body.idPersonne,
+                nomPersonne: req.body.data.nomPersonne || null,
+                prenomPersonne: req.body.data.prenomPersonne || null,
+                mailPersonne: req.body.data.mailPersonne || null,
+                telPersonne: req.body.data.telPersonne || null,
+                fonction: req.body.data.fonction || null,
+                notif_lots_manquants: req.body.data.notif_lots_manquants ? true : false,
+                notif_lots_peremptions: req.body.data.notif_lots_peremptions ? true : false,
+                notif_lots_inventaires: req.body.data.notif_lots_inventaires ? true : false,
+                notif_lots_conformites: req.body.data.notif_lots_conformites ? true : false,
+                notif_reserves_manquants: req.body.data.notif_reserves_manquants ? true : false,
+                notif_reserves_peremptions: req.body.data.notif_reserves_peremptions ? true : false,
+                notif_reserves_inventaires: req.body.data.notif_reserves_inventaires ? true : false,
+                notif_vehicules_desinfections: req.body.data.notif_vehicules_desinfections
+                    ? true
+                    : false,
+                notif_vehicules_health: req.body.data.notif_vehicules_health ? true : false,
+                notif_tenues_stock: req.body.data.notif_tenues_stock ? true : false,
+                notif_tenues_retours: req.body.data.notif_tenues_retours ? true : false,
+                notif_benevoles_lots: req.body.data.notif_benevoles_lots ? true : false,
+                notif_benevoles_vehicules: req.body.data.notif_benevoles_vehicules ? true : false,
+                notif_benevoles_vhf: req.body.data.notif_benevoles_vhf ? true : false,
+                notif_benevoles_tenues: req.body.data.notif_benevoles_tenues ? true : false,
+                notif_consommations_lots: req.body.data.notif_consommations_lots ? true : false,
+                conf_indicateur1Accueil: req.body.data.conf_indicateur1Accueil ? true : false,
+                conf_indicateur2Accueil: req.body.data.conf_indicateur2Accueil ? true : false,
+                conf_indicateur3Accueil: req.body.data.conf_indicateur3Accueil ? true : false,
+                conf_indicateur4Accueil: req.body.data.conf_indicateur4Accueil ? true : false,
+                conf_indicateur5Accueil: req.body.data.conf_indicateur5Accueil ? true : false,
+                conf_indicateur6Accueil: req.body.data.conf_indicateur6Accueil ? true : false,
+                conf_indicateur9Accueil: req.body.data.conf_indicateur9Accueil ? true : false,
+                conf_indicateur10Accueil: req.body.data.conf_indicateur10Accueil ? true : false,
+                conf_indicateur11Accueil: req.body.data.conf_indicateur11Accueil ? true : false,
+                conf_indicateur12Accueil: req.body.data.conf_indicateur12Accueil ? true : false,
+            },
+        );
 
-        await db.query(`
+        await db.query(
+            `
             DELETE FROM
                 NOTIFICATIONS_ABONNEMENTS
             WHERE
                 idPersonne     = :idPersonne
-        `,{
-            idPersonne     : req.body.idPersonne || null,
-        });
+        `,
+            {
+                idPersonne: req.body.idPersonne || null,
+            },
+        );
 
-        for(const entry of req.body.data.abonnementsNotificationsJournalieres)
-        {
-            await db.query(`
+        for (const entry of req.body.data.abonnementsNotificationsJournalieres) {
+            await db.query(
+                `
                 INSERT INTO
                     NOTIFICATIONS_ABONNEMENTS
                 SET
                     idPersonne     = :idPersonne,
                     idCondition = :idCondition
-            `,{
-                idPersonne     : req.body.idPersonne || null,
-                idCondition : entry.value || null,
-            });
+            `,
+                {
+                    idPersonne: req.body.idPersonne || null,
+                    idCondition: entry.value || null,
+                },
+            );
         }
 
         await tachesPlanifiees.notificationsMAJpersonne();
@@ -353,11 +374,12 @@ exports.updateMonCompte = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.addUser = async (req, res)=>{
+exports.addUser = async (req, res) => {
     try {
-        const utilisateur = await db.query(`
+        const utilisateur = await db.query(
+            `
             INSERT INTO
                 PERSONNE_REFERENTE
             SET
@@ -392,9 +414,11 @@ exports.addUser = async (req, res)=>{
                 cnil_anonyme                  = false,
                 isActiveDirectory             = false,
                 mfaEnabled                    = false
-        ;`,{
-            identifiant: req.body.identifiant || null,
-        });
+        ;`,
+            {
+                identifiant: req.body.identifiant || null,
+            },
+        );
 
         // Identifiant de la ligne insérée (et non le plus grand de la table : créations simultanées)
         const idPersonne = Number(utilisateur.insertId);
@@ -404,41 +428,44 @@ exports.addUser = async (req, res)=>{
         const motDePasseProvisoire = genererMotDePasseProvisoire();
         await db.query(
             'UPDATE PERSONNE_REFERENTE SET motDePasse = :motDePasse, motDePasseProvisoire = 1 WHERE idPersonne = :idPersonne;',
-        {
-            motDePasse : await fonctionsAuthentification.hacherMotDePasse(motDePasseProvisoire),
-            idPersonne : idPersonne,
-        });
+            {
+                motDePasse: await fonctionsAuthentification.hacherMotDePasse(motDePasseProvisoire),
+                idPersonne: idPersonne,
+            },
+        );
 
         res.status(201);
-        res.json({idPersonne: idPersonne, motDePasseProvisoire: motDePasseProvisoire});
+        res.json({ idPersonne: idPersonne, motDePasseProvisoire: motDePasseProvisoire });
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.unlinkAD = async (req, res)=>{
+exports.unlinkAD = async (req, res) => {
     try {
         await db.query(
             'UPDATE PERSONNE_REFERENTE SET isActiveDirectory = false WHERE idPersonne = :idPersonne;',
-        {
-            idPersonne : req.body.idPersonne,
-        });
+            {
+                idPersonne: req.body.idPersonne,
+            },
+        );
         await comptesUtilisateurs.deconnecterUtilisateur(req.body.idPersonne);
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.linkAD = async (req, res)=>{
+exports.linkAD = async (req, res) => {
     try {
         await db.query(
             'UPDATE PERSONNE_REFERENTE SET isActiveDirectory = true WHERE idPersonne = :idPersonne;',
-        {
-            idPersonne : req.body.idPersonne,
-        });
+            {
+                idPersonne: req.body.idPersonne,
+            },
+        );
         await comptesUtilisateurs.majLdapOneUser(req.body.idPersonne);
         await comptesUtilisateurs.deconnecterUtilisateur(req.body.idPersonne);
         res.sendStatus(201);
@@ -446,40 +473,44 @@ exports.linkAD = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.updateProfils = async (req, res)=>{
+exports.updateProfils = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             DELETE FROM PROFILS_PERSONNES WHERE idPersonne = :idPersonne;
         `,
-        {
-            idPersonne : req.body.idPersonne,
-        });
+            {
+                idPersonne: req.body.idPersonne,
+            },
+        );
         for (const entry of req.body.profils) {
-            await db.query(`
+            await db.query(
+                `
                 INSERT INTO PROFILS_PERSONNES SET idPersonne = :idPersonne, idProfil = :idProfil;
             `,
-            {
-                idPersonne : req.body.idPersonne,
-                idProfil  : entry.value
-            });
+                {
+                    idPersonne: req.body.idPersonne,
+                    idProfil: entry.value,
+                },
+            );
         }
-        
+
         await comptesUtilisateurs.majIndicateursPersonne(req.body.idPersonne, true);
         await comptesUtilisateurs.majNotificationsPersonne(req.body.idPersonne, true);
         await comptesUtilisateurs.majValideursPersonne(true);
 
         await comptesUtilisateurs.deconnecterUtilisateur(req.body.idPersonne);
-        
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.anonymiserUser = async (req, res)=>{
+exports.anonymiserUser = async (req, res) => {
     try {
         await comptesUtilisateurs.cnilAnonyme(req.body.idPersonne);
         res.sendStatus(201);
@@ -487,14 +518,21 @@ exports.anonymiserUser = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.deleteUser = async (req, res)=>{
+exports.deleteUser = async (req, res) => {
     try {
-        const deleteResult = await suppressionsAdministration.annuaireDelete(req.verifyJWTandProfile.idPersonne , req.body.idPersonne);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsAdministration.annuaireDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idPersonne,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};

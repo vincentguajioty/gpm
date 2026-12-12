@@ -4,10 +4,10 @@ const conformite = require('../helpers/conformite');
 const fonctionsMail = require('../helpers/fonctionsMail');
 const logger = require('../winstonLogger');
 const secureUpload = require('../helpers/secureUpload');
-const excelJS = require("exceljs");
+const excelJS = require('exceljs');
 
 //Véhicules - section générale
-exports.getAllVehicules = async (req, res)=>{
+exports.getAllVehicules = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -39,11 +39,12 @@ exports.getAllVehicules = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getOneVehicule = async (req, res)=>{
+exports.getOneVehicule = async (req, res) => {
     try {
-        let results = await db.query(`
+        let results = await db.query(
+            `
             SELECT
                 v.*,
                 car.libelleCarburant,
@@ -73,13 +74,15 @@ exports.getOneVehicule = async (req, res)=>{
                 v.idVehicule = :idVehicule
             GROUP BY
                 v.idVehicule
-        ;`,{
-            idVehicule: req.body.idVehicule
-        });
+        ;`,
+            {
+                idVehicule: req.body.idVehicule,
+            },
+        );
 
-        for(const vehicule of results)
-        {
-            let maintenancesPonctuelles = await db.query(`
+        for (const vehicule of results) {
+            let maintenancesPonctuelles = await db.query(
+                `
                 SELECT
                     mnt.*,
                     p.identifiant,
@@ -94,11 +97,14 @@ exports.getOneVehicule = async (req, res)=>{
                     mnt.idVehicule = :idVehicule
                 ORDER BY
                     mnt.dateMaintenance DESC
-            ;`,{
-                idVehicule: vehicule.idVehicule
-            });
+            ;`,
+                {
+                    idVehicule: vehicule.idVehicule,
+                },
+            );
 
-            let maintenancesRegulieres = await db.query(`
+            let maintenancesRegulieres = await db.query(
+                `
                 SELECT
                     mnt.*,
                     p.identifiant,
@@ -111,12 +117,14 @@ exports.getOneVehicule = async (req, res)=>{
                     idVehicule = :idVehicule
                 ORDER BY
                     mnt.dateHealth DESC
-            ;`,{
-                idVehicule: vehicule.idVehicule
-            });
-            for(const health of maintenancesRegulieres)
-            {
-                let checks = await db.query(`
+            ;`,
+                {
+                    idVehicule: vehicule.idVehicule,
+                },
+            );
+            for (const health of maintenancesRegulieres) {
+                let checks = await db.query(
+                    `
                     SELECT
                         c.*,
                         t.affichageSynthese,
@@ -128,12 +136,15 @@ exports.getOneVehicule = async (req, res)=>{
                         idVehiculeHealth = :idVehiculeHealth
                     ORDER BY
                         t.libelleHealthType
-                ;`,{
-                    idVehiculeHealth: health.idVehiculeHealth
-                });
+                ;`,
+                    {
+                        idVehiculeHealth: health.idVehiculeHealth,
+                    },
+                );
                 health.checks = checks;
 
-                let remainingChecks = await db.query(`
+                let remainingChecks = await db.query(
+                    `
                     SELECT
                         t.idHealthType,
                         t.libelleHealthType
@@ -142,14 +153,16 @@ exports.getOneVehicule = async (req, res)=>{
                         LEFT OUTER JOIN (SELECT * FROM VEHICULES_HEALTH_CHECKS WHERE idVehiculeHealth = :idVehiculeHealth) hc ON t.idHealthType = hc.idHealthType
                     WHERE
                         hc.idVehiculeHealth IS NULL
-                ;`,{
-                    idVehiculeHealth: health.idVehiculeHealth
-                });
+                ;`,
+                    {
+                        idVehiculeHealth: health.idVehiculeHealth,
+                    },
+                );
                 health.remainingChecks = remainingChecks;
-
             }
 
-            let maintenancesRegulieresAlertes = await db.query(`
+            let maintenancesRegulieresAlertes = await db.query(
+                `
                 SELECT
                     alertes.*,
                     t.affichageSynthese,
@@ -161,12 +174,14 @@ exports.getOneVehicule = async (req, res)=>{
                     idVehicule = :idVehicule
                 ORDER BY
                     t.libelleHealthType
-            ;`,{
-                idVehicule: vehicule.idVehicule
-            });
-            for(const alerte of maintenancesRegulieresAlertes)
-            {
-                let getLast = await db.query(`
+            ;`,
+                {
+                    idVehicule: vehicule.idVehicule,
+                },
+            );
+            for (const alerte of maintenancesRegulieresAlertes) {
+                let getLast = await db.query(
+                    `
                     SELECT
                         MAX(h.dateHealth) as derniereMaintenance,
                         DATE_ADD(MAX(h.dateHealth), INTERVAL :frequenceHealth DAY) as nextMaintenance
@@ -177,24 +192,26 @@ exports.getOneVehicule = async (req, res)=>{
                         h.idVehicule = :idVehicule
                         AND
                         idHealthType = :idHealthType
-                ;`,{
-                    idVehicule: vehicule.idVehicule,
-                    idHealthType: alerte.idHealthType,
-                    frequenceHealth: alerte.frequenceHealth,
-                });
+                ;`,
+                    {
+                        idVehicule: vehicule.idVehicule,
+                        idHealthType: alerte.idHealthType,
+                        frequenceHealth: alerte.frequenceHealth,
+                    },
+                );
                 alerte.derniereMaintenance = getLast[0].derniereMaintenance;
                 alerte.nextMaintenance = getLast[0].nextMaintenance;
 
                 let isInAlert = false;
-                if(new Date(getLast[0].nextMaintenance) <= new Date())
-                {
+                if (new Date(getLast[0].nextMaintenance) <= new Date()) {
                     isInAlert = true;
                 }
 
                 alerte.isInAlert = isInAlert;
             }
 
-            let desinfections = await db.query(`
+            let desinfections = await db.query(
+                `
                 SELECT
                     d.*,
                     p.identifiant,
@@ -210,11 +227,14 @@ exports.getOneVehicule = async (req, res)=>{
                     idVehicule = :idVehicule
                 ORDER BY
                     d.dateDesinfection DESC
-            ;`,{
-                idVehicule: vehicule.idVehicule
-            });
+            ;`,
+                {
+                    idVehicule: vehicule.idVehicule,
+                },
+            );
 
-            let desinfectionsAlertes = await db.query(`
+            let desinfectionsAlertes = await db.query(
+                `
                 SELECT
                     alertes.*,
                     t.affichageSynthese,
@@ -226,12 +246,14 @@ exports.getOneVehicule = async (req, res)=>{
                     idVehicule = :idVehicule
                 ORDER BY
                     t.libelleVehiculesDesinfectionsType
-            ;`,{
-                idVehicule: vehicule.idVehicule
-            });
-            for(const alerte of desinfectionsAlertes)
-            {
-                let getLast = await db.query(`
+            ;`,
+                {
+                    idVehicule: vehicule.idVehicule,
+                },
+            );
+            for (const alerte of desinfectionsAlertes) {
+                let getLast = await db.query(
+                    `
                     SELECT
                         MAX(dateDesinfection) as derniereDesinfection,
                         DATE_ADD(MAX(dateDesinfection), INTERVAL :frequenceDesinfection DAY) as nextDesinfection
@@ -241,24 +263,26 @@ exports.getOneVehicule = async (req, res)=>{
                         idVehicule = :idVehicule
                         AND
                         idVehiculesDesinfectionsType = :idVehiculesDesinfectionsType
-                ;`,{
-                    idVehicule: vehicule.idVehicule,
-                    idVehiculesDesinfectionsType: alerte.idVehiculesDesinfectionsType,
-                    frequenceDesinfection: alerte.frequenceDesinfection,
-                });
+                ;`,
+                    {
+                        idVehicule: vehicule.idVehicule,
+                        idVehiculesDesinfectionsType: alerte.idVehiculesDesinfectionsType,
+                        frequenceDesinfection: alerte.frequenceDesinfection,
+                    },
+                );
                 alerte.derniereDesinfection = getLast[0].derniereDesinfection;
                 alerte.nextDesinfection = getLast[0].nextDesinfection;
 
                 let isInAlert = false;
-                if(new Date(getLast[0].nextDesinfection) <= new Date())
-                {
+                if (new Date(getLast[0].nextDesinfection) <= new Date()) {
                     isInAlert = true;
                 }
 
                 alerte.isInAlert = isInAlert;
             }
 
-            let alertesBenevoles = await db.query(`
+            let alertesBenevoles = await db.query(
+                `
                 SELECT
                     a.*,
                     p.identifiant,
@@ -274,13 +298,16 @@ exports.getOneVehicule = async (req, res)=>{
                     idVehicule = :idVehicule
                 ORDER BY
                     a.dateCreationAlerte DESC
-            ;`,{
-                idVehicule: vehicule.idVehicule
-            });
+            ;`,
+                {
+                    idVehicule: vehicule.idVehicule,
+                },
+            );
 
             // Plus récent en premier (le front l'affiche comme dernier relevé) : à date égale, le kilométrage le plus élevé
             // (avant : ordre indéterminé entre deux relevés du même jour)
-            let relevesKM = await db.query(`
+            let relevesKM = await db.query(
+                `
                 SELECT
                     km.*,
                     p.identifiant,
@@ -295,11 +322,14 @@ exports.getOneVehicule = async (req, res)=>{
                     km.dateReleve DESC,
                     km.releveKilometrique DESC,
                     km.idReleve DESC
-            ;`,{
-                idVehicule: vehicule.idVehicule
-            });
+            ;`,
+                {
+                    idVehicule: vehicule.idVehicule,
+                },
+            );
 
-            let lots = await db.query(`
+            let lots = await db.query(
+                `
                 SELECT
                     idLot,
                     libelleLot
@@ -309,11 +339,14 @@ exports.getOneVehicule = async (req, res)=>{
                     idVehicule = :idVehicule
                 ORDER BY
                     libelleLot
-            ;`,{
-                idVehicule: vehicule.idVehicule
-            });
+            ;`,
+                {
+                    idVehicule: vehicule.idVehicule,
+                },
+            );
 
-            let carteGrise = await db.query(`
+            let carteGrise = await db.query(
+                `
                 SELECT
                     v.*,
                     cg.codeChamp,
@@ -325,11 +358,14 @@ exports.getOneVehicule = async (req, res)=>{
                     idVehicule = :idVehicule
                 ORDER BY
                     cg.codeChamp
-            ;`,{
-                idVehicule: vehicule.idVehicule
-            });
+            ;`,
+                {
+                    idVehicule: vehicule.idVehicule,
+                },
+            );
 
-            let documents = await db.query(`
+            let documents = await db.query(
+                `
                 SELECT
                     *
                 FROM
@@ -338,16 +374,28 @@ exports.getOneVehicule = async (req, res)=>{
                     idVehicule = :idVehicule
                 ORDER BY
                     nomDocVehicule
-            ;`,{
-                idVehicule: vehicule.idVehicule
-            });
+            ;`,
+                {
+                    idVehicule: vehicule.idVehicule,
+                },
+            );
 
             vehicule.maintenancesPonctuelles = maintenancesPonctuelles;
-            vehicule.maintenancesRegulieres = req.verifyJWTandProfile.vehiculeHealth_lecture ? maintenancesRegulieres : [];
-            vehicule.maintenancesRegulieresAlertes = req.verifyJWTandProfile.vehiculeHealth_lecture ? maintenancesRegulieresAlertes : [];
-            vehicule.desinfections = req.verifyJWTandProfile.desinfections_lecture ? desinfections : [];
-            vehicule.desinfectionsAlertes = req.verifyJWTandProfile.desinfections_lecture ? desinfectionsAlertes : [];
-            vehicule.alertesBenevoles = req.verifyJWTandProfile.alertesBenevolesVehicules_lecture ? alertesBenevoles : [];
+            vehicule.maintenancesRegulieres = req.verifyJWTandProfile.vehiculeHealth_lecture
+                ? maintenancesRegulieres
+                : [];
+            vehicule.maintenancesRegulieresAlertes = req.verifyJWTandProfile.vehiculeHealth_lecture
+                ? maintenancesRegulieresAlertes
+                : [];
+            vehicule.desinfections = req.verifyJWTandProfile.desinfections_lecture
+                ? desinfections
+                : [];
+            vehicule.desinfectionsAlertes = req.verifyJWTandProfile.desinfections_lecture
+                ? desinfectionsAlertes
+                : [];
+            vehicule.alertesBenevoles = req.verifyJWTandProfile.alertesBenevolesVehicules_lecture
+                ? alertesBenevoles
+                : [];
             vehicule.relevesKM = relevesKM;
             vehicule.lots = lots;
             vehicule.carteGrise = carteGrise;
@@ -359,11 +407,12 @@ exports.getOneVehicule = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.addVehicule = async (req, res)=>{
+exports.addVehicule = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             INSERT INTO
                 VEHICULES
             SET
@@ -371,28 +420,29 @@ exports.addVehicule = async (req, res)=>{
                 affichageSyntheseDesinfections = 1,
                 affichageSyntheseHealth = 1,
                 dispoBenevoles = 0
-        `,{
-            libelleVehicule: req.body.libelleVehicule || null,
-        });
-        
-        let selectLast = await db.query(
-            'SELECT MAX(idVehicule) as idVehicule FROM VEHICULES;'
+        `,
+            {
+                libelleVehicule: req.body.libelleVehicule || null,
+            },
         );
+
+        let selectLast = await db.query('SELECT MAX(idVehicule) as idVehicule FROM VEHICULES;');
 
         await conformite.checkOneMaintenance(selectLast[0].idVehicule);
         await conformite.checkOneDesinfection(selectLast[0].idVehicule);
 
         res.status(201);
-        res.json({idVehicule: selectLast[0].idVehicule});
+        res.json({ idVehicule: selectLast[0].idVehicule });
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.updateVehicule = async (req, res)=>{
+exports.updateVehicule = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 VEHICULES
             SET
@@ -431,42 +481,44 @@ exports.updateVehicule = async (req, res)=>{
                 dispoBenevoles = :dispoBenevoles
             WHERE
                 idVehicule = :idVehicule
-        `,{
-            libelleVehicule : req.body.libelleVehicule || null,
-            immatriculation : req.body.immatriculation || null,
-            marqueModele : req.body.marqueModele || null,
-            idLieu : req.body.idLieu || null,
-            nbPlaces : req.body.nbPlaces || null,
-            dimensions : req.body.dimensions || null,
-            idVehiculesType : req.body.idVehiculesType || null,
-            idNotificationEnabled : req.body.idNotificationEnabled || null,
-            idResponsable : req.body.idResponsable || null,
-            dateAchat : req.body.dateAchat || null,
-            assuranceNumero : req.body.assuranceNumero || null,
-            climatisation : req.body.climatisation || null,
-            signaletiqueOrange : req.body.signaletiqueOrange || null,
-            signaletiqueBleue : req.body.signaletiqueBleue || null,
-            signaletique2tons : req.body.signaletique2tons || null,
-            signaletique3tons : req.body.signaletique3tons || null,
-            pmv : req.body.pmv || null,
-            fleche : req.body.fleche || null,
-            nbCones : req.body.nbCones || null,
-            poidsVehicule : req.body.poidsVehicule || null,
-            priseAlimentation220 : req.body.priseAlimentation220 || null,
-            remarquesVehicule : req.body.remarquesVehicule || null,
-            idVehiculesEtat : req.body.idVehiculesEtat || null,
-            idCarburant : req.body.idCarburant || null,
-            idPneumatiqueAvant : req.body.idPneumatiqueAvant || null,
-            idPneumatiqueArriere : req.body.idPneumatiqueArriere || null,
-            dimensionPneuAvant : req.body.dimensionPneuAvant || null,
-            dimensionPneuArriere : req.body.dimensionPneuArriere || null,
-            pressionPneuAvant : req.body.pressionPneuAvant || null,
-            pressionPneuArriere : req.body.pressionPneuArriere || null,
-            affichageSyntheseDesinfections : req.body.affichageSyntheseDesinfections || null,
-            affichageSyntheseHealth : req.body.affichageSyntheseHealth || null,
-            dispoBenevoles : req.body.dispoBenevoles || 0,
-            idVehicule: req.body.idVehicule,
-        });
+        `,
+            {
+                libelleVehicule: req.body.libelleVehicule || null,
+                immatriculation: req.body.immatriculation || null,
+                marqueModele: req.body.marqueModele || null,
+                idLieu: req.body.idLieu || null,
+                nbPlaces: req.body.nbPlaces || null,
+                dimensions: req.body.dimensions || null,
+                idVehiculesType: req.body.idVehiculesType || null,
+                idNotificationEnabled: req.body.idNotificationEnabled || null,
+                idResponsable: req.body.idResponsable || null,
+                dateAchat: req.body.dateAchat || null,
+                assuranceNumero: req.body.assuranceNumero || null,
+                climatisation: req.body.climatisation || null,
+                signaletiqueOrange: req.body.signaletiqueOrange || null,
+                signaletiqueBleue: req.body.signaletiqueBleue || null,
+                signaletique2tons: req.body.signaletique2tons || null,
+                signaletique3tons: req.body.signaletique3tons || null,
+                pmv: req.body.pmv || null,
+                fleche: req.body.fleche || null,
+                nbCones: req.body.nbCones || null,
+                poidsVehicule: req.body.poidsVehicule || null,
+                priseAlimentation220: req.body.priseAlimentation220 || null,
+                remarquesVehicule: req.body.remarquesVehicule || null,
+                idVehiculesEtat: req.body.idVehiculesEtat || null,
+                idCarburant: req.body.idCarburant || null,
+                idPneumatiqueAvant: req.body.idPneumatiqueAvant || null,
+                idPneumatiqueArriere: req.body.idPneumatiqueArriere || null,
+                dimensionPneuAvant: req.body.dimensionPneuAvant || null,
+                dimensionPneuArriere: req.body.dimensionPneuArriere || null,
+                pressionPneuAvant: req.body.pressionPneuAvant || null,
+                pressionPneuArriere: req.body.pressionPneuArriere || null,
+                affichageSyntheseDesinfections: req.body.affichageSyntheseDesinfections || null,
+                affichageSyntheseHealth: req.body.affichageSyntheseHealth || null,
+                dispoBenevoles: req.body.dispoBenevoles || 0,
+                idVehicule: req.body.idVehicule,
+            },
+        );
 
         await conformite.checkOneMaintenance(req.body.idVehicule);
         await conformite.checkOneDesinfection(req.body.idVehicule);
@@ -476,48 +528,62 @@ exports.updateVehicule = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.deleteVehicule = async (req, res)=>{
+exports.deleteVehicule = async (req, res) => {
     try {
-        const deleteResult = await suppressionsVehicules.vehiculesDelete(req.verifyJWTandProfile.idPersonne , req.body.idVehicule);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsVehicules.vehiculesDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idVehicule,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 //Véhicules PJ
 // Extension prise dans le nom d'origine et vérifiée sur liste, taille limitée, nom généré (helpers/secureUpload.js)
-exports.uploadVehiculeAttachedMulter = secureUpload.documentUpload('uploads/vehicules', 'vehicules');
+exports.uploadVehiculeAttachedMulter = secureUpload.documentUpload(
+    'uploads/vehicules',
+    'vehicules',
+);
 
-exports.uploadVehiculeAttached = async (req, res)=>{
+exports.uploadVehiculeAttached = async (req, res) => {
     try {
         // Fichier supprimé si l'enregistrement en base échoue
-        const newFileToDB = await secureUpload.enregistrerOuSupprimer(req.file, () => db.query(
-            `INSERT INTO
+        const newFileToDB = await secureUpload.enregistrerOuSupprimer(req.file, () =>
+            db.query(
+                `INSERT INTO
                 DOCUMENTS_VEHICULES
             SET
                 urlFichierDocVehicule = :filename,
                 idVehicule            = :idVehicule
-        `,{
-            filename : req.file.filename,
-            idVehicule : req.query.idVehicule,
-        }));
+        `,
+                {
+                    filename: req.file.filename,
+                    idVehicule: req.query.idVehicule,
+                },
+            ),
+        );
 
         // Identifiant de la ligne insérée (et non le plus grand de la table : envois simultanés)
         const lastSelect = [{ idDocVehicules: Number(newFileToDB.insertId) }];
 
         res.status(200);
-        res.json({idDocVehicules: lastSelect[0].idDocVehicules})
+        res.json({ idDocVehicules: lastSelect[0].idDocVehicules });
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.updateMetaDataVehicule = async (req, res)=>{
+exports.updateMetaDataVehicule = async (req, res) => {
     try {
         const document = await db.query(
             `SELECT
@@ -526,9 +592,11 @@ exports.updateMetaDataVehicule = async (req, res)=>{
                 DOCUMENTS_VEHICULES
             WHERE
                 idDocVehicules = :idDocVehicules
-        `,{
-            idDocVehicules : req.body.idDocVehicules,
-        });
+        `,
+            {
+                idDocVehicules: req.body.idDocVehicules,
+            },
+        );
 
         await db.query(
             `UPDATE
@@ -540,35 +608,45 @@ exports.updateMetaDataVehicule = async (req, res)=>{
                 idTypeDocument = :idTypeDocument
             WHERE
                 idDocVehicules        = :idDocVehicules
-        `,{
-            nomDocVehicule    : req.body.nomDocVehicule || null,
-            formatDocVehicule : document[0].urlFichierDocVehicule.split('.')[1],
-            dateDocVehicule   : req.body.dateDocVehicule || new Date(),
-            idDocVehicules     : req.body.idDocVehicules,
-            idTypeDocument    : req.body.idTypeDocument || null,
-        });
+        `,
+            {
+                nomDocVehicule: req.body.nomDocVehicule || null,
+                formatDocVehicule: document[0].urlFichierDocVehicule.split('.')[1],
+                dateDocVehicule: req.body.dateDocVehicule || new Date(),
+                idDocVehicules: req.body.idDocVehicules,
+                idTypeDocument: req.body.idTypeDocument || null,
+            },
+        );
 
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.dropVehiculeDocument = async (req, res)=>{
+exports.dropVehiculeDocument = async (req, res) => {
     try {
-        const deleteResult = await suppressionsVehicules.vehiculesDocDelete(req.verifyJWTandProfile.idPersonne , req.body.idDocVehicules);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsVehicules.vehiculesDocDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idDocVehicules,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 //Releves Kilométriques
-exports.addReleveKM = async (req, res)=>{
+exports.addReleveKM = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             INSERT INTO
                 VEHICULES_RELEVES
             SET
@@ -576,23 +654,26 @@ exports.addReleveKM = async (req, res)=>{
                 releveKilometrique = :releveKilometrique,
                 idPersonne = :idPersonne,
                 idVehicule = :idVehicule
-        `,{
-            dateReleve: req.body.dateReleve || null,
-            releveKilometrique: req.body.releveKilometrique || null,
-            idPersonne: req.body.idPersonne || null,
-            idVehicule: req.body.idVehicule || null,
-        });
-        
+        `,
+            {
+                dateReleve: req.body.dateReleve || null,
+                releveKilometrique: req.body.releveKilometrique || null,
+                idPersonne: req.body.idPersonne || null,
+                idVehicule: req.body.idVehicule || null,
+            },
+        );
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.updateReleveKM = async (req, res)=>{
+exports.updateReleveKM = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 VEHICULES_RELEVES
             SET
@@ -601,34 +682,44 @@ exports.updateReleveKM = async (req, res)=>{
                 idPersonne = :idPersonne
             WHERE
                 idReleve = :idReleve
-        `,{
-            dateReleve: req.body.dateReleve || null,
-            releveKilometrique: req.body.releveKilometrique || null,
-            idPersonne: req.body.idPersonne || null,
-            idReleve: req.body.idReleve || null,
-        });
-        
+        `,
+            {
+                dateReleve: req.body.dateReleve || null,
+                releveKilometrique: req.body.releveKilometrique || null,
+                idPersonne: req.body.idPersonne || null,
+                idReleve: req.body.idReleve || null,
+            },
+        );
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.deleteReleveKM = async (req, res)=>{
+exports.deleteReleveKM = async (req, res) => {
     try {
-        const deleteResult = await suppressionsVehicules.vehiculesReleveDelete(req.verifyJWTandProfile.idPersonne , req.body.idReleve);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsVehicules.vehiculesReleveDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idReleve,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 //Maintenances ponctuelles
-exports.addMaintenancePonctuelle = async (req, res)=>{
+exports.addMaintenancePonctuelle = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             INSERT INTO
                 VEHICULES_MAINTENANCE
             SET
@@ -638,25 +729,28 @@ exports.addMaintenancePonctuelle = async (req, res)=>{
                 detailsMaintenance = :detailsMaintenance,
                 releveKilometrique = :releveKilometrique,
                 idVehicule = :idVehicule
-        `,{
-            dateMaintenance: req.body.dateMaintenance || null,
-            idTypeMaintenance: req.body.idTypeMaintenance || null,
-            idExecutant: req.body.idExecutant || null,
-            detailsMaintenance: req.body.detailsMaintenance || null,
-            releveKilometrique: req.body.releveKilometrique || null,
-            idVehicule: req.body.idVehicule || null,
-        });
-        
+        `,
+            {
+                dateMaintenance: req.body.dateMaintenance || null,
+                idTypeMaintenance: req.body.idTypeMaintenance || null,
+                idExecutant: req.body.idExecutant || null,
+                detailsMaintenance: req.body.detailsMaintenance || null,
+                releveKilometrique: req.body.releveKilometrique || null,
+                idVehicule: req.body.idVehicule || null,
+            },
+        );
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.updateMaintenancePonctuelle = async (req, res)=>{
+exports.updateMaintenancePonctuelle = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 VEHICULES_MAINTENANCE
             SET
@@ -667,36 +761,46 @@ exports.updateMaintenancePonctuelle = async (req, res)=>{
                 releveKilometrique = :releveKilometrique
             WHERE
                 idMaintenance = :idMaintenance
-        `,{
-            dateMaintenance: req.body.dateMaintenance || null,
-            idTypeMaintenance: req.body.idTypeMaintenance || null,
-            idExecutant: req.body.idExecutant || null,
-            detailsMaintenance: req.body.detailsMaintenance || null,
-            releveKilometrique: req.body.releveKilometrique || null,
-            idMaintenance: req.body.idMaintenance || null,
-        });
-        
+        `,
+            {
+                dateMaintenance: req.body.dateMaintenance || null,
+                idTypeMaintenance: req.body.idTypeMaintenance || null,
+                idExecutant: req.body.idExecutant || null,
+                detailsMaintenance: req.body.detailsMaintenance || null,
+                releveKilometrique: req.body.releveKilometrique || null,
+                idMaintenance: req.body.idMaintenance || null,
+            },
+        );
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.deleteMaintenancePonctuelle = async (req, res)=>{
+exports.deleteMaintenancePonctuelle = async (req, res) => {
     try {
-        const deleteResult = await suppressionsVehicules.vehiculesMaintenanceDelete(req.verifyJWTandProfile.idPersonne , req.body.idMaintenance);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsVehicules.vehiculesMaintenanceDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idMaintenance,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 //Maintenances régulières
-exports.addMaintenanceReguliere = async (req, res)=>{
+exports.addMaintenanceReguliere = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             INSERT INTO
                 VEHICULES_HEALTH
             SET
@@ -704,46 +808,52 @@ exports.addMaintenanceReguliere = async (req, res)=>{
                 idPersonne = :idPersonne,
                 releveKilometrique = :releveKilometrique,
                 idVehicule = :idVehicule
-        `,{
-            dateHealth: req.body.dateHealth || null,
-            idPersonne: req.body.idPersonne || null,
-            releveKilometrique: req.body.releveKilometrique || null,
-            idVehicule: req.body.idVehicule || null,
-        });
-
-        const getLast = await db.query(`SELECT MAX(idVehiculeHealth) as idVehiculeHealth FROM VEHICULES_HEALTH`);
-
-        for(const check of req.body.checks)
-        {
-            if(check.idHealthType && check.idHealthType > 0)
+        `,
             {
-                await db.query(`
+                dateHealth: req.body.dateHealth || null,
+                idPersonne: req.body.idPersonne || null,
+                releveKilometrique: req.body.releveKilometrique || null,
+                idVehicule: req.body.idVehicule || null,
+            },
+        );
+
+        const getLast = await db.query(
+            `SELECT MAX(idVehiculeHealth) as idVehiculeHealth FROM VEHICULES_HEALTH`,
+        );
+
+        for (const check of req.body.checks) {
+            if (check.idHealthType && check.idHealthType > 0) {
+                await db.query(
+                    `
                     INSERT INTO
                         VEHICULES_HEALTH_CHECKS
                     SET
                         idVehiculeHealth = :idVehiculeHealth,
                         idHealthType = :idHealthType,
                         remarquesCheck = :remarquesCheck
-                ;`,{
-                    idVehiculeHealth: getLast[0].idVehiculeHealth,
-                    idHealthType: check.idHealthType || null,
-                    remarquesCheck: check.remarquesCheck || null,
-                });
+                ;`,
+                    {
+                        idVehiculeHealth: getLast[0].idVehiculeHealth,
+                        idHealthType: check.idHealthType || null,
+                        remarquesCheck: check.remarquesCheck || null,
+                    },
+                );
             }
         }
 
         await conformite.checkOneMaintenance(req.body.idVehicule);
-        
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.updateMaintenanceReguliere = async (req, res)=>{
+exports.updateMaintenanceReguliere = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 VEHICULES_HEALTH
             SET
@@ -752,101 +862,117 @@ exports.updateMaintenanceReguliere = async (req, res)=>{
                 releveKilometrique = :releveKilometrique
             WHERE
                 idVehiculeHealth = :idVehiculeHealth
-        `,{
-            dateHealth: req.body.dateHealth || null,
-            idPersonne: req.body.idPersonne || null,
-            releveKilometrique: req.body.releveKilometrique || null,
-            idVehiculeHealth: req.body.idVehiculeHealth || null,
-        });
+        `,
+            {
+                dateHealth: req.body.dateHealth || null,
+                idPersonne: req.body.idPersonne || null,
+                releveKilometrique: req.body.releveKilometrique || null,
+                idVehiculeHealth: req.body.idVehiculeHealth || null,
+            },
+        );
 
-        await db.query(`
+        await db.query(
+            `
             DELETE FROM
                 VEHICULES_HEALTH_CHECKS
             WHERE
                 idVehiculeHealth = :idVehiculeHealth
-        ;`,{
-            idVehiculeHealth: req.body.idVehiculeHealth,
-        });
-
-        for(const check of req.body.checks)
-        {
-            if(check.idHealthType && check.idHealthType > 0)
+        ;`,
             {
-                await db.query(`
+                idVehiculeHealth: req.body.idVehiculeHealth,
+            },
+        );
+
+        for (const check of req.body.checks) {
+            if (check.idHealthType && check.idHealthType > 0) {
+                await db.query(
+                    `
                     INSERT INTO
                         VEHICULES_HEALTH_CHECKS
                     SET
                         idVehiculeHealth = :idVehiculeHealth,
                         idHealthType = :idHealthType,
                         remarquesCheck = :remarquesCheck
-                ;`,{
-                    idVehiculeHealth: req.body.idVehiculeHealth,
-                    idHealthType: check.idHealthType || null,
-                    remarquesCheck: check.remarquesCheck || null,
-                });
+                ;`,
+                    {
+                        idVehiculeHealth: req.body.idVehiculeHealth,
+                        idHealthType: check.idHealthType || null,
+                        remarquesCheck: check.remarquesCheck || null,
+                    },
+                );
             }
         }
 
         await conformite.checkOneMaintenance(req.body.idVehicule);
-        
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.deleteMaintenanceReguliere = async (req, res)=>{
+exports.deleteMaintenanceReguliere = async (req, res) => {
     try {
-        const deleteResult = await suppressionsVehicules.vehiculesHealthDelete(req.verifyJWTandProfile.idPersonne , req.body.idVehiculeHealth);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsVehicules.vehiculesHealthDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idVehiculeHealth,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.updateMaintenanceReguliereAlertes = async (req, res)=>{
+exports.updateMaintenanceReguliereAlertes = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             DELETE FROM
                 VEHICULES_HEALTH_ALERTES
             WHERE
                 idVehicule = :idVehicule
-        ;`,{
-            idVehicule: req.body.idVehicule,
-        });
-
-        for(const alerte of req.body.typesMaintenance)
-        {
-            
-            if(alerte.frequenceHealth && alerte.frequenceHealth > 0)
+        ;`,
             {
-                await db.query(`
+                idVehicule: req.body.idVehicule,
+            },
+        );
+
+        for (const alerte of req.body.typesMaintenance) {
+            if (alerte.frequenceHealth && alerte.frequenceHealth > 0) {
+                await db.query(
+                    `
                     INSERT INTO
                         VEHICULES_HEALTH_ALERTES
                     SET
                         idVehicule = :idVehicule,
                         frequenceHealth = :frequenceHealth,
                         idHealthType = :idHealthType
-                ;`,{
-                    idVehicule: req.body.idVehicule,
-                    frequenceHealth: alerte.frequenceHealth || null,
-                    idHealthType: alerte.value || null,
-                });
+                ;`,
+                    {
+                        idVehicule: req.body.idVehicule,
+                        frequenceHealth: alerte.frequenceHealth || null,
+                        idHealthType: alerte.value || null,
+                    },
+                );
             }
         }
 
         await conformite.checkOneMaintenance(req.body.idVehicule);
-        
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getMaintenancesRegulieresDashoard = async (req, res)=>{
+exports.getMaintenancesRegulieresDashoard = async (req, res) => {
     try {
         let vehicules = await db.query(`
             SELECT
@@ -871,12 +997,11 @@ exports.getMaintenancesRegulieresDashoard = async (req, res)=>{
                 libelleHealthType ASC
         ;`);
 
-        for(const vehicule of vehicules)
-        {
+        for (const vehicule of vehicules) {
             vehicule.mntDashboard = [];
-            for(const mnt of maintenances)
-            {
-                let alerte = await db.query(`
+            for (const mnt of maintenances) {
+                let alerte = await db.query(
+                    `
                     SELECT
                         *
                     FROM
@@ -885,12 +1010,15 @@ exports.getMaintenancesRegulieresDashoard = async (req, res)=>{
                         idVehicule = :idVehicule
                         AND
                         idHealthType = :idHealthType
-                ;`,{
-                    idVehicule: vehicule.idVehicule,
-                    idHealthType: mnt.idHealthType,
-                });
+                ;`,
+                    {
+                        idVehicule: vehicule.idVehicule,
+                        idHealthType: mnt.idHealthType,
+                    },
+                );
 
-                let getLast = await db.query(`
+                let getLast = await db.query(
+                    `
                     SELECT
                         MAX(dateHealth) as dateHealth,
                         DATE_ADD(MAX(dateHealth), INTERVAL :frequenceHealth DAY) as nextMaintenance
@@ -901,22 +1029,25 @@ exports.getMaintenancesRegulieresDashoard = async (req, res)=>{
                         idVehicule = :idVehicule
                         AND
                         idHealthType = :idHealthType
-                ;`,{
-                    idVehicule: vehicule.idVehicule,
-                    idHealthType: mnt.idHealthType,
-                    frequenceHealth: alerte.length == 1 ? alerte[0].frequenceHealth : null,
-                });
+                ;`,
+                    {
+                        idVehicule: vehicule.idVehicule,
+                        idHealthType: mnt.idHealthType,
+                        frequenceHealth: alerte.length == 1 ? alerte[0].frequenceHealth : null,
+                    },
+                );
 
                 vehicule.mntDashboard.push({
                     idHealthType: mnt.idHealthType,
                     dateHealth: getLast[0].dateHealth,
                     nextMaintenance: getLast[0].nextMaintenance,
                     alerte: alerte.length == 1 ? alerte[0] : null,
-                })
+                });
             }
 
             //Ajout des alertes de maintenance
-            let maintenancesRegulieresAlertes = await db.query(`
+            let maintenancesRegulieresAlertes = await db.query(
+                `
                 SELECT
                     alertes.*,
                     t.affichageSynthese,
@@ -926,12 +1057,14 @@ exports.getMaintenancesRegulieresDashoard = async (req, res)=>{
                     LEFT OUTER JOIN VEHICULES_HEALTH_TYPES t ON alertes.idHealthType = t.idHealthType
                 WHERE
                     idVehicule = :idVehicule
-            ;`,{
-                idVehicule: vehicule.idVehicule
-            });
-            for(const alerte of maintenancesRegulieresAlertes)
-            {
-                let getLast = await db.query(`
+            ;`,
+                {
+                    idVehicule: vehicule.idVehicule,
+                },
+            );
+            for (const alerte of maintenancesRegulieresAlertes) {
+                let getLast = await db.query(
+                    `
                     SELECT
                         MAX(h.dateHealth) as derniereMaintenance,
                         DATE_ADD(MAX(h.dateHealth), INTERVAL :frequenceHealth DAY) as nextMaintenance
@@ -942,17 +1075,18 @@ exports.getMaintenancesRegulieresDashoard = async (req, res)=>{
                         h.idVehicule = :idVehicule
                         AND
                         idHealthType = :idHealthType
-                ;`,{
-                    idVehicule: vehicule.idVehicule,
-                    idHealthType: alerte.idHealthType,
-                    frequenceHealth: alerte.frequenceHealth,
-                });
+                ;`,
+                    {
+                        idVehicule: vehicule.idVehicule,
+                        idHealthType: alerte.idHealthType,
+                        frequenceHealth: alerte.frequenceHealth,
+                    },
+                );
                 alerte.derniereMaintenance = getLast[0].derniereMaintenance;
                 alerte.nextMaintenance = getLast[0].nextMaintenance;
 
                 let isInAlert = false;
-                if(new Date(getLast[0].nextMaintenance) <= new Date())
-                {
+                if (new Date(getLast[0].nextMaintenance) <= new Date()) {
                     isInAlert = true;
                 }
 
@@ -976,9 +1110,9 @@ exports.getMaintenancesRegulieresDashoard = async (req, res)=>{
             ORDER BY
                 dateHealth DESC
         ;`);
-        for(const mnt of lastThreeMonths)
-        {
-            let details = await db.query(`
+        for (const mnt of lastThreeMonths) {
+            let details = await db.query(
+                `
                 SELECT
                     t.libelleHealthType
                 FROM
@@ -986,23 +1120,30 @@ exports.getMaintenancesRegulieresDashoard = async (req, res)=>{
                     LEFT OUTER JOIN VEHICULES_HEALTH_TYPES t ON c.idHealthType = t.idHealthType
                 WHERE
                     c.idVehiculeHealth = :idVehiculeHealth
-            ;`,{
-                idVehiculeHealth: mnt.idVehiculeHealth,
-            });
+            ;`,
+                {
+                    idVehiculeHealth: mnt.idVehiculeHealth,
+                },
+            );
             mnt.details = details;
         }
 
-        res.send({vehicules: vehicules, maintenances: maintenances, lastThreeMonths: lastThreeMonths});
+        res.send({
+            vehicules: vehicules,
+            maintenances: maintenances,
+            lastThreeMonths: lastThreeMonths,
+        });
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 //Désinfections
-exports.addDesinfection = async (req, res)=>{
+exports.addDesinfection = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             INSERT INTO
                 VEHICULES_DESINFECTIONS
             SET
@@ -1011,26 +1152,29 @@ exports.addDesinfection = async (req, res)=>{
                 remarquesDesinfection = :remarquesDesinfection,
                 idVehicule = :idVehicule,
                 idVehiculesDesinfectionsType = :idVehiculesDesinfectionsType
-        `,{
-            dateDesinfection: req.body.dateDesinfection || null,
-            idExecutant: req.body.idExecutant || null,
-            remarquesDesinfection: req.body.remarquesDesinfection || null,
-            idVehicule: req.body.idVehicule || null,
-            idVehiculesDesinfectionsType: req.body.idVehiculesDesinfectionsType || null,
-        });
+        `,
+            {
+                dateDesinfection: req.body.dateDesinfection || null,
+                idExecutant: req.body.idExecutant || null,
+                remarquesDesinfection: req.body.remarquesDesinfection || null,
+                idVehicule: req.body.idVehicule || null,
+                idVehiculesDesinfectionsType: req.body.idVehiculesDesinfectionsType || null,
+            },
+        );
 
         await conformite.checkOneDesinfection(req.body.idVehicule);
-        
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.updateDesinfection = async (req, res)=>{
+exports.updateDesinfection = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 VEHICULES_DESINFECTIONS
             SET
@@ -1040,73 +1184,86 @@ exports.updateDesinfection = async (req, res)=>{
                 idVehiculesDesinfectionsType = :idVehiculesDesinfectionsType
             WHERE
                 idVehiculesDesinfection = :idVehiculesDesinfection
-        `,{
-            dateDesinfection: req.body.dateDesinfection || null,
-            idExecutant: req.body.idExecutant || null,
-            remarquesDesinfection: req.body.remarquesDesinfection || null,
-            idVehiculesDesinfectionsType: req.body.idVehiculesDesinfectionsType || null,
-            idVehiculesDesinfection: req.body.idVehiculesDesinfection || null,
-        });
-        
+        `,
+            {
+                dateDesinfection: req.body.dateDesinfection || null,
+                idExecutant: req.body.idExecutant || null,
+                remarquesDesinfection: req.body.remarquesDesinfection || null,
+                idVehiculesDesinfectionsType: req.body.idVehiculesDesinfectionsType || null,
+                idVehiculesDesinfection: req.body.idVehiculesDesinfection || null,
+            },
+        );
+
         await conformite.checkOneDesinfection(req.body.idVehicule);
-        
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.deleteDesinfection = async (req, res)=>{
+exports.deleteDesinfection = async (req, res) => {
     try {
-        const deleteResult = await suppressionsVehicules.vehiculesDesinfectionsDelete(req.verifyJWTandProfile.idPersonne , req.body.idVehiculesDesinfection);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsVehicules.vehiculesDesinfectionsDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idVehiculesDesinfection,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.updateDesinfectionAlertes = async (req, res)=>{
+exports.updateDesinfectionAlertes = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             DELETE FROM
                 VEHICULES_DESINFECTIONS_ALERTES
             WHERE
                 idVehicule = :idVehicule
-        ;`,{
-            idVehicule: req.body.idVehicule,
-        });
-
-        for(const alerte of req.body.typesDesinfection)
-        {
-            if(alerte.frequenceDesinfection && alerte.frequenceDesinfection > 0)
+        ;`,
             {
-                await db.query(`
+                idVehicule: req.body.idVehicule,
+            },
+        );
+
+        for (const alerte of req.body.typesDesinfection) {
+            if (alerte.frequenceDesinfection && alerte.frequenceDesinfection > 0) {
+                await db.query(
+                    `
                     INSERT INTO
                         VEHICULES_DESINFECTIONS_ALERTES
                     SET
                         idVehicule = :idVehicule,
                         frequenceDesinfection = :frequenceDesinfection,
                         idVehiculesDesinfectionsType = :idVehiculesDesinfectionsType
-                ;`,{
-                    idVehicule: req.body.idVehicule,
-                    frequenceDesinfection: alerte.frequenceDesinfection || null,
-                    idVehiculesDesinfectionsType: alerte.value || null,
-                });
+                ;`,
+                    {
+                        idVehicule: req.body.idVehicule,
+                        frequenceDesinfection: alerte.frequenceDesinfection || null,
+                        idVehiculesDesinfectionsType: alerte.value || null,
+                    },
+                );
             }
         }
 
         await conformite.checkOneDesinfection(req.body.idVehicule);
-        
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getDesinfectionsDashoard = async (req, res)=>{
+exports.getDesinfectionsDashoard = async (req, res) => {
     try {
         let vehicules = await db.query(`
             SELECT
@@ -1131,12 +1288,11 @@ exports.getDesinfectionsDashoard = async (req, res)=>{
                 libelleVehiculesDesinfectionsType ASC
         ;`);
 
-        for(const vehicule of vehicules)
-        {
+        for (const vehicule of vehicules) {
             vehicule.desinfDashboard = [];
-            for(const desinfection of desinfections)
-            {
-                let alerte = await db.query(`
+            for (const desinfection of desinfections) {
+                let alerte = await db.query(
+                    `
                     SELECT
                         *
                     FROM
@@ -1145,12 +1301,15 @@ exports.getDesinfectionsDashoard = async (req, res)=>{
                         idVehicule = :idVehicule
                         AND
                         idVehiculesDesinfectionsType = :idVehiculesDesinfectionsType
-                ;`,{
-                    idVehicule: vehicule.idVehicule,
-                    idVehiculesDesinfectionsType: desinfection.idVehiculesDesinfectionsType,
-                });
+                ;`,
+                    {
+                        idVehicule: vehicule.idVehicule,
+                        idVehiculesDesinfectionsType: desinfection.idVehiculesDesinfectionsType,
+                    },
+                );
 
-                let getLast = await db.query(`
+                let getLast = await db.query(
+                    `
                     SELECT
                         MAX(dateDesinfection) as dateDesinfection,
                         DATE_ADD(MAX(dateDesinfection), INTERVAL :frequenceDesinfection DAY) as nextDesinfection
@@ -1160,18 +1319,21 @@ exports.getDesinfectionsDashoard = async (req, res)=>{
                         idVehicule = :idVehicule
                         AND
                         idVehiculesDesinfectionsType = :idVehiculesDesinfectionsType
-                ;`,{
-                    idVehicule: vehicule.idVehicule,
-                    idVehiculesDesinfectionsType: desinfection.idVehiculesDesinfectionsType,
-                    frequenceDesinfection: alerte.length == 1 ? alerte[0].frequenceDesinfection : null,
-                });
+                ;`,
+                    {
+                        idVehicule: vehicule.idVehicule,
+                        idVehiculesDesinfectionsType: desinfection.idVehiculesDesinfectionsType,
+                        frequenceDesinfection:
+                            alerte.length == 1 ? alerte[0].frequenceDesinfection : null,
+                    },
+                );
 
                 vehicule.desinfDashboard.push({
                     idVehiculesDesinfectionsType: desinfection.idVehiculesDesinfectionsType,
                     dateDesinfection: getLast[0].dateDesinfection,
                     nextDesinfection: getLast[0].nextDesinfection,
                     alerte: alerte.length == 1 ? alerte[0] : null,
-                })
+                });
             }
         }
 
@@ -1193,14 +1355,18 @@ exports.getDesinfectionsDashoard = async (req, res)=>{
                 dateDesinfection DESC
         ;`);
 
-        res.send({vehicules: vehicules, desinfections: desinfections, lastThreeMonths: lastThreeMonths});
+        res.send({
+            vehicules: vehicules,
+            desinfections: desinfections,
+            lastThreeMonths: lastThreeMonths,
+        });
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.exporterCarnetDesinfection = async (req, res)=>{
+exports.exporterCarnetDesinfection = async (req, res) => {
     try {
         let vehicules = await db.query(`
             SELECT
@@ -1225,11 +1391,10 @@ exports.exporterCarnetDesinfection = async (req, res)=>{
                 libelleVehiculesDesinfectionsType ASC
         ;`);
 
-        for(const vehicule of vehicules)
-        {
-            for(const desinfection of desinfections)
-            {
-                let alerte = await db.query(`
+        for (const vehicule of vehicules) {
+            for (const desinfection of desinfections) {
+                let alerte = await db.query(
+                    `
                     SELECT
                         *
                     FROM
@@ -1238,33 +1403,34 @@ exports.exporterCarnetDesinfection = async (req, res)=>{
                         idVehicule = :idVehicule
                         AND
                         idVehiculesDesinfectionsType = :idVehiculesDesinfectionsType
-                ;`,{
-                    idVehicule: vehicule.idVehicule,
-                    idVehiculesDesinfectionsType: desinfection.idVehiculesDesinfectionsType,
-                });
+                ;`,
+                    {
+                        idVehicule: vehicule.idVehicule,
+                        idVehiculesDesinfectionsType: desinfection.idVehiculesDesinfectionsType,
+                    },
+                );
 
-                vehicule[desinfection.idVehiculesDesinfectionsType] = alerte.length == 1 ? 'ALERTE' : 'OK';
+                vehicule[desinfection.idVehiculesDesinfectionsType] =
+                    alerte.length == 1 ? 'ALERTE' : 'OK';
             }
         }
 
         const workbook = new excelJS.Workbook();
-        
+
         //FEUILLE ALERTES EN COURS
         const worksheetAlertes = workbook.addWorksheet('Alertes en cours');
         let colonnes = [];
-        colonnes.push(
-            { header: "Vehicule", key: "libelleVehicule", width: 15 },
-        )
-        for(const desinfection of desinfections)
-        {
-            colonnes.push(
-                { header: desinfection.libelleVehiculesDesinfectionsType,    key: desinfection.idVehiculesDesinfectionsType,   width: 35 },
-            )
+        colonnes.push({ header: 'Vehicule', key: 'libelleVehicule', width: 15 });
+        for (const desinfection of desinfections) {
+            colonnes.push({
+                header: desinfection.libelleVehiculesDesinfectionsType,
+                key: desinfection.idVehiculesDesinfectionsType,
+                width: 35,
+            });
         }
         worksheetAlertes.columns = colonnes;
 
-        for(const vehicule of vehicules)
-        {
+        for (const vehicule of vehicules) {
             worksheetAlertes.addRow(vehicule);
         }
 
@@ -1273,10 +1439,10 @@ exports.exporterCarnetDesinfection = async (req, res)=>{
         });
 
         //FEUILLES INDIVIDUELLES
-        for(const vehicule of vehicules)
-        {
+        for (const vehicule of vehicules) {
             const worksheetVehiculeIndiv = workbook.addWorksheet(vehicule.libelleVehicule);
-            let desinfections = await db.query(`
+            let desinfections = await db.query(
+                `
                 SELECT
                     d.*,
                     p.identifiant,
@@ -1292,65 +1458,76 @@ exports.exporterCarnetDesinfection = async (req, res)=>{
                     idVehicule = :idVehicule
                 ORDER BY
                     d.dateDesinfection DESC
-            ;`,{
-                idVehicule: vehicule.idVehicule
-            });
+            ;`,
+                {
+                    idVehicule: vehicule.idVehicule,
+                },
+            );
             worksheetVehiculeIndiv.columns = [
-                { header: "Date",                 key: "dateDesinfection",                  width: 15 },
-                { header: "Type de désinfection", key: "libelleVehiculesDesinfectionsType", width: 35 },
-                { header: "Réalisée par",         key: "identifiant",                       width: 20 },
-                { header: "Remarques",            key: "remarquesDesinfection",             width: 40 },
+                { header: 'Date', key: 'dateDesinfection', width: 15 },
+                {
+                    header: 'Type de désinfection',
+                    key: 'libelleVehiculesDesinfectionsType',
+                    width: 35,
+                },
+                { header: 'Réalisée par', key: 'identifiant', width: 20 },
+                { header: 'Remarques', key: 'remarquesDesinfection', width: 40 },
             ];
 
-            for(const desinf of desinfections)
-            {
+            for (const desinf of desinfections) {
                 worksheetVehiculeIndiv.addRow(desinf);
             }
-    
+
             worksheetVehiculeIndiv.getRow(1).eachCell((cell) => {
                 cell.font = { bold: true };
             });
-
         }
 
-        let fileName = Date.now() + '-' + require('crypto').randomBytes(8).toString('hex') + '-ExportDesinfections.xlsx';
+        let fileName =
+            Date.now() +
+            '-' +
+            require('crypto').randomBytes(8).toString('hex') +
+            '-ExportDesinfections.xlsx';
 
-        await workbook.xlsx.writeFile('temp/'+fileName);
+        await workbook.xlsx.writeFile('temp/' + fileName);
 
-        res.send({fileName: fileName});
-
+        res.send({ fileName: fileName });
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 //Items détails de la carte Grise
-exports.addCGdetails = async (req, res)=>{
+exports.addCGdetails = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             INSERT INTO
                 VEHICULES_CHAMPS_CG
             SET
                 idChamp = :idChamp,
                 idVehicule = :idVehicule,
                 detailsChamps = :detailsChamps
-        `,{
-            idChamp : req.body.idChamp || null,
-            idVehicule : req.body.idVehicule || null,
-            detailsChamps : req.body.detailsChamps || null,
-        });
-        
+        `,
+            {
+                idChamp: req.body.idChamp || null,
+                idVehicule: req.body.idVehicule || null,
+                detailsChamps: req.body.detailsChamps || null,
+            },
+        );
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.updateCGdetails = async (req, res)=>{
+exports.updateCGdetails = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 VEHICULES_CHAMPS_CG
             SET
@@ -1358,31 +1535,40 @@ exports.updateCGdetails = async (req, res)=>{
                 detailsChamps = :detailsChamps
             WHERE
                 idVehiculeChampCG = :idVehiculeChampCG
-        `,{
-            idChamp : req.body.idChamp || null,
-            detailsChamps : req.body.detailsChamps || null,
-            idVehiculeChampCG : req.body.idVehiculeChampCG,
-        });
-        
+        `,
+            {
+                idChamp: req.body.idChamp || null,
+                detailsChamps: req.body.detailsChamps || null,
+                idVehiculeChampCG: req.body.idVehiculeChampCG,
+            },
+        );
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.vehiculesDetailCGDelete = async (req, res)=>{
+exports.vehiculesDetailCGDelete = async (req, res) => {
     try {
-        const deleteResult = await suppressionsVehicules.vehiculesDetailCGDelete(req.verifyJWTandProfile.idPersonne , req.body.idVehiculeChampCG);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsVehicules.vehiculesDetailCGDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idVehiculeChampCG,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 //Alertes des bénévoles
-exports.getVehiculesAlertes = async (req, res)=>{
+exports.getVehiculesAlertes = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -1401,9 +1587,8 @@ exports.getVehiculesAlertes = async (req, res)=>{
                 a.dateCreationAlerte DESC
         ;`);
 
-        if(req.body.idVehicule && req.body.idVehicule != null && req.body.idVehicule > 0)
-        {
-            results = results.filter(alerte => alerte.idVehicule == req.body.idVehicule)
+        if (req.body.idVehicule && req.body.idVehicule != null && req.body.idVehicule > 0) {
+            results = results.filter((alerte) => alerte.idVehicule == req.body.idVehicule);
         }
 
         res.send(results);
@@ -1411,11 +1596,12 @@ exports.getVehiculesAlertes = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.autoAffect = async (req, res)=>{
+exports.autoAffect = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 VEHICULES_ALERTES
             SET
@@ -1424,21 +1610,24 @@ exports.autoAffect = async (req, res)=>{
                 datePriseEnCompteAlerte = CURRENT_TIMESTAMP
             WHERE
                 idAlerte = :idAlerte
-        `,{
-            idTraitant : req.verifyJWTandProfile.idPersonne,
-            idAlerte: req.body.idAlerte,
-        });
+        `,
+            {
+                idTraitant: req.verifyJWTandProfile.idPersonne,
+                idAlerte: req.body.idAlerte,
+            },
+        );
 
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.affectationTier = async (req, res)=>{
+exports.affectationTier = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 VEHICULES_ALERTES
             SET
@@ -1447,44 +1636,51 @@ exports.affectationTier = async (req, res)=>{
                 datePriseEnCompteAlerte = CURRENT_TIMESTAMP
             WHERE
                 idAlerte = :idAlerte
-        `,{
-            idTraitant : req.body.idTraitant,
-            idAlerte: req.body.idAlerte,
-        });
+        `,
+            {
+                idTraitant: req.body.idTraitant,
+                idAlerte: req.body.idAlerte,
+            },
+        );
 
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.udpateStatut = async (req, res)=>{
+exports.udpateStatut = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 VEHICULES_ALERTES
             SET
                 idVehiculesAlertesEtat = :idVehiculesAlertesEtat
             WHERE
                 idAlerte = :idAlerte
-        `,{
-            idAlerte: req.body.idAlerte,
-            idVehiculesAlertesEtat: req.body.idVehiculesAlertesEtat,
-        });
+        `,
+            {
+                idAlerte: req.body.idAlerte,
+                idVehiculesAlertesEtat: req.body.idVehiculesAlertesEtat,
+            },
+        );
 
-        if(req.body.idVehiculesAlertesEtat == 4 || req.body.idVehiculesAlertesEtat == 5)
-        {
-            await db.query(`
+        if (req.body.idVehiculesAlertesEtat == 4 || req.body.idVehiculesAlertesEtat == 5) {
+            await db.query(
+                `
                 UPDATE
                     VEHICULES_ALERTES
                 SET
                     dateResolutionAlerte = CURRENT_TIMESTAMP
                 WHERE
                     idAlerte = :idAlerte
-            `,{
-                idAlerte: req.body.idAlerte,
-            });
+            `,
+                {
+                    idAlerte: req.body.idAlerte,
+                },
+            );
         }
 
         res.sendStatus(201);
@@ -1492,12 +1688,13 @@ exports.udpateStatut = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 //Alertes des bénévoles - Création publique
-exports.createAlerte = async (req, res)=>{
+exports.createAlerte = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             INSERT INTO
                 VEHICULES_ALERTES
             SET
@@ -1507,26 +1704,29 @@ exports.createAlerte = async (req, res)=>{
                 mailDeclarant = :mailDeclarant,
                 idVehicule = :idVehicule,
                 messageAlerteVehicule = :messageAlerteVehicule
-        `,{
-            nomDeclarant: req.body.nomDeclarant || null,
-            mailDeclarant: req.body.mailDeclarant || null,
-            idVehicule: req.body.idVehicule || null,
-            messageAlerteVehicule: req.body.messageAlerteVehicule || null,
-        });
-
-        let selectLast = await db.query(
-            'SELECT MAX(idAlerte) as idAlerte FROM VEHICULES_ALERTES;'
+        `,
+            {
+                nomDeclarant: req.body.nomDeclarant || null,
+                mailDeclarant: req.body.mailDeclarant || null,
+                idVehicule: req.body.idVehicule || null,
+                messageAlerteVehicule: req.body.messageAlerteVehicule || null,
+            },
         );
 
-        if(req.body.mailDeclarant && req.body.mailDeclarant != null && req.body.mailDeclarant != "")
-        {
+        let selectLast = await db.query('SELECT MAX(idAlerte) as idAlerte FROM VEHICULES_ALERTES;');
+
+        if (
+            req.body.mailDeclarant &&
+            req.body.mailDeclarant != null &&
+            req.body.mailDeclarant != ''
+        ) {
             await fonctionsMail.registerToMailQueue({
                 typeMail: 'confirmationAlerteVehicule',
                 idObject: selectLast[0].idAlerte,
                 otherMail: req.body.mailDeclarant,
             });
         }
-        
+
         const usersToNotify = await db.query(`
             SELECT
                 idPersonne
@@ -1541,8 +1741,7 @@ exports.createAlerte = async (req, res)=>{
                 AND
                 mailPersonne <> ""
         `);
-        for(const personne of usersToNotify)
-        {
+        for (const personne of usersToNotify) {
             await fonctionsMail.registerToMailQueue({
                 typeMail: 'alerteBenevolesVehicule',
                 idPersonne: personne.idPersonne,
@@ -1555,10 +1754,10 @@ exports.createAlerte = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 //Véhicules - stocks de consommables
-exports.getAllVehiculesStock = async (req, res)=>{
+exports.getAllVehiculesStock = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -1578,11 +1777,12 @@ exports.getAllVehiculesStock = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getOneVehiculesStock = async (req, res)=>{
+exports.getOneVehiculesStock = async (req, res) => {
     try {
-        let results = await db.query(`
+        let results = await db.query(
+            `
             SELECT
                 s.*,
                 c.libelleMateriel,
@@ -1596,19 +1796,22 @@ exports.getOneVehiculesStock = async (req, res)=>{
                 LEFT OUTER JOIN FOURNISSEURS f ON s.idFournisseur = f.idFournisseur
             WHERE
                 idVehiculesStock = :idVehiculesStock
-        ;`,{
-            idVehiculesStock : req.body.idVehiculesStock,
-        });
+        ;`,
+            {
+                idVehiculesStock: req.body.idVehiculesStock,
+            },
+        );
         res.send(results);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.addVehiculesStock = async (req, res)=>{
+exports.addVehiculesStock = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             INSERT INTO
                 VEHICULES_STOCK
             SET
@@ -1619,18 +1822,21 @@ exports.addVehiculesStock = async (req, res)=>{
                 peremptionVehiculesStock             = :peremptionVehiculesStock,
                 peremptionAnticipationVehiculesStock = :peremptionAnticipationVehiculesStock,
                 commentairesVehiculesStock           = :commentairesVehiculesStock
-        `,{
-            idMaterielCatalogue                  : req.body.idMaterielCatalogue || null,
-            idFournisseur                        : req.body.idFournisseur || null,
-            quantiteVehiculesStock               : req.body.quantiteVehiculesStock || 0,
-            quantiteAlerteVehiculesStock         : req.body.quantiteAlerteVehiculesStock || 0,
-            peremptionVehiculesStock             : req.body.peremptionVehiculesStock || null,
-            peremptionAnticipationVehiculesStock : req.body.peremptionAnticipationVehiculesStock || null,
-            commentairesVehiculesStock           : req.body.commentairesVehiculesStock || null,
-        });
+        `,
+            {
+                idMaterielCatalogue: req.body.idMaterielCatalogue || null,
+                idFournisseur: req.body.idFournisseur || null,
+                quantiteVehiculesStock: req.body.quantiteVehiculesStock || 0,
+                quantiteAlerteVehiculesStock: req.body.quantiteAlerteVehiculesStock || 0,
+                peremptionVehiculesStock: req.body.peremptionVehiculesStock || null,
+                peremptionAnticipationVehiculesStock:
+                    req.body.peremptionAnticipationVehiculesStock || null,
+                commentairesVehiculesStock: req.body.commentairesVehiculesStock || null,
+            },
+        );
 
         let selectLast = await db.query(
-            'SELECT MAX(idVehiculesStock) as idVehiculesStock FROM VEHICULES_STOCK;'
+            'SELECT MAX(idVehiculesStock) as idVehiculesStock FROM VEHICULES_STOCK;',
         );
         await conformite.updateConformiteMaterielVehicules(selectLast[0].idVehiculesStock);
 
@@ -1639,11 +1845,12 @@ exports.addVehiculesStock = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.updateVehiculesStock = async (req, res)=>{
+exports.updateVehiculesStock = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 VEHICULES_STOCK
             SET
@@ -1656,16 +1863,19 @@ exports.updateVehiculesStock = async (req, res)=>{
                 commentairesVehiculesStock           = :commentairesVehiculesStock
             WHERE
                 idVehiculesStock                     = :idVehiculesStock
-        `,{
-            idMaterielCatalogue                  : req.body.idMaterielCatalogue || null,
-            idFournisseur                        : req.body.idFournisseur || null,
-            quantiteVehiculesStock               : req.body.quantiteVehiculesStock || 0,
-            quantiteAlerteVehiculesStock         : req.body.quantiteAlerteVehiculesStock || 0,
-            peremptionVehiculesStock             : req.body.peremptionVehiculesStock || null,
-            peremptionAnticipationVehiculesStock : req.body.peremptionAnticipationVehiculesStock || null,
-            commentairesVehiculesStock           : req.body.commentairesVehiculesStock || null,
-            idVehiculesStock                     : req.body.idVehiculesStock,
-        });
+        `,
+            {
+                idMaterielCatalogue: req.body.idMaterielCatalogue || null,
+                idFournisseur: req.body.idFournisseur || null,
+                quantiteVehiculesStock: req.body.quantiteVehiculesStock || 0,
+                quantiteAlerteVehiculesStock: req.body.quantiteAlerteVehiculesStock || 0,
+                peremptionVehiculesStock: req.body.peremptionVehiculesStock || null,
+                peremptionAnticipationVehiculesStock:
+                    req.body.peremptionAnticipationVehiculesStock || null,
+                commentairesVehiculesStock: req.body.commentairesVehiculesStock || null,
+                idVehiculesStock: req.body.idVehiculesStock,
+            },
+        );
 
         await conformite.updateConformiteMaterielVehicules(req.body.idVehiculesStock);
 
@@ -1674,14 +1884,21 @@ exports.updateVehiculesStock = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.deleteVehiculeStock = async (req, res)=>{
+exports.deleteVehiculeStock = async (req, res) => {
     try {
-        const deleteResult = await suppressionsVehicules.vehiculesStockDelete(req.verifyJWTandProfile.idPersonne , req.body.idVehiculesStock);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsVehicules.vehiculesStockDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idVehiculesStock,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};

@@ -1,5 +1,15 @@
 // Schémas des entrées des routes de controllers/commandes.js (types et application : helpers/validation.js)
-const { z, id, entier, nombre, texte, date, liste, objet, facultatif } = require('../helpers/validation');
+const {
+    z,
+    id,
+    entier,
+    nombre,
+    texte,
+    date,
+    liste,
+    objet,
+    facultatif,
+} = require('../helpers/validation');
 
 exports.getOneCommande = z.object({
     idCommande: id(),
@@ -29,15 +39,27 @@ exports.updateInfoGenerales = z.object({
     idLieuLivraison: facultatif(id()),
     remarquesGenerales: facultatif(texte()),
     idCommande: id(),
-    idDemandeur: facultatif(liste(objet({
-        value: facultatif(id()),
-    }))),
-    idObservateur: facultatif(liste(objet({
-        value: facultatif(id()),
-    }))),
-    idAffectee: facultatif(liste(objet({
-        value: facultatif(id()),
-    }))),
+    idDemandeur: facultatif(
+        liste(
+            objet({
+                value: facultatif(id()),
+            }),
+        ),
+    ),
+    idObservateur: facultatif(
+        liste(
+            objet({
+                value: facultatif(id()),
+            }),
+        ),
+    ),
+    idAffectee: facultatif(
+        liste(
+            objet({
+                value: facultatif(id()),
+            }),
+        ),
+    ),
 });
 
 exports.addMateriels = z.object({

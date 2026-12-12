@@ -7,7 +7,9 @@ const dayjs = require('dayjs');
 
 const notificationsMAJpersonne = async () => {
     try {
-        logger.info("Début de la mise à jour des conditions de notification dans la table des personnes.")
+        logger.info(
+            'Début de la mise à jour des conditions de notification dans la table des personnes.',
+        );
 
         const personnes = await db.query(`
             SELECT
@@ -21,30 +23,35 @@ const notificationsMAJpersonne = async () => {
                 p.idPersonne
         `);
 
-        for(const personne of personnes)
-        {
-            await db.query(`
+        for (const personne of personnes) {
+            await db.query(
+                `
             UPDATE
                 PERSONNE_REFERENTE
             SET
                 notifications_abo_cejour = :actifCeJour
             WHERE
                 idPersonne = :idPersonne
-            `,{
-                actifCeJour: personne.actifCeJour &&  personne.actifCeJour == true ? true : false,
-                idPersonne: personne.idPersonne,
-            });
+            `,
+                {
+                    actifCeJour:
+                        personne.actifCeJour && personne.actifCeJour == true ? true : false,
+                    idPersonne: personne.idPersonne,
+                },
+            );
         }
 
-        logger.info("Fin de la mise à jour des conditions de notification dans la table des personnes.")
+        logger.info(
+            'Fin de la mise à jour des conditions de notification dans la table des personnes.',
+        );
     } catch (error) {
-        logger.error(error)
+        logger.error(error);
     }
-}
+};
 
 const notificationsConditionsMAJ = async () => {
     try {
-        logger.info("Début de la mise à jour de la table des conditions de notification.")
+        logger.info('Début de la mise à jour de la table des conditions de notification.');
 
         const currentDate = new Date();
 
@@ -56,7 +63,8 @@ const notificationsConditionsMAJ = async () => {
             UPDATE NOTIFICATIONS_CONDITIONS SET actifCeJour = 1 WHERE idCondition = 1;
         `);
 
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 NOTIFICATIONS_CONDITIONS
             SET
@@ -65,16 +73,18 @@ const notificationsConditionsMAJ = async () => {
                 codeCondition = :numJour
                 OR
                 UPPER(codeCondition) = UPPER(:nomJour)
-        `,{
-            numJour: dayjs(currentDate).format("D"),
-            nomJour: dayjs(currentDate).format("dddd"),
-        });
-        
-        logger.info("Fin de la mise à jour de la table des conditions de notification.")
+        `,
+            {
+                numJour: dayjs(currentDate).format('D'),
+                nomJour: dayjs(currentDate).format('dddd'),
+            },
+        );
+
+        logger.info('Fin de la mise à jour de la table des conditions de notification.');
     } catch (error) {
-        logger.error(error)
+        logger.error(error);
     }
-}
+};
 
 const queueNotificationJournaliere = async () => {
     try {
@@ -92,31 +102,29 @@ const queueNotificationJournaliere = async () => {
                 AND
                 mailPersonne <> ""
         `);
-        for(const personne of getUsersToNotify)
-        {
+        for (const personne of getUsersToNotify) {
             await fonctionsMail.registerToMailQueue({
                 typeMail: 'notifJournaliere',
                 idPersonne: personne.idPersonne,
             });
         }
     } catch (error) {
-        logger.error(error)
+        logger.error(error);
     }
-}
+};
 
 const cleanTempFolder = () => {
     try {
-        const fs = require("fs");
-        const path = require("path");
+        const fs = require('fs');
+        const path = require('path');
 
-        const directory = "temp";
+        const directory = 'temp';
 
         fs.readdir(directory, (err, files) => {
             if (err) throw err;
 
             for (const file of files) {
-                if(file != 'do_not_delete.txt')
-                {
+                if (file != 'do_not_delete.txt') {
                     fs.unlink(path.join(directory, file), (err) => {
                         if (err) throw err;
                     });
@@ -124,9 +132,9 @@ const cleanTempFolder = () => {
             }
         });
     } catch (error) {
-        logger.error(error)
+        logger.error(error);
     }
-}
+};
 
 const envoyerNotificationsTenuesBenevoles = async () => {
     try {
@@ -145,9 +153,9 @@ const envoyerNotificationsTenuesBenevoles = async () => {
                 mailExterne IS NOT NULL
         ;`);
 
-        for(const personne of personnesUnitaires)
-        {
-            let affectations = await db.query(`
+        for (const personne of personnesUnitaires) {
+            let affectations = await db.query(
+                `
                 SELECT
                     *
                 FROM
@@ -158,16 +166,18 @@ const envoyerNotificationsTenuesBenevoles = async () => {
                     nomPrenomExterne = :nomPrenomExterne
                     AND
                     mailExterne = :mailExterne
-            ;`,{
-                nomPrenomExterne: personne.nomPrenom,
-                mailExterne: personne.mailPersonne,
-            });
+            ;`,
+                {
+                    nomPrenomExterne: personne.nomPrenom,
+                    mailExterne: personne.mailPersonne,
+                },
+            );
             personne.affectations = affectations;
         }
 
         /* --- Envoi des affectations faites à J-1 --- */
         let yesterday = new Date();
-        yesterday = dayjs(yesterday.setDate(yesterday.getDate() -1)).format('YYYY-MM-DD');
+        yesterday = dayjs(yesterday.setDate(yesterday.getDate() - 1)).format('YYYY-MM-DD');
 
         let affectationsFaites = [];
         for (const obj of personnesUnitaires) {
@@ -175,17 +185,16 @@ const envoyerNotificationsTenuesBenevoles = async () => {
             let newSubArray = [];
             for (const subObj of obj.affectations) {
                 let date = dayjs(new Date(subObj.dateAffectation)).format('YYYY-MM-DD');
-                date == yesterday ? toBeKept = true : null;
+                date == yesterday ? (toBeKept = true) : null;
                 date == yesterday ? newSubArray.push(subObj) : null;
             }
 
             obj.affectations = newSubArray;
 
-            toBeKept ? (affectationsFaites.push(obj)) : null;
+            toBeKept ? affectationsFaites.push(obj) : null;
         }
 
-        for(const affectation of affectationsFaites)
-        {
+        for (const affectation of affectationsFaites) {
             let tableau = `
                 <table width="100%" border="1" cellspacing="0" cellpadding="0" style="mso-table-lspace:0pt;mso-table-rspace:0pt;border-collapse:collapse;border-spacing:0px" role="presentation">
                     <thead>
@@ -197,18 +206,28 @@ const envoyerNotificationsTenuesBenevoles = async () => {
                         </tr>
                     </thead>
                     <tbody>`;
-            
-                    for(const item of affectation.affectations)
-                    {
-                        tableau += `
+
+            for (const item of affectation.affectations) {
+                tableau +=
+                    `
                             <tr>
-                                <td>`+(item.libelleMateriel != null ? item.libelleMateriel : "")+`</td>
-                                <td>`+(item.taille != null ? item.taille : "")+`</td>
-                                <td>`+(item.dateAffectation != null ? dayjs(item.dateAffectation).format('DD/MM/YYYY') : "")+`</td>
-                                <td>`+(item.dateRetour != null ? dayjs(item.dateRetour).format('DD/MM/YYYY') : "")+`</td>
+                                <td>` +
+                    (item.libelleMateriel != null ? item.libelleMateriel : '') +
+                    `</td>
+                                <td>` +
+                    (item.taille != null ? item.taille : '') +
+                    `</td>
+                                <td>` +
+                    (item.dateAffectation != null
+                        ? dayjs(item.dateAffectation).format('DD/MM/YYYY')
+                        : '') +
+                    `</td>
+                                <td>` +
+                    (item.dateRetour != null ? dayjs(item.dateRetour).format('DD/MM/YYYY') : '') +
+                    `</td>
                             </tr>
                         `;
-                    }
+            }
 
             tableau += `</tobdy
                 </table>
@@ -223,12 +242,12 @@ const envoyerNotificationsTenuesBenevoles = async () => {
                 otherContent: tableau,
             });
         }
-        
+
         /* --- Envoi des expirations qui arrivent à J, J+1, J+2 --- */
         let today = new Date();
         today = dayjs(today).format('YYYY-MM-DD');
         let todayPlusTwo = new Date();
-        todayPlusTwo = dayjs(todayPlusTwo.setDate(todayPlusTwo.getDate() +2)).format('YYYY-MM-DD');
+        todayPlusTwo = dayjs(todayPlusTwo.setDate(todayPlusTwo.getDate() + 2)).format('YYYY-MM-DD');
 
         let expirationsDeuxJours = [];
         for (const obj of personnesUnitaires) {
@@ -236,17 +255,20 @@ const envoyerNotificationsTenuesBenevoles = async () => {
             let newSubArray = [];
             for (const subObj of obj.affectations) {
                 let date = dayjs(new Date(subObj.dateRetour)).format('YYYY-MM-DD');
-                (subObj.dateRetour != null && date >= today && date <= todayPlusTwo) ? toBeKept = true : null;
-                (subObj.dateRetour != null && date >= today && date <= todayPlusTwo) ? newSubArray.push(subObj) : null;
+                subObj.dateRetour != null && date >= today && date <= todayPlusTwo
+                    ? (toBeKept = true)
+                    : null;
+                subObj.dateRetour != null && date >= today && date <= todayPlusTwo
+                    ? newSubArray.push(subObj)
+                    : null;
             }
 
             obj.affectations = newSubArray;
 
-            toBeKept ? (expirationsDeuxJours.push(obj)) : null;
+            toBeKept ? expirationsDeuxJours.push(obj) : null;
         }
 
-        for(const affectation of expirationsDeuxJours)
-        {
+        for (const affectation of expirationsDeuxJours) {
             let tableau = `
                 <table width="100%" border="1" cellspacing="0" cellpadding="0" style="mso-table-lspace:0pt;mso-table-rspace:0pt;border-collapse:collapse;border-spacing:0px" role="presentation">
                     <thead>
@@ -258,18 +280,28 @@ const envoyerNotificationsTenuesBenevoles = async () => {
                         </tr>
                     </thead>
                     <tbody>`;
-            
-                    for(const item of affectation.affectations)
-                    {
-                        tableau += `
+
+            for (const item of affectation.affectations) {
+                tableau +=
+                    `
                             <tr>
-                                <td>`+(item.libelleMateriel != null ? item.libelleMateriel : "")+`</td>
-                                <td>`+(item.taille != null ? item.taille : "")+`</td>
-                                <td>`+(item.dateAffectation != null ? dayjs(item.dateAffectation).format('DD/MM/YYYY') : "")+`</td>
-                                <td>`+(item.dateRetour != null ? dayjs(item.dateRetour).format('DD/MM/YYYY') : "")+`</td>
+                                <td>` +
+                    (item.libelleMateriel != null ? item.libelleMateriel : '') +
+                    `</td>
+                                <td>` +
+                    (item.taille != null ? item.taille : '') +
+                    `</td>
+                                <td>` +
+                    (item.dateAffectation != null
+                        ? dayjs(item.dateAffectation).format('DD/MM/YYYY')
+                        : '') +
+                    `</td>
+                                <td>` +
+                    (item.dateRetour != null ? dayjs(item.dateRetour).format('DD/MM/YYYY') : '') +
+                    `</td>
                             </tr>
                         `;
-                    }
+            }
 
             tableau += `</tobdy
                 </table>
@@ -286,24 +318,22 @@ const envoyerNotificationsTenuesBenevoles = async () => {
         }
 
         /* --- Le lundi uniquement, envoi des expirations passées --- */
-        if(dayjs(new Date()).format("dddd") == 'Monday')
-        {
+        if (dayjs(new Date()).format('dddd') == 'Monday') {
             let rappelsExpires = [];
             for (const obj of personnesUnitaires) {
                 let toBeKept = false;
                 let newSubArray = [];
                 for (const subObj of obj.affectations) {
                     let date = dayjs(new Date(subObj.dateRetour)).format('YYYY-MM-DD');
-                    (subObj.dateRetour != null && date > today) ? toBeKept = true : null;
-                    (subObj.dateRetour != null && date > today) ? newSubArray.push(subObj) : null;
+                    subObj.dateRetour != null && date > today ? (toBeKept = true) : null;
+                    subObj.dateRetour != null && date > today ? newSubArray.push(subObj) : null;
                 }
 
                 obj.affectations = newSubArray;
 
-                toBeKept ? (rappelsExpires.push(obj)) : null;
+                toBeKept ? rappelsExpires.push(obj) : null;
 
-                for(const affectation of rappelsExpires)
-                {
+                for (const affectation of rappelsExpires) {
                     let tableau = `
                         <table width="100%" border="1" cellspacing="0" cellpadding="0" style="mso-table-lspace:0pt;mso-table-rspace:0pt;border-collapse:collapse;border-spacing:0px" role="presentation">
                             <thead>
@@ -315,18 +345,30 @@ const envoyerNotificationsTenuesBenevoles = async () => {
                                 </tr>
                             </thead>
                             <tbody>`;
-                    
-                            for(const item of affectation.affectations)
-                            {
-                                tableau += `
+
+                    for (const item of affectation.affectations) {
+                        tableau +=
+                            `
                                     <tr>
-                                        <td>`+(item.libelleMateriel != null ? item.libelleMateriel : "")+`</td>
-                                        <td>`+(item.taille != null ? item.taille : "")+`</td>
-                                        <td>`+(item.dateAffectation != null ? dayjs(item.dateAffectation).format('DD/MM/YYYY') : "")+`</td>
-                                        <td>`+(item.dateRetour != null ? dayjs(item.dateRetour).format('DD/MM/YYYY') : "")+`</td>
+                                        <td>` +
+                            (item.libelleMateriel != null ? item.libelleMateriel : '') +
+                            `</td>
+                                        <td>` +
+                            (item.taille != null ? item.taille : '') +
+                            `</td>
+                                        <td>` +
+                            (item.dateAffectation != null
+                                ? dayjs(item.dateAffectation).format('DD/MM/YYYY')
+                                : '') +
+                            `</td>
+                                        <td>` +
+                            (item.dateRetour != null
+                                ? dayjs(item.dateRetour).format('DD/MM/YYYY')
+                                : '') +
+                            `</td>
                                     </tr>
                                 `;
-                            }
+                    }
 
                     tableau += `</tobdy
                         </table>
@@ -343,11 +385,10 @@ const envoyerNotificationsTenuesBenevoles = async () => {
                 }
             }
         }
-
     } catch (error) {
-        logger.error(error)
+        logger.error(error);
     }
-}
+};
 
 module.exports = {
     notificationsMAJpersonne,

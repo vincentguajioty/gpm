@@ -6,7 +6,7 @@ const logger = require('../winstonLogger');
 const secureUpload = require('../helpers/secureUpload');
 
 //Canaux
-exports.getFrequences = async (req, res)=>{
+exports.getFrequences = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -27,11 +27,12 @@ exports.getFrequences = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.addCanal = async (req, res)=>{
+exports.addCanal = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             INSERT INTO
                 VHF_CANAL
             SET
@@ -48,32 +49,35 @@ exports.addCanal = async (req, res)=>{
                 notone = :notone,
                 idVhfTechno = :idVhfTechno,
                 remarquesCanal = :remarquesCanal
-        `,{
-            rxFreq: req.body.rxFreq || null,
-            txFreq: req.body.txFreq || null,
-            rxCtcss: req.body.rxCtcss || null,
-            txCtcss: req.body.txCtcss || null,
-            niveauCtcss: req.body.niveauCtcss || null,
-            txPower: req.body.txPower || null,
-            chName: req.body.chName || null,
-            appelSelectifCode: req.body.appelSelectifCode || null,
-            appelSelectifPorteuse: req.body.appelSelectifPorteuse || null,
-            let: req.body.let || null,
-            notone: req.body.notone || null,
-            idVhfTechno: req.body.idVhfTechno || null,
-            remarquesCanal: req.body.remarquesCanal || null,
-        });
-        
+        `,
+            {
+                rxFreq: req.body.rxFreq || null,
+                txFreq: req.body.txFreq || null,
+                rxCtcss: req.body.rxCtcss || null,
+                txCtcss: req.body.txCtcss || null,
+                niveauCtcss: req.body.niveauCtcss || null,
+                txPower: req.body.txPower || null,
+                chName: req.body.chName || null,
+                appelSelectifCode: req.body.appelSelectifCode || null,
+                appelSelectifPorteuse: req.body.appelSelectifPorteuse || null,
+                let: req.body.let || null,
+                notone: req.body.notone || null,
+                idVhfTechno: req.body.idVhfTechno || null,
+                remarquesCanal: req.body.remarquesCanal || null,
+            },
+        );
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.updateCanal = async (req, res)=>{
+exports.updateCanal = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 VHF_CANAL
             SET
@@ -92,70 +96,83 @@ exports.updateCanal = async (req, res)=>{
                 remarquesCanal = :remarquesCanal
             WHERE
                 idVhfCanal = :idVhfCanal
-        `,{
-            rxFreq: req.body.rxFreq || null,
-            txFreq: req.body.txFreq || null,
-            rxCtcss: req.body.rxCtcss || null,
-            txCtcss: req.body.txCtcss || null,
-            niveauCtcss: req.body.niveauCtcss || null,
-            txPower: req.body.txPower || null,
-            chName: req.body.chName || null,
-            appelSelectifCode: req.body.appelSelectifCode || null,
-            appelSelectifPorteuse: req.body.appelSelectifPorteuse || null,
-            let: req.body.let || null,
-            notone: req.body.notone || null,
-            idVhfTechno: req.body.idVhfTechno || null,
-            remarquesCanal: req.body.remarquesCanal || null,
-            idVhfCanal: req.body.idVhfCanal,
-        });
-        
+        `,
+            {
+                rxFreq: req.body.rxFreq || null,
+                txFreq: req.body.txFreq || null,
+                rxCtcss: req.body.rxCtcss || null,
+                txCtcss: req.body.txCtcss || null,
+                niveauCtcss: req.body.niveauCtcss || null,
+                txPower: req.body.txPower || null,
+                chName: req.body.chName || null,
+                appelSelectifCode: req.body.appelSelectifCode || null,
+                appelSelectifPorteuse: req.body.appelSelectifPorteuse || null,
+                let: req.body.let || null,
+                notone: req.body.notone || null,
+                idVhfTechno: req.body.idVhfTechno || null,
+                remarquesCanal: req.body.remarquesCanal || null,
+                idVhfCanal: req.body.idVhfCanal,
+            },
+        );
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.deleteCanal = async (req, res)=>{
+exports.deleteCanal = async (req, res) => {
     try {
-        const deleteResult = await suppressionsVhf.vhfCanauxDelete(req.verifyJWTandProfile.idPersonne , req.body.idVhfCanal);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsVhf.vhfCanauxDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idVhfCanal,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 //Canaux PJ
 // Extension prise dans le nom d'origine et vérifiée sur liste, taille limitée, nom généré (helpers/secureUpload.js)
 exports.uploadCanalAttachedMulter = secureUpload.documentUpload('uploads/vhfCanaux', 'vhfCanaux');
 
-exports.uploadCanalAttached = async (req, res)=>{
+exports.uploadCanalAttached = async (req, res) => {
     try {
         // Fichier supprimé si l'enregistrement en base échoue
-        const newFileToDB = await secureUpload.enregistrerOuSupprimer(req.file, () => db.query(
-            `INSERT INTO
+        const newFileToDB = await secureUpload.enregistrerOuSupprimer(req.file, () =>
+            db.query(
+                `INSERT INTO
                 DOCUMENTS_CANAL_VHF
             SET
                 urlFichierDocCanalVHF = :filename,
                 idVhfCanal                 = :idVhfCanal
-        `,{
-            filename : req.file.filename,
-            idVhfCanal : req.query.idVhfCanal,
-        }));
+        `,
+                {
+                    filename: req.file.filename,
+                    idVhfCanal: req.query.idVhfCanal,
+                },
+            ),
+        );
 
         // Identifiant de la ligne insérée (et non le plus grand de la table : envois simultanés)
         const lastSelect = [{ idDocCanalVHF: Number(newFileToDB.insertId) }];
 
         res.status(200);
-        res.json({idDocCanalVHF: lastSelect[0].idDocCanalVHF})
+        res.json({ idDocCanalVHF: lastSelect[0].idDocCanalVHF });
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.updateMetaDataCanal = async (req, res)=>{
+exports.updateMetaDataCanal = async (req, res) => {
     try {
         const document = await db.query(
             `SELECT
@@ -164,9 +181,11 @@ exports.updateMetaDataCanal = async (req, res)=>{
                 DOCUMENTS_CANAL_VHF
             WHERE
                 idDocCanalVHF = :idDocCanalVHF
-        `,{
-            idDocCanalVHF : req.body.idDocCanalVHF,
-        });
+        `,
+            {
+                idDocCanalVHF: req.body.idDocCanalVHF,
+            },
+        );
 
         await db.query(
             `UPDATE
@@ -178,32 +197,41 @@ exports.updateMetaDataCanal = async (req, res)=>{
                 idTypeDocument = :idTypeDocument
             WHERE
                 idDocCanalVHF        = :idDocCanalVHF
-        `,{
-            nomDocCanalVHF    : req.body.nomDocCanalVHF || null,
-            formatDocCanalVHF : document[0].urlFichierDocCanalVHF.split('.')[1],
-            dateDocCanalVHF   : req.body.dateDocCanalVHF || new Date(),
-            idDocCanalVHF     : req.body.idDocCanalVHF,
-            idTypeDocument    : req.body.idTypeDocument || null,
-        });
+        `,
+            {
+                nomDocCanalVHF: req.body.nomDocCanalVHF || null,
+                formatDocCanalVHF: document[0].urlFichierDocCanalVHF.split('.')[1],
+                dateDocCanalVHF: req.body.dateDocCanalVHF || new Date(),
+                idDocCanalVHF: req.body.idDocCanalVHF,
+                idTypeDocument: req.body.idTypeDocument || null,
+            },
+        );
 
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.dropCanalDocument = async (req, res)=>{
+exports.dropCanalDocument = async (req, res) => {
     try {
-        const deleteResult = await suppressionsVhf.vhfCanauxDocDelete(req.verifyJWTandProfile.idPersonne , req.body.idDocCanalVHF);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsVhf.vhfCanauxDocDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idDocCanalVHF,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getAllDocumentsOneCanal = async (req, res)=>{
+exports.getAllDocumentsOneCanal = async (req, res) => {
     try {
         const result = await db.query(
             `SELECT
@@ -215,19 +243,19 @@ exports.getAllDocumentsOneCanal = async (req, res)=>{
             ORDER BY
                 nomDocCanalVHF ASC
         `,
-        {
-            idVhfCanal : req.body.idVhfCanal,
-        }
+            {
+                idVhfCanal: req.body.idVhfCanal,
+            },
         );
         res.send(result);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 //Plans de fréquences
-exports.getPlans = async (req, res)=>{
+exports.getPlans = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -248,31 +276,35 @@ exports.getPlans = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.addPlan = async (req, res)=>{
+exports.addPlan = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             INSERT INTO
                 VHF_PLAN
             SET
                 libellePlan = :libellePlan,
                 remarquesPlan = :remarquesPlan
-        `,{
-            libellePlan: req.body.libellePlan || null,
-            remarquesPlan: req.body.remarquesPlan || null,
-        });
-        
+        `,
+            {
+                libellePlan: req.body.libellePlan || null,
+                remarquesPlan: req.body.remarquesPlan || null,
+            },
+        );
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.updatePlan = async (req, res)=>{
+exports.updatePlan = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 VHF_PLAN
             SET
@@ -280,59 +312,72 @@ exports.updatePlan = async (req, res)=>{
                 remarquesPlan = :remarquesPlan
             WHERE
                 idVhfPlan = :idVhfPlan
-        `,{
-            libellePlan: req.body.libellePlan || null,
-            remarquesPlan: req.body.remarquesPlan || null,
-            idVhfPlan: req.body.idVhfPlan,
-        });
-        
+        `,
+            {
+                libellePlan: req.body.libellePlan || null,
+                remarquesPlan: req.body.remarquesPlan || null,
+                idVhfPlan: req.body.idVhfPlan,
+            },
+        );
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.deletePlan = async (req, res)=>{
+exports.deletePlan = async (req, res) => {
     try {
-        const deleteResult = await suppressionsVhf.vhfPlansDelete(req.verifyJWTandProfile.idPersonne , req.body.idVhfPlan);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsVhf.vhfPlansDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idVhfPlan,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 //Plans de fréquences PJ
 // Extension prise dans le nom d'origine et vérifiée sur liste, taille limitée, nom généré (helpers/secureUpload.js)
 exports.uploadPlanAttachedMulter = secureUpload.documentUpload('uploads/vhfPlans', 'vhfPlans');
 
-exports.uploadPlanAttached = async (req, res)=>{
+exports.uploadPlanAttached = async (req, res) => {
     try {
         // Fichier supprimé si l'enregistrement en base échoue
-        const newFileToDB = await secureUpload.enregistrerOuSupprimer(req.file, () => db.query(
-            `INSERT INTO
+        const newFileToDB = await secureUpload.enregistrerOuSupprimer(req.file, () =>
+            db.query(
+                `INSERT INTO
                 DOCUMENTS_PLAN_VHF
             SET
                 urlFichierDocPlanVHF = :filename,
                 idVhfPlan                 = :idVhfPlan
-        `,{
-            filename : req.file.filename,
-            idVhfPlan : req.query.idVhfPlan,
-        }));
+        `,
+                {
+                    filename: req.file.filename,
+                    idVhfPlan: req.query.idVhfPlan,
+                },
+            ),
+        );
 
         // Identifiant de la ligne insérée (et non le plus grand de la table : envois simultanés)
         const lastSelect = [{ idDocPlanVHF: Number(newFileToDB.insertId) }];
 
         res.status(200);
-        res.json({idDocPlanVHF: lastSelect[0].idDocPlanVHF})
+        res.json({ idDocPlanVHF: lastSelect[0].idDocPlanVHF });
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.updateMetaDataPlan = async (req, res)=>{
+exports.updateMetaDataPlan = async (req, res) => {
     try {
         const document = await db.query(
             `SELECT
@@ -341,9 +386,11 @@ exports.updateMetaDataPlan = async (req, res)=>{
                 DOCUMENTS_PLAN_VHF
             WHERE
                 idDocPlanVHF = :idDocPlanVHF
-        `,{
-            idDocPlanVHF : req.body.idDocPlanVHF,
-        });
+        `,
+            {
+                idDocPlanVHF: req.body.idDocPlanVHF,
+            },
+        );
 
         await db.query(
             `UPDATE
@@ -355,32 +402,41 @@ exports.updateMetaDataPlan = async (req, res)=>{
                 idTypeDocument = :idTypeDocument
             WHERE
                 idDocPlanVHF        = :idDocPlanVHF
-        `,{
-            nomDocPlanVHF    : req.body.nomDocPlanVHF || null,
-            formatDocPlanVHF : document[0].urlFichierDocPlanVHF.split('.')[1],
-            dateDocPlanVHF   : req.body.dateDocPlanVHF || new Date(),
-            idDocPlanVHF     : req.body.idDocPlanVHF,
-            idTypeDocument    : req.body.idTypeDocument || null,
-        });
+        `,
+            {
+                nomDocPlanVHF: req.body.nomDocPlanVHF || null,
+                formatDocPlanVHF: document[0].urlFichierDocPlanVHF.split('.')[1],
+                dateDocPlanVHF: req.body.dateDocPlanVHF || new Date(),
+                idDocPlanVHF: req.body.idDocPlanVHF,
+                idTypeDocument: req.body.idTypeDocument || null,
+            },
+        );
 
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.dropPlanDocument = async (req, res)=>{
+exports.dropPlanDocument = async (req, res) => {
     try {
-        const deleteResult = await suppressionsVhf.vhfPlansDocDelete(req.verifyJWTandProfile.idPersonne , req.body.idDocPlanVHF);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsVhf.vhfPlansDocDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idDocPlanVHF,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getAllDocumentsOnePlan = async (req, res)=>{
+exports.getAllDocumentsOnePlan = async (req, res) => {
     try {
         const result = await db.query(
             `SELECT
@@ -392,21 +448,22 @@ exports.getAllDocumentsOnePlan = async (req, res)=>{
             ORDER BY
                 nomDocPlanVHF ASC
         `,
-        {
-            idVhfPlan : req.body.idVhfPlan,
-        }
+            {
+                idVhfPlan: req.body.idVhfPlan,
+            },
         );
         res.send(result);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 //Plans de fréquences Canaux
-exports.getCanauxOnePlan = async (req, res)=>{
+exports.getCanauxOnePlan = async (req, res) => {
     try {
-        let results = await db.query(`
+        let results = await db.query(
+            `
             SELECT
                 p.*,
                 c.chName
@@ -417,43 +474,49 @@ exports.getCanauxOnePlan = async (req, res)=>{
                 p.idVhfPlan = :idVhfPlan
             ORDER BY
                 c.chName
-        ;`,{
-            idVhfPlan: req.body.idVhfPlan,
-        });
+        ;`,
+            {
+                idVhfPlan: req.body.idVhfPlan,
+            },
+        );
         res.send(results);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.updateCanauxOnePlan = async (req, res)=>{
+exports.updateCanauxOnePlan = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             DELETE FROM
                 VHF_PLAN_CANAL
             WHERE
                 idVhfPlan = :idVhfPlan
-        ;`,{
-            idVhfPlan: req.body.idVhfPlan,
-        });
-
-        for(const frequence of req.body.canaux)
-        {
-            if(frequence.idVhfCanal > 0 && frequence.numeroCanal > 0)
+        ;`,
             {
-                await db.query(`
+                idVhfPlan: req.body.idVhfPlan,
+            },
+        );
+
+        for (const frequence of req.body.canaux) {
+            if (frequence.idVhfCanal > 0 && frequence.numeroCanal > 0) {
+                await db.query(
+                    `
                     INSERT INTO
                         VHF_PLAN_CANAL
                     SET
                         idVhfPlan = :idVhfPlan,
                         idVhfCanal = :idVhfCanal,
                         numeroCanal = :numeroCanal
-                ;`,{
-                    idVhfPlan: req.body.idVhfPlan,
-                    idVhfCanal: frequence.idVhfCanal,
-                    numeroCanal: frequence.numeroCanal,
-                });
+                ;`,
+                    {
+                        idVhfPlan: req.body.idVhfPlan,
+                        idVhfCanal: frequence.idVhfCanal,
+                        numeroCanal: frequence.numeroCanal,
+                    },
+                );
             }
         }
 
@@ -462,10 +525,10 @@ exports.updateCanauxOnePlan = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 //Equipements VHF
-exports.getEquipementsVhf = async (req, res)=>{
+exports.getEquipementsVhf = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -491,9 +554,9 @@ exports.getEquipementsVhf = async (req, res)=>{
             ORDER BY
                 e.vhfIndicatif
         ;`);
-        for(const equipement of results)
-        {
-            let alertesBenevoles = await db.query(`
+        for (const equipement of results) {
+            let alertesBenevoles = await db.query(
+                `
                 SELECT
                     COUNT(a.idAlerte) as nbAlertesEnCours
                 FROM
@@ -503,9 +566,11 @@ exports.getEquipementsVhf = async (req, res)=>{
                 WHERE
                     idVhfEquipement = :idVhfEquipement
                     AND dateResolutionAlerte IS NULL
-            ;`,{
-                idVhfEquipement: equipement.idVhfEquipement
-            });
+            ;`,
+                {
+                    idVhfEquipement: equipement.idVhfEquipement,
+                },
+            );
 
             equipement.nbAlertesEnCours = alertesBenevoles[0].nbAlertesEnCours;
         }
@@ -514,11 +579,12 @@ exports.getEquipementsVhf = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getOneEquipement = async (req, res)=>{
+exports.getOneEquipement = async (req, res) => {
     try {
-        let results = await db.query(`
+        let results = await db.query(
+            `
             SELECT
                 e.*,
                 ve.libelleVhfEtat,
@@ -541,13 +607,15 @@ exports.getOneEquipement = async (req, res)=>{
                 e.idVhfEquipement = :idVhfEquipement
             GROUP BY
                 e.idVhfEquipement
-        ;`,{
-            idVhfEquipement: req.body.idVhfEquipement,
-        });
+        ;`,
+            {
+                idVhfEquipement: req.body.idVhfEquipement,
+            },
+        );
 
-        for(const device of results)
-        {
-            let accessoires = await db.query(`
+        for (const device of results) {
+            let accessoires = await db.query(
+                `
                 SELECT
                     a.*,
                     t.libelleVhfAccessoireType
@@ -558,12 +626,15 @@ exports.getOneEquipement = async (req, res)=>{
                     a.idVhfEquipement = :idVhfEquipement
                 ORDER BY
                     a.libelleVhfAccessoire
-            ;`,{
-                idVhfEquipement: device.idVhfEquipement,
-            });
+            ;`,
+                {
+                    idVhfEquipement: device.idVhfEquipement,
+                },
+            );
             device.accessoires = accessoires;
 
-            let documents = await db.query(`
+            let documents = await db.query(
+                `
                 SELECT
                     *
                 FROM
@@ -572,12 +643,15 @@ exports.getOneEquipement = async (req, res)=>{
                     idVhfEquipement = :idVhfEquipement
                 ORDER BY
                     nomDocVHF ASC
-            ;`,{
-                idVhfEquipement: device.idVhfEquipement,
-            });
+            ;`,
+                {
+                    idVhfEquipement: device.idVhfEquipement,
+                },
+            );
             device.documents = documents;
 
-            let alertesBenevoles = await db.query(`
+            let alertesBenevoles = await db.query(
+                `
                 SELECT
                     a.*,
                     p.identifiant,
@@ -593,9 +667,11 @@ exports.getOneEquipement = async (req, res)=>{
                     idVhfEquipement = :idVhfEquipement
                 ORDER BY
                     a.dateCreationAlerte DESC
-            ;`,{
-                idVhfEquipement: device.idVhfEquipement
-            });
+            ;`,
+                {
+                    idVhfEquipement: device.idVhfEquipement,
+                },
+            );
 
             device.alertesBenevoles = alertesBenevoles;
         }
@@ -605,35 +681,39 @@ exports.getOneEquipement = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.addEquipement = async (req, res)=>{
+exports.addEquipement = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             INSERT INTO
                 VHF_EQUIPEMENTS
             SET
                 vhfIndicatif = :vhfIndicatif,
                 dispoBenevoles = false
-        `,{
-            vhfIndicatif: req.body.vhfIndicatif || null,
-        });
-        
+        `,
+            {
+                vhfIndicatif: req.body.vhfIndicatif || null,
+            },
+        );
+
         let selectLast = await db.query(
-            'SELECT MAX(idVhfEquipement) as idVhfEquipement FROM VHF_EQUIPEMENTS;'
+            'SELECT MAX(idVhfEquipement) as idVhfEquipement FROM VHF_EQUIPEMENTS;',
         );
 
         res.status(201);
-        res.json({idVhfEquipement: selectLast[0].idVhfEquipement});
+        res.json({ idVhfEquipement: selectLast[0].idVhfEquipement });
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.updateEquipement = async (req, res)=>{
+exports.updateEquipement = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 VHF_EQUIPEMENTS
             SET
@@ -650,42 +730,52 @@ exports.updateEquipement = async (req, res)=>{
                 remarquesVhfEquipement = :remarquesVhfEquipement
             WHERE
                 idVhfEquipement = :idVhfEquipement
-        `,{
-            vhfMarqueModele: req.body.vhfMarqueModele || null,
-            vhfSN: req.body.vhfSN || null,
-            vhfIndicatif: req.body.vhfIndicatif || null,
-            idVhfEtat: req.body.idVhfEtat || null,
-            idVhfType: req.body.idVhfType || null,
-            idVhfTechno: req.body.idVhfTechno || null,
-            idVhfPlan: req.body.idVhfPlan || null,
-            dateDerniereProg: req.body.dateDerniereProg || null,
-            idResponsable: req.body.idResponsable || null,
-            dispoBenevoles: req.body.dispoBenevoles || false,
-            remarquesVhfEquipement: req.body.remarquesVhfEquipement || null,
-            idVhfEquipement: req.body.idVhfEquipement,
-        });
-        
+        `,
+            {
+                vhfMarqueModele: req.body.vhfMarqueModele || null,
+                vhfSN: req.body.vhfSN || null,
+                vhfIndicatif: req.body.vhfIndicatif || null,
+                idVhfEtat: req.body.idVhfEtat || null,
+                idVhfType: req.body.idVhfType || null,
+                idVhfTechno: req.body.idVhfTechno || null,
+                idVhfPlan: req.body.idVhfPlan || null,
+                dateDerniereProg: req.body.dateDerniereProg || null,
+                idResponsable: req.body.idResponsable || null,
+                dispoBenevoles: req.body.dispoBenevoles || false,
+                remarquesVhfEquipement: req.body.remarquesVhfEquipement || null,
+                idVhfEquipement: req.body.idVhfEquipement,
+            },
+        );
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.deleteEquipement = async (req, res)=>{
+exports.deleteEquipement = async (req, res) => {
     try {
-        const deleteResult = await suppressionsVhf.vhfEquipementsDelete(req.verifyJWTandProfile.idPersonne , req.body.idVhfEquipement);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsVhf.vhfEquipementsDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idVhfEquipement,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 //Accessoires Equipements VHF
-exports.addAccessoire = async (req, res)=>{
+exports.addAccessoire = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             INSERT INTO
                 VHF_ACCESSOIRES
             SET
@@ -698,28 +788,31 @@ exports.addAccessoire = async (req, res)=>{
                 dureeVieEstimeeJours = :dureeVieEstimeeJours,
                 remarquesVhfAccessoire = :remarquesVhfAccessoire,
                 idVhfEquipement = :idVhfEquipement
-        `,{
-            libelleVhfAccessoire: req.body.libelleVhfAccessoire || null,
-            marqueModeleVhfAccessoire: req.body.marqueModeleVhfAccessoire || null,
-            idVhfAccessoireType: req.body.idVhfAccessoireType || null,
-            SnVhfAccessoire: req.body.SnVhfAccessoire || null,
-            dateAchat: req.body.dateAchat || null,
-            dateMiseService: req.body.dateMiseService || null,
-            dureeVieEstimeeJours: req.body.dureeVieEstimeeJours || null,
-            remarquesVhfAccessoire: req.body.remarquesVhfAccessoire || null,
-            idVhfEquipement: req.body.idVhfEquipement || null,
-        });
-        
+        `,
+            {
+                libelleVhfAccessoire: req.body.libelleVhfAccessoire || null,
+                marqueModeleVhfAccessoire: req.body.marqueModeleVhfAccessoire || null,
+                idVhfAccessoireType: req.body.idVhfAccessoireType || null,
+                SnVhfAccessoire: req.body.SnVhfAccessoire || null,
+                dateAchat: req.body.dateAchat || null,
+                dateMiseService: req.body.dateMiseService || null,
+                dureeVieEstimeeJours: req.body.dureeVieEstimeeJours || null,
+                remarquesVhfAccessoire: req.body.remarquesVhfAccessoire || null,
+                idVhfEquipement: req.body.idVhfEquipement || null,
+            },
+        );
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.updateAccessoire = async (req, res)=>{
+exports.updateAccessoire = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 VHF_ACCESSOIRES
             SET
@@ -733,65 +826,81 @@ exports.updateAccessoire = async (req, res)=>{
                 remarquesVhfAccessoire = :remarquesVhfAccessoire
             WHERE
                 idVhfAccessoire = :idVhfAccessoire
-        `,{
-            libelleVhfAccessoire: req.body.libelleVhfAccessoire || null,
-            marqueModeleVhfAccessoire: req.body.marqueModeleVhfAccessoire || null,
-            idVhfAccessoireType: req.body.idVhfAccessoireType || null,
-            SnVhfAccessoire: req.body.SnVhfAccessoire || null,
-            dateAchat: req.body.dateAchat || null,
-            dateMiseService: req.body.dateMiseService || null,
-            dureeVieEstimeeJours: req.body.dureeVieEstimeeJours || null,
-            remarquesVhfAccessoire: req.body.remarquesVhfAccessoire || null,
-            idVhfAccessoire: req.body.idVhfAccessoire || null,
-        });
-        
+        `,
+            {
+                libelleVhfAccessoire: req.body.libelleVhfAccessoire || null,
+                marqueModeleVhfAccessoire: req.body.marqueModeleVhfAccessoire || null,
+                idVhfAccessoireType: req.body.idVhfAccessoireType || null,
+                SnVhfAccessoire: req.body.SnVhfAccessoire || null,
+                dateAchat: req.body.dateAchat || null,
+                dateMiseService: req.body.dateMiseService || null,
+                dureeVieEstimeeJours: req.body.dureeVieEstimeeJours || null,
+                remarquesVhfAccessoire: req.body.remarquesVhfAccessoire || null,
+                idVhfAccessoire: req.body.idVhfAccessoire || null,
+            },
+        );
+
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.vhfEquipementsAccessoiresDelete = async (req, res)=>{
+exports.vhfEquipementsAccessoiresDelete = async (req, res) => {
     try {
-        const deleteResult = await suppressionsVhf.vhfEquipementsAccessoiresDelete(req.verifyJWTandProfile.idPersonne , req.body.idVhfAccessoire);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsVhf.vhfEquipementsAccessoiresDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idVhfAccessoire,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 //Equipements VHF PJ
 // Extension prise dans le nom d'origine et vérifiée sur liste, taille limitée, nom généré (helpers/secureUpload.js)
-exports.uploadEquipementsAttachedMulter = secureUpload.documentUpload('uploads/vhfEquipements', 'vhfEquipements');
+exports.uploadEquipementsAttachedMulter = secureUpload.documentUpload(
+    'uploads/vhfEquipements',
+    'vhfEquipements',
+);
 
-exports.uploadEquipementsAttached = async (req, res)=>{
+exports.uploadEquipementsAttached = async (req, res) => {
     try {
         // Fichier supprimé si l'enregistrement en base échoue
-        const newFileToDB = await secureUpload.enregistrerOuSupprimer(req.file, () => db.query(
-            `INSERT INTO
+        const newFileToDB = await secureUpload.enregistrerOuSupprimer(req.file, () =>
+            db.query(
+                `INSERT INTO
                 DOCUMENTS_VHF
             SET
                 urlFichierDocVHF = :filename,
                 idVhfEquipement  = :idVhfEquipement
-        `,{
-            filename : req.file.filename,
-            idVhfEquipement : req.query.idVhfEquipement,
-        }));
+        `,
+                {
+                    filename: req.file.filename,
+                    idVhfEquipement: req.query.idVhfEquipement,
+                },
+            ),
+        );
 
         // Identifiant de la ligne insérée (et non le plus grand de la table : envois simultanés)
         const lastSelect = [{ idDocVHF: Number(newFileToDB.insertId) }];
 
         res.status(200);
-        res.json({idDocVHF: lastSelect[0].idDocVHF})
+        res.json({ idDocVHF: lastSelect[0].idDocVHF });
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.updateMetaDataEquipements = async (req, res)=>{
+exports.updateMetaDataEquipements = async (req, res) => {
     try {
         const document = await db.query(
             `SELECT
@@ -800,9 +909,11 @@ exports.updateMetaDataEquipements = async (req, res)=>{
                 DOCUMENTS_VHF
             WHERE
                 idDocVHF = :idDocVHF
-        `,{
-            idDocVHF : req.body.idDocVHF,
-        });
+        `,
+            {
+                idDocVHF: req.body.idDocVHF,
+            },
+        );
 
         await db.query(
             `UPDATE
@@ -814,33 +925,42 @@ exports.updateMetaDataEquipements = async (req, res)=>{
                 idTypeDocument = :idTypeDocument
             WHERE
                 idDocVHF        = :idDocVHF
-        `,{
-            nomDocVHF    : req.body.nomDocVHF || null,
-            formatDocVHF : document[0].urlFichierDocVHF.split('.')[1],
-            dateDocVHF   : req.body.dateDocVHF || new Date(),
-            idDocVHF     : req.body.idDocVHF,
-            idTypeDocument    : req.body.idTypeDocument || null,
-        });
+        `,
+            {
+                nomDocVHF: req.body.nomDocVHF || null,
+                formatDocVHF: document[0].urlFichierDocVHF.split('.')[1],
+                dateDocVHF: req.body.dateDocVHF || new Date(),
+                idDocVHF: req.body.idDocVHF,
+                idTypeDocument: req.body.idTypeDocument || null,
+            },
+        );
 
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.dropEquipementsDocument = async (req, res)=>{
+exports.dropEquipementsDocument = async (req, res) => {
     try {
-        const deleteResult = await suppressionsVhf.vhfEquipementsDocDelete(req.verifyJWTandProfile.idPersonne , req.body.idDocVHF);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsVhf.vhfEquipementsDocDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idDocVHF,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 //VHF - stocks de consommables
-exports.getAllVhfStock = async (req, res)=>{
+exports.getAllVhfStock = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -860,11 +980,12 @@ exports.getAllVhfStock = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getOneVhfStock = async (req, res)=>{
+exports.getOneVhfStock = async (req, res) => {
     try {
-        let results = await db.query(`
+        let results = await db.query(
+            `
             SELECT
                 s.*,
                 c.libelleMateriel,
@@ -878,19 +999,22 @@ exports.getOneVhfStock = async (req, res)=>{
                 LEFT OUTER JOIN FOURNISSEURS f ON s.idFournisseur = f.idFournisseur
             WHERE
                 idVhfStock = :idVhfStock
-        ;`,{
-            idVhfStock : req.body.idVhfStock,
-        });
+        ;`,
+            {
+                idVhfStock: req.body.idVhfStock,
+            },
+        );
         res.send(results);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.addVhfStock = async (req, res)=>{
+exports.addVhfStock = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             INSERT INTO
                 VHF_STOCK
             SET
@@ -901,19 +1025,19 @@ exports.addVhfStock = async (req, res)=>{
                 peremptionVhfStock             = :peremptionVhfStock,
                 peremptionAnticipationVhfStock = :peremptionAnticipationVhfStock,
                 commentairesVhfStock           = :commentairesVhfStock
-        `,{
-            idMaterielCatalogue            : req.body.idMaterielCatalogue || null,
-            idFournisseur                  : req.body.idFournisseur || null,
-            quantiteVhfStock               : req.body.quantiteVhfStock || 0,
-            quantiteAlerteVhfStock         : req.body.quantiteAlerteVhfStock || 0,
-            peremptionVhfStock             : req.body.peremptionVhfStock || null,
-            peremptionAnticipationVhfStock : req.body.peremptionAnticipationVhfStock || null,
-            commentairesVhfStock           : req.body.commentairesVhfStock || null,
-        });
-
-        let selectLast = await db.query(
-            'SELECT MAX(idVhfStock) as idVhfStock FROM VHF_STOCK;'
+        `,
+            {
+                idMaterielCatalogue: req.body.idMaterielCatalogue || null,
+                idFournisseur: req.body.idFournisseur || null,
+                quantiteVhfStock: req.body.quantiteVhfStock || 0,
+                quantiteAlerteVhfStock: req.body.quantiteAlerteVhfStock || 0,
+                peremptionVhfStock: req.body.peremptionVhfStock || null,
+                peremptionAnticipationVhfStock: req.body.peremptionAnticipationVhfStock || null,
+                commentairesVhfStock: req.body.commentairesVhfStock || null,
+            },
         );
+
+        let selectLast = await db.query('SELECT MAX(idVhfStock) as idVhfStock FROM VHF_STOCK;');
         await conformite.updateConformiteMaterielVhf(selectLast[0].idVhfStock);
 
         res.sendStatus(201);
@@ -921,11 +1045,12 @@ exports.addVhfStock = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.updateVhfStock = async (req, res)=>{
+exports.updateVhfStock = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 VHF_STOCK
             SET
@@ -938,16 +1063,18 @@ exports.updateVhfStock = async (req, res)=>{
                 commentairesVhfStock           = :commentairesVhfStock
             WHERE
                 idVhfStock                     = :idVhfStock
-        `,{
-            idMaterielCatalogue            : req.body.idMaterielCatalogue || null,
-            idFournisseur                  : req.body.idFournisseur || null,
-            quantiteVhfStock               : req.body.quantiteVhfStock || 0,
-            quantiteAlerteVhfStock         : req.body.quantiteAlerteVhfStock || 0,
-            peremptionVhfStock             : req.body.peremptionVhfStock || null,
-            peremptionAnticipationVhfStock : req.body.peremptionAnticipationVhfStock || null,
-            commentairesVhfStock           : req.body.commentairesVhfStock || null,
-            idVhfStock                     : req.body.idVhfStock,
-        });
+        `,
+            {
+                idMaterielCatalogue: req.body.idMaterielCatalogue || null,
+                idFournisseur: req.body.idFournisseur || null,
+                quantiteVhfStock: req.body.quantiteVhfStock || 0,
+                quantiteAlerteVhfStock: req.body.quantiteAlerteVhfStock || 0,
+                peremptionVhfStock: req.body.peremptionVhfStock || null,
+                peremptionAnticipationVhfStock: req.body.peremptionAnticipationVhfStock || null,
+                commentairesVhfStock: req.body.commentairesVhfStock || null,
+                idVhfStock: req.body.idVhfStock,
+            },
+        );
 
         await conformite.updateConformiteMaterielVhf(req.body.idVhfStock);
 
@@ -956,20 +1083,27 @@ exports.updateVhfStock = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.deleteVhfStock = async (req, res)=>{
+exports.deleteVhfStock = async (req, res) => {
     try {
-        const deleteResult = await suppressionsVhf.vhfStockDelete(req.verifyJWTandProfile.idPersonne , req.body.idVhfStock);
-        if(deleteResult){res.sendStatus(201);}else{res.sendStatus(500);}
+        const deleteResult = await suppressionsVhf.vhfStockDelete(
+            req.verifyJWTandProfile.idPersonne,
+            req.body.idVhfStock,
+        );
+        if (deleteResult) {
+            res.sendStatus(201);
+        } else {
+            res.sendStatus(500);
+        }
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 //VHF - Alertes bénévoles
-exports.getVHFAlertes = async (req, res)=>{
+exports.getVHFAlertes = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -988,9 +1122,14 @@ exports.getVHFAlertes = async (req, res)=>{
                 a.dateCreationAlerte DESC
         ;`);
 
-        if(req.body.idVhfEquipement && req.body.idVhfEquipement != null && req.body.idVhfEquipement > 0)
-        {
-            results = results.filter(alerte => alerte.idVhfEquipement == req.body.idVhfEquipement)
+        if (
+            req.body.idVhfEquipement &&
+            req.body.idVhfEquipement != null &&
+            req.body.idVhfEquipement > 0
+        ) {
+            results = results.filter(
+                (alerte) => alerte.idVhfEquipement == req.body.idVhfEquipement,
+            );
         }
 
         res.send(results);
@@ -998,11 +1137,12 @@ exports.getVHFAlertes = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.autoAffect = async (req, res)=>{
+exports.autoAffect = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 VHF_ALERTES
             SET
@@ -1011,21 +1151,24 @@ exports.autoAffect = async (req, res)=>{
                 datePriseEnCompteAlerte = CURRENT_TIMESTAMP
             WHERE
                 idAlerte = :idAlerte
-        `,{
-            idTraitant : req.verifyJWTandProfile.idPersonne,
-            idAlerte: req.body.idAlerte,
-        });
+        `,
+            {
+                idTraitant: req.verifyJWTandProfile.idPersonne,
+                idAlerte: req.body.idAlerte,
+            },
+        );
 
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.affectationTier = async (req, res)=>{
+exports.affectationTier = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 VHF_ALERTES
             SET
@@ -1034,44 +1177,51 @@ exports.affectationTier = async (req, res)=>{
                 datePriseEnCompteAlerte = CURRENT_TIMESTAMP
             WHERE
                 idAlerte = :idAlerte
-        `,{
-            idTraitant : req.body.idTraitant,
-            idAlerte: req.body.idAlerte,
-        });
+        `,
+            {
+                idTraitant: req.body.idTraitant,
+                idAlerte: req.body.idAlerte,
+            },
+        );
 
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.udpateStatut = async (req, res)=>{
+exports.udpateStatut = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             UPDATE
                 VHF_ALERTES
             SET
                 idVHFAlertesEtat = :idVHFAlertesEtat
             WHERE
                 idAlerte = :idAlerte
-        `,{
-            idAlerte: req.body.idAlerte,
-            idVHFAlertesEtat: req.body.idVHFAlertesEtat,
-        });
+        `,
+            {
+                idAlerte: req.body.idAlerte,
+                idVHFAlertesEtat: req.body.idVHFAlertesEtat,
+            },
+        );
 
-        if(req.body.idVHFAlertesEtat == 4 || req.body.idVHFAlertesEtat == 5)
-        {
-            await db.query(`
+        if (req.body.idVHFAlertesEtat == 4 || req.body.idVHFAlertesEtat == 5) {
+            await db.query(
+                `
                 UPDATE
                     VHF_ALERTES
                 SET
                     dateResolutionAlerte = CURRENT_TIMESTAMP
                 WHERE
                     idAlerte = :idAlerte
-            `,{
-                idAlerte: req.body.idAlerte,
-            });
+            `,
+                {
+                    idAlerte: req.body.idAlerte,
+                },
+            );
         }
 
         res.sendStatus(201);
@@ -1079,12 +1229,13 @@ exports.udpateStatut = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 //VHF - Alertes bénévoles Création publique
-exports.createAlerte = async (req, res)=>{
+exports.createAlerte = async (req, res) => {
     try {
-        await db.query(`
+        await db.query(
+            `
             INSERT INTO
                 VHF_ALERTES
             SET
@@ -1094,26 +1245,29 @@ exports.createAlerte = async (req, res)=>{
                 mailDeclarant = :mailDeclarant,
                 idVhfEquipement = :idVhfEquipement,
                 messageAlerteVHF = :messageAlerteVHF
-        `,{
-            nomDeclarant: req.body.nomDeclarant || null,
-            mailDeclarant: req.body.mailDeclarant || null,
-            idVhfEquipement: req.body.idVhfEquipement || null,
-            messageAlerteVHF: req.body.messageAlerteVHF || null,
-        });
-
-        let selectLast = await db.query(
-            'SELECT MAX(idAlerte) as idAlerte FROM VHF_ALERTES;'
+        `,
+            {
+                nomDeclarant: req.body.nomDeclarant || null,
+                mailDeclarant: req.body.mailDeclarant || null,
+                idVhfEquipement: req.body.idVhfEquipement || null,
+                messageAlerteVHF: req.body.messageAlerteVHF || null,
+            },
         );
 
-        if(req.body.mailDeclarant && req.body.mailDeclarant != null && req.body.mailDeclarant != "")
-        {
+        let selectLast = await db.query('SELECT MAX(idAlerte) as idAlerte FROM VHF_ALERTES;');
+
+        if (
+            req.body.mailDeclarant &&
+            req.body.mailDeclarant != null &&
+            req.body.mailDeclarant != ''
+        ) {
             await fonctionsMail.registerToMailQueue({
                 typeMail: 'confirmationAlerteVHF',
                 idObject: selectLast[0].idAlerte,
                 otherMail: req.body.mailDeclarant,
             });
         }
-        
+
         const usersToNotify = await db.query(`
             SELECT
                 idPersonne
@@ -1128,8 +1282,7 @@ exports.createAlerte = async (req, res)=>{
                 AND
                 mailPersonne <> ""
         `);
-        for(const personne of usersToNotify)
-        {
+        for (const personne of usersToNotify) {
             await fonctionsMail.registerToMailQueue({
                 typeMail: 'alerteBenevolesVHF',
                 idPersonne: personne.idPersonne,
@@ -1142,4 +1295,4 @@ exports.createAlerte = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};

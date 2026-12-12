@@ -11,72 +11,77 @@ const fonctionsMail = require('../helpers/fonctionsMail');
 const sessions = require('../helpers/sessions');
 const { erreurMotDePasse, genererMotDePasseProvisoire } = require('../helpers/motsDePasse');
 
-const ECHEC_IDENTIFIANTS = {auth: false, message:"Mauvaise combinaison user/pwd"};
+const ECHEC_IDENTIFIANTS = { auth: false, message: 'Mauvaise combinaison user/pwd' };
 
 // Ouvre la session d'un utilisateur dont l'authentification est terminée, s'il a le droit de connexion
 // (helpers/sessions.js : jetons non stockés en base, jeton d'accès minimal, droits relus au renouvellement)
 const ouvrirSession = async (req, res, identifiant, idPersonne, nouvelUtilisateur = false) => {
     const ligne = await sessions.lireHabilitations(idPersonne);
-    if(ligne === null)
-    {
-        logger.warn('Connexion de l\'utilisateur rejetée car droits insuffisants', {idPersonne: idPersonne});
-        return res.json({auth: false, message:"Droits insuffisants"});
+    if (ligne === null) {
+        logger.warn("Connexion de l'utilisateur rejetée car droits insuffisants", {
+            idPersonne: idPersonne,
+        });
+        return res.json({ auth: false, message: 'Droits insuffisants' });
     }
 
     const reponse = await sessions.ouvrirSession(
         ligne,
         sessions.clientDeLaRequete(req),
-        nouvelUtilisateur ? {disclaimerAccept: false} : {},
+        nouvelUtilisateur ? { disclaimerAccept: false } : {},
     );
-    logger.info('Connexion en succès de ' + identifiant, {idPersonne: ligne.idPersonne, identifiant: ligne.identifiant});
+    logger.info('Connexion en succès de ' + identifiant, {
+        idPersonne: ligne.idPersonne,
+        identifiant: ligne.identifiant,
+    });
     await comptesUtilisateurs.updateLastConnexion(ligne.idPersonne);
     return res.json(reponse);
-}
+};
 
 // Mise à jour des profils depuis l'annuaire ; un échec n'empêche pas la connexion (profils déjà enregistrés conservés)
 const synchroniserProfilsLdap = async (idPersonne, identifiant) => {
     try {
         const ok = await fonctionsLDAP.updateProfilsFromAd(idPersonne);
         if (!ok) {
-            logger.warn(identifiant + " non trouvé dans l'annuaire : profils enregistrés conservés");
+            logger.warn(
+                identifiant + " non trouvé dans l'annuaire : profils enregistrés conservés",
+            );
         }
     } catch (error) {
         logger.error("Mise à jour des profils depuis l'annuaire impossible pour " + identifiant);
         logger.error(error);
     }
-}
+};
 
-exports.login = async (req, res)=>{
+exports.login = async (req, res) => {
     try {
         const identifiant = req.body.identifiant;
         const motDePasse = req.body.motDePasse;
         const reCaptchaToken = req.body.reCaptchaToken;
 
-        if(typeof identifiant !== 'string' || identifiant.length == 0 || typeof motDePasse !== 'string' || motDePasse.length == 0)
-        {
+        if (
+            typeof identifiant !== 'string' ||
+            identifiant.length == 0 ||
+            typeof motDePasse !== 'string' ||
+            motDePasse.length == 0
+        ) {
             return res.json(ECHEC_IDENTIFIANTS);
         }
 
         //ETAPE 1 - On vérifie le recaptcha
-        logger.debug("ETAPE 1 - On vérifie le recaptcha");
-        if(process.env.RECAPTCHA_ENABLED == "1")
-        {
-            if(!reCaptchaToken)
-            {
+        logger.debug('ETAPE 1 - On vérifie le recaptcha');
+        if (process.env.RECAPTCHA_ENABLED == '1') {
+            if (!reCaptchaToken) {
                 logger.warn('Erreur de recaptcha: token manquant');
-                return res.json({auth: false, message:"reCaptcha manquant"});
+                return res.json({ auth: false, message: 'reCaptcha manquant' });
             }
-            
+
             let googleCheckResult = await fonctionsAuthentification.checkCaptcha(reCaptchaToken);
 
-            if(googleCheckResult === true)
-            {
+            if (googleCheckResult === true) {
                 logger.info('Recaptcha validé');
-            }
-            else
-            {
+            } else {
                 logger.warn('Erreur de recaptcha: token invalide');
-                return res.json({auth: false, message:"reCaptcha invalide"});
+                return res.json({ auth: false, message: 'reCaptcha invalide' });
             }
         }
 
@@ -85,75 +90,80 @@ exports.login = async (req, res)=>{
         let results = await db.query(
             'SELECT * FROM PERSONNE_REFERENTE WHERE identifiant = :identifiant;',
             {
-                identifiant : identifiant,
-            }
+                identifiant: identifiant,
+            },
         );
 
-        if(results.length > 1)
-        {
-            logger.error('Plusieurs utilisateurs avec le même identifiant - Blocage de la connexion');
-            return res.json({auth: false, message:"Erreur de données côté serveur"});
+        if (results.length > 1) {
+            logger.error(
+                'Plusieurs utilisateurs avec le même identifiant - Blocage de la connexion',
+            );
+            return res.json({ auth: false, message: 'Erreur de données côté serveur' });
         }
 
-        if(results.length == 1)
-        {
+        if (results.length == 1) {
             const selectedUser = results[0];
-            const viaAnnuaire = selectedUser.isActiveDirectory && process.env.LDAP_ENABLED == "1";
+            const viaAnnuaire = selectedUser.isActiveDirectory && process.env.LDAP_ENABLED == '1';
 
             //ETAPE 3 - Mot de passe
             const passwordCheckIsOk = viaAnnuaire
                 ? await fonctionsAuthentification.ldapUserLogin(identifiant, motDePasse)
                 : await fonctionsAuthentification.localUserLogin(motDePasse, selectedUser);
-            if(passwordCheckIsOk !== true)
-            {
-                logger.warn('Connexion de l\'utilisateur rejetée car erreur de mot de passe');
+            if (passwordCheckIsOk !== true) {
+                logger.warn("Connexion de l'utilisateur rejetée car erreur de mot de passe");
                 return res.json(ECHEC_IDENTIFIANTS);
             }
 
             //ETAPE 4 - MFA : demandé seulement une fois le mot de passe validé (avant : la route publique mfaNeeded
             //indiquait à tout le monde quels comptes existaient et avaient le MFA)
-            if(selectedUser.mfaEnabled)
-            {
-                if(req.body.mfa === undefined || req.body.mfa === null || req.body.mfa === '')
-                {
-                    return res.json({auth: false, mfaRequis: true, message:"Code MFA demandé"});
+            if (selectedUser.mfaEnabled) {
+                if (req.body.mfa === undefined || req.body.mfa === null || req.body.mfa === '') {
+                    return res.json({ auth: false, mfaRequis: true, message: 'Code MFA demandé' });
                 }
-                if(!mfa.codeValide(selectedUser.mfaSecret, req.body.mfa))
-                {
-                    logger.warn('Erreur de MFA', {idPersonne: selectedUser.idPersonne});
-                    return res.json({auth: false, mfaRequis: true, message:"MFA invalide"});
+                if (!mfa.codeValide(selectedUser.mfaSecret, req.body.mfa)) {
+                    logger.warn('Erreur de MFA', { idPersonne: selectedUser.idPersonne });
+                    return res.json({ auth: false, mfaRequis: true, message: 'MFA invalide' });
                 }
             }
 
             //ETAPE 5 - Mot de passe provisoire (création ou réinitialisation par un administrateur) ou égal à
             //l'identifiant (anciens comptes) : la session n'est ouverte qu'avec un nouveau mot de passe, envoyé avec le
             //provisoire dans « nouveauMotDePasse ». Avant : seul le front demandait le changement, après avoir reçu les jetons.
-            if(!viaAnnuaire && (selectedUser.motDePasseProvisoire || motDePasse === identifiant))
-            {
+            if (!viaAnnuaire && (selectedUser.motDePasseProvisoire || motDePasse === identifiant)) {
                 const nouveau = req.body.nouveauMotDePasse;
-                if(nouveau === undefined || nouveau === null || nouveau === '')
-                {
-                    logger.info('Connexion de ' + identifiant + ' : changement du mot de passe provisoire demandé');
-                    return res.json({auth: false, changementMotDePasse: true, message: 'Mot de passe provisoire : choisissez votre mot de passe'});
+                if (nouveau === undefined || nouveau === null || nouveau === '') {
+                    logger.info(
+                        'Connexion de ' +
+                            identifiant +
+                            ' : changement du mot de passe provisoire demandé',
+                    );
+                    return res.json({
+                        auth: false,
+                        changementMotDePasse: true,
+                        message: 'Mot de passe provisoire : choisissez votre mot de passe',
+                    });
                 }
-                const erreur = erreurMotDePasse(nouveau, {identifiant: identifiant, ancien: motDePasse});
-                if(erreur !== null)
-                {
-                    return res.json({auth: false, changementMotDePasse: true, message: erreur});
+                const erreur = erreurMotDePasse(nouveau, {
+                    identifiant: identifiant,
+                    ancien: motDePasse,
+                });
+                if (erreur !== null) {
+                    return res.json({ auth: false, changementMotDePasse: true, message: erreur });
                 }
                 await db.query(
                     'UPDATE PERSONNE_REFERENTE SET motDePasse = :hash, motDePasseProvisoire = 0 WHERE idPersonne = :idPersonne;',
                     {
                         hash: await fonctionsAuthentification.hacherMotDePasse(nouveau),
                         idPersonne: selectedUser.idPersonne,
-                    }
+                    },
                 );
-                logger.info('Mot de passe provisoire remplacé par ' + identifiant, {idPersonne: selectedUser.idPersonne});
+                logger.info('Mot de passe provisoire remplacé par ' + identifiant, {
+                    idPersonne: selectedUser.idPersonne,
+                });
             }
 
             //ETAPE 6 - Utilisateur de l'annuaire : mise à jour de ses groupes
-            if(viaAnnuaire)
-            {
+            if (viaAnnuaire) {
                 await synchroniserProfilsLdap(selectedUser.idPersonne, identifiant);
             }
 
@@ -161,17 +171,19 @@ exports.login = async (req, res)=>{
         }
 
         //L'utilisateur est inconnu, on regarde si une création AD est possible
-        logger.info('Pas de user trouvé pour ' + identifiant)
-        if(process.env.LDAP_ENABLED == "1" && process.env.LDAP_AUTOCREATE == "1")
-        {
-            const passwordCheckIsOk = await fonctionsAuthentification.ldapUserLogin(identifiant, motDePasse);
-            if(passwordCheckIsOk !== true)
-            {
-                logger.debug('Refus d\'autocréation depuis l\'AD pour '+identifiant);
+        logger.info('Pas de user trouvé pour ' + identifiant);
+        if (process.env.LDAP_ENABLED == '1' && process.env.LDAP_AUTOCREATE == '1') {
+            const passwordCheckIsOk = await fonctionsAuthentification.ldapUserLogin(
+                identifiant,
+                motDePasse,
+            );
+            if (passwordCheckIsOk !== true) {
+                logger.debug("Refus d'autocréation depuis l'AD pour " + identifiant);
                 return res.json(ECHEC_IDENTIFIANTS);
             }
 
-            const createUser = await db.query(`
+            const createUser = await db.query(
+                `
                 INSERT INTO
                     PERSONNE_REFERENTE
                 SET
@@ -180,65 +192,76 @@ exports.login = async (req, res)=>{
                     isActiveDirectory = true
                 `,
                 {
-                    identifiant : identifiant,
-                }
+                    identifiant: identifiant,
+                },
             );
             // Identifiant de la ligne insérée (et non le plus grand de la table : deux créations simultanées)
             const idPersonne = Number(createUser.insertId);
-            logger.debug("Nouvel ID utilisateur créé: "+idPersonne);
+            logger.debug('Nouvel ID utilisateur créé: ' + idPersonne);
 
             await synchroniserProfilsLdap(idPersonne, identifiant);
 
             return await ouvrirSession(req, res, identifiant, idPersonne, true);
         }
 
-        logger.debug('Autocréation depuis l\'AD désactivé');
+        logger.debug("Autocréation depuis l'AD désactivé");
         return res.json(ECHEC_IDENTIFIANTS);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 // Demande publique de réinitialisation (« mot de passe oublié »). Réponse identique dans tous les cas (avant : les
 // réponses userInconnu / userAD / resetSansMail / doublon permettaient d'énumérer les comptes). Un lien n'est envoyé
 // que si l'identifiant et l'adresse correspondent à un compte local ; le mot de passe reste valable tant que le lien
 // n'est pas utilisé.
-exports.pwdReinitRequest = async (req, res)=>{
+exports.pwdReinitRequest = async (req, res) => {
     try {
         await db.query(
-            'DELETE FROM RESETPASSWORD WHERE dateValidite < CURRENT_TIMESTAMP OR dateValidite Is Null;'
+            'DELETE FROM RESETPASSWORD WHERE dateValidite < CURRENT_TIMESTAMP OR dateValidite Is Null;',
         );
 
         const identifiant = req.body.identifiant;
         const mailPersonne = req.body.mailPersonne;
-        if(typeof identifiant !== 'string' || typeof mailPersonne !== 'string' || identifiant == '' || mailPersonne == '')
-        {
-            return res.json({handleResult: 'mailEnvoye'});
+        if (
+            typeof identifiant !== 'string' ||
+            typeof mailPersonne !== 'string' ||
+            identifiant == '' ||
+            mailPersonne == ''
+        ) {
+            return res.json({ handleResult: 'mailEnvoye' });
         }
 
         const getUser = await db.query(
             'SELECT idPersonne, isActiveDirectory, mailPersonne FROM PERSONNE_REFERENTE WHERE identifiant = :identifiant;',
             {
-                identifiant : identifiant,
-            }
+                identifiant: identifiant,
+            },
         );
-        if(getUser.length != 1 || getUser[0].isActiveDirectory == true || !getUser[0].mailPersonne || getUser[0].mailPersonne.toLowerCase() != mailPersonne.toLowerCase())
-        {
-            logger.info('Demande de réinitialisation sans suite (compte inconnu, de l\'annuaire ou adresse différente)');
-            return res.json({handleResult: 'mailEnvoye'});
+        if (
+            getUser.length != 1 ||
+            getUser[0].isActiveDirectory == true ||
+            !getUser[0].mailPersonne ||
+            getUser[0].mailPersonne.toLowerCase() != mailPersonne.toLowerCase()
+        ) {
+            logger.info(
+                "Demande de réinitialisation sans suite (compte inconnu, de l'annuaire ou adresse différente)",
+            );
+            return res.json({ handleResult: 'mailEnvoye' });
         }
 
         const alreadyExistingRequests = await db.query(
             'SELECT COUNT(*) as nb FROM RESETPASSWORD WHERE idPersonne = :idPersonne AND dateValidite >= CURRENT_TIMESTAMP ;',
             {
-                idPersonne : getUser[0].idPersonne,
-            }
+                idPersonne: getUser[0].idPersonne,
+            },
         );
-        if(alreadyExistingRequests[0].nb != 0)
-        {
-            logger.info('Demande de réinitialisation sans suite (demande déjà en cours)', {idPersonne: getUser[0].idPersonne});
-            return res.json({handleResult: 'mailEnvoye'});
+        if (alreadyExistingRequests[0].nb != 0) {
+            logger.info('Demande de réinitialisation sans suite (demande déjà en cours)', {
+                idPersonne: getUser[0].idPersonne,
+            });
+            return res.json({ handleResult: 'mailEnvoye' });
         }
 
         // Jeton aléatoire à usage unique (avant : jwt.sign(idPersonne), toujours le même pour un compte et recalculable
@@ -254,9 +277,9 @@ exports.pwdReinitRequest = async (req, res)=>{
                 dateValidite = DATE_ADD(CURRENT_TIMESTAMP, INTERVAL 30 MINUTE)
             ;`,
             {
-                idPersonne : getUser[0].idPersonne,
-                tokenReset : token,
-            }
+                idPersonne: getUser[0].idPersonne,
+                tokenReset: token,
+            },
         );
 
         await fonctionsMail.registerToMailQueue({
@@ -265,143 +288,152 @@ exports.pwdReinitRequest = async (req, res)=>{
             idObject: Number(generateToken.insertId),
         });
 
-        return res.json({handleResult: 'mailEnvoye'});
+        return res.json({ handleResult: 'mailEnvoye' });
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 // Fin de la réinitialisation par le lien reçu par mail : l'utilisateur choisit son nouveau mot de passe. Le lien est
 // consommé une seule fois (avant : le mot de passe devenait l'identifiant)
-exports.pwdReinitValidate = async (req, res)=>{
+exports.pwdReinitValidate = async (req, res) => {
     try {
         const tokenReset = req.body.token;
-        if(typeof tokenReset !== 'string' || tokenReset.length == 0)
-        {
-            return res.json({handleResult: 'echec'});
+        if (typeof tokenReset !== 'string' || tokenReset.length == 0) {
+            return res.json({ handleResult: 'echec' });
         }
 
-        const resetRequest = await db.query(`
+        const resetRequest = await db.query(
+            `
             SELECT * FROM RESETPASSWORD WHERE tokenReset = :tokenReset AND dateValidite >= CURRENT_TIMESTAMP;
         `,
-        {
-            tokenReset : tokenReset,
-        });
-        if(resetRequest.length != 1)
-        {
-            return res.json({handleResult: 'echec'});
+            {
+                tokenReset: tokenReset,
+            },
+        );
+        if (resetRequest.length != 1) {
+            return res.json({ handleResult: 'echec' });
         }
 
         // Lien valide, pas encore de mot de passe : le front affiche le formulaire
         const nouveau = req.body.nouveauMotDePasse;
-        if(nouveau === undefined || nouveau === null || nouveau === '')
-        {
-            return res.json({handleResult: 'formulaire'});
+        if (nouveau === undefined || nouveau === null || nouveau === '') {
+            return res.json({ handleResult: 'formulaire' });
         }
 
-        const user = await db.query(`
+        const user = await db.query(
+            `
             SELECT * FROM PERSONNE_REFERENTE WHERE idPersonne = :idPersonne;
         `,
-        {
-            idPersonne : resetRequest[0].idPersonne,
-        });
-        if(user.length != 1 || user[0].isActiveDirectory == true)
-        {
-            return res.json({handleResult: 'echec'});
+            {
+                idPersonne: resetRequest[0].idPersonne,
+            },
+        );
+        if (user.length != 1 || user[0].isActiveDirectory == true) {
+            return res.json({ handleResult: 'echec' });
         }
 
-        const erreur = erreurMotDePasse(nouveau, {identifiant: user[0].identifiant});
-        if(erreur !== null)
-        {
-            return res.json({handleResult: 'formulaire', message: erreur});
+        const erreur = erreurMotDePasse(nouveau, { identifiant: user[0].identifiant });
+        if (erreur !== null) {
+            return res.json({ handleResult: 'formulaire', message: erreur });
         }
 
         // Consommation atomique du lien : deux envois simultanés ne peuvent pas l'utiliser tous les deux
-        const consommation = await db.query(`
+        const consommation = await db.query(
+            `
             DELETE FROM RESETPASSWORD WHERE idReset = :idReset;
         `,
-        {
-            idReset : resetRequest[0].idReset,
-        });
-        if(consommation.affectedRows != 1)
-        {
-            return res.json({handleResult: 'echec'});
+            {
+                idReset: resetRequest[0].idReset,
+            },
+        );
+        if (consommation.affectedRows != 1) {
+            return res.json({ handleResult: 'echec' });
         }
 
         await db.query(
             'UPDATE PERSONNE_REFERENTE SET motDePasse = :motDePasse, motDePasseProvisoire = 0 WHERE idPersonne = :idPersonne;',
-        {
-            motDePasse : await fonctionsAuthentification.hacherMotDePasse(nouveau),
-            idPersonne : resetRequest[0].idPersonne,
-        });
+            {
+                motDePasse: await fonctionsAuthentification.hacherMotDePasse(nouveau),
+                idPersonne: resetRequest[0].idPersonne,
+            },
+        );
         await comptesUtilisateurs.deconnecterUtilisateur(resetRequest[0].idPersonne);
-        logger.info('Mot de passe réinitialisé par lien', {idPersonne: resetRequest[0].idPersonne});
+        logger.info('Mot de passe réinitialisé par lien', {
+            idPersonne: resetRequest[0].idPersonne,
+        });
 
         await fonctionsMail.registerToMailQueue({
             typeMail: 'resetPassword',
             idPersonne: resetRequest[0].idPersonne,
         });
 
-        return res.json({handleResult: 'reussite'});
+        return res.json({ handleResult: 'reussite' });
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 // Réinitialisation par un administrateur (droit annuaire_mdp) : mot de passe provisoire aléatoire, renvoyé une seule
 // fois à l'administrateur, à changer à la première connexion ; sessions de l'utilisateur fermées
-exports.pwdReinitAdmin = async (req, res)=>{
+exports.pwdReinitAdmin = async (req, res) => {
     try {
         const getUser = await db.query(
             'SELECT idPersonne, isActiveDirectory FROM PERSONNE_REFERENTE WHERE idPersonne = :idPersonne;',
             {
-                idPersonne : req.body.idPersonne,
-            }
+                idPersonne: req.body.idPersonne,
+            },
         );
-        if(getUser.length != 1)
-        {
+        if (getUser.length != 1) {
             return res.sendStatus(404);
         }
-        if(getUser[0].isActiveDirectory == true)
-        {
-            return res.json({handleResult: 'userAD'});
+        if (getUser[0].isActiveDirectory == true) {
+            return res.json({ handleResult: 'userAD' });
         }
 
         const motDePasseProvisoire = genererMotDePasseProvisoire();
         await db.query(
             'UPDATE PERSONNE_REFERENTE SET motDePasse = :motDePasse, motDePasseProvisoire = 1 WHERE idPersonne = :idPersonne;',
-        {
-            motDePasse : await fonctionsAuthentification.hacherMotDePasse(motDePasseProvisoire),
-            idPersonne : getUser[0].idPersonne,
+            {
+                motDePasse: await fonctionsAuthentification.hacherMotDePasse(motDePasseProvisoire),
+                idPersonne: getUser[0].idPersonne,
+            },
+        );
+        await db.query('DELETE FROM RESETPASSWORD WHERE idPersonne = :idPersonne;', {
+            idPersonne: getUser[0].idPersonne,
         });
-        await db.query('DELETE FROM RESETPASSWORD WHERE idPersonne = :idPersonne;', {idPersonne : getUser[0].idPersonne});
         await comptesUtilisateurs.deconnecterUtilisateur(getUser[0].idPersonne);
-        logger.info('Mot de passe réinitialisé par un administrateur', {idPersonne: getUser[0].idPersonne, par: req.verifyJWTandProfile.idPersonne});
+        logger.info('Mot de passe réinitialisé par un administrateur', {
+            idPersonne: getUser[0].idPersonne,
+            par: req.verifyJWTandProfile.idPersonne,
+        });
 
-        return res.json({handleResult: 'reussite', motDePasseProvisoire: motDePasseProvisoire});
+        return res.json({ handleResult: 'reussite', motDePasseProvisoire: motDePasseProvisoire });
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 // Renouvellement des jetons : droits relus en base, ancien jeton de renouvellement remplacé (helpers/sessions.js).
 // Avant : contenu de l'ancien jeton recopié (droits retirés pris en compte après 90 jours) et ancien jeton toujours valable.
-exports.refreshToken = async (req, res)=>{
+exports.refreshToken = async (req, res) => {
     try {
         const token = req.body.refreshToken;
-        if(!token || typeof token !== 'string')
-        {
+        if (!token || typeof token !== 'string') {
             logger.http('Renouvellement sans token');
-            return res.status(401).json({auth: false, message: "We need a token, please send it next time !"});
+            return res
+                .status(401)
+                .json({ auth: false, message: 'We need a token, please send it next time !' });
         }
 
         const reponse = await sessions.renouvelerSession(token, sessions.clientDeLaRequete(req));
-        if(reponse === null)
-        {
-            return res.status(401).json({auth: false, message: "You failed to authenticate with your token"});
+        if (reponse === null) {
+            return res
+                .status(401)
+                .json({ auth: false, message: 'You failed to authenticate with your token' });
         }
         await comptesUtilisateurs.updateLastConnexion(reponse.habilitations.idPersonne);
         res.json(reponse);
@@ -409,11 +441,11 @@ exports.refreshToken = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 exports.checkLogin = (req, res) => {
-    res.json({auth: true, message: "Token well validated"});
-}
+    res.json({ auth: true, message: 'Token well validated' });
+};
 
 // Changement de son propre mot de passe : le compte est celui du jeton (avant : idPersonne lu dans la requête, donc
 // le mot de passe de n'importe qui pouvait être changé)
@@ -425,47 +457,55 @@ exports.updatePassword = async (req, res) => {
 
         const results = await db.query(
             'SELECT * FROM PERSONNE_REFERENTE WHERE idPersonne = :idPersonne;',
-        {
-            idPersonne : idPersonne,
-        });
-        if(results.length != 1 || results[0].isActiveDirectory == true)
-        {
-            logger.warn('Erreur de modification de pwd pour ' + idPersonne, {idPersonne: idPersonne});
+            {
+                idPersonne: idPersonne,
+            },
+        );
+        if (results.length != 1 || results[0].isActiveDirectory == true) {
+            logger.warn('Erreur de modification de pwd pour ' + idPersonne, {
+                idPersonne: idPersonne,
+            });
             return res.sendStatus(401);
         }
 
         const ancienOk = await fonctionsAuthentification.localUserLogin(oldPwd, results[0]);
-        if(ancienOk !== true)
-        {
-            logger.warn('Erreur de validation de l\'ancien pwd pour ' + idPersonne, {idPersonne: idPersonne});
-            return res.status(400).json({message: 'Ancien mot de passe incorrect'});
+        if (ancienOk !== true) {
+            logger.warn("Erreur de validation de l'ancien pwd pour " + idPersonne, {
+                idPersonne: idPersonne,
+            });
+            return res.status(400).json({ message: 'Ancien mot de passe incorrect' });
         }
 
-        const erreur = erreurMotDePasse(newPwd, {identifiant: results[0].identifiant, ancien: oldPwd});
-        if(erreur !== null)
-        {
-            return res.status(400).json({message: erreur});
+        const erreur = erreurMotDePasse(newPwd, {
+            identifiant: results[0].identifiant,
+            ancien: oldPwd,
+        });
+        if (erreur !== null) {
+            return res.status(400).json({ message: erreur });
         }
 
         await db.query(
             'UPDATE PERSONNE_REFERENTE SET motDePasse = :hash, motDePasseProvisoire = 0 WHERE idPersonne = :idPersonne;',
-        {
-            hash : await fonctionsAuthentification.hacherMotDePasse(newPwd),
-            idPersonne : idPersonne,
-        });
+            {
+                hash: await fonctionsAuthentification.hacherMotDePasse(newPwd),
+                idPersonne: idPersonne,
+            },
+        );
 
-        logger.info('Modification du mot de passe avec succès pour ' + idPersonne, {idPersonne: idPersonne});
+        logger.info('Modification du mot de passe avec succès pour ' + idPersonne, {
+            idPersonne: idPersonne,
+        });
         await comptesUtilisateurs.deconnecterUtilisateur(idPersonne);
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 exports.alive = (req, res) => {
-    res.json({message: "Backend serveur is alive"});
-}
+    res.json({ message: 'Backend serveur is alive' });
+};
 
 exports.getConfig = async (req, res) => {
     try {
@@ -484,16 +524,17 @@ exports.getConfig = async (req, res) => {
                 mailcnil
             FROM
                 CONFIG
-        `);
-        
-        result[0].appname = process.env.APP_NAME
+        `,
+        );
+
+        result[0].appname = process.env.APP_NAME;
 
         res.send(result[0]);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 exports.getCGU = async (req, res) => {
     try {
@@ -502,13 +543,14 @@ exports.getCGU = async (req, res) => {
                 cnilDisclaimer
             FROM
                 CONFIG
-        `);
+        `,
+        );
         res.send(result);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 exports.acceptCGU = async (req, res) => {
     try {
@@ -520,16 +562,17 @@ exports.acceptCGU = async (req, res) => {
             WHERE
                 idPersonne = :idPersonne
             ;`,
-        {
-            idPersonne : req.verifyJWTandProfile.idPersonne
-        });
+            {
+                idPersonne: req.verifyJWTandProfile.idPersonne,
+            },
+        );
         await comptesUtilisateurs.deconnecterUtilisateur(req.verifyJWTandProfile.idPersonne);
         res.sendStatus(201);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 // Connexions actives de l'appelant (une ligne par connexion : la dernière session de chaque famille), sans jetons
 exports.getCurrentSessionsOneUser = async (req, res) => {
@@ -557,29 +600,30 @@ exports.getCurrentSessionsOneUser = async (req, res) => {
                 )
             ORDER BY
                 s.dateConnexion DESC
-        `,{
-            idPersonne : req.verifyJWTandProfile.idPersonne,
-            idSession : req.idSession,
-        });
+        `,
+            {
+                idPersonne: req.verifyJWTandProfile.idPersonne,
+                idSession: req.idSession,
+            },
+        );
         res.send(result);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 // Déconnexion : le jeton d'accès présenté doit être authentique (il peut être expiré) ; toute sa connexion est fermée.
 // Avant : suppression de la ligne dont le jeton était égal à la valeur envoyée.
 exports.dropSession = async (req, res) => {
     try {
         const jeton = req.body.jwtToken;
-        if(typeof jeton !== 'string' || jeton === '')
-        {
+        if (typeof jeton !== 'string' || jeton === '') {
             return res.sendStatus(400);
         }
         let contenu;
         try {
-            contenu = jwt.verify(jeton, process.env.JWT_TOKEN, {ignoreExpiration: true});
+            contenu = jwt.verify(jeton, process.env.JWT_TOKEN, { ignoreExpiration: true });
         } catch {
             logger.http('Déconnexion avec un jeton invalide');
             return res.sendStatus(401);
@@ -587,36 +631,39 @@ exports.dropSession = async (req, res) => {
 
         const sessionsTrouvees = Number.isInteger(contenu.sid)
             ? await db.query(
-                'SELECT * FROM JWT_SESSIONS WHERE idSession = :idSession AND idPersonne = :idPersonne',
-                {
-                    idSession: contenu.sid,
-                    idPersonne: contenu.idPersonne,
-                })
+                  'SELECT * FROM JWT_SESSIONS WHERE idSession = :idSession AND idPersonne = :idPersonne',
+                  {
+                      idSession: contenu.sid,
+                      idPersonne: contenu.idPersonne,
+                  },
+              )
             : [];
-        for(const session of sessionsTrouvees)
-        {
+        for (const session of sessionsTrouvees) {
             await sessions.revoquerSession(session);
         }
-        logger.info('Déconnexion', {idPersonne: contenu.idPersonne, identifiant: contenu.identifiant});
+        logger.info('Déconnexion', {
+            idPersonne: contenu.idPersonne,
+            identifiant: contenu.identifiant,
+        });
 
         res.sendStatus(200);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 // Fermeture d'une des connexions actives de l'appelant (toutes les sessions de la connexion)
 exports.blackListSession = async (req, res) => {
     try {
         const sessionToBlacklist = await db.query(
             'SELECT * FROM JWT_SESSIONS WHERE idSession = :idSession AND idPersonne = :idPersonne',
-        {
-            idSession : req.body.idSession,
-            idPersonne : req.verifyJWTandProfile.idPersonne,
-        });
-        if(sessionToBlacklist.length != 1)
-        {
+            {
+                idSession: req.body.idSession,
+                idPersonne: req.verifyJWTandProfile.idPersonne,
+            },
+        );
+        if (sessionToBlacklist.length != 1) {
             return res.sendStatus(404);
         }
 
@@ -627,23 +674,23 @@ exports.blackListSession = async (req, res) => {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 // Connexion d'un administrateur (droit delegation) au compte d'un autre utilisateur. La session garde l'administrateur :
 // ses droits sont revérifiés à chaque renouvellement, et sa déconnexion forcée ferme aussi la délégation.
-exports.delegate = async (req, res)=>{
+exports.delegate = async (req, res) => {
     try {
-        if(req.verifyJWTandProfile.tokenDelegationActive)
-        {
+        if (req.verifyJWTandProfile.tokenDelegationActive) {
             logger.warn('DELEGATION - Refusée depuis une session déjà déléguée');
             return res.sendStatus(403);
         }
 
         const ligne = await sessions.lireHabilitations(req.body.idPersonne);
-        if(ligne === null)
-        {
-            logger.warn('DELEGATION - Connexion de l\'utilisateur rejetée car droits insuffisants', {idPersonne: req.body.idPersonne});
-            return res.json({auth: false, message:"Droits insuffisants"});
+        if (ligne === null) {
+            logger.warn("DELEGATION - Connexion de l'utilisateur rejetée car droits insuffisants", {
+                idPersonne: req.body.idPersonne,
+            });
+            return res.json({ auth: false, message: 'Droits insuffisants' });
         }
 
         const delegant = {
@@ -654,22 +701,28 @@ exports.delegate = async (req, res)=>{
             delegant: delegant,
             disclaimerAccept: true,
         });
-        logger.info('DELEGATION - Connexion en succès de ' + delegant.identifiant + ' au compte de ' + ligne.identifiant, {
-            idPersonne: ligne.idPersonne,
-            identifiant: ligne.identifiant,
-            tokenDelegationActive: true,
-            tokenDelegationInitialIdPersonne: delegant.idPersonne,
-            tokenDelegationInitialIdentifiant: delegant.identifiant,
-        });
+        logger.info(
+            'DELEGATION - Connexion en succès de ' +
+                delegant.identifiant +
+                ' au compte de ' +
+                ligne.identifiant,
+            {
+                idPersonne: ligne.idPersonne,
+                identifiant: ligne.identifiant,
+                tokenDelegationActive: true,
+                tokenDelegationInitialIdPersonne: delegant.idPersonne,
+                tokenDelegationInitialIdentifiant: delegant.identifiant,
+            },
+        );
         await comptesUtilisateurs.updateLastConnexion(ligne.idPersonne);
         res.json(reponse);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.contactDeveloppeur = async (req, res)=>{
+exports.contactDeveloppeur = async (req, res) => {
     try {
         let otherContent = req.body.messageFromFront;
 
@@ -698,11 +751,12 @@ exports.contactDeveloppeur = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getIndividualHomePageDetails = async (req, res)=>{
+exports.getIndividualHomePageDetails = async (req, res) => {
     try {
-        let personne = await db.query(`
+        let personne = await db.query(
+            `
             SELECT
                 conf_indicateur1Accueil,
                 conf_indicateur2Accueil,
@@ -718,56 +772,73 @@ exports.getIndividualHomePageDetails = async (req, res)=>{
                 PERSONNE_REFERENTE
             WHERE
                 idPersonne = :idPersonne;
-        `,{
-            idPersonne : req.verifyJWTandProfile.idPersonne,
-        });
+        `,
+            {
+                idPersonne: req.verifyJWTandProfile.idPersonne,
+            },
+        );
         personne = personne[0];
 
-        let lotsEnCharge = await db.query(`
+        let lotsEnCharge = await db.query(
+            `
             SELECT COUNT(idLot) as nb FROM LOTS_LOTS WHERE idPersonne = :idPersonne;
-        `,{
-            idPersonne : req.verifyJWTandProfile.idPersonne,
-        });
+        `,
+            {
+                idPersonne: req.verifyJWTandProfile.idPersonne,
+            },
+        );
         lotsEnCharge = lotsEnCharge[0].nb > 0 ? true : false;
 
-        let vehiculesEnCharge = await db.query(`
+        let vehiculesEnCharge = await db.query(
+            `
             SELECT COUNT(idVehicule) as nb FROM VEHICULES WHERE idResponsable = :idPersonne;
-        `,{
-            idPersonne : req.verifyJWTandProfile.idPersonne,
-        });
+        `,
+            {
+                idPersonne: req.verifyJWTandProfile.idPersonne,
+            },
+        );
         vehiculesEnCharge = vehiculesEnCharge[0].nb > 0 ? true : false;
 
-        let alertesLots = await db.query(`
+        let alertesLots = await db.query(
+            `
             SELECT COUNT(idAlerte) as nb FROM LOTS_ALERTES WHERE
                 (idLotsAlertesEtat = 1)
                 OR (idTraitant = :idPersonne AND idLotsAlertesEtat = 2)
                 OR (idTraitant = :idPersonne AND idLotsAlertesEtat = 3)
             ;
-        `,{
-            idPersonne : req.verifyJWTandProfile.idPersonne,
-        });
+        `,
+            {
+                idPersonne: req.verifyJWTandProfile.idPersonne,
+            },
+        );
         alertesLots = alertesLots[0].nb > 0 ? true : false;
 
-        let alertesVehicules = await db.query(`
+        let alertesVehicules = await db.query(
+            `
             SELECT COUNT(idAlerte) as nb FROM VEHICULES_ALERTES WHERE
                 (idVehiculesAlertesEtat = 1)
                 OR (idTraitant = :idPersonne AND idVehiculesAlertesEtat = 2)
                 OR (idTraitant = :idPersonne AND idVehiculesAlertesEtat = 3)
             ;
-        `,{
-            idPersonne : req.verifyJWTandProfile.idPersonne,
-        });
+        `,
+            {
+                idPersonne: req.verifyJWTandProfile.idPersonne,
+            },
+        );
         alertesVehicules = alertesVehicules[0].nb > 0 ? true : false;
 
-        let alertesVHF = await db.query(`
+        let alertesVHF = await db.query(
+            `
             SELECT COUNT(idAlerte) as nb FROM VHF_ALERTES WHERE
                 (idVHFAlertesEtat = 1)
                 OR (idTraitant = :idPersonne AND idVHFAlertesEtat = 2)
                 OR (idTraitant = :idPersonne AND idVHFAlertesEtat = 3)
             ;
-        `,{
-            idPersonne : req.verifyJWTandProfile.idPersonne,
-        });
+        `,
+            {
+                idPersonne: req.verifyJWTandProfile.idPersonne,
+            },
+        );
         alertesVHF = alertesVHF[0].nb > 0 ? true : false;
 
         let allCmdPending = await db.query(`
@@ -784,58 +855,67 @@ exports.getIndividualHomePageDetails = async (req, res)=>{
         ;`);
 
         let commandesAValider = false;
-        for(const cmd of allCmdPending)
-        {
+        for (const cmd of allCmdPending) {
             let valideursCmd = await circuitCommandes.getValideurs(cmd.idCommande);
-            for(const valideur of valideursCmd)
-            {
-                if(valideur.idPersonne == req.verifyJWTandProfile.idPersonne){
+            for (const valideur of valideursCmd) {
+                if (valideur.idPersonne == req.verifyJWTandProfile.idPersonne) {
                     commandesAValider = true;
                 }
             }
         }
 
-        let maToDo = await db.query(`
+        let maToDo = await db.query(
+            `
             SELECT COUNT(tdl.idTache) as nb FROM TODOLIST tdl LEFT OUTER JOIN TODOLIST_PERSONNES p ON tdl.idTache = p.idTache WHERE
                 tdl.dateCloture IS NULL
                 AND
                 p.idExecutant = :idPersonne
             ;
-        `,{
-            idPersonne : req.verifyJWTandProfile.idPersonne,
-        });
+        `,
+            {
+                idPersonne: req.verifyJWTandProfile.idPersonne,
+            },
+        );
         maToDo = maToDo[0].nb > 0 ? true : false;
 
         res.send({
             lotsEnCharge: lotsEnCharge && req.verifyJWTandProfile.lots_lecture == true,
-            vehiculesEnCharge: vehiculesEnCharge && req.verifyJWTandProfile.vehicules_lecture == true,
-            alertesLots: alertesLots && req.verifyJWTandProfile.alertesBenevolesLots_lecture == true,
-            alertesVehicules: alertesVehicules && req.verifyJWTandProfile.alertesBenevolesVehicules_lecture == true,
+            vehiculesEnCharge:
+                vehiculesEnCharge && req.verifyJWTandProfile.vehicules_lecture == true,
+            alertesLots:
+                alertesLots && req.verifyJWTandProfile.alertesBenevolesLots_lecture == true,
+            alertesVehicules:
+                alertesVehicules &&
+                req.verifyJWTandProfile.alertesBenevolesVehicules_lecture == true,
             alertesVHF: alertesVHF && req.verifyJWTandProfile.alertesBenevolesVHF_lecture == true,
             calendrier: true,
             checkListParc:
-                personne.conf_indicateur1Accueil == true
-                || personne.conf_indicateur2Accueil == true
-                || personne.conf_indicateur3Accueil == true
-                || personne.conf_indicateur4Accueil == true
-                || personne.conf_indicateur5Accueil == true
-                || personne.conf_indicateur6Accueil == true
-                || personne.conf_indicateur9Accueil == true
-                || personne.conf_indicateur10Accueil == true
-                || personne.conf_indicateur11Accueil == true
-                || personne.conf_indicateur12Accueil == true,
-            commandesAValider: commandesAValider && (req.verifyJWTandProfile.cout_etreEnCharge == true ||req.verifyJWTandProfile.commande_valider_delegate == true),
+                personne.conf_indicateur1Accueil == true ||
+                personne.conf_indicateur2Accueil == true ||
+                personne.conf_indicateur3Accueil == true ||
+                personne.conf_indicateur4Accueil == true ||
+                personne.conf_indicateur5Accueil == true ||
+                personne.conf_indicateur6Accueil == true ||
+                personne.conf_indicateur9Accueil == true ||
+                personne.conf_indicateur10Accueil == true ||
+                personne.conf_indicateur11Accueil == true ||
+                personne.conf_indicateur12Accueil == true,
+            commandesAValider:
+                commandesAValider &&
+                (req.verifyJWTandProfile.cout_etreEnCharge == true ||
+                    req.verifyJWTandProfile.commande_valider_delegate == true),
             maToDo: maToDo,
-        })
+        });
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getHomeCheckList = async (req, res)=>{
+exports.getHomeCheckList = async (req, res) => {
     try {
-        let personne = await db.query(`
+        let personne = await db.query(
+            `
             SELECT
                 conf_indicateur1Accueil,
                 conf_indicateur2Accueil,
@@ -851,15 +931,16 @@ exports.getHomeCheckList = async (req, res)=>{
                 PERSONNE_REFERENTE
             WHERE
                 idPersonne = :idPersonne;
-        `,{
-            idPersonne : req.verifyJWTandProfile.idPersonne,
-        });
+        `,
+            {
+                idPersonne: req.verifyJWTandProfile.idPersonne,
+            },
+        );
         personne = personne[0];
 
         let result = [];
 
-        if(personne.conf_indicateur1Accueil)
-        {
+        if (personne.conf_indicateur1Accueil) {
             let getAlertesData = await db.query(`
                 SELECT
                     l.libelleLot,
@@ -881,16 +962,15 @@ exports.getHomeCheckList = async (req, res)=>{
             `);
 
             result.push({
-                label: "Matériels périmés (lots)",
-                config: "conf_indicateur1Accueil",
-                profilNeeded: "lots_lecture",
+                label: 'Matériels périmés (lots)',
+                config: 'conf_indicateur1Accueil',
+                profilNeeded: 'lots_lecture',
                 alertes: getAlertesData,
                 nbAlertes: getAlertesData.length,
             });
         }
 
-        if(personne.conf_indicateur2Accueil)
-        {
+        if (personne.conf_indicateur2Accueil) {
             let getAlertesData = await db.query(`
                 SELECT
                     l.libelleLot,
@@ -912,16 +992,15 @@ exports.getHomeCheckList = async (req, res)=>{
             `);
 
             result.push({
-                label: "Matériels manquants (lots)",
-                config: "conf_indicateur2Accueil",
-                profilNeeded: "lots_lecture",
+                label: 'Matériels manquants (lots)',
+                config: 'conf_indicateur2Accueil',
+                profilNeeded: 'lots_lecture',
                 alertes: getAlertesData,
                 nbAlertes: getAlertesData.length,
             });
         }
 
-        if(personne.conf_indicateur3Accueil)
-        {
+        if (personne.conf_indicateur3Accueil) {
             let getAlertesData = await db.query(`
                 SELECT
                     libelleLot
@@ -944,15 +1023,14 @@ exports.getHomeCheckList = async (req, res)=>{
 
             result.push({
                 label: "Lots en attente d'inventaire",
-                config: "conf_indicateur3Accueil",
-                profilNeeded: "lots_lecture",
+                config: 'conf_indicateur3Accueil',
+                profilNeeded: 'lots_lecture',
                 alertes: getAlertesData,
                 nbAlertes: getAlertesData.length,
             });
         }
 
-        if(personne.conf_indicateur4Accueil)
-        {
+        if (personne.conf_indicateur4Accueil) {
             let getAlertesData = await db.query(`
                 SELECT
                     l.libelleLot
@@ -968,16 +1046,15 @@ exports.getHomeCheckList = async (req, res)=>{
             `);
 
             result.push({
-                label: "Lots non conformes",
-                config: "conf_indicateur4Accueil",
-                profilNeeded: "lots_lecture",
+                label: 'Lots non conformes',
+                config: 'conf_indicateur4Accueil',
+                profilNeeded: 'lots_lecture',
                 alertes: getAlertesData,
                 nbAlertes: getAlertesData.length,
             });
         }
 
-        if(personne.conf_indicateur5Accueil)
-        {
+        if (personne.conf_indicateur5Accueil) {
             let getAlertesData = await db.query(`
                 SELECT
                     c.libelleConteneur,
@@ -996,16 +1073,15 @@ exports.getHomeCheckList = async (req, res)=>{
             `);
 
             result.push({
-                label: "Matériels périmés (réserve)",
-                config: "conf_indicateur5Accueil",
-                profilNeeded: "reserve_lecture",
+                label: 'Matériels périmés (réserve)',
+                config: 'conf_indicateur5Accueil',
+                profilNeeded: 'reserve_lecture',
                 alertes: getAlertesData,
                 nbAlertes: getAlertesData.length,
             });
         }
 
-        if(personne.conf_indicateur6Accueil)
-        {
+        if (personne.conf_indicateur6Accueil) {
             let getAlertesData = await db.query(`
                 SELECT
                     c.libelleConteneur,
@@ -1024,16 +1100,15 @@ exports.getHomeCheckList = async (req, res)=>{
             `);
 
             result.push({
-                label: "Matériels manquants (réserve)",
-                config: "conf_indicateur6Accueil",
-                profilNeeded: "reserve_lecture",
+                label: 'Matériels manquants (réserve)',
+                config: 'conf_indicateur6Accueil',
+                profilNeeded: 'reserve_lecture',
                 alertes: getAlertesData,
                 nbAlertes: getAlertesData.length,
             });
         }
 
-        if(personne.conf_indicateur9Accueil)
-        {
+        if (personne.conf_indicateur9Accueil) {
             let getAlertesData = await db.query(`
                 SELECT
                     CONCAT_WS(' > ', libelleMateriel, taille)
@@ -1049,16 +1124,15 @@ exports.getHomeCheckList = async (req, res)=>{
             `);
 
             result.push({
-                label: "Stock des tenues",
-                config: "conf_indicateur9Accueil",
-                profilNeeded: "tenues_lecture",
+                label: 'Stock des tenues',
+                config: 'conf_indicateur9Accueil',
+                profilNeeded: 'tenues_lecture',
                 alertes: getAlertesData,
                 nbAlertes: getAlertesData.length,
             });
         }
 
-        if(personne.conf_indicateur10Accueil)
-        {
+        if (personne.conf_indicateur10Accueil) {
             let getAlertesData = await db.query(`
                 SELECT
                     nomPrenomExterne,
@@ -1075,16 +1149,15 @@ exports.getHomeCheckList = async (req, res)=>{
             `);
 
             result.push({
-                label: "Non retour de tenues",
-                config: "conf_indicateur10Accueil",
-                profilNeeded: "tenues_lecture",
+                label: 'Non retour de tenues',
+                config: 'conf_indicateur10Accueil',
+                profilNeeded: 'tenues_lecture',
                 alertes: getAlertesData,
                 nbAlertes: getAlertesData.length,
             });
         }
 
-        if(personne.conf_indicateur11Accueil)
-        {
+        if (personne.conf_indicateur11Accueil) {
             let getAlertesData = await db.query(`
                 SELECT
                     v.libelleVehicule
@@ -1100,16 +1173,15 @@ exports.getHomeCheckList = async (req, res)=>{
             `);
 
             result.push({
-                label: "Désinfections des véhicules",
-                config: "conf_indicateur11Accueil",
-                profilNeeded: "desinfections_lecture",
+                label: 'Désinfections des véhicules',
+                config: 'conf_indicateur11Accueil',
+                profilNeeded: 'desinfections_lecture',
                 alertes: getAlertesData,
                 nbAlertes: getAlertesData.length,
             });
         }
 
-        if(personne.conf_indicateur12Accueil)
-        {
+        if (personne.conf_indicateur12Accueil) {
             let getAlertesData = await db.query(`
                 SELECT
                     v.libelleVehicule
@@ -1125,17 +1197,17 @@ exports.getHomeCheckList = async (req, res)=>{
             `);
 
             result.push({
-                label: "Maintenance régulière des véhicules",
-                config: "conf_indicateur12Accueil",
-                profilNeeded: "vehiculeHealth_lecture",
+                label: 'Maintenance régulière des véhicules',
+                config: 'conf_indicateur12Accueil',
+                profilNeeded: 'vehiculeHealth_lecture',
                 alertes: getAlertesData,
                 nbAlertes: getAlertesData.length,
             });
         }
 
-        res.send(result)
+        res.send(result);
     } catch (error) {
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};

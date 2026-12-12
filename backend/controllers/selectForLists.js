@@ -1,7 +1,7 @@
 const db = require('../db');
 const logger = require('../winstonLogger');
 
-exports.getNotificationsConditions = async (req, res)=>{
+exports.getNotificationsConditions = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -15,9 +15,9 @@ exports.getNotificationsConditions = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getPersonnes = async (req, res)=>{
+exports.getPersonnes = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -33,9 +33,9 @@ exports.getPersonnes = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getActivePersonnes = async (req, res)=>{
+exports.getActivePersonnes = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -53,9 +53,9 @@ exports.getActivePersonnes = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getActivePersonnesAccesCDC = async (req, res)=>{
+exports.getActivePersonnesAccesCDC = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -74,9 +74,9 @@ exports.getActivePersonnesAccesCDC = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getActivePersonnesAccesAlertesLots = async (req, res)=>{
+exports.getActivePersonnesAccesAlertesLots = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -95,9 +95,9 @@ exports.getActivePersonnesAccesAlertesLots = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getActivePersonnesAccesAlertesVehicules = async (req, res)=>{
+exports.getActivePersonnesAccesAlertesVehicules = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -116,9 +116,9 @@ exports.getActivePersonnesAccesAlertesVehicules = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getActivePersonnesAccesAlertesVHF = async (req, res)=>{
+exports.getActivePersonnesAccesAlertesVHF = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -137,9 +137,9 @@ exports.getActivePersonnesAccesAlertesVHF = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getActivePersonnesForCmdAffectation = async (req, res)=>{
+exports.getActivePersonnesForCmdAffectation = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -159,9 +159,9 @@ exports.getActivePersonnesForCmdAffectation = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getNonAnonymesPersonnes = async (req, res)=>{
+exports.getNonAnonymesPersonnes = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -179,9 +179,9 @@ exports.getNonAnonymesPersonnes = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getPersonnesWithMail = async (req, res)=>{
+exports.getPersonnesWithMail = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -201,9 +201,9 @@ exports.getPersonnesWithMail = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getProfils = async (req, res)=>{
+exports.getProfils = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -219,9 +219,9 @@ exports.getProfils = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getNotificationsEnabled = async (req, res)=>{
+exports.getNotificationsEnabled = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -237,9 +237,9 @@ exports.getNotificationsEnabled = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getCategoriesMateriels = async (req, res)=>{
+exports.getCategoriesMateriels = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -255,9 +255,9 @@ exports.getCategoriesMateriels = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getLieux = async (req, res)=>{
+exports.getLieux = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -273,9 +273,9 @@ exports.getLieux = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getTypesVehicules = async (req, res)=>{
+exports.getTypesVehicules = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -291,9 +291,9 @@ exports.getTypesVehicules = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getTypesDesinfections = async (req, res)=>{
+exports.getTypesDesinfections = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -309,9 +309,9 @@ exports.getTypesDesinfections = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getTypesMaintenancesRegulieresVehicules = async (req, res)=>{
+exports.getTypesMaintenancesRegulieresVehicules = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -327,9 +327,9 @@ exports.getTypesMaintenancesRegulieresVehicules = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getTypesMaintenancesPonctuellesVehicules = async (req, res)=>{
+exports.getTypesMaintenancesPonctuellesVehicules = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -345,9 +345,9 @@ exports.getTypesMaintenancesPonctuellesVehicules = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getCarburants = async (req, res)=>{
+exports.getCarburants = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -363,9 +363,9 @@ exports.getCarburants = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getPneumatiques = async (req, res)=>{
+exports.getPneumatiques = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -381,9 +381,9 @@ exports.getPneumatiques = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getEtatsLots = async (req, res)=>{
+exports.getEtatsLots = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -399,9 +399,9 @@ exports.getEtatsLots = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getEtatsMateriels = async (req, res)=>{
+exports.getEtatsMateriels = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -417,9 +417,9 @@ exports.getEtatsMateriels = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getEtatsVehicules = async (req, res)=>{
+exports.getEtatsVehicules = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -435,9 +435,9 @@ exports.getEtatsVehicules = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getTypesDocuments = async (req, res)=>{
+exports.getTypesDocuments = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -453,9 +453,9 @@ exports.getTypesDocuments = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getCatalogueMateriel = async (req, res)=>{
+exports.getCatalogueMateriel = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -471,9 +471,9 @@ exports.getCatalogueMateriel = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getCatalogueMaterielFull = async (req, res)=>{
+exports.getCatalogueMaterielFull = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -494,9 +494,9 @@ exports.getCatalogueMaterielFull = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getCatalogueMaterielOpe = async (req, res)=>{
+exports.getCatalogueMaterielOpe = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -512,9 +512,9 @@ exports.getCatalogueMaterielOpe = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getCatalogueMaterielOpeFull = async (req, res)=>{
+exports.getCatalogueMaterielOpeFull = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -534,9 +534,9 @@ exports.getCatalogueMaterielOpeFull = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getCatalogueMaterielVehicules = async (req, res)=>{
+exports.getCatalogueMaterielVehicules = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -552,9 +552,9 @@ exports.getCatalogueMaterielVehicules = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getCatalogueMaterielVehiculesFull = async (req, res)=>{
+exports.getCatalogueMaterielVehiculesFull = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -573,9 +573,9 @@ exports.getCatalogueMaterielVehiculesFull = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getCatalogueMaterielVhf = async (req, res)=>{
+exports.getCatalogueMaterielVhf = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -591,9 +591,9 @@ exports.getCatalogueMaterielVhf = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getCatalogueMaterielVhfFull = async (req, res)=>{
+exports.getCatalogueMaterielVhfFull = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -612,9 +612,9 @@ exports.getCatalogueMaterielVhfFull = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getCatalogueMaterielTenues = async (req, res)=>{
+exports.getCatalogueMaterielTenues = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -630,9 +630,9 @@ exports.getCatalogueMaterielTenues = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getVHFTypesAccessoires = async (req, res)=>{
+exports.getVHFTypesAccessoires = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -648,9 +648,9 @@ exports.getVHFTypesAccessoires = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getEtatsVHF = async (req, res)=>{
+exports.getEtatsVHF = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -666,9 +666,9 @@ exports.getEtatsVHF = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getTechnologiesVHF = async (req, res)=>{
+exports.getTechnologiesVHF = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -684,9 +684,9 @@ exports.getTechnologiesVHF = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getVHFTypesEquipements = async (req, res)=>{
+exports.getVHFTypesEquipements = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -702,9 +702,9 @@ exports.getVHFTypesEquipements = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getFournisseurs = async (req, res)=>{
+exports.getFournisseurs = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -720,9 +720,9 @@ exports.getFournisseurs = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getMessagesTypes = async (req, res)=>{
+exports.getMessagesTypes = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -738,9 +738,9 @@ exports.getMessagesTypes = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getPioritesForTDL = async (req, res)=>{
+exports.getPioritesForTDL = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -756,9 +756,9 @@ exports.getPioritesForTDL = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getVhfPlans = async (req, res)=>{
+exports.getVhfPlans = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -774,9 +774,9 @@ exports.getVhfPlans = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getVhfFrequences = async (req, res)=>{
+exports.getVhfFrequences = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -792,9 +792,9 @@ exports.getVhfFrequences = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getEmplacements = async (req, res)=>{
+exports.getEmplacements = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -810,9 +810,9 @@ exports.getEmplacements = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getEmplacementsFull = async (req, res)=>{
+exports.getEmplacementsFull = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -834,9 +834,9 @@ exports.getEmplacementsFull = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getConteneurs = async (req, res)=>{
+exports.getConteneurs = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -852,9 +852,9 @@ exports.getConteneurs = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getConteneursFull = async (req, res)=>{
+exports.getConteneursFull = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -873,9 +873,9 @@ exports.getConteneursFull = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getLots = async (req, res)=>{
+exports.getLots = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -891,9 +891,9 @@ exports.getLots = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getLotsFull = async (req, res)=>{
+exports.getLotsFull = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -911,9 +911,9 @@ exports.getLotsFull = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getSacs = async (req, res)=>{
+exports.getSacs = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -929,9 +929,9 @@ exports.getSacs = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getSacsFull = async (req, res)=>{
+exports.getSacsFull = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -950,9 +950,9 @@ exports.getSacsFull = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getTypesLots = async (req, res)=>{
+exports.getTypesLots = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -968,9 +968,9 @@ exports.getTypesLots = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getVehicules = async (req, res)=>{
+exports.getVehicules = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -986,9 +986,9 @@ exports.getVehicules = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getChampsCarteGrise = async (req, res)=>{
+exports.getChampsCarteGrise = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -1004,9 +1004,9 @@ exports.getChampsCarteGrise = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getCodesBarreCatalogue = async (req, res)=>{
+exports.getCodesBarreCatalogue = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -1027,9 +1027,9 @@ exports.getCodesBarreCatalogue = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getEtatsCommandes = async (req, res)=>{
+exports.getEtatsCommandes = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -1045,9 +1045,9 @@ exports.getEtatsCommandes = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getCentresCouts = async (req, res)=>{
+exports.getCentresCouts = async (req, res) => {
     try {
         let expires = await db.query(`
             SELECT
@@ -1105,15 +1105,15 @@ exports.getCentresCouts = async (req, res)=>{
 
         res.send([
             {
-                label: "En cours",
+                label: 'En cours',
                 options: enCours,
             },
             {
-                label: "Futurs",
+                label: 'Futurs',
                 options: futurs,
             },
             {
-                label: "Expirés",
+                label: 'Expirés',
                 options: expires,
             },
         ]);
@@ -1121,11 +1121,11 @@ exports.getCentresCouts = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
 /* ------------- PUBLIC ------------- */
 
-exports.getConsommationsEnCours = async (req, res)=>{
+exports.getConsommationsEnCours = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -1144,9 +1144,9 @@ exports.getConsommationsEnCours = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getPublicCatalogueMateriel = async (req, res)=>{
+exports.getPublicCatalogueMateriel = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT DISTINCT
@@ -1181,9 +1181,9 @@ exports.getPublicCatalogueMateriel = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getLotsPublics = async (req, res)=>{
+exports.getLotsPublics = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -1201,9 +1201,9 @@ exports.getLotsPublics = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getConteneursPublics = async (req, res)=>{
+exports.getConteneursPublics = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -1221,9 +1221,9 @@ exports.getConteneursPublics = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getVehiculesPublics = async (req, res)=>{
+exports.getVehiculesPublics = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -1241,9 +1241,9 @@ exports.getVehiculesPublics = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getVHFPublics = async (req, res)=>{
+exports.getVHFPublics = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT
@@ -1261,9 +1261,9 @@ exports.getVHFPublics = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};
 
-exports.getPublicCatalogueTenues = async (req, res)=>{
+exports.getPublicCatalogueTenues = async (req, res) => {
     try {
         let results = await db.query(`
             SELECT DISTINCT
@@ -1281,4 +1281,4 @@ exports.getPublicCatalogueTenues = async (req, res)=>{
         logger.error(error);
         res.sendStatus(500);
     }
-}
+};

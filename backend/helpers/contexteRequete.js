@@ -22,7 +22,8 @@ const normaliserIp = (ip) => {
     if (typeof ip !== 'string') {
         return null;
     }
-    const candidate = ip.startsWith('::ffff:') && net.isIPv4(ip.substring(7)) ? ip.substring(7) : ip;
+    const candidate =
+        ip.startsWith('::ffff:') && net.isIPv4(ip.substring(7)) ? ip.substring(7) : ip;
     return net.isIP(candidate) ? candidate : null;
 };
 
