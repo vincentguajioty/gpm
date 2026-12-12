@@ -1,6 +1,6 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import classNames from 'classnames';
-import  { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button, FormControl, InputGroup } from 'react-bootstrap';
 import { useTableauContext } from './contexteTableau';
 
@@ -25,7 +25,10 @@ const AdvanceTableSearchBox = ({ placeholder = 'Recherche ...', className }) => 
 
     const onChange = (saisie) => {
         clearTimeout(minuterie.current);
-        minuterie.current = setTimeout(() => table.setGlobalFilter(saisie || undefined), DELAI_RECHERCHE_MS);
+        minuterie.current = setTimeout(
+            () => table.setGlobalFilter(saisie || undefined),
+            DELAI_RECHERCHE_MS,
+        );
     };
 
     return (
@@ -42,8 +45,15 @@ const AdvanceTableSearchBox = ({ placeholder = 'Recherche ...', className }) => 
                 type="search"
                 className="shadow-none"
             />
-            <Button size="sm" variant="outline-secondary" className="border-300 hover-border-secondary">
-                <FontAwesomeIcon icon="search" className="fs--1" />
+            <Button
+                size="sm"
+                variant="outline-secondary"
+                className="border-300 hover-border-secondary"
+            >
+                <FontAwesomeIcon
+                    icon="search"
+                    className="fs--1"
+                />
             </Button>
         </InputGroup>
     );

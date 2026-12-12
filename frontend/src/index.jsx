@@ -13,22 +13,22 @@ const container = document.getElementById('main');
 const root = createRoot(container);
 
 root.render(
-  <React.StrictMode>
-    <ToastContainer
-      theme="light"
-      position="top-center"
-      autoClose={3000}
-      hideProgressBar={false}
-      newestOnTop={true}
-      rtl={false}
-      pauseOnFocusLoss={false}
-      draggable
-      draggablePercent={60}
-      pauseOnHover
-      limit={5}
-    />
-    <Main>
-      <App />
-    </Main>
-  </React.StrictMode>
+    <React.StrictMode>
+        <ToastContainer
+            theme="light"
+            position="top-center"
+            autoClose={3000}
+            hideProgressBar={false}
+            newestOnTop={true}
+            rtl={false}
+            pauseOnFocusLoss={false}
+            draggable
+            draggablePercent={60}
+            pauseOnHover
+            limit={5}
+        />
+        <Main>
+            <App />
+        </Main>
+    </React.StrictMode>,
 );

@@ -1,4 +1,4 @@
-import  { useState } from 'react';
+import { useState } from 'react';
 import IconButton from 'components/common/IconButton';
 
 import { Axios } from 'helpers/axios';
@@ -12,17 +12,19 @@ const AffectationExport = () => {
 
             let fileRequest = await Axios.get('/tenues/exporterAffectations');
 
-            let documentData = await Axios.post('getSecureFile/temp',
-            {
-                fileName: fileRequest.data.fileName,
-            },
-            {
-                responseType: 'blob'
-            });
-            
+            let documentData = await Axios.post(
+                'getSecureFile/temp',
+                {
+                    fileName: fileRequest.data.fileName,
+                },
+                {
+                    responseType: 'blob',
+                },
+            );
+
             // create file link in browser's memory
             const href = URL.createObjectURL(documentData.data);
-            
+
             // create "a" HTML element with href to file & click
             const link = document.createElement('a');
             link.href = href;
@@ -33,25 +35,27 @@ const AffectationExport = () => {
             // clean up "a" element & remove ObjectURL
             document.body.removeChild(link);
             URL.revokeObjectURL(href);
-            
+
             setLoading(false);
         } catch (error) {
-            console.log(error)
+            console.log(error);
         }
-    }
+    };
 
-    return(
+    return (
         <center>
             <IconButton
-                icon='download'
-                size = 'sm'
+                icon="download"
+                size="sm"
                 variant="outline-info"
                 onClick={requestExport}
-                className='ms-1'
+                className="ms-1"
                 disabled={isLoading}
-            >{isLoading ? "Génération en cours" : "Télécharger un état des lieux complet"}</IconButton>
+            >
+                {isLoading ? 'Génération en cours' : 'Télécharger un état des lieux complet'}
+            </IconButton>
         </center>
     );
-}
+};
 
 export default AffectationExport;

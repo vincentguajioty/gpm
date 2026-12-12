@@ -1,4 +1,4 @@
-import  { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button, Modal, ListGroup } from 'react-bootstrap';
 import FalconCloseButton from 'components/common/FalconCloseButton';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -14,17 +14,16 @@ const CheckList = () => {
 
     const initPage = async () => {
         try {
-            let getData = await Axios.get('/getHomeCheckList')
+            let getData = await Axios.get('/getHomeCheckList');
             setCheckListItems(getData.data);
-
         } catch (error) {
-            console.log(error)
+            console.log(error);
         }
-    }
+    };
 
-    useEffect(()=>{
+    useEffect(() => {
         initPage();
-    },[])
+    }, []);
 
     //Modal de détails
     const [showDetailsModal, setShowDetailsModal] = useState(false);
@@ -38,51 +37,88 @@ const CheckList = () => {
         setShowDetailsModal(true);
     };
 
-    return (<>
-        <ListGroup className="mb-3">
-            {checkListItems.map((item)=>{return(
-                <ListGroup.Item variant={item.nbAlertes > 0 ? 'warning' : 'success'} onClick={()=>{handleShowDetailsModal(item.alertes)}}>
-                    <Flex justifyContent="between" alignItems="center">
-                        <div>
-                            <FontAwesomeIcon icon={item.nbAlertes > 0 ? 'exclamation-triangle' : 'check'} className='me-2' />
-                            {item.label}
-                        </div>
-                        {item.nbAlertes > 0 ?
-                            <SoftBadge pill bg='danger' className='me-2'>{item.nbAlertes} Alerte{item.nbAlertes > 0 ? 's' : null}</SoftBadge>
-                        : null}
-                    </Flex>
-                </ListGroup.Item>
-            )})}
-        </ListGroup>
+    return (
+        <>
+            <ListGroup className="mb-3">
+                {checkListItems.map((item) => {
+                    return (
+                        <ListGroup.Item
+                            variant={item.nbAlertes > 0 ? 'warning' : 'success'}
+                            onClick={() => {
+                                handleShowDetailsModal(item.alertes);
+                            }}
+                        >
+                            <Flex
+                                justifyContent="between"
+                                alignItems="center"
+                            >
+                                <div>
+                                    <FontAwesomeIcon
+                                        icon={item.nbAlertes > 0 ? 'exclamation-triangle' : 'check'}
+                                        className="me-2"
+                                    />
+                                    {item.label}
+                                </div>
+                                {item.nbAlertes > 0 ? (
+                                    <SoftBadge
+                                        pill
+                                        bg="danger"
+                                        className="me-2"
+                                    >
+                                        {item.nbAlertes} Alerte{item.nbAlertes > 0 ? 's' : null}
+                                    </SoftBadge>
+                                ) : null}
+                            </Flex>
+                        </ListGroup.Item>
+                    );
+                })}
+            </ListGroup>
 
-        <Modal show={showDetailsModal} onHide={handleCloseDetailsModal} backdrop="static" keyboard={false} size='lg'>
-            <Modal.Header>
-                <Modal.Title>Détails de l'alerte</Modal.Title>
-                <FalconCloseButton onClick={handleCloseDetailsModal}/>
-            </Modal.Header>
-            <Modal.Body>
-                {detailsModalContent.length == 0 ?
-                    <Lottie src={lottieClos} autoplay loop={false} />
-                :
-                    <ul>
-                        {detailsModalContent.map((alerte)=>{
-                            let listeItem = "";
-                            for(let key in alerte){
-                                alerte[key] != null ? listeItem += alerte[key] : null
-                                alerte[key] != null && key != Object.keys(alerte)[Object.keys(alerte).length - 1] ? listeItem+= ' > ' : null
-                            }
-                            return <li>{listeItem}</li>;
-                        })}
-                    </ul>
-                }
-            </Modal.Body>
-            <Modal.Footer>
-                <Button variant="secondary" onClick={handleCloseDetailsModal}>
-                    Fermer
-                </Button>
-            </Modal.Footer>
-        </Modal>
-    </>);
+            <Modal
+                show={showDetailsModal}
+                onHide={handleCloseDetailsModal}
+                backdrop="static"
+                keyboard={false}
+                size="lg"
+            >
+                <Modal.Header>
+                    <Modal.Title>Détails de l'alerte</Modal.Title>
+                    <FalconCloseButton onClick={handleCloseDetailsModal} />
+                </Modal.Header>
+                <Modal.Body>
+                    {detailsModalContent.length == 0 ? (
+                        <Lottie
+                            src={lottieClos}
+                            autoplay
+                            loop={false}
+                        />
+                    ) : (
+                        <ul>
+                            {detailsModalContent.map((alerte) => {
+                                let listeItem = '';
+                                for (let key in alerte) {
+                                    alerte[key] != null ? (listeItem += alerte[key]) : null;
+                                    alerte[key] != null &&
+                                    key != Object.keys(alerte)[Object.keys(alerte).length - 1]
+                                        ? (listeItem += ' > ')
+                                        : null;
+                                }
+                                return <li>{listeItem}</li>;
+                            })}
+                        </ul>
+                    )}
+                </Modal.Body>
+                <Modal.Footer>
+                    <Button
+                        variant="secondary"
+                        onClick={handleCloseDetailsModal}
+                    >
+                        Fermer
+                    </Button>
+                </Modal.Footer>
+            </Modal>
+        </>
+    );
 };
 
 export default CheckList;

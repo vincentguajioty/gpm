@@ -4,7 +4,7 @@ import HabilitationService from 'services/habilitationsService';
 // Intercepteur des réponses réussies de Axios et AxiosUpload : notification « Enregistré ! » sur un 201
 export const gererSucces = (response) => {
     if (response.status === 201) {
-        toast.success("Enregistré !");
+        toast.success('Enregistré !');
     }
     return response;
 };
@@ -15,7 +15,7 @@ export const gererErreur = (error) => {
     // Pas de réponse du serveur (réseau coupé, serveur arrêté, CORS) : error.response est absent
     // (avant : exception sur error.response.status)
     if (!error.response) {
-        toast.error("Le serveur est injoignable, veuillez réessayer.");
+        toast.error('Le serveur est injoignable, veuillez réessayer.');
         return Promise.reject(error);
     }
     switch (error.response.status) {
@@ -28,7 +28,7 @@ export const gererErreur = (error) => {
             break;
 
         case 413:
-            toast.error("Le fichier est trop volumineux.");
+            toast.error('Le fichier est trop volumineux.');
             break;
 
         case 415:
@@ -38,12 +38,15 @@ export const gererErreur = (error) => {
         case 429:
             // Le formulaire de connexion affiche lui-même le message
             if (!error.config || error.config.url !== 'login') {
-                toast.warning((error.response.data && error.response.data.message) || "Trop de tentatives, veuillez réessayer plus tard");
+                toast.warning(
+                    (error.response.data && error.response.data.message) ||
+                        'Trop de tentatives, veuillez réessayer plus tard',
+                );
             }
             break;
 
         default:
-            toast.error("Une erreur est survenue ("+error+")");
+            toast.error('Une erreur est survenue (' + error + ')');
             break;
     }
     return Promise.reject(error);

@@ -16,8 +16,8 @@ export const AuthWizardContext = createContext({ user: {} });
 export const ChatContext = createContext();
 
 export const KanbanContext = createContext({
-  KanbanColumns: [],
-  kanbanTasks: []
+    KanbanColumns: [],
+    kanbanTasks: [],
 });
 
 export default AppContext;

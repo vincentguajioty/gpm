@@ -1,4 +1,4 @@
-import  { useMemo } from 'react';
+import { useMemo } from 'react';
 import { Row, Col } from 'react-bootstrap';
 import AdvanceTable from './AdvanceTable';
 import AdvanceTableSearchBox from './AdvanceTableSearchBox';
@@ -30,10 +30,18 @@ const GPMtable = ({ columns, data, topButton, topButtonShow = false }) => {
     return (
         <TableauContext value={table}>
             <Row className="flex-end-center mb-3">
-                <Col xs="auto" sm={6} lg={8}>
+                <Col
+                    xs="auto"
+                    sm={6}
+                    lg={8}
+                >
                     {topButtonShow == true ? <>{topButton}</> : null}
                 </Col>
-                <Col xs="auto" sm={6} lg={4}>
+                <Col
+                    xs="auto"
+                    sm={6}
+                    lg={4}
+                >
                     <AdvanceTableSearchBox />
                 </Col>
             </Row>

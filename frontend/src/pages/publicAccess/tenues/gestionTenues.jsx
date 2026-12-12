@@ -6,20 +6,23 @@ import TenuesDemandeToken from './demandeToken';
 import TenuesAfficherPublic from './afficherTenues';
 
 const GestionTenues = () => {
-    
-    return (<>
-        <PageHeader
-            preTitle="Espace public"
-            title="Gérer mes éléments de tenue"
-            className="mb-3"
-        />
+    return (
+        <>
+            <PageHeader
+                preTitle="Espace public"
+                title="Gérer mes éléments de tenue"
+                className="mb-3"
+            />
 
-        {TenuesPublicService.tenuesPublicToken && TenuesPublicService.tenuesPublicTokenValidUntil && new Date(TenuesPublicService.tenuesPublicTokenValidUntil) > new Date() ?
-            <TenuesAfficherPublic />
-        :
-            <TenuesDemandeToken />}
-        
-    </>);
+            {TenuesPublicService.tenuesPublicToken &&
+            TenuesPublicService.tenuesPublicTokenValidUntil &&
+            new Date(TenuesPublicService.tenuesPublicTokenValidUntil) > new Date() ? (
+                <TenuesAfficherPublic />
+            ) : (
+                <TenuesDemandeToken />
+            )}
+        </>
+    );
 };
 
 export default GestionTenues;

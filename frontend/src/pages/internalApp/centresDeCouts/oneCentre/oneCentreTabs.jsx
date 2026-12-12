@@ -1,5 +1,5 @@
-import  {useEffect, useState} from 'react';
-import { Tabs, Tab, } from 'react-bootstrap';
+import { useEffect, useState } from 'react';
+import { Tabs, Tab } from 'react-bootstrap';
 
 import HabilitationService from 'services/habilitationsService';
 
@@ -11,41 +11,44 @@ import OneCommandePJ from './oneCentrePJ';
 import OneCentreExport from './oneCentreExport';
 import SoftBadge from 'components/common/SoftBadge';
 
-const OneCentreTabs = ({
-    idCentreDeCout,
-    centre,
-    setPageNeedsRefresh,
-}) => {
+const OneCentreTabs = ({ idCentreDeCout, centre, setPageNeedsRefresh }) => {
     const [tabInReadOnly, setTabInReadOnly] = useState(true);
     const [mesDroits, setMesDroits] = useState(false);
 
     const checkIfUserCanEdit = () => {
         setTabInReadOnly(true);
-        setMesDroits(false)
+        setMesDroits(false);
 
-        let gestionnaireSelected = centre.gestionnaires.filter(personne => personne.idPersonne == HabilitationService.habilitations.idPersonne)
-        if(gestionnaireSelected.length == 1)
-        {
+        let gestionnaireSelected = centre.gestionnaires.filter(
+            (personne) => personne.idPersonne == HabilitationService.habilitations.idPersonne,
+        );
+        if (gestionnaireSelected.length == 1) {
             gestionnaireSelected = gestionnaireSelected[0];
             setMesDroits(gestionnaireSelected);
-            if(gestionnaireSelected.actif == true)
-            {
+            if (gestionnaireSelected.actif == true) {
                 setTabInReadOnly(false);
             }
         }
-    }
+    };
 
-    useEffect(()=>{
+    useEffect(() => {
         checkIfUserCanEdit();
-    },[])
+    }, []);
 
-    useEffect(()=>{
+    useEffect(() => {
         checkIfUserCanEdit();
-    },[centre])
+    }, [centre]);
 
-    return(
-        <Tabs defaultActiveKey="livre" transition={true}>
-            <Tab eventKey="livre" title="Livre de comptes" className='border-bottom border-x p-3'>
+    return (
+        <Tabs
+            defaultActiveKey="livre"
+            transition={true}
+        >
+            <Tab
+                eventKey="livre"
+                title="Livre de comptes"
+                className="border-bottom border-x p-3"
+            >
                 <OneCentreLivre
                     idCentreDeCout={idCentreDeCout}
                     centre={centre}
@@ -56,8 +59,20 @@ const OneCentreTabs = ({
             </Tab>
             <Tab
                 eventKey="cmdToDo"
-                title={<>Commandes à intégrer{centre.commandesAIntegrer.length > 0 ? <SoftBadge bg='danger' className='ms-1'>{centre.commandesAIntegrer.length}</SoftBadge> : null}</>}
-                className='border-bottom border-x p-3'
+                title={
+                    <>
+                        Commandes à intégrer
+                        {centre.commandesAIntegrer.length > 0 ? (
+                            <SoftBadge
+                                bg="danger"
+                                className="ms-1"
+                            >
+                                {centre.commandesAIntegrer.length}
+                            </SoftBadge>
+                        ) : null}
+                    </>
+                }
+                className="border-bottom border-x p-3"
             >
                 <OneCentreCommandesAIntegrer
                     idCentreDeCout={idCentreDeCout}
@@ -68,8 +83,20 @@ const OneCentreTabs = ({
             </Tab>
             <Tab
                 eventKey="cmdRefusees"
-                title={<>Commandes refusées{centre.commandesRefusees.length > 0 ? <SoftBadge bg='danger' className='ms-1'>{centre.commandesRefusees.length}</SoftBadge> : null}</>}
-                className='border-bottom border-x p-3'
+                title={
+                    <>
+                        Commandes refusées
+                        {centre.commandesRefusees.length > 0 ? (
+                            <SoftBadge
+                                bg="danger"
+                                className="ms-1"
+                            >
+                                {centre.commandesRefusees.length}
+                            </SoftBadge>
+                        ) : null}
+                    </>
+                }
+                className="border-bottom border-x p-3"
             >
                 <OneCentreCommandesRefusees
                     idCentreDeCout={idCentreDeCout}
@@ -78,27 +105,37 @@ const OneCentreTabs = ({
                     tabInReadOnly={tabInReadOnly}
                 />
             </Tab>
-            <Tab eventKey="pj" title="Pièces jointes" className='border-bottom border-x p-3'>
+            <Tab
+                eventKey="pj"
+                title="Pièces jointes"
+                className="border-bottom border-x p-3"
+            >
                 <OneCommandePJ
                     idCentreDeCout={idCentreDeCout}
                     documents={centre.documents}
                     setPageNeedsRefresh={setPageNeedsRefresh}
                 />
             </Tab>
-            <Tab eventKey="props" title="Propriétés et gestionnaires" className='border-bottom border-x p-3'>
+            <Tab
+                eventKey="props"
+                title="Propriétés et gestionnaires"
+                className="border-bottom border-x p-3"
+            >
                 <OneCentreProprietes
                     idCentreDeCout={idCentreDeCout}
                     centre={centre}
                     setPageNeedsRefresh={setPageNeedsRefresh}
                 />
             </Tab>
-            <Tab eventKey="export" title="Export" className='border-bottom border-x p-3'>
-                <OneCentreExport
-                    idCentreDeCout={idCentreDeCout}
-                />
+            <Tab
+                eventKey="export"
+                title="Export"
+                className="border-bottom border-x p-3"
+            >
+                <OneCentreExport idCentreDeCout={idCentreDeCout} />
             </Tab>
         </Tabs>
-    )
+    );
 };
 
 export default OneCentreTabs;

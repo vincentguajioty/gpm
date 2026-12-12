@@ -1,4 +1,3 @@
-
 // import {
 //   dashboardRoutes,
 //   appRoutes,
@@ -8,14 +7,7 @@
 // } from 'routes/routes';
 
 const NavbarTopDropDownMenus = () => {
-  
-
-  
-  return (
-    <>
-      
-    </>
-  );
+    return <></>;
 };
 
 export default NavbarTopDropDownMenus;

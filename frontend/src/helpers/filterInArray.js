@@ -4,12 +4,12 @@ const filterArrayInArray = (array, subArray, prop, value) => {
         let toBeKept = false;
 
         for (const subObj of obj[subArray]) {
-            subObj[prop] == value ? toBeKept = true : null;
+            subObj[prop] == value ? (toBeKept = true) : null;
         }
 
-        toBeKept ? (filtered.push(obj)) : null;
+        toBeKept ? filtered.push(obj) : null;
     }
     return filtered;
-}
+};
 
 export default filterArrayInArray;

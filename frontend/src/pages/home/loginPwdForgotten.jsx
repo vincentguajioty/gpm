@@ -5,10 +5,9 @@ import LoginPwdForgottenInit from './loginPwdForgottenInit';
 import LoginPwdForgottenValidate from './loginPwdForgottenValidate';
 
 const LoginPwdForgotten = () => {
-    let {token} = useParams();
+    let { token } = useParams();
 
-    if(token)
-    {
+    if (token) {
         return (
             <>
                 <AuthPwdForgotten>
@@ -16,9 +15,7 @@ const LoginPwdForgotten = () => {
                 </AuthPwdForgotten>
             </>
         );
-    }
-    else
-    {
+    } else {
         return (
             <>
                 <AuthPwdForgotten>
@@ -27,8 +24,6 @@ const LoginPwdForgotten = () => {
             </>
         );
     }
-
-    
 };
 
 export default LoginPwdForgotten;

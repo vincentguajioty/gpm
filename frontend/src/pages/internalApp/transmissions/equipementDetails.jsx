@@ -1,4 +1,4 @@
-import  {useEffect, useState} from 'react';
+import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 import { Row, Col } from 'react-bootstrap';
 import PageHeader from 'components/common/PageHeader';
@@ -11,7 +11,7 @@ import EquipementVhfAccessoires from './equipementAccessoires';
 import EquipementVhfPJ from './equipementPJ';
 
 const EquipementVhfDetails = () => {
-    let {idVhfEquipement} = useParams();
+    let { idVhfEquipement } = useParams();
 
     const [pageNeedsRefresh, setPageNeedsRefresh] = useState(false);
 
@@ -20,59 +20,57 @@ const EquipementVhfDetails = () => {
 
     const initPage = async () => {
         try {
-            const getData = await Axios.post('/vhf/getOneEquipement',{
-                idVhfEquipement: idVhfEquipement
+            const getData = await Axios.post('/vhf/getOneEquipement', {
+                idVhfEquipement: idVhfEquipement,
             });
-            setEquipement(getData.data[0]);  
+            setEquipement(getData.data[0]);
             setReadyToDisplay(true);
         } catch (error) {
-            console.log(error)
+            console.log(error);
         }
-    }
+    };
 
     useEffect(() => {
-        initPage()
-    }, [])
+        initPage();
+    }, []);
     useEffect(() => {
-        if(pageNeedsRefresh)
-        {
+        if (pageNeedsRefresh) {
             setPageNeedsRefresh(false);
             initPage();
         }
-    }, [pageNeedsRefresh])
+    }, [pageNeedsRefresh]);
 
-    if(readyToDisplay)
-    {
-        return(<>
-            <PageHeader
-                preTitle="Transmissions"
-                title={equipement.vhfIndicatif}
-                className="mb-3"
-            />
+    if (readyToDisplay) {
+        return (
+            <>
+                <PageHeader
+                    preTitle="Transmissions"
+                    title={equipement.vhfIndicatif}
+                    className="mb-3"
+                />
 
-            <Row>
-                <Col md={4}>
-                    <EquipementVhfProprietes
-                        equipement={equipement}
-                        setPageNeedsRefresh={setPageNeedsRefresh}
-                    />
-                </Col>
-                <Col md={8}>
-                    <EquipementVhfAccessoires
-                        equipement={equipement}
-                        setPageNeedsRefresh={setPageNeedsRefresh}
-                    />
-                    <EquipementVhfPJ
-                        equipement={equipement}
-                        setPageNeedsRefresh={setPageNeedsRefresh}
-                    />
-                </Col>
-            </Row>
-        </>);
-    }
-    else
-    {
-        return(<LoaderInfiniteLoop/>)
+                <Row>
+                    <Col md={4}>
+                        <EquipementVhfProprietes
+                            equipement={equipement}
+                            setPageNeedsRefresh={setPageNeedsRefresh}
+                        />
+                    </Col>
+                    <Col md={8}>
+                        <EquipementVhfAccessoires
+                            equipement={equipement}
+                            setPageNeedsRefresh={setPageNeedsRefresh}
+                        />
+                        <EquipementVhfPJ
+                            equipement={equipement}
+                            setPageNeedsRefresh={setPageNeedsRefresh}
+                        />
+                    </Col>
+                </Row>
+            </>
+        );
+    } else {
+        return <LoaderInfiniteLoop />;
     }
 };
 

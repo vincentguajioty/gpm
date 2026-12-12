@@ -1,5 +1,5 @@
-import  { useState} from 'react';
-import { Card, Form, FloatingLabel, } from 'react-bootstrap';
+import { useState } from 'react';
+import { Card, Form, FloatingLabel } from 'react-bootstrap';
 import SoftBadge from 'components/common/SoftBadge';
 import dayjs from 'helpers/dates';
 
@@ -7,7 +7,6 @@ import HabilitationService from 'services/habilitationsService';
 import filterArrayInArray from 'helpers/filterInArray';
 
 const InventaireScanVolee = ({
-    
     socket,
     inventaireElements,
     arborescenceSacs,
@@ -18,55 +17,76 @@ const InventaireScanVolee = ({
     const [alerteScanLabel, setAlerteScanLabel] = useState();
     const [successScanLabel, setSuccessScanLabel] = useState();
 
-    const [champScannette, setChampScannette] = useState("");
+    const [champScannette, setChampScannette] = useState('');
     const validerScannette = async (e) => {
         try {
             e.preventDefault();
 
-            if(champScannette.substring(0,6) == 'GPMEMP')
-            {
+            if (champScannette.substring(0, 6) == 'GPMEMP') {
                 let id = champScannette.substring(6);
                 setIdEmplacementActuel(id);
-                let enCours = filterArrayInArray(arborescenceSacs, 'emplacements', 'idEmplacement', id);
-                if(enCours.length == 1)
-                {
+                let enCours = filterArrayInArray(
+                    arborescenceSacs,
+                    'emplacements',
+                    'idEmplacement',
+                    id,
+                );
+                if (enCours.length == 1) {
                     let libelleSac = enCours[0].libelleSac;
-                    let emplacement = enCours[0].emplacements.filter(emp => emp.idEmplacement == id);
-                    let libelleEmplacement = emplacement[0].libelleEmplacement
-                    setEmplacementActuelLabel(<>{libelleSac}<br/>{libelleEmplacement}</>);
+                    let emplacement = enCours[0].emplacements.filter(
+                        (emp) => emp.idEmplacement == id,
+                    );
+                    let libelleEmplacement = emplacement[0].libelleEmplacement;
+                    setEmplacementActuelLabel(
+                        <>
+                            {libelleSac}
+                            <br />
+                            {libelleEmplacement}
+                        </>,
+                    );
                     setAlerteScanLabel();
                     setSuccessScanLabel();
-                }else{
+                } else {
                     setEmplacementActuelLabel('Emplacement inconnu dans ce lot');
                 }
-            }else{
-                if(idEmplacementActuel != null && idEmplacementActuel > 0)
-                {
-                    let elementScanne = catalogueCodesBarres.filter(code => code.codeBarre == champScannette);
-                    if(elementScanne.length != 1)
-                    {
-                        setAlerteScanLabel("Code barre inconnu");
+            } else {
+                if (idEmplacementActuel != null && idEmplacementActuel > 0) {
+                    let elementScanne = catalogueCodesBarres.filter(
+                        (code) => code.codeBarre == champScannette,
+                    );
+                    if (elementScanne.length != 1) {
+                        setAlerteScanLabel('Code barre inconnu');
                         setSuccessScanLabel();
-                    }else{
+                    } else {
                         elementScanne = elementScanne[0];
 
                         let trouve = false;
-                        for(const elem of inventaireElements)
-                        {
-                            if(elem.idEmplacement == idEmplacementActuel && elem.idMaterielCatalogue == elementScanne.idMaterielCatalogue)
-                            {
+                        for (const elem of inventaireElements) {
+                            if (
+                                elem.idEmplacement == idEmplacementActuel &&
+                                elem.idMaterielCatalogue == elementScanne.idMaterielCatalogue
+                            ) {
                                 trouve = true;
 
                                 let peremptionInventorieeAGarder = elem.peremptionInventoriee;
-                                if(elementScanne.peremptionConsommable != null && elementScanne.peremptionConsommable != "")
-                                {
-                                    if(elem.peremptionInventoriee == null)
-                                    {
-                                        peremptionInventorieeAGarder = elementScanne.peremptionConsommable;
-                                    }else{
-                                        let peremptionInventoriee = new Date(elem.peremptionInventoriee);
-                                        let peremptionConsommable = new Date(elementScanne.peremptionConsommable);
-                                        peremptionInventorieeAGarder = peremptionInventoriee < peremptionConsommable ? peremptionInventoriee : peremptionConsommable;
+                                if (
+                                    elementScanne.peremptionConsommable != null &&
+                                    elementScanne.peremptionConsommable != ''
+                                ) {
+                                    if (elem.peremptionInventoriee == null) {
+                                        peremptionInventorieeAGarder =
+                                            elementScanne.peremptionConsommable;
+                                    } else {
+                                        let peremptionInventoriee = new Date(
+                                            elem.peremptionInventoriee,
+                                        );
+                                        let peremptionConsommable = new Date(
+                                            elementScanne.peremptionConsommable,
+                                        );
+                                        peremptionInventorieeAGarder =
+                                            peremptionInventoriee < peremptionConsommable
+                                                ? peremptionInventoriee
+                                                : peremptionConsommable;
                                     }
                                 }
 
@@ -77,80 +97,109 @@ const InventaireScanVolee = ({
                                     idMaterielCatalogue: elem.idMaterielCatalogue,
                                     libelleMateriel: elem.libelleMateriel,
                                     peremptionAvantInventaire: elem.peremptionAvantInventaire,
-                                    peremptionInventoriee: peremptionInventorieeAGarder ? dayjs(peremptionInventorieeAGarder).format('YYYY-MM-DD') : null,
+                                    peremptionInventoriee: peremptionInventorieeAGarder
+                                        ? dayjs(peremptionInventorieeAGarder).format('YYYY-MM-DD')
+                                        : null,
                                     quantiteAvantInventaire: elem.quantiteAvantInventaire,
                                     quantiteInventoriee: Number(elem.quantiteInventoriee) + 1,
                                     quantiteAlerte: elem.quantiteAlerte,
                                 };
 
-                                await socket.emit("lot_inventaire_update", newElement);
+                                await socket.emit('lot_inventaire_update', newElement);
                             }
                         }
 
-                        if(trouve)
-                        {
+                        if (trouve) {
                             setAlerteScanLabel();
                             setSuccessScanLabel(elementScanne.libelleMateriel);
-                        }else{
-                            setAlerteScanLabel(<>{elementScanne.libelleMateriel}<br/>Materiel pas à sa place, non-enregistré</>);
+                        } else {
+                            setAlerteScanLabel(
+                                <>
+                                    {elementScanne.libelleMateriel}
+                                    <br />
+                                    Materiel pas à sa place, non-enregistré
+                                </>,
+                            );
                             setSuccessScanLabel();
                         }
                     }
-                }else{
-                    setAlerteScanLabel(<>Scannez un emplacement<br/>avant de scanner du matériel !</>);
+                } else {
+                    setAlerteScanLabel(
+                        <>
+                            Scannez un emplacement
+                            <br />
+                            avant de scanner du matériel !
+                        </>,
+                    );
                     setSuccessScanLabel();
                 }
             }
 
-            setChampScannette("");
+            setChampScannette('');
         } catch (error) {
-            console.log(error)
+            console.log(error);
         }
-    }
+    };
 
-    return (<>
-        <Card className="mb-3">
-            <Card.Body>
-                <p>Placez votre curseur dans le champ ci-dessous et scannez successivement les emplacements puis leur contenu.</p>
+    return (
+        <>
+            <Card className="mb-3">
+                <Card.Body>
+                    <p>
+                        Placez votre curseur dans le champ ci-dessous et scannez successivement les
+                        emplacements puis leur contenu.
+                    </p>
 
-                <center className='mb-3'><SoftBadge>
-                    {emplacementActuelLabel != null && emplacementActuelLabel != "" ?
-                        emplacementActuelLabel
-                    : <i>Commencez par scanner un emplacement</i>}
-                </SoftBadge></center>
+                    <center className="mb-3">
+                        <SoftBadge>
+                            {emplacementActuelLabel != null && emplacementActuelLabel != '' ? (
+                                emplacementActuelLabel
+                            ) : (
+                                <i>Commencez par scanner un emplacement</i>
+                            )}
+                        </SoftBadge>
+                    </center>
 
-                <Form className='mb-3' onSubmit={validerScannette}>
-                    <FloatingLabel
-                        controlId="floatingInput"
-                        label="Scanner ici emplacements et matériels"
+                    <Form
                         className="mb-3"
+                        onSubmit={validerScannette}
                     >
-                        <Form.Control
-                            size="sm"
-                            type="text"
-                            name='champScannette'
-                            id='champScannette'
-                            value={champScannette}
-                            onChange={(e) => setChampScannette(e.target.value)}
-                            disabled={!HabilitationService.habilitations['lots_modification']}
-                        />
-                    </FloatingLabel>
-                </Form>
+                        <FloatingLabel
+                            controlId="floatingInput"
+                            label="Scanner ici emplacements et matériels"
+                            className="mb-3"
+                        >
+                            <Form.Control
+                                size="sm"
+                                type="text"
+                                name="champScannette"
+                                id="champScannette"
+                                value={champScannette}
+                                onChange={(e) => setChampScannette(e.target.value)}
+                                disabled={!HabilitationService.habilitations['lots_modification']}
+                            />
+                        </FloatingLabel>
+                    </Form>
 
-                <center className='mb-3'>
-                    {alerteScanLabel != null && alerteScanLabel != "" ?
-                        <SoftBadge bg='danger'>{alerteScanLabel}</SoftBadge>
-                    : null}
+                    <center className="mb-3">
+                        {alerteScanLabel != null && alerteScanLabel != '' ? (
+                            <SoftBadge bg="danger">{alerteScanLabel}</SoftBadge>
+                        ) : null}
 
-                    {successScanLabel != null && successScanLabel != "" ?
-                        <SoftBadge bg='success'>{successScanLabel}</SoftBadge>
-                    : null}
-                </center>
+                        {successScanLabel != null && successScanLabel != '' ? (
+                            <SoftBadge bg="success">{successScanLabel}</SoftBadge>
+                        ) : null}
+                    </center>
 
-                <p>Une fois votre inventaire terminé, travaillez sur la vue <i>Méthode 2</i> ci-après pour valider emplacement par emplacement ce qui a été scanné et terminer votre inventaire.</p>
-            </Card.Body>
-        </Card>
-    </>);
+                    <p>
+                        Une fois votre inventaire terminé, travaillez sur la vue <i>Méthode 2</i>{' '}
+                        ci-après pour valider emplacement par emplacement ce qui a été scanné et
+                        terminer votre inventaire.
+                    </p>
+                </Card.Body>
+            </Card>
+        </>
+    );
 };
 
 export default InventaireScanVolee;

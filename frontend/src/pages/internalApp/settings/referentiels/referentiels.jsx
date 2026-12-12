@@ -1,4 +1,4 @@
-import  { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Offcanvas, Button, Form, Modal } from 'react-bootstrap';
 import FalconCloseButton from 'components/common/FalconCloseButton';
@@ -15,7 +15,7 @@ import HabilitationService from 'services/habilitationsService';
 
 import { Axios } from 'helpers/axios';
 
-import { useForm } from "react-hook-form";
+import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { referentielAddForm } from 'helpers/yupValidationSchema';
 
@@ -28,98 +28,118 @@ const ReferentielsSettings = () => {
     const initPage = async () => {
         try {
             const getData = await Axios.get('/referentiels/getReferentiels');
-            setReferentiels(getData.data);  
-            
+            setReferentiels(getData.data);
+
             setReadyToDisplay(true);
         } catch (error) {
-            console.log(error)
+            console.log(error);
         }
-    }
+    };
 
     useEffect(() => {
         initPage();
-    }, [])
+    }, []);
 
     const colonnes = [
         {
             accessorKey: 'libelleTypeLot',
             header: 'Libellé',
             cell: ({ row }) => {
-				return(<Link to={'/settingsReferentiels/'+row.original.idTypeLot}>{row.original.libelleTypeLot}</Link>);
-			},
+                return (
+                    <Link to={'/settingsReferentiels/' + row.original.idTypeLot}>
+                        {row.original.libelleTypeLot}
+                    </Link>
+                );
+            },
         },
         {
             accessorKey: 'lotsRattaches',
             header: 'Lots rattachés',
             cell: ({ row }) => {
-				return(
+                return (
                     <>
-                        {row.original.lotsRattaches.map((lot) => {return(
-                            <SoftBadge bg={lot.alerteConfRef ? 'danger' : 'success'} className='me-1'>{lot.libelleLot}</SoftBadge>
-                        )})}
+                        {row.original.lotsRattaches.map((lot) => {
+                            return (
+                                <SoftBadge
+                                    bg={lot.alerteConfRef ? 'danger' : 'success'}
+                                    className="me-1"
+                                >
+                                    {lot.libelleLot}
+                                </SoftBadge>
+                            );
+                        })}
                     </>
                 );
-			},
+            },
         },
         {
             accessorKey: 'actions',
             header: 'Actions',
             cell: ({ row }) => {
-				return(
+                return (
                     <>
                         <IconButton
-                            icon='eye'
-                            size = 'sm'
+                            icon="eye"
+                            size="sm"
                             variant="outline-primary"
                             className="me-1"
-                            onClick={()=>{navigate('/settingsReferentiels/'+row.original.idTypeLot)}}
+                            onClick={() => {
+                                navigate('/settingsReferentiels/' + row.original.idTypeLot);
+                            }}
                         />
-                        {HabilitationService.habilitations['typesLots_suppression'] ? 
+                        {HabilitationService.habilitations['typesLots_suppression'] ? (
                             <IconButton
-                                icon='trash'
-                                size = 'sm'
+                                icon="trash"
+                                size="sm"
                                 variant="outline-danger"
                                 className="me-1"
-                                onClick={()=>{handleShowDeleteModal(row.original.idTypeLot)}}
+                                onClick={() => {
+                                    handleShowDeleteModal(row.original.idTypeLot);
+                                }}
                             />
-                        : null}
+                        ) : null}
                     </>
                 );
-			},
+            },
         },
     ];
 
     //formulaire d'ajout
     const [showOffCanevas, setShowOffCanevas] = useState(false);
     const [isLoading, setLoading] = useState(false);
-    const { register, handleSubmit, formState: { errors }, reset } = useForm({
+    const {
+        register,
+        handleSubmit,
+        formState: { errors },
+        reset,
+    } = useForm({
         resolver: yupResolver(referentielAddForm),
     });
     const handleCloseOffCanevas = () => {
         setShowOffCanevas(false);
         reset();
         setLoading(false);
-    }
+    };
     const handleShowOffCanevas = () => {
         setShowOffCanevas(true);
-    }
+    };
     const ajouterEntree = async (data) => {
         try {
             setLoading(true);
 
-            const response = await Axios.post('/referentiels/addReferentiel',{
+            const response = await Axios.post('/referentiels/addReferentiel', {
                 libelleTypeLot: data.libelleTypeLot,
             });
 
             let idTarget = response.data.idTypeLot;
-            navigate('/settingsReferentiels/'+idTarget);
+            navigate('/settingsReferentiels/' + idTarget);
 
             handleCloseOffCanevas();
             setLoading(false);
         } catch (error) {
-            console.error(error)
+            console.error(error);
         }
-    }
+    };
 
     /* DELETE */
     const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -139,80 +159,120 @@ const ReferentielsSettings = () => {
         try {
             setLoading(true);
 
-            await Axios.post('/referentiels/deleteReferentiel',{
+            await Axios.post('/referentiels/deleteReferentiel', {
                 idTypeLot: deleteModalIdTypeLot,
             });
-            
+
             initPage();
             handleCloseDeleteModal();
             setLoading(false);
         } catch (e) {
             console.log(e);
         }
-    }
+    };
 
-    return (<>
-        <PageHeader
-            preTitle="Attention - Zone de paramétrage"
-            title="Référentiels des lots opérationnels"
-            className="mb-3"
-        />
+    return (
+        <>
+            <PageHeader
+                preTitle="Attention - Zone de paramétrage"
+                title="Référentiels des lots opérationnels"
+                className="mb-3"
+            />
 
-        <Offcanvas show={showOffCanevas} onHide={handleCloseOffCanevas} placement='end'>
-            <Offcanvas.Header closeButton >
-                <Offcanvas.Title>Nouveau référentiel</Offcanvas.Title>
-            </Offcanvas.Header>
-            <Offcanvas.Body>
-                <Form onSubmit={handleSubmit(ajouterEntree)}>
+            <Offcanvas
+                show={showOffCanevas}
+                onHide={handleCloseOffCanevas}
+                placement="end"
+            >
+                <Offcanvas.Header closeButton>
+                    <Offcanvas.Title>Nouveau référentiel</Offcanvas.Title>
+                </Offcanvas.Header>
+                <Offcanvas.Body>
+                    <Form onSubmit={handleSubmit(ajouterEntree)}>
                         <Form.Group className="mb-3">
                             <Form.Label>Libellé</Form.Label>
-                            <Form.Control size="sm" type="text" name='libelleTypeLot' id='libelleTypeLot' {...register('libelleTypeLot')}/>
+                            <Form.Control
+                                size="sm"
+                                type="text"
+                                name="libelleTypeLot"
+                                id="libelleTypeLot"
+                                {...register('libelleTypeLot')}
+                            />
                             <small className="text-danger">{errors.libelleTypeLot?.message}</small>
                         </Form.Group>
-                    <Button variant='primary' className='me-2 mb-1' type="submit" disabled={isLoading}>{isLoading ? 'Patientez...' : 'Ajouter'}</Button>
-                </Form>
-            </Offcanvas.Body>
-        </Offcanvas>
+                        <Button
+                            variant="primary"
+                            className="me-2 mb-1"
+                            type="submit"
+                            disabled={isLoading}
+                        >
+                            {isLoading ? 'Patientez...' : 'Ajouter'}
+                        </Button>
+                    </Form>
+                </Offcanvas.Body>
+            </Offcanvas>
 
-        <Modal show={showDeleteModal} onHide={handleCloseDeleteModal} backdrop="static" keyboard={false}>
-            <Modal.Header>
-                <Modal.Title>Suppression</Modal.Title>
-                <FalconCloseButton onClick={handleCloseDeleteModal}/>
-            </Modal.Header>
-            <Modal.Body>{referentielsDelete}</Modal.Body>
-            <Modal.Footer>
-                <Button variant="secondary" onClick={handleCloseDeleteModal}>
-                    Annuler
-                </Button>
-                <Button variant='danger' onClick={supprimerEntree} disabled={isLoading}>{isLoading ? 'Patientez...' : 'Supprimer'}</Button>
-            </Modal.Footer>
-        </Modal>
-
-        <FalconComponentCard noGuttersBottom className="mb-3">
-            <FalconComponentCard.Body
-                scope={{ ActionButton }}
-                noLight
+            <Modal
+                show={showDeleteModal}
+                onHide={handleCloseDeleteModal}
+                backdrop="static"
+                keyboard={false}
             >
-                {readyToDisplay ?
-                    <GPMtable
-                        columns={colonnes}
-                        data={referentiels}
-                        topButtonShow={true}
-                        topButton={
-                            HabilitationService.habilitations['typesLots_ajout'] ?
-                                <IconButton
-                                    icon='plus'
-                                    size = 'sm'
-                                    variant="outline-success"
-                                    onClick={handleShowOffCanevas}
-                                >Nouveau référentiel</IconButton>
-                            : null
-                        }
-                    />
-                : <LoaderInfiniteLoop />}
-            </FalconComponentCard.Body>
-        </FalconComponentCard>
-    </>);
+                <Modal.Header>
+                    <Modal.Title>Suppression</Modal.Title>
+                    <FalconCloseButton onClick={handleCloseDeleteModal} />
+                </Modal.Header>
+                <Modal.Body>{referentielsDelete}</Modal.Body>
+                <Modal.Footer>
+                    <Button
+                        variant="secondary"
+                        onClick={handleCloseDeleteModal}
+                    >
+                        Annuler
+                    </Button>
+                    <Button
+                        variant="danger"
+                        onClick={supprimerEntree}
+                        disabled={isLoading}
+                    >
+                        {isLoading ? 'Patientez...' : 'Supprimer'}
+                    </Button>
+                </Modal.Footer>
+            </Modal>
+
+            <FalconComponentCard
+                noGuttersBottom
+                className="mb-3"
+            >
+                <FalconComponentCard.Body
+                    scope={{ ActionButton }}
+                    noLight
+                >
+                    {readyToDisplay ? (
+                        <GPMtable
+                            columns={colonnes}
+                            data={referentiels}
+                            topButtonShow={true}
+                            topButton={
+                                HabilitationService.habilitations['typesLots_ajout'] ? (
+                                    <IconButton
+                                        icon="plus"
+                                        size="sm"
+                                        variant="outline-success"
+                                        onClick={handleShowOffCanevas}
+                                    >
+                                        Nouveau référentiel
+                                    </IconButton>
+                                ) : null
+                            }
+                        />
+                    ) : (
+                        <LoaderInfiniteLoop />
+                    )}
+                </FalconComponentCard.Body>
+            </FalconComponentCard>
+        </>
+    );
 };
 
 export default ReferentielsSettings;

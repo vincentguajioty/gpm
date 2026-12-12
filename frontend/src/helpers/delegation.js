@@ -10,7 +10,9 @@ export const fermerSessionDeleguee = async () => {
     HabilitationService.backToInitialSession();
     if (delegationEtablie) {
         try {
-            await axios.post(window.__ENV__.APP_BACKEND_URL + '/dropSession', { jwtToken: jetonDelegue });
+            await axios.post(window.__ENV__.APP_BACKEND_URL + '/dropSession', {
+                jwtToken: jetonDelegue,
+            });
         } catch (error) {
             console.log(error);
         }

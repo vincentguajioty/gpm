@@ -6,13 +6,13 @@ import classNames from 'classnames';
 // et exige 'unsafe-eval' dans la CSP) : jamais utilisée dans GPM, elle a été retirée (phase 3) ; seul l'onglet
 // d'aperçu, avec son contenu, est conservé.
 const FalconCardBody = ({ children, noLight, className }) => {
-  return (
-    <Card.Body className={classNames({ 'bg-light': !noLight, [className]: className })}>
-      <Tab.Content>
-        <Tab.Pane eventKey="preview">{children}</Tab.Pane>
-      </Tab.Content>
-    </Card.Body>
-  );
+    return (
+        <Card.Body className={classNames({ 'bg-light': !noLight, [className]: className })}>
+            <Tab.Content>
+                <Tab.Pane eventKey="preview">{children}</Tab.Pane>
+            </Tab.Content>
+        </Card.Body>
+    );
 };
 
 export default FalconCardBody;

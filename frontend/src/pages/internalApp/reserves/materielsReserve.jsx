@@ -5,22 +5,27 @@ import PageHeader from 'components/common/PageHeader';
 import ReservesMaterielsTable from './materiels/materielsTable';
 
 const ReservesMateriels = () => {
-    return (<>
-        <PageHeader
-            preTitle="Réserves"
-            title="Gestion du matériel et des consommables"
-            className="mb-3"
-        />
+    return (
+        <>
+            <PageHeader
+                preTitle="Réserves"
+                title="Gestion du matériel et des consommables"
+                className="mb-3"
+            />
 
-        <FalconComponentCard noGuttersBottom className="mb-3">
-            <FalconComponentCard.Body
-                scope={{ ActionButton }}
-                noLight
+            <FalconComponentCard
+                noGuttersBottom
+                className="mb-3"
             >
-                <ReservesMaterielsTable/>
-            </FalconComponentCard.Body>
-        </FalconComponentCard>
-    </>);
+                <FalconComponentCard.Body
+                    scope={{ ActionButton }}
+                    noLight
+                >
+                    <ReservesMaterielsTable />
+                </FalconComponentCard.Body>
+            </FalconComponentCard>
+        </>
+    );
 };
 
 export default ReservesMateriels;

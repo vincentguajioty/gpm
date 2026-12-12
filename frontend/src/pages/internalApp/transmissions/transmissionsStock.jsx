@@ -5,23 +5,27 @@ import PageHeader from 'components/common/PageHeader';
 import TransmissionsStockTable from './transmissionsStock/transmissionsStockTable';
 
 const TransmissionsStock = () => {
-    return (<>
-        <PageHeader
-            preTitle="Transmissions"
-            title="Stock de consommables"
-            className="mb-3"
-        />
+    return (
+        <>
+            <PageHeader
+                preTitle="Transmissions"
+                title="Stock de consommables"
+                className="mb-3"
+            />
 
-        <FalconComponentCard noGuttersBottom className="mb-3">
-            <FalconComponentCard.Body
-                scope={{ ActionButton }}
-                noLight
+            <FalconComponentCard
+                noGuttersBottom
+                className="mb-3"
             >
-                <TransmissionsStockTable/>
-            </FalconComponentCard.Body>
-        </FalconComponentCard>
-
-    </>);
+                <FalconComponentCard.Body
+                    scope={{ ActionButton }}
+                    noLight
+                >
+                    <TransmissionsStockTable />
+                </FalconComponentCard.Body>
+            </FalconComponentCard>
+        </>
+    );
 };
 
 export default TransmissionsStock;

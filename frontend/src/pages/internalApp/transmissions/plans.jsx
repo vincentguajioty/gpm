@@ -1,4 +1,4 @@
-import  { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Offcanvas, Button, Form, Modal } from 'react-bootstrap';
 import FalconCloseButton from 'components/common/FalconCloseButton';
 import FalconComponentCard from 'components/common/FalconComponentCard';
@@ -16,7 +16,7 @@ import PlansCanaux from './plansCanaux';
 
 import { Axios } from 'helpers/axios';
 
-import { useForm } from "react-hook-form";
+import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { planVHFForm } from 'helpers/yupValidationSchema';
 
@@ -28,16 +28,16 @@ const Plans = () => {
         try {
             const getData = await Axios.get('/vhf/getPlans');
             setVhfPlans(getData.data);
-            
+
             setReadyToDisplay(true);
         } catch (error) {
-            console.log(error)
+            console.log(error);
         }
-    }
+    };
 
     useEffect(() => {
         initPage();
-    }, [])
+    }, []);
 
     const colonnes = [
         {
@@ -48,38 +48,42 @@ const Plans = () => {
             accessorKey: 'canaux',
             header: 'Canaux',
             cell: ({ row }) => {
-				return(<PlansCanaux vhfPlan={row.original} />);
-			},
+                return <PlansCanaux vhfPlan={row.original} />;
+            },
         },
         {
             accessorKey: 'actions',
             header: 'Actions',
             cell: ({ row }) => {
-				return(
+                return (
                     <>
                         <PlansAttached vhfPlan={row.original} />
-                        
-                        {HabilitationService.habilitations['vhf_plan_modification'] ? 
+
+                        {HabilitationService.habilitations['vhf_plan_modification'] ? (
                             <IconButton
-                                icon='pen'
-                                size = 'sm'
+                                icon="pen"
+                                size="sm"
                                 variant="outline-warning"
                                 className="me-1"
-                                onClick={()=>{handleShowOffCanevas(row.original.idVhfPlan)}}
+                                onClick={() => {
+                                    handleShowOffCanevas(row.original.idVhfPlan);
+                                }}
                             />
-                        : null}
-                        {HabilitationService.habilitations['vhf_plan_suppression'] ? 
+                        ) : null}
+                        {HabilitationService.habilitations['vhf_plan_suppression'] ? (
                             <IconButton
-                                icon='trash'
-                                size = 'sm'
+                                icon="trash"
+                                size="sm"
                                 variant="outline-danger"
                                 className="me-1"
-                                onClick={()=>{handleShowDeleteModal(row.original.idVhfPlan)}}
+                                onClick={() => {
+                                    handleShowDeleteModal(row.original.idVhfPlan);
+                                }}
                             />
-                        : null}
+                        ) : null}
                     </>
                 );
-			},
+            },
         },
     ];
 
@@ -87,7 +91,13 @@ const Plans = () => {
     const [showOffCanevas, setShowOffCanevas] = useState(false);
     const [offCanevasIdVhfPlan, setOffCanevasIdVhfPlan] = useState();
     const [isLoading, setLoading] = useState(false);
-    const { register, handleSubmit, formState: { errors }, setValue, reset } = useForm({
+    const {
+        register,
+        handleSubmit,
+        formState: { errors },
+        setValue,
+        reset,
+    } = useForm({
         resolver: yupResolver(planVHFForm),
     });
     const handleCloseOffCanevas = () => {
@@ -95,34 +105,30 @@ const Plans = () => {
         setOffCanevasIdVhfPlan();
         reset();
         setLoading(false);
-    }
+    };
     const handleShowOffCanevas = async (id) => {
         setOffCanevasIdVhfPlan(id);
 
-        if(id > 0)
-        {
-            let oneItemFromArray = vhfPlans.filter(ligne => ligne.idVhfPlan == id)[0];
-            setValue("libellePlan", oneItemFromArray.libellePlan);
-            setValue("remarquesPlan", oneItemFromArray.remarquesPlan);
+        if (id > 0) {
+            let oneItemFromArray = vhfPlans.filter((ligne) => ligne.idVhfPlan == id)[0];
+            setValue('libellePlan', oneItemFromArray.libellePlan);
+            setValue('remarquesPlan', oneItemFromArray.remarquesPlan);
         }
 
         setShowOffCanevas(true);
-    }
+    };
     const ajouterModifierEntree = async (data) => {
         try {
             setLoading(true);
 
-            if(offCanevasIdVhfPlan > 0)    
-            {
-                await Axios.post('/vhf/updatePlan',{
+            if (offCanevasIdVhfPlan > 0) {
+                await Axios.post('/vhf/updatePlan', {
                     idVhfPlan: offCanevasIdVhfPlan,
                     libellePlan: data.libellePlan,
                     remarquesPlan: data.remarquesPlan,
                 });
-            }
-            else
-            {
-                await Axios.post('/vhf/addPlan',{
+            } else {
+                await Axios.post('/vhf/addPlan', {
                     libellePlan: data.libellePlan,
                     remarquesPlan: data.remarquesPlan,
                 });
@@ -132,9 +138,9 @@ const Plans = () => {
             initPage();
             setLoading(false);
         } catch (error) {
-            console.error(error)
+            console.error(error);
         }
-    }
+    };
 
     /* DELETE */
     const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -154,86 +160,138 @@ const Plans = () => {
         try {
             setLoading(true);
 
-            await Axios.post('/vhf/deletePlan',{
+            await Axios.post('/vhf/deletePlan', {
                 idVhfPlan: deleteModalIdVhfPlan,
             });
-            
+
             initPage();
             handleCloseDeleteModal();
             setLoading(false);
         } catch (e) {
             console.log(e);
         }
-    }
+    };
 
-    return (<>
-        <PageHeader
-            preTitle="Transmissions"
-            title="Plans de fréquences et programmations"
-            className="mb-3"
-        />
+    return (
+        <>
+            <PageHeader
+                preTitle="Transmissions"
+                title="Plans de fréquences et programmations"
+                className="mb-3"
+            />
 
-        <Offcanvas show={showOffCanevas} onHide={handleCloseOffCanevas} placement='end'>
-            <Offcanvas.Header closeButton >
-                <Offcanvas.Title>{offCanevasIdVhfPlan > 0 ? "Modification" : "Ajout"} d'un plan de programmation VHF</Offcanvas.Title>
-            </Offcanvas.Header>
-            <Offcanvas.Body>
-                <Form onSubmit={handleSubmit(ajouterModifierEntree)}>
-                    <Form.Group className="mb-3">
-                        <Form.Label>Libellé</Form.Label>
-                        <Form.Control size="sm" type="text" name='libellePlan' id='libellePlan' {...register('libellePlan')}/>
-                        <small className="text-danger">{errors.libellePlan?.message}</small>
-                    </Form.Group>
-                    <Form.Group className="mb-3">
-                        <Form.Label>Remarques</Form.Label>
-                        <Form.Control size="sm" as="textarea" rows={3} name='remarquesPlan' id='remarquesPlan' {...register('remarquesPlan')}/>
-                        <small className="text-danger">{errors.remarquesPlan?.message}</small>
-                    </Form.Group>
-                    
-                    <Button variant='primary' className='me-2 mb-1' type="submit" disabled={isLoading}>{isLoading ? 'Patientez...' : 'Enregistrer'}</Button>
-                </Form>
-            </Offcanvas.Body>
-        </Offcanvas>
-
-        <Modal show={showDeleteModal} onHide={handleCloseDeleteModal} backdrop="static" keyboard={false}>
-            <Modal.Header>
-                <Modal.Title>Suppression</Modal.Title>
-                <FalconCloseButton onClick={handleCloseDeleteModal}/>
-            </Modal.Header>
-            <Modal.Body>{vhfPlansDelete}</Modal.Body>
-            <Modal.Footer>
-                <Button variant="secondary" onClick={handleCloseDeleteModal}>
-                    Annuler
-                </Button>
-                <Button variant='danger' onClick={supprimerEntree} disabled={isLoading}>{isLoading ? 'Patientez...' : 'Supprimer'}</Button>
-            </Modal.Footer>
-        </Modal>
-
-        <FalconComponentCard noGuttersBottom className="mb-3">
-            <FalconComponentCard.Body
-                scope={{ ActionButton }}
-                noLight
+            <Offcanvas
+                show={showOffCanevas}
+                onHide={handleCloseOffCanevas}
+                placement="end"
             >
-                {readyToDisplay ?
-                    <GPMtable
-                        columns={colonnes}
-                        data={vhfPlans}
-                        topButtonShow={true}
-                        topButton={
-                            HabilitationService.habilitations['vhf_plan_ajout'] ?
-                                <IconButton
-                                    icon='plus'
-                                    size = 'sm'
-                                    variant="outline-success"
-                                    onClick={()=>{handleShowOffCanevas(0)}}
-                                >Nouveau plan</IconButton>
-                            : null
-                        }
-                    />
-                : <LoaderInfiniteLoop />}
-            </FalconComponentCard.Body>
-        </FalconComponentCard>
-    </>);
+                <Offcanvas.Header closeButton>
+                    <Offcanvas.Title>
+                        {offCanevasIdVhfPlan > 0 ? 'Modification' : 'Ajout'} d'un plan de
+                        programmation VHF
+                    </Offcanvas.Title>
+                </Offcanvas.Header>
+                <Offcanvas.Body>
+                    <Form onSubmit={handleSubmit(ajouterModifierEntree)}>
+                        <Form.Group className="mb-3">
+                            <Form.Label>Libellé</Form.Label>
+                            <Form.Control
+                                size="sm"
+                                type="text"
+                                name="libellePlan"
+                                id="libellePlan"
+                                {...register('libellePlan')}
+                            />
+                            <small className="text-danger">{errors.libellePlan?.message}</small>
+                        </Form.Group>
+                        <Form.Group className="mb-3">
+                            <Form.Label>Remarques</Form.Label>
+                            <Form.Control
+                                size="sm"
+                                as="textarea"
+                                rows={3}
+                                name="remarquesPlan"
+                                id="remarquesPlan"
+                                {...register('remarquesPlan')}
+                            />
+                            <small className="text-danger">{errors.remarquesPlan?.message}</small>
+                        </Form.Group>
+
+                        <Button
+                            variant="primary"
+                            className="me-2 mb-1"
+                            type="submit"
+                            disabled={isLoading}
+                        >
+                            {isLoading ? 'Patientez...' : 'Enregistrer'}
+                        </Button>
+                    </Form>
+                </Offcanvas.Body>
+            </Offcanvas>
+
+            <Modal
+                show={showDeleteModal}
+                onHide={handleCloseDeleteModal}
+                backdrop="static"
+                keyboard={false}
+            >
+                <Modal.Header>
+                    <Modal.Title>Suppression</Modal.Title>
+                    <FalconCloseButton onClick={handleCloseDeleteModal} />
+                </Modal.Header>
+                <Modal.Body>{vhfPlansDelete}</Modal.Body>
+                <Modal.Footer>
+                    <Button
+                        variant="secondary"
+                        onClick={handleCloseDeleteModal}
+                    >
+                        Annuler
+                    </Button>
+                    <Button
+                        variant="danger"
+                        onClick={supprimerEntree}
+                        disabled={isLoading}
+                    >
+                        {isLoading ? 'Patientez...' : 'Supprimer'}
+                    </Button>
+                </Modal.Footer>
+            </Modal>
+
+            <FalconComponentCard
+                noGuttersBottom
+                className="mb-3"
+            >
+                <FalconComponentCard.Body
+                    scope={{ ActionButton }}
+                    noLight
+                >
+                    {readyToDisplay ? (
+                        <GPMtable
+                            columns={colonnes}
+                            data={vhfPlans}
+                            topButtonShow={true}
+                            topButton={
+                                HabilitationService.habilitations['vhf_plan_ajout'] ? (
+                                    <IconButton
+                                        icon="plus"
+                                        size="sm"
+                                        variant="outline-success"
+                                        onClick={() => {
+                                            handleShowOffCanevas(0);
+                                        }}
+                                    >
+                                        Nouveau plan
+                                    </IconButton>
+                                ) : null
+                            }
+                        />
+                    ) : (
+                        <LoaderInfiniteLoop />
+                    )}
+                </FalconComponentCard.Body>
+            </FalconComponentCard>
+        </>
+    );
 };
 
 export default Plans;

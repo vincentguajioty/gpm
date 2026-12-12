@@ -12,124 +12,180 @@ import OneCommandeStep6Livraison from './step6Livraison';
 import OneCommandeStep7Stock from './step7Stock';
 import OneCommandeStep8Cloture from './step8Cloture';
 
-const OneCommandeTabs = ({
-    idCommande,
-    commande,
-    setPageNeedsRefresh,
-}) => {
+const OneCommandeTabs = ({ idCommande, commande, setPageNeedsRefresh }) => {
     const checkUserInRole = (acceptedRolesPerStage) => {
         let accepted = false;
-        for(const stage of acceptedRolesPerStage)
-        {
-            if(commande.detailsCommande.idEtat == stage.idEtat)
-            {
-                for(const role of stage.acceptedRoles)
-                {
-                    for(const personne of commande[role])
-                    {
-                        if(personne.value == HabilitationService.habilitations.idPersonne){accepted = true}
+        for (const stage of acceptedRolesPerStage) {
+            if (commande.detailsCommande.idEtat == stage.idEtat) {
+                for (const role of stage.acceptedRoles) {
+                    for (const personne of commande[role]) {
+                        if (personne.value == HabilitationService.habilitations.idPersonne) {
+                            accepted = true;
+                        }
                     }
                 }
             }
         }
 
         return accepted;
-    }
+    };
 
     const tabs = [
         {
             id: 1,
-            title: "Informations Générales",
+            title: 'Informations Générales',
             icon: commande.detailsCommande.idEtat > 1 ? 'check' : 'forward',
             disabled: false,
-            content: <OneCommandeStep1InfosGenerales
-                idCommande = {idCommande}
-                commande = {commande}
-                forceReadOnly = {commande.detailsCommande.idEtat > 1 ? true : false}
-                setPageNeedsRefresh = {setPageNeedsRefresh}
-            />,
+            content: (
+                <OneCommandeStep1InfosGenerales
+                    idCommande={idCommande}
+                    commande={commande}
+                    forceReadOnly={commande.detailsCommande.idEtat > 1 ? true : false}
+                    setPageNeedsRefresh={setPageNeedsRefresh}
+                />
+            ),
         },
         {
             id: 2,
-            title: "Contenu",
+            title: 'Contenu',
             icon: commande.detailsCommande.idEtat > 1 ? 'check' : 'forward',
             disabled: false,
-            content: <OneCommandeStep2Contenu
-                idCommande = {idCommande}
-                commande = {commande}
-                forceReadOnly = {commande.detailsCommande.idEtat > 1 ? true : false}
-                setPageNeedsRefresh = {setPageNeedsRefresh}
-            />,
+            content: (
+                <OneCommandeStep2Contenu
+                    idCommande={idCommande}
+                    commande={commande}
+                    forceReadOnly={commande.detailsCommande.idEtat > 1 ? true : false}
+                    setPageNeedsRefresh={setPageNeedsRefresh}
+                />
+            ),
         },
         {
             id: 3,
-            title: "Pièces jointes",
+            title: 'Pièces jointes',
             icon: commande.detailsCommande.idEtat > 6 ? 'check' : 'forward',
             disabled: false,
-            content: <OneCommandeStep3PJ
-                idCommande = {idCommande}
-                commande = {commande}
-                forceReadOnly = {commande.detailsCommande.idEtat > 6 ? true : false}
-                avoidDelete = {commande.detailsCommande.idEtat > 1 ? true : false}
-                setPageNeedsRefresh = {setPageNeedsRefresh}
-            />,
+            content: (
+                <OneCommandeStep3PJ
+                    idCommande={idCommande}
+                    commande={commande}
+                    forceReadOnly={commande.detailsCommande.idEtat > 6 ? true : false}
+                    avoidDelete={commande.detailsCommande.idEtat > 1 ? true : false}
+                    setPageNeedsRefresh={setPageNeedsRefresh}
+                />
+            ),
         },
         {
             id: 4,
-            title: "Validation",
+            title: 'Validation',
             icon: commande.detailsCommande.idEtat > 2 ? 'check' : 'forward',
             disabled: false,
-            content: <OneCommandeStep4Validation
-                idCommande = {idCommande}
-                commande = {commande}
-                forceReadOnly = {commande.detailsCommande.idEtat > 2 ? true : checkUserInRole([{idEtat:1, acceptedRoles:['affectees','valideurs']},{idEtat:2, acceptedRoles:['valideurs']}]) ? false : true}
-                setPageNeedsRefresh = {setPageNeedsRefresh}
-            />,
+            content: (
+                <OneCommandeStep4Validation
+                    idCommande={idCommande}
+                    commande={commande}
+                    forceReadOnly={
+                        commande.detailsCommande.idEtat > 2
+                            ? true
+                            : checkUserInRole([
+                                    { idEtat: 1, acceptedRoles: ['affectees', 'valideurs'] },
+                                    { idEtat: 2, acceptedRoles: ['valideurs'] },
+                                ])
+                              ? false
+                              : true
+                    }
+                    setPageNeedsRefresh={setPageNeedsRefresh}
+                />
+            ),
         },
         {
             id: 5,
-            title: "Passage de la commande",
-            icon: commande.detailsCommande.idEtat < 3 ? 'spinner' : commande.detailsCommande.idEtat > 3 ? 'check' : 'forward',
+            title: 'Passage de la commande',
+            icon:
+                commande.detailsCommande.idEtat < 3
+                    ? 'spinner'
+                    : commande.detailsCommande.idEtat > 3
+                      ? 'check'
+                      : 'forward',
             disabled: commande.detailsCommande.idEtat < 3 ? true : false,
-            content: <OneCommandeStep5Passage
-                idCommande = {idCommande}
-                commande = {commande}
-                forceReadOnly = {commande.detailsCommande.idEtat > 3 ? true : checkUserInRole([{idEtat:3, acceptedRoles:['affectees']}]) ? false : true}
-                setPageNeedsRefresh = {setPageNeedsRefresh}
-            />,
+            content: (
+                <OneCommandeStep5Passage
+                    idCommande={idCommande}
+                    commande={commande}
+                    forceReadOnly={
+                        commande.detailsCommande.idEtat > 3
+                            ? true
+                            : checkUserInRole([{ idEtat: 3, acceptedRoles: ['affectees'] }])
+                              ? false
+                              : true
+                    }
+                    setPageNeedsRefresh={setPageNeedsRefresh}
+                />
+            ),
         },
         {
             id: 6,
-            title: "Livraison",
-            icon: commande.detailsCommande.idEtat < 4 ? 'spinner' : commande.detailsCommande.idEtat == 6 ? 'exclamation-triangle' : commande.detailsCommande.idEtat > 4 ? 'check' : 'forward',
+            title: 'Livraison',
+            icon:
+                commande.detailsCommande.idEtat < 4
+                    ? 'spinner'
+                    : commande.detailsCommande.idEtat == 6
+                      ? 'exclamation-triangle'
+                      : commande.detailsCommande.idEtat > 4
+                        ? 'check'
+                        : 'forward',
             disabled: commande.detailsCommande.idEtat < 4 ? true : false,
-            content: <OneCommandeStep6Livraison
-                idCommande = {idCommande}
-                commande = {commande}
-                forceReadOnly = {commande.detailsCommande.idEtat > 4 && commande.detailsCommande.idEtat != 6 ? true : checkUserInRole([{idEtat:4, acceptedRoles:['affectees']}, {idEtat:6, acceptedRoles:['affectees']}]) ? false : true}
-                setPageNeedsRefresh = {setPageNeedsRefresh}
-            />,
+            content: (
+                <OneCommandeStep6Livraison
+                    idCommande={idCommande}
+                    commande={commande}
+                    forceReadOnly={
+                        commande.detailsCommande.idEtat > 4 && commande.detailsCommande.idEtat != 6
+                            ? true
+                            : checkUserInRole([
+                                    { idEtat: 4, acceptedRoles: ['affectees'] },
+                                    { idEtat: 6, acceptedRoles: ['affectees'] },
+                                ])
+                              ? false
+                              : true
+                    }
+                    setPageNeedsRefresh={setPageNeedsRefresh}
+                />
+            ),
         },
         {
             id: 7,
-            title: "Intégration au stock",
-            icon: commande.detailsCommande.idEtat < 5 || commande.detailsCommande.idEtat == 6 ? 'spinner' : commande.detailsCommande.idEtat > 5 && commande.detailsCommande.idEtat != 6 ? 'check' : 'forward',
-            disabled: commande.detailsCommande.idEtat < 5 || commande.detailsCommande.idEtat == 6 ? true : false,
-            content: <OneCommandeStep7Stock
-                idCommande = {idCommande}
-                commande = {commande}
-                forceReadOnly = {commande.detailsCommande.idEtat > 5 && commande.detailsCommande.idEtat != 6 ? true : checkUserInRole([{idEtat:5, acceptedRoles:['affectees']}]) ? false : true}
-                setPageNeedsRefresh = {setPageNeedsRefresh}
-            />,
+            title: 'Intégration au stock',
+            icon:
+                commande.detailsCommande.idEtat < 5 || commande.detailsCommande.idEtat == 6
+                    ? 'spinner'
+                    : commande.detailsCommande.idEtat > 5 && commande.detailsCommande.idEtat != 6
+                      ? 'check'
+                      : 'forward',
+            disabled:
+                commande.detailsCommande.idEtat < 5 || commande.detailsCommande.idEtat == 6
+                    ? true
+                    : false,
+            content: (
+                <OneCommandeStep7Stock
+                    idCommande={idCommande}
+                    commande={commande}
+                    forceReadOnly={
+                        commande.detailsCommande.idEtat > 5 && commande.detailsCommande.idEtat != 6
+                            ? true
+                            : checkUserInRole([{ idEtat: 5, acceptedRoles: ['affectees'] }])
+                              ? false
+                              : true
+                    }
+                    setPageNeedsRefresh={setPageNeedsRefresh}
+                />
+            ),
         },
         {
             id: 8,
-            title: "Cloture",
+            title: 'Cloture',
             icon: commande.detailsCommande.idEtat < 7 ? 'spinner' : 'check',
             disabled: commande.detailsCommande.idEtat < 7 ? true : false,
-            content: <OneCommandeStep8Cloture
-                commande = {commande}
-            />,
+            content: <OneCommandeStep8Cloture commande={commande} />,
         },
     ];
 
@@ -154,35 +210,57 @@ const OneCommandeTabs = ({
             default:
                 return 1;
         }
-    }
+    };
 
-    return (<>
-        <Tab.Container id="left-tabs-example" defaultActiveKey={getDefaultTab}>
-            <Row>
-                <Col md={3} className='mb-2'>
-                    <Nav variant="pills" className="flex-column">
-                        {tabs.map((item)=>{return(
-                            <Nav.Item>
-                                <Nav.Link eventKey={item.id} disabled={item.disabled}>
-                                    <FontAwesomeIcon icon={item.icon} className='me-2'/>
-                                    {item.title}
-                                </Nav.Link>
-                            </Nav.Item>
-                        )})}
-                    </Nav>
-                </Col>
-                <Col md={9} className='border'>
-                    <Tab.Content>
-                        {tabs.filter(item => item.disabled == false).map((item)=>{return(
-                            <Tab.Pane eventKey={item.id}>
-                               {item.content}
-                            </Tab.Pane>
-                        )})}
-                    </Tab.Content>
-                </Col>
-            </Row>
-        </Tab.Container>
-    </>);
+    return (
+        <>
+            <Tab.Container
+                id="left-tabs-example"
+                defaultActiveKey={getDefaultTab}
+            >
+                <Row>
+                    <Col
+                        md={3}
+                        className="mb-2"
+                    >
+                        <Nav
+                            variant="pills"
+                            className="flex-column"
+                        >
+                            {tabs.map((item) => {
+                                return (
+                                    <Nav.Item>
+                                        <Nav.Link
+                                            eventKey={item.id}
+                                            disabled={item.disabled}
+                                        >
+                                            <FontAwesomeIcon
+                                                icon={item.icon}
+                                                className="me-2"
+                                            />
+                                            {item.title}
+                                        </Nav.Link>
+                                    </Nav.Item>
+                                );
+                            })}
+                        </Nav>
+                    </Col>
+                    <Col
+                        md={9}
+                        className="border"
+                    >
+                        <Tab.Content>
+                            {tabs
+                                .filter((item) => item.disabled == false)
+                                .map((item) => {
+                                    return <Tab.Pane eventKey={item.id}>{item.content}</Tab.Pane>;
+                                })}
+                        </Tab.Content>
+                    </Col>
+                </Row>
+            </Tab.Container>
+        </>
+    );
 };
 
 export default OneCommandeTabs;

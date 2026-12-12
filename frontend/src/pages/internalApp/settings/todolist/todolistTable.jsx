@@ -1,4 +1,4 @@
-import  { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import FalconComponentCard from 'components/common/FalconComponentCard';
 import ActionButton from 'components/common/ActionButton';
 import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
@@ -41,52 +41,71 @@ const ToDoListTable = ({
                         {
                             accessorKey: 'details',
                             header: 'Description',
-                            cell: ({  getValue }) => {
+                            cell: ({ getValue }) => {
                                 const value = getValue();
-                                return(nl2br(value));
+                                return nl2br(value);
                             },
                             isHidden: !displayFullDescription,
                         },
                         {
                             accessorKey: 'dateCreation',
                             header: 'Crée le',
-                            cell: ({  getValue }) => {
+                            cell: ({ getValue }) => {
                                 const value = getValue();
-                                return(value != null ? dayjs(value).format('DD/MM/YYYY HH:mm') : null);
+                                return value != null
+                                    ? dayjs(value).format('DD/MM/YYYY HH:mm')
+                                    : null;
                             },
                         },
                         {
                             accessorKey: 'dateExecution',
                             header: 'A faire avant',
-                            cell: ({  getValue }) => {
+                            cell: ({ getValue }) => {
                                 const value = getValue();
-                                return(value != null ? dayjs(value).format('DD/MM/YYYY HH:mm') : null);
+                                return value != null
+                                    ? dayjs(value).format('DD/MM/YYYY HH:mm')
+                                    : null;
                             },
                         },
                         {
                             accessorKey: 'dateCloture',
                             header: 'Close le',
-                            cell: ({  getValue }) => {
+                            cell: ({ getValue }) => {
                                 const value = getValue();
-                                return(value != null ? dayjs(value).format('DD/MM/YYYY HH:mm') : null);
+                                return value != null
+                                    ? dayjs(value).format('DD/MM/YYYY HH:mm')
+                                    : null;
                             },
                         },
                         {
                             accessorKey: 'libellePriorite',
                             header: 'Priorite',
                             cell: ({ row }) => {
-                                return(row.original.idTDLpriorite > 0 ? <SoftBadge bg={row.original.couleurPriorite}>{row.original.libellePriorite}</SoftBadge> : null);
+                                return row.original.idTDLpriorite > 0 ? (
+                                    <SoftBadge bg={row.original.couleurPriorite}>
+                                        {row.original.libellePriorite}
+                                    </SoftBadge>
+                                ) : null;
                             },
                         },
                         {
                             accessorKey: 'idExecutant',
                             header: 'Affectée à',
-                            cell: ({  getValue }) => {
+                            cell: ({ getValue }) => {
                                 const value = getValue();
-                                return(
-                                    <>{value.map((personne)=>{return(
-                                        <SoftBadge bg='secondary' className='me-1'>{personne.prenomPersonne} {personne.nomPersonne}</SoftBadge>
-                                    )})}</>
+                                return (
+                                    <>
+                                        {value.map((personne) => {
+                                            return (
+                                                <SoftBadge
+                                                    bg="secondary"
+                                                    className="me-1"
+                                                >
+                                                    {personne.prenomPersonne} {personne.nomPersonne}
+                                                </SoftBadge>
+                                            );
+                                        })}
+                                    </>
                                 );
                             },
                         },
@@ -94,11 +113,21 @@ const ToDoListTable = ({
                             accessorKey: 'actions',
                             header: 'Actions',
                             cell: ({ row }) => {
-                                return(
+                                return (
                                     <ToDoListForm
                                         idTache={row.original.idTache}
-                                        isOwnTDL={row.original.idExecutant.filter(personne => personne.idPersonne == HabilitationService.habilitations.idPersonne).length > 0 ? true : false}
-                                        isCompleted={row.original.dateCloture != null ? true : false}
+                                        isOwnTDL={
+                                            row.original.idExecutant.filter(
+                                                (personne) =>
+                                                    personne.idPersonne ==
+                                                    HabilitationService.habilitations.idPersonne,
+                                            ).length > 0
+                                                ? true
+                                                : false
+                                        }
+                                        isCompleted={
+                                            row.original.dateCloture != null ? true : false
+                                        }
                                         showResolvedButton={true}
                                         showEditButton={true}
                                         showAffectationButton={true}
@@ -110,8 +139,8 @@ const ToDoListTable = ({
                         },
                     ]);
                     setShowAddButton(true);
-                break;
-                
+                    break;
+
                 case 'unaffected':
                     getData = await Axios.get('todolist/getUnaffectedTDL');
                     setTaches(getData.data);
@@ -123,27 +152,35 @@ const ToDoListTable = ({
                         {
                             accessorKey: 'dateExecution',
                             header: 'A faire avant',
-                            cell: ({  getValue }) => {
+                            cell: ({ getValue }) => {
                                 const value = getValue();
-                                return(value != null ? dayjs(value).format('DD/MM/YYYY HH:mm') : null);
+                                return value != null
+                                    ? dayjs(value).format('DD/MM/YYYY HH:mm')
+                                    : null;
                             },
                         },
                         {
                             accessorKey: 'libellePriorite',
                             header: 'Priorite',
                             cell: ({ row }) => {
-                                return(row.original.idTDLpriorite > 0 ? <SoftBadge bg={row.original.couleurPriorite}>{row.original.libellePriorite}</SoftBadge> : null);
+                                return row.original.idTDLpriorite > 0 ? (
+                                    <SoftBadge bg={row.original.couleurPriorite}>
+                                        {row.original.libellePriorite}
+                                    </SoftBadge>
+                                ) : null;
                             },
                         },
                         {
                             accessorKey: 'actions',
                             header: 'Actions',
                             cell: ({ row }) => {
-                                return(
+                                return (
                                     <ToDoListForm
                                         idTache={row.original.idTache}
                                         isOwnTDL={false}
-                                        isCompleted={row.original.dateCloture != null ? true : false}
+                                        isCompleted={
+                                            row.original.dateCloture != null ? true : false
+                                        }
                                         showResolvedButton={true}
                                         showEditButton={true}
                                         showAffectationButton={true}
@@ -155,8 +192,8 @@ const ToDoListTable = ({
                         },
                     ]);
                     setShowAddButton(true);
-                break;
-                
+                    break;
+
                 case 'finished':
                     getData = await Axios.get('todolist/getClosedTDL');
                     setTaches(getData.data);
@@ -168,27 +205,43 @@ const ToDoListTable = ({
                         {
                             accessorKey: 'dateCloture',
                             header: 'Close le',
-                            cell: ({  getValue }) => {
+                            cell: ({ getValue }) => {
                                 const value = getValue();
-                                return(value != null ? dayjs(value).format('DD/MM/YYYY HH:mm') : null);
+                                return value != null
+                                    ? dayjs(value).format('DD/MM/YYYY HH:mm')
+                                    : null;
                             },
                         },
                         {
                             accessorKey: 'libellePriorite',
                             header: 'Priorite',
                             cell: ({ row }) => {
-                                return(row.original.idTDLpriorite > 0 ? <SoftBadge bg={row.original.couleurPriorite}>{row.original.libellePriorite}</SoftBadge> : null);
+                                return row.original.idTDLpriorite > 0 ? (
+                                    <SoftBadge bg={row.original.couleurPriorite}>
+                                        {row.original.libellePriorite}
+                                    </SoftBadge>
+                                ) : null;
                             },
                         },
                         {
                             accessorKey: 'actions',
                             header: 'Actions',
                             cell: ({ row }) => {
-                                return(
+                                return (
                                     <ToDoListForm
                                         idTache={row.original.idTache}
-                                        isOwnTDL={row.original.idExecutant.filter(personne => personne.idPersonne == HabilitationService.habilitations.idPersonne).length > 0 ? true : false}
-                                        isCompleted={row.original.dateCloture != null ? true : false}
+                                        isOwnTDL={
+                                            row.original.idExecutant.filter(
+                                                (personne) =>
+                                                    personne.idPersonne ==
+                                                    HabilitationService.habilitations.idPersonne,
+                                            ).length > 0
+                                                ? true
+                                                : false
+                                        }
+                                        isCompleted={
+                                            row.original.dateCloture != null ? true : false
+                                        }
                                         showResolvedButton={true}
                                         showEditButton={true}
                                         showAffectationButton={true}
@@ -200,10 +253,10 @@ const ToDoListTable = ({
                         },
                     ]);
                     setShowAddButton(false);
-                break;
+                    break;
 
                 case 'individual':
-                    getData = await Axios.post('todolist/getTDLonePerson',{
+                    getData = await Axios.post('todolist/getTDLonePerson', {
                         idPersonne: idPersonne,
                     });
                     setTaches(getData.data);
@@ -215,36 +268,52 @@ const ToDoListTable = ({
                         {
                             accessorKey: 'details',
                             header: 'Description',
-                            cell: ({  getValue }) => {
+                            cell: ({ getValue }) => {
                                 const value = getValue();
-                                return(nl2br(value));
+                                return nl2br(value);
                             },
                             isHidden: !displayFullDescription,
                         },
                         {
                             accessorKey: 'dateExecution',
                             header: 'A faire avant',
-                            cell: ({  getValue }) => {
+                            cell: ({ getValue }) => {
                                 const value = getValue();
-                                return(value != null ? dayjs(value).format('DD/MM/YYYY HH:mm') : null);
+                                return value != null
+                                    ? dayjs(value).format('DD/MM/YYYY HH:mm')
+                                    : null;
                             },
                         },
                         {
                             accessorKey: 'libellePriorite',
                             header: 'Priorite',
                             cell: ({ row }) => {
-                                return(row.original.idTDLpriorite > 0 ? <SoftBadge bg={row.original.couleurPriorite}>{row.original.libellePriorite}</SoftBadge> : null);
+                                return row.original.idTDLpriorite > 0 ? (
+                                    <SoftBadge bg={row.original.couleurPriorite}>
+                                        {row.original.libellePriorite}
+                                    </SoftBadge>
+                                ) : null;
                             },
                         },
                         {
                             accessorKey: 'actions',
                             header: 'Actions',
                             cell: ({ row }) => {
-                                return(
+                                return (
                                     <ToDoListForm
                                         idTache={row.original.idTache}
-                                        isOwnTDL={row.original.idExecutant.filter(personne => personne.idPersonne == HabilitationService.habilitations.idPersonne).length > 0 ? true : false}
-                                        isCompleted={row.original.dateCloture != null ? true : false}
+                                        isOwnTDL={
+                                            row.original.idExecutant.filter(
+                                                (personne) =>
+                                                    personne.idPersonne ==
+                                                    HabilitationService.habilitations.idPersonne,
+                                            ).length > 0
+                                                ? true
+                                                : false
+                                        }
+                                        isCompleted={
+                                            row.original.dateCloture != null ? true : false
+                                        }
                                         showResolvedButton={true}
                                         showEditButton={displayAllActions}
                                         showAffectationButton={displayAllActions}
@@ -256,51 +325,64 @@ const ToDoListTable = ({
                         },
                     ]);
                     setShowAddButton(false);
-                break;
-            
+                    break;
+
                 default:
-                    console.log('Erreur de chargement du composant')
+                    console.log('Erreur de chargement du composant');
                     return;
             }
 
             setReadyToDisplay(true);
-
         } catch (error) {
-            console.log(error)
+            console.log(error);
         }
-    }
+    };
 
-    useEffect(()=>{
+    useEffect(() => {
         initPage();
-    },[])
+    }, []);
 
-    useEffect(()=>{
-        if(componentsHaveToReload)
-        {initPage();}
-    },[componentsHaveToReload])
+    useEffect(() => {
+        if (componentsHaveToReload) {
+            initPage();
+        }
+    }, [componentsHaveToReload]);
 
-    return (<>
-        <FalconComponentCard noGuttersBottom className="mb-3">
-            {showAddButton ?
-                <FalconComponentCard.Header
-                    title={titreBox}
-                />
-            : null}
-            <FalconComponentCard.Body
-                scope={{ ActionButton }}
-                noLight
+    return (
+        <>
+            <FalconComponentCard
+                noGuttersBottom
+                className="mb-3"
             >
-                {readyToDisplay ?
-                    <GPMtable
-                        columns={colonnes}
-                        data={taches}
-                        topButtonShow={true}
-                        topButton={showAddButton ? <ToDoListForm idTache={0} showAddButton={true} setComponentsHaveToReload={setComponentsHaveToReload} /> : <h5>{titreBox}</h5>}
-                    />
-                : <LoaderInfiniteLoop />}
-            </FalconComponentCard.Body>
-        </FalconComponentCard>
-    </>);
+                {showAddButton ? <FalconComponentCard.Header title={titreBox} /> : null}
+                <FalconComponentCard.Body
+                    scope={{ ActionButton }}
+                    noLight
+                >
+                    {readyToDisplay ? (
+                        <GPMtable
+                            columns={colonnes}
+                            data={taches}
+                            topButtonShow={true}
+                            topButton={
+                                showAddButton ? (
+                                    <ToDoListForm
+                                        idTache={0}
+                                        showAddButton={true}
+                                        setComponentsHaveToReload={setComponentsHaveToReload}
+                                    />
+                                ) : (
+                                    <h5>{titreBox}</h5>
+                                )
+                            }
+                        />
+                    ) : (
+                        <LoaderInfiniteLoop />
+                    )}
+                </FalconComponentCard.Body>
+            </FalconComponentCard>
+        </>
+    );
 };
 
 export default ToDoListTable;

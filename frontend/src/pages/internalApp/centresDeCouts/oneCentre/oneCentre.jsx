@@ -1,6 +1,6 @@
-import  {useState, useEffect} from 'react';
+import { useState, useEffect } from 'react';
 import { useParams } from 'react-router';
-import { Row, Col, Card, } from 'react-bootstrap';
+import { Row, Col, Card } from 'react-bootstrap';
 import PageHeader from 'components/common/PageHeader';
 import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
 
@@ -10,65 +10,69 @@ import OneCentreTabs from './oneCentreTabs';
 import OneCentreCards from './oneCentreCards';
 
 const OneCentre = () => {
-    let {idCentreDeCout} = useParams();
+    let { idCentreDeCout } = useParams();
     const [centre, setCentre] = useState([]);
     const [pageNeedsRefresh, setPageNeedsRefresh] = useState(false);
     const [pageReady, setPageReady] = useState(false);
 
     const initPage = async () => {
         try {
-            let getCentre = await Axios.post('/centresCouts/getOneCentre',{
+            let getCentre = await Axios.post('/centresCouts/getOneCentre', {
                 idCentreDeCout: idCentreDeCout,
-            })
+            });
             setCentre(getCentre.data);
             setPageReady(true);
         } catch (error) {
-            console.log(error)
+            console.log(error);
         }
-    }
+    };
 
-    useEffect(()=>{
+    useEffect(() => {
         initPage();
-    },[])
+    }, []);
 
-    useEffect(()=>{
-        if(pageNeedsRefresh)
-        {
+    useEffect(() => {
+        if (pageNeedsRefresh) {
             setPageNeedsRefresh(false);
             initPage();
         }
-    },[pageNeedsRefresh])
-    
-    return (
-        pageReady ?
-            <>
-                <PageHeader
-                    preTitle='Centres de couts'
-                    title={centre.centreDetails.libelleCentreDecout}
-                    description={centre.centreDetails.statutOuverture + ' | Solde: ' + centre.centreDetails.soldeActuel+' €'}
-                    className="mb-3"
-                />
+    }, [pageNeedsRefresh]);
 
-                <Row>
-                    <Col md={3}>
-                        <OneCentreCards
+    return pageReady ? (
+        <>
+            <PageHeader
+                preTitle="Centres de couts"
+                title={centre.centreDetails.libelleCentreDecout}
+                description={
+                    centre.centreDetails.statutOuverture +
+                    ' | Solde: ' +
+                    centre.centreDetails.soldeActuel +
+                    ' €'
+                }
+                className="mb-3"
+            />
+
+            <Row>
+                <Col md={3}>
+                    <OneCentreCards
+                        idCentreDeCout={idCentreDeCout}
+                        centre={centre}
+                        setPageNeedsRefresh={setPageNeedsRefresh}
+                    />
+                </Col>
+                <Col md={9}>
+                    <Card>
+                        <OneCentreTabs
                             idCentreDeCout={idCentreDeCout}
                             centre={centre}
                             setPageNeedsRefresh={setPageNeedsRefresh}
                         />
-                    </Col>
-                    <Col md={9}>
-                        <Card>
-                            <OneCentreTabs
-                                idCentreDeCout={idCentreDeCout}
-                                centre={centre}
-                                setPageNeedsRefresh={setPageNeedsRefresh}
-                            />
-                        </Card>
-                    </Col>
-                </Row>
-            </>
-        : <LoaderInfiniteLoop/>
+                    </Card>
+                </Col>
+            </Row>
+        </>
+    ) : (
+        <LoaderInfiniteLoop />
     );
 };
 

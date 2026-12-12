@@ -1,6 +1,6 @@
 import IconButton from 'components/common/IconButton';
 
-const ActionsMassivesLock = ({setPageNeedsRefresh}) => {
+const ActionsMassivesLock = ({ setPageNeedsRefresh }) => {
     const lockAccess = async () => {
         try {
             sessionStorage.removeItem('amToken');
@@ -9,18 +9,20 @@ const ActionsMassivesLock = ({setPageNeedsRefresh}) => {
         } catch (e) {
             console.log(e);
         }
-    }
+    };
 
-    return (<>
-        <IconButton
-            variant="outline-success"
-            icon="lock"
-            onClick={lockAccess}
-            className='me-1'
-        >
-            Quitter la fonctionnalité d'actions massives
-        </IconButton>
-    </>);
+    return (
+        <>
+            <IconButton
+                variant="outline-success"
+                icon="lock"
+                onClick={lockAccess}
+                className="me-1"
+            >
+                Quitter la fonctionnalité d'actions massives
+            </IconButton>
+        </>
+    );
 };
 
 export default ActionsMassivesLock;

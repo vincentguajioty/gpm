@@ -1,4 +1,4 @@
-import  { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Offcanvas, Button, Form, Modal } from 'react-bootstrap';
 import FalconCloseButton from 'components/common/FalconCloseButton';
@@ -15,7 +15,7 @@ import HabilitationService from 'services/habilitationsService';
 
 import { Axios } from 'helpers/axios';
 
-import { useForm } from "react-hook-form";
+import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { vehiculeAddForm } from 'helpers/yupValidationSchema';
 
@@ -42,22 +42,26 @@ const VehiculesTable = ({
         try {
             const getData = await Axios.get('/vehicules/getAllVehicules');
 
-            if(filterUserAffected == true)
-            {
-                setVehiculesTable(getData.data.filter(vehicule => vehicule.idResponsable == HabilitationService.habilitations.idPersonne));
-            }else{
+            if (filterUserAffected == true) {
+                setVehiculesTable(
+                    getData.data.filter(
+                        (vehicule) =>
+                            vehicule.idResponsable == HabilitationService.habilitations.idPersonne,
+                    ),
+                );
+            } else {
                 setVehiculesTable(getData.data);
             }
-            
+
             setReadyToDisplay(true);
         } catch (error) {
-            console.log(error)
+            console.log(error);
         }
-    }
+    };
 
     useEffect(() => {
         initPage();
-    }, [])
+    }, []);
 
     const colonnes = [
         {
@@ -65,8 +69,12 @@ const VehiculesTable = ({
             isHidden: !displayLibelleVehicule,
             header: 'Libellé',
             cell: ({ row }) => {
-				return(<Link to={'/vehicules/'+row.original.idVehicule}>{row.original.libelleVehicule}</Link>);
-			},
+                return (
+                    <Link to={'/vehicules/' + row.original.idVehicule}>
+                        {row.original.libelleVehicule}
+                    </Link>
+                );
+            },
         },
         {
             accessorKey: 'libelleType',
@@ -98,56 +106,88 @@ const VehiculesTable = ({
             isHidden: !displayControles,
             header: 'Contrôles',
             cell: ({ row }) => {
-				return(
+                return (
                     <>
-                        <SoftBadge className='me-1' bg={row.original.alerteDesinfection == null ? 'secondary' : row.original.alerteDesinfection == 0 ? 'success' : 'danger'}>Désinfections</SoftBadge>
-                        <SoftBadge className='me-1' bg={row.original.alerteMaintenance == null ? 'secondary' : row.original.alerteMaintenance == 0 ? 'success' : 'danger'}>Maintenance</SoftBadge>
+                        <SoftBadge
+                            className="me-1"
+                            bg={
+                                row.original.alerteDesinfection == null
+                                    ? 'secondary'
+                                    : row.original.alerteDesinfection == 0
+                                      ? 'success'
+                                      : 'danger'
+                            }
+                        >
+                            Désinfections
+                        </SoftBadge>
+                        <SoftBadge
+                            className="me-1"
+                            bg={
+                                row.original.alerteMaintenance == null
+                                    ? 'secondary'
+                                    : row.original.alerteMaintenance == 0
+                                      ? 'success'
+                                      : 'danger'
+                            }
+                        >
+                            Maintenance
+                        </SoftBadge>
                     </>
                 );
-			},
+            },
         },
         {
             accessorKey: 'nbAlertesEnCours',
             isHidden: !displayNbAlertesEnCours,
             header: 'Alertes bénévoles',
             cell: ({ row }) => {
-				return(row.original.nbAlertesEnCours > 0 ? <SoftBadge>{row.original.nbAlertesEnCours}</SoftBadge> : null);
-			},
+                return row.original.nbAlertesEnCours > 0 ? (
+                    <SoftBadge>{row.original.nbAlertesEnCours}</SoftBadge>
+                ) : null;
+            },
         },
         {
             accessorKey: 'libelleNotificationEnabled',
             isHidden: !displayLibelleNotificationEnabled,
             header: 'Notifications',
             cell: ({ row }) => {
-				return(row.original.notifiationEnabled == true ? <FontAwesomeIcon icon='bell' /> : <FontAwesomeIcon icon='bell-slash'/>);
-			},
+                return row.original.notifiationEnabled == true ? (
+                    <FontAwesomeIcon icon="bell" />
+                ) : (
+                    <FontAwesomeIcon icon="bell-slash" />
+                );
+            },
         },
         {
             accessorKey: 'actions',
             isHidden: !displayActions,
             header: 'Actions',
             cell: ({ row }) => {
-				return(
+                return (
                     <>
                         <IconButton
-                            icon='eye'
-                            size = 'sm'
+                            icon="eye"
+                            size="sm"
                             variant="outline-primary"
                             className="me-1"
-                            onClick={()=>{navigate('/vehicules/'+row.original.idVehicule)}}
+                            onClick={() => {
+                                navigate('/vehicules/' + row.original.idVehicule);
+                            }}
                         />
-                        {HabilitationService.habilitations['vehicules_suppression'] ? 
+                        {HabilitationService.habilitations['vehicules_suppression'] ? (
                             <IconButton
-                                icon='trash'
-                                size = 'sm'
+                                icon="trash"
+                                size="sm"
                                 variant="outline-danger"
                                 className="me-1"
-                                onClick={()=>{handleShowDeleteModal(row.original.idVehicule)}}
+                                onClick={() => {
+                                    handleShowDeleteModal(row.original.idVehicule);
+                                }}
                             />
-                        : null}
+                        ) : null}
                     </>
                 );
-			},
+            },
         },
     ];
 
@@ -169,108 +209,152 @@ const VehiculesTable = ({
         try {
             setLoading(true);
 
-            await Axios.post('/vehicules/deleteVehicule',{
+            await Axios.post('/vehicules/deleteVehicule', {
                 idVehicule: deleteModalIdVehicule,
             });
-            
+
             initPage();
             handleCloseDeleteModal();
             setLoading(false);
         } catch (e) {
             console.log(e);
         }
-    }
+    };
 
     //formulaire d'ajout
     const [showOffCanevas, setShowOffCanevas] = useState(false);
-    const { register, handleSubmit, formState: { errors }, reset } = useForm({
+    const {
+        register,
+        handleSubmit,
+        formState: { errors },
+        reset,
+    } = useForm({
         resolver: yupResolver(vehiculeAddForm),
     });
     const handleCloseOffCanevas = () => {
         setShowOffCanevas(false);
         reset();
         setLoading(false);
-    }
+    };
     const handleShowOffCanevas = () => {
         setShowOffCanevas(true);
-    }
+    };
     const ajouterEntree = async (data) => {
         try {
             setLoading(true);
 
-            const response = await Axios.post('/vehicules/addVehicule',{
+            const response = await Axios.post('/vehicules/addVehicule', {
                 libelleVehicule: data.libelleVehicule,
             });
 
             let idTarget = response.data.idVehicule;
-            navigate('/vehicules/'+idTarget);
+            navigate('/vehicules/' + idTarget);
 
             handleCloseOffCanevas();
             setLoading(false);
         } catch (error) {
-            console.error(error)
+            console.error(error);
         }
-    }
+    };
 
-    return (<>
-        <Modal show={showDeleteModal} onHide={handleCloseDeleteModal} backdrop="static" keyboard={false}>
-            <Modal.Header>
-                <Modal.Title>Suppression</Modal.Title>
-                <FalconCloseButton onClick={handleCloseDeleteModal}/>
-            </Modal.Header>
-            <Modal.Body>{vehiculesDelete}</Modal.Body>
-            <Modal.Footer>
-                <Button variant="secondary" onClick={handleCloseDeleteModal}>
-                    Annuler
-                </Button>
-                <Button variant='danger' onClick={supprimerEntree} disabled={isLoading}>{isLoading ? 'Patientez...' : 'Supprimer'}</Button>
-            </Modal.Footer>
-        </Modal>
-
-        <Offcanvas show={showOffCanevas} onHide={handleCloseOffCanevas} placement='end'>
-            <Offcanvas.Header closeButton >
-                <Offcanvas.Title>Nouveau véhicule</Offcanvas.Title>
-            </Offcanvas.Header>
-            <Offcanvas.Body>
-                <Form onSubmit={handleSubmit(ajouterEntree)}>
-                    <Form.Group className="mb-3">
-                        <Form.Label>Libellé</Form.Label>
-                        <Form.Control size="sm" type="text" name='libelleVehicule' id='libelleVehicule' {...register('libelleVehicule')}/>
-                        <small className="text-danger">{errors.libelleVehicule?.message}</small>
-                    </Form.Group>
-                    <Button variant='primary' className='me-2 mb-1' type="submit" disabled={isLoading}>{isLoading ? 'Patientez...' : 'Ajouter'}</Button>
-                </Form>
-            </Offcanvas.Body>
-        </Offcanvas>
-
-        <FalconComponentCard noGuttersBottom className="mb-3">
-            <FalconComponentCard.Body
-                scope={{ ActionButton }}
-                noLight
+    return (
+        <>
+            <Modal
+                show={showDeleteModal}
+                onHide={handleCloseDeleteModal}
+                backdrop="static"
+                keyboard={false}
             >
-                {readyToDisplay ?
-                    <GPMtable
-                        columns={colonnes}
-                        data={vehiculesTable}
-                        topButtonShow={true}
-                        topButton={
-                            alternativeTitle != null ?
-                                <h5>{alternativeTitle}</h5>
-                            :
-                                HabilitationService.habilitations['vehicules_ajout'] ?
+                <Modal.Header>
+                    <Modal.Title>Suppression</Modal.Title>
+                    <FalconCloseButton onClick={handleCloseDeleteModal} />
+                </Modal.Header>
+                <Modal.Body>{vehiculesDelete}</Modal.Body>
+                <Modal.Footer>
+                    <Button
+                        variant="secondary"
+                        onClick={handleCloseDeleteModal}
+                    >
+                        Annuler
+                    </Button>
+                    <Button
+                        variant="danger"
+                        onClick={supprimerEntree}
+                        disabled={isLoading}
+                    >
+                        {isLoading ? 'Patientez...' : 'Supprimer'}
+                    </Button>
+                </Modal.Footer>
+            </Modal>
+
+            <Offcanvas
+                show={showOffCanevas}
+                onHide={handleCloseOffCanevas}
+                placement="end"
+            >
+                <Offcanvas.Header closeButton>
+                    <Offcanvas.Title>Nouveau véhicule</Offcanvas.Title>
+                </Offcanvas.Header>
+                <Offcanvas.Body>
+                    <Form onSubmit={handleSubmit(ajouterEntree)}>
+                        <Form.Group className="mb-3">
+                            <Form.Label>Libellé</Form.Label>
+                            <Form.Control
+                                size="sm"
+                                type="text"
+                                name="libelleVehicule"
+                                id="libelleVehicule"
+                                {...register('libelleVehicule')}
+                            />
+                            <small className="text-danger">{errors.libelleVehicule?.message}</small>
+                        </Form.Group>
+                        <Button
+                            variant="primary"
+                            className="me-2 mb-1"
+                            type="submit"
+                            disabled={isLoading}
+                        >
+                            {isLoading ? 'Patientez...' : 'Ajouter'}
+                        </Button>
+                    </Form>
+                </Offcanvas.Body>
+            </Offcanvas>
+
+            <FalconComponentCard
+                noGuttersBottom
+                className="mb-3"
+            >
+                <FalconComponentCard.Body
+                    scope={{ ActionButton }}
+                    noLight
+                >
+                    {readyToDisplay ? (
+                        <GPMtable
+                            columns={colonnes}
+                            data={vehiculesTable}
+                            topButtonShow={true}
+                            topButton={
+                                alternativeTitle != null ? (
+                                    <h5>{alternativeTitle}</h5>
+                                ) : HabilitationService.habilitations['vehicules_ajout'] ? (
                                     <IconButton
-                                        icon='plus'
-                                        size = 'sm'
+                                        icon="plus"
+                                        size="sm"
                                         variant="outline-success"
                                         onClick={handleShowOffCanevas}
-                                    >Nouveau véhicule</IconButton>
-                                : null
-                        }
-                    />
-                : <LoaderInfiniteLoop />}
-            </FalconComponentCard.Body>
-        </FalconComponentCard>
-    </>);
+                                    >
+                                        Nouveau véhicule
+                                    </IconButton>
+                                ) : null
+                            }
+                        />
+                    ) : (
+                        <LoaderInfiniteLoop />
+                    )}
+                </FalconComponentCard.Body>
+            </FalconComponentCard>
+        </>
+    );
 };
 
 export default VehiculesTable;

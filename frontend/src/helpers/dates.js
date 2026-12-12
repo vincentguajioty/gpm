@@ -22,7 +22,9 @@ const dateImpossible = (valeur) => {
     if (!morceaux) return false;
     const [annee, mois, jour] = morceaux.slice(1).map(Number);
     // Jour 0 du mois suivant : dernier jour du mois (années bissextiles comprises)
-    return mois < 1 || mois > 12 || jour < 1 || jour > new Date(Date.UTC(annee, mois, 0)).getUTCDate();
+    return (
+        mois < 1 || mois > 12 || jour < 1 || jour > new Date(Date.UTC(annee, mois, 0)).getUTCDate()
+    );
 };
 
 /**
@@ -32,7 +34,8 @@ const dateImpossible = (valeur) => {
  * @param {...*} suite Arguments suivants de dayjs (format d'analyse…).
  * @returns {import('dayjs').Dayjs}
  */
-const dayjs = (valeur, ...suite) => (dateImpossible(valeur) ? dayjsBase(NaN) : dayjsBase(valeur, ...suite));
+const dayjs = (valeur, ...suite) =>
+    dateImpossible(valeur) ? dayjsBase(NaN) : dayjsBase(valeur, ...suite);
 Object.assign(dayjs, dayjsBase);
 
 export default dayjs;

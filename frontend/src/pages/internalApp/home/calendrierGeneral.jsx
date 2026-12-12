@@ -1,8 +1,8 @@
-import  { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { Button, Card, Col, OverlayTrigger, Row, Tooltip, Modal } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import FullCalendar from '@fullcalendar/react';
-import allLocales from '@fullcalendar/core/locales-all'
+import allLocales from '@fullcalendar/core/locales-all';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import listPlugin from '@fullcalendar/list';
@@ -18,7 +18,10 @@ import HabilitationService from 'services/habilitationsService';
 
 const getCircleStackIcon = (icon, transform) => (
     <span className="fa-stack ms-n1 me-3">
-        <FontAwesomeIcon icon="circle" className="text-200 fa-stack-2x" />
+        <FontAwesomeIcon
+            icon="circle"
+            className="text-200 fa-stack-2x"
+        />
         <FontAwesomeIcon
             icon={icon}
             transform={transform ?? ''}
@@ -27,7 +30,7 @@ const getCircleStackIcon = (icon, transform) => (
         />
     </span>
 );
-  
+
 const EventModalMediaContent = ({ icon, heading, content, children }) => (
     <Flex className="mt-3">
         {getCircleStackIcon(icon)}
@@ -37,23 +40,20 @@ const EventModalMediaContent = ({ icon, heading, content, children }) => (
         </div>
     </Flex>
 );
-  
-const CalendarEventModal = ({
-    setIsOpenEventModal,
-    isOpenEventModal,
-    modalEventContent
-}) => {
+
+const CalendarEventModal = ({ setIsOpenEventModal, isOpenEventModal, modalEventContent }) => {
     const {
-        config: { isDark }
+        config: { isDark },
     } = useContext(AppContext);
-  
+
     const handleClose = () => {
         setIsOpenEventModal(!isOpenEventModal);
     };
-  
+
     const { title, end, start } = isOpenEventModal && modalEventContent.event;
-    const { description, location, organizer, schedules, textForLink, linkTarget } = isOpenEventModal && modalEventContent.event.extendedProps;
-  
+    const { description, location, organizer, schedules, textForLink, linkTarget } =
+        isOpenEventModal && modalEventContent.event.extendedProps;
+
     return (
         <Modal
             show={isOpenEventModal}
@@ -68,11 +68,7 @@ const CalendarEventModal = ({
             >
                 <Modal.Title>
                     <h5 className="mb-0">{title}</h5>
-                    {organizer && (
-                        <p className="mb-0 fs--1 mt-1 fw-normal">
-                            par {organizer}
-                        </p>
-                    )}
+                    {organizer && <p className="mb-0 fs--1 mt-1 fw-normal">par {organizer}</p>}
                 </Modal.Title>
             </Modal.Header>
             <Modal.Body className="px-x1 pb-x1 pt-1 fs--1">
@@ -84,21 +80,30 @@ const CalendarEventModal = ({
                     />
                 )}
                 {(end || start) && (
-                    <EventModalMediaContent icon="calendar-check" heading="Date">
+                    <EventModalMediaContent
+                        icon="calendar-check"
+                        heading="Date"
+                    >
                         <p className="mb-1">
                             {dayjs(start).format('DD/MM/YYYY')}
-                            {end && (' - '+ dayjs(end).format('DD/MM/YYYY'))}
+                            {end && ' - ' + dayjs(end).format('DD/MM/YYYY')}
                         </p>
                     </EventModalMediaContent>
                 )}
                 {location && (
-                    <EventModalMediaContent icon="map-marker-alt" heading="Localisation">
+                    <EventModalMediaContent
+                        icon="map-marker-alt"
+                        heading="Localisation"
+                    >
                         {/* Texte simple : libellés de lot, sac, emplacement, conteneur saisis par les utilisateurs */}
                         <div className="mb-1">{location}</div>
                     </EventModalMediaContent>
                 )}
                 {schedules && (
-                    <EventModalMediaContent icon="clock" heading="Schedule">
+                    <EventModalMediaContent
+                        icon="clock"
+                        heading="Schedule"
+                    >
                         <ul className="list-unstyled timeline mb-0">
                             {schedules.map((schedule, index) => (
                                 <li key={index}>{schedule.title}</li>
@@ -108,7 +113,7 @@ const CalendarEventModal = ({
                 )}
             </Modal.Body>
             <Modal.Footer className="bg-light px-x1 border-top-0">
-                {textForLink && textForLink != '' && textForLink != null ?
+                {textForLink && textForLink != '' && textForLink != null ? (
                     <Button
                         as={Link}
                         to={linkTarget}
@@ -116,34 +121,37 @@ const CalendarEventModal = ({
                         size="sm"
                     >
                         <span>{textForLink}</span>
-                        <FontAwesomeIcon icon="angle-right" className="fs--2 ms-1" />
+                        <FontAwesomeIcon
+                            icon="angle-right"
+                            className="fs--2 ms-1"
+                        />
                     </Button>
-                : null}
+                ) : null}
             </Modal.Footer>
         </Modal>
     );
-  };
+};
 
 const CalendrierGeneral = ({
-    pageNeedsRefresh              = false,
-    peremptionsLots               = false,
-    peremptionsReserves           = false,
-    inventairesPassesLots         = false,
-    inventairesPassesReserves     = false,
-    inventairesFutursLots         = false,
-    inventairesFutursReserves     = false,
-    commandesLivraisons           = false,
-    vehiculesMntPonctuelles       = false,
-    vehiculesMntRegPassees        = false,
-    vehiculesMntRegFutures        = false,
+    pageNeedsRefresh = false,
+    peremptionsLots = false,
+    peremptionsReserves = false,
+    inventairesPassesLots = false,
+    inventairesPassesReserves = false,
+    inventairesFutursLots = false,
+    inventairesFutursReserves = false,
+    commandesLivraisons = false,
+    vehiculesMntPonctuelles = false,
+    vehiculesMntRegPassees = false,
+    vehiculesMntRegFutures = false,
     vehiculesDesinfectionsPassees = false,
     vehiculesDesinfectionsFutures = false,
-    tenuesAffectations            = false,
-    tenuesRetours                 = false,
-    cautionsEmissions             = false,
-    cautionsExpirations           = false,
-    toDoListOwn                   = false,
-    toDoListAll                   = false,
+    tenuesAffectations = false,
+    tenuesRetours = false,
+    cautionsEmissions = false,
+    cautionsExpirations = false,
+    toDoListOwn = false,
+    toDoListAll = false,
 }) => {
     const calendarRef = useRef();
     const [title, setTitle] = useState('');
@@ -157,178 +165,184 @@ const CalendrierGeneral = ({
         try {
             let getData;
             let tempArray = [];
-            if(peremptionsLots == true && HabilitationService.habilitations.materiel_lecture)
-            {
+            if (peremptionsLots == true && HabilitationService.habilitations.materiel_lecture) {
                 getData = await Axios.get('/calendrier/peremptionsLots');
-                for(const item of getData.data)
-                {
+                for (const item of getData.data) {
                     tempArray.push({
-                        id: 'peremptionsLots-'+item.idElement,
+                        id: 'peremptionsLots-' + item.idElement,
                         title: 'Peremption dans un lot opérationnel',
                         start: item.peremption,
                         description: item.libelleMateriel,
                         className: 'bg-soft-warning',
-                        location: item.libelleLot+' > '+item.libelleSac+' > '+item.libelleEmplacement,
+                        location:
+                            item.libelleLot +
+                            ' > ' +
+                            item.libelleSac +
+                            ' > ' +
+                            item.libelleEmplacement,
                         allDay: true,
                         textForLink: item.libelleLot,
-                        linkTarget:'/lots/'+item.idLot,
-                    })
+                        linkTarget: '/lots/' + item.idLot,
+                    });
                 }
             }
-            if(peremptionsReserves == true && HabilitationService.habilitations.reserve_lecture)
-            {
+            if (peremptionsReserves == true && HabilitationService.habilitations.reserve_lecture) {
                 getData = await Axios.get('/calendrier/peremptionsReserves');
-                for(const item of getData.data)
-                {
+                for (const item of getData.data) {
                     tempArray.push({
-                        id: 'peremptionsReserves-'+item.idReserveElement,
+                        id: 'peremptionsReserves-' + item.idReserveElement,
                         title: 'Peremption dans une réserve',
                         start: item.peremptionReserve,
                         description: item.libelleMateriel,
                         className: 'bg-soft-warning',
                         location: item.libelleConteneur,
                         allDay: true,
-                        textForLink:item.libelleConteneur,
-                        linkTarget:'/reservesConteneurs/'+item.idConteneur,
-                    })
+                        textForLink: item.libelleConteneur,
+                        linkTarget: '/reservesConteneurs/' + item.idConteneur,
+                    });
                 }
             }
-            if(inventairesPassesLots == true && HabilitationService.habilitations.lots_lecture)
-            {
+            if (inventairesPassesLots == true && HabilitationService.habilitations.lots_lecture) {
                 getData = await Axios.get('/calendrier/inventairesPassesLots');
-                for(const item of getData.data)
-                {
+                for (const item of getData.data) {
                     tempArray.push({
-                        id: 'inventairesPassesLots-'+item.idInventaire,
+                        id: 'inventairesPassesLots-' + item.idInventaire,
                         title: 'Inventaire de lot terminé',
                         start: item.dateInventaire,
                         description: item.commentairesInventaire,
                         className: 'bg-soft-success',
                         location: item.libelleLot,
-                        organizer: item.prenomPersonne+' '+item.nomPersonne,
+                        organizer: item.prenomPersonne + ' ' + item.nomPersonne,
                         allDay: true,
-                        textForLink:'Accéder à l\'inventaire',
-                        linkTarget:'/lots/'+item.idLot
-                    })
+                        textForLink: "Accéder à l'inventaire",
+                        linkTarget: '/lots/' + item.idLot,
+                    });
                 }
             }
-            if(inventairesPassesReserves == true && HabilitationService.habilitations.reserve_lecture)
-            {
+            if (
+                inventairesPassesReserves == true &&
+                HabilitationService.habilitations.reserve_lecture
+            ) {
                 getData = await Axios.get('/calendrier/inventairesPassesReserves');
-                for(const item of getData.data)
-                {
+                for (const item of getData.data) {
                     tempArray.push({
-                        id: 'inventairesPassesReserves-'+item.idReserveInventaire,
+                        id: 'inventairesPassesReserves-' + item.idReserveInventaire,
                         title: 'Inventaire de réserve terminé',
                         start: item.dateInventaire,
                         description: item.commentairesInventaire,
                         className: 'bg-soft-success',
                         location: item.libelleConteneur,
-                        organizer: item.prenomPersonne+' '+item.nomPersonne,
+                        organizer: item.prenomPersonne + ' ' + item.nomPersonne,
                         allDay: true,
-                        textForLink:'Accéder à l\'inventaire',
-                        linkTarget:'/reservesConteneurs/'+item.idConteneur,
-                    })
+                        textForLink: "Accéder à l'inventaire",
+                        linkTarget: '/reservesConteneurs/' + item.idConteneur,
+                    });
                 }
             }
-            if(inventairesFutursLots == true && HabilitationService.habilitations.lots_lecture)
-            {
+            if (inventairesFutursLots == true && HabilitationService.habilitations.lots_lecture) {
                 getData = await Axios.get('/calendrier/inventairesFutursLots');
-                for(const item of getData.data)
-                {
+                for (const item of getData.data) {
                     tempArray.push({
-                        id: 'inventairesFutursLots-'+item.idLot,
+                        id: 'inventairesFutursLots-' + item.idLot,
                         title: 'Inventaire de lot à faire',
                         start: item.nextInventaire,
                         className: 'bg-soft-primary',
                         location: item.libelleLot,
                         allDay: true,
                         textForLink: item.libelleLot,
-                        linkTarget:'/lots/'+item.idLot,
-                    })
+                        linkTarget: '/lots/' + item.idLot,
+                    });
                 }
             }
-            if(inventairesFutursReserves == true && HabilitationService.habilitations.reserve_lecture)
-            {
+            if (
+                inventairesFutursReserves == true &&
+                HabilitationService.habilitations.reserve_lecture
+            ) {
                 getData = await Axios.get('/calendrier/inventairesFutursReserves');
-                for(const item of getData.data)
-                {
+                for (const item of getData.data) {
                     tempArray.push({
-                        id: 'inventairesFutursReserves-'+item.idConteneur,
+                        id: 'inventairesFutursReserves-' + item.idConteneur,
                         title: 'Inventaire de réserve à faire',
                         start: item.nextInventaire,
                         className: 'bg-soft-primary',
                         location: item.libelleConteneur,
                         allDay: true,
                         textForLink: item.libelleConteneur,
-                        linkTarget:'/reservesConteneurs/'+item.idConteneur,
-                    })
+                        linkTarget: '/reservesConteneurs/' + item.idConteneur,
+                    });
                 }
             }
-            if(commandesLivraisons == true && HabilitationService.habilitations.commande_lecture)
-            {
+            if (commandesLivraisons == true && HabilitationService.habilitations.commande_lecture) {
                 getData = await Axios.get('/calendrier/commandesLivraisons');
-                for(const item of getData.data)
-                {
+                for (const item of getData.data) {
                     tempArray.push({
-                        id: 'commandesLivraisons-'+item.idCommande,
-                        title: 'Livraison prévue d\'une commande',
+                        id: 'commandesLivraisons-' + item.idCommande,
+                        title: "Livraison prévue d'une commande",
                         start: item.dateLivraisonPrevue,
                         end: item.dateLivraisonPrevue,
                         description: item.nomCommande,
                         className: 'bg-soft-info',
                         location: item.libelleLieu,
                         organizer: item.nomFournisseur,
-                        textForLink:'Accéder à la commande',
-                        linkTarget:'/commandes/'+item.idCommande,
-                    })
+                        textForLink: 'Accéder à la commande',
+                        linkTarget: '/commandes/' + item.idCommande,
+                    });
                 }
             }
-            if(vehiculesMntPonctuelles == true && HabilitationService.habilitations.vehicules_lecture)
-            {
+            if (
+                vehiculesMntPonctuelles == true &&
+                HabilitationService.habilitations.vehicules_lecture
+            ) {
                 getData = await Axios.get('/calendrier/vehiculesMntPonctuelles');
-                for(const item of getData.data)
-                {
+                for (const item of getData.data) {
                     tempArray.push({
-                        id: 'vehiculesMntPonctuelles-'+item.idMaintenance,
+                        id: 'vehiculesMntPonctuelles-' + item.idMaintenance,
                         title: 'Maintenance ponctuelle',
                         start: item.dateMaintenance,
                         description: item.detailsMaintenance,
                         className: 'bg-soft-success',
                         location: item.libelleVehicule,
-                        organizer: item.prenomPersonne+' '+item.nomPersonne,
+                        organizer: item.prenomPersonne + ' ' + item.nomPersonne,
                         allDay: true,
                         textForLink: item.libelleVehicule,
-                        linkTarget:'/vehicules/'+item.idVehicule,
-                    })
+                        linkTarget: '/vehicules/' + item.idVehicule,
+                    });
                 }
             }
-            if(vehiculesMntRegPassees == true && HabilitationService.habilitations.vehiculeHealth_lecture)
-            {
+            if (
+                vehiculesMntRegPassees == true &&
+                HabilitationService.habilitations.vehiculeHealth_lecture
+            ) {
                 getData = await Axios.get('/calendrier/vehiculesMntRegPassees');
-                for(const item of getData.data)
-                {
+                for (const item of getData.data) {
                     tempArray.push({
-                        id: 'vehiculesMntRegPassees-'+item.idVehiculeHealth,
+                        id: 'vehiculesMntRegPassees-' + item.idVehiculeHealth,
                         title: 'Maintenance régulière terminée',
                         start: item.dateHealth,
-                        description: <>{item.contenu.map((content)=>{return(content.libelleHealthType+'; ')})}</>,
+                        description: (
+                            <>
+                                {item.contenu.map((content) => {
+                                    return content.libelleHealthType + '; ';
+                                })}
+                            </>
+                        ),
                         className: 'bg-soft-success',
                         location: item.libelleVehicule,
-                        organizer: item.prenomPersonne+' '+item.nomPersonne,
+                        organizer: item.prenomPersonne + ' ' + item.nomPersonne,
                         allDay: true,
                         textForLink: item.libelleVehicule,
-                        linkTarget:'/vehicules/'+item.idVehicule,
-                    })
+                        linkTarget: '/vehicules/' + item.idVehicule,
+                    });
                 }
             }
-            if(vehiculesMntRegFutures == true && HabilitationService.habilitations.vehiculeHealth_lecture)
-            {
+            if (
+                vehiculesMntRegFutures == true &&
+                HabilitationService.habilitations.vehiculeHealth_lecture
+            ) {
                 getData = await Axios.get('/calendrier/vehiculesMntRegFutures');
-                for(const item of getData.data)
-                {
+                for (const item of getData.data) {
                     tempArray.push({
-                        id: 'vehiculesMntRegFutures-'+item.idHealthAlerte,
+                        id: 'vehiculesMntRegFutures-' + item.idHealthAlerte,
                         title: 'Maintenance régulière à faire',
                         start: item.nextHealth,
                         description: item.libelleHealthType,
@@ -336,36 +350,38 @@ const CalendrierGeneral = ({
                         location: item.libelleVehicule,
                         allDay: true,
                         textForLink: item.libelleVehicule,
-                        linkTarget:'/vehicules/'+item.idVehicule,
-                    })
+                        linkTarget: '/vehicules/' + item.idVehicule,
+                    });
                 }
             }
-            if(vehiculesDesinfectionsPassees == true && HabilitationService.habilitations.desinfections_lecture)
-            {
+            if (
+                vehiculesDesinfectionsPassees == true &&
+                HabilitationService.habilitations.desinfections_lecture
+            ) {
                 getData = await Axios.get('/calendrier/vehiculesDesinfectionsPassees');
-                for(const item of getData.data)
-                {
+                for (const item of getData.data) {
                     tempArray.push({
-                        id: 'vehiculesDesinfectionsPassees-'+item.idVehiculesDesinfection,
+                        id: 'vehiculesDesinfectionsPassees-' + item.idVehiculesDesinfection,
                         title: 'Désinfection terminée',
                         start: item.dateDesinfection,
                         description: item.libelleVehiculesDesinfectionsType,
                         className: 'bg-soft-success',
                         location: item.libelleVehicule,
-                        organizer: item.prenomPersonne+' '+item.nomPersonne,
+                        organizer: item.prenomPersonne + ' ' + item.nomPersonne,
                         allDay: true,
                         textForLink: item.libelleVehicule,
-                        linkTarget:'/vehicules/'+item.idVehicule,
-                    })
+                        linkTarget: '/vehicules/' + item.idVehicule,
+                    });
                 }
             }
-            if(vehiculesDesinfectionsFutures == true && HabilitationService.habilitations.desinfections_lecture)
-            {
+            if (
+                vehiculesDesinfectionsFutures == true &&
+                HabilitationService.habilitations.desinfections_lecture
+            ) {
                 getData = await Axios.get('/calendrier/vehiculesDesinfectionsFutures');
-                for(const item of getData.data)
-                {
+                for (const item of getData.data) {
                     tempArray.push({
-                        id: 'vehiculesDesinfectionsFutures-'+item.idDesinfectionsAlerte,
+                        id: 'vehiculesDesinfectionsFutures-' + item.idDesinfectionsAlerte,
                         title: 'Désinfection à faire',
                         start: item.nextDesinfection,
                         description: item.libelleVehiculesDesinfectionsType,
@@ -373,141 +389,144 @@ const CalendrierGeneral = ({
                         location: item.libelleVehicule,
                         allDay: true,
                         textForLink: item.libelleVehicule,
-                        linkTarget:'/vehicules/'+item.idVehicule,
-                    })
+                        linkTarget: '/vehicules/' + item.idVehicule,
+                    });
                 }
             }
-            if(tenuesAffectations == true && HabilitationService.habilitations.tenues_lecture)
-            {
+            if (tenuesAffectations == true && HabilitationService.habilitations.tenues_lecture) {
                 getData = await Axios.get('/calendrier/tenuesAffectations');
-                for(const item of getData.data)
-                {
+                for (const item of getData.data) {
                     tempArray.push({
-                        id: 'tenuesAffectations-'+item.idTenue,
-                        title: 'Affectation d\'une tenue',
+                        id: 'tenuesAffectations-' + item.idTenue,
+                        title: "Affectation d'une tenue",
                         start: item.dateAffectation,
                         description: item.libelleMateriel,
                         className: 'bg-soft-info',
-                        location: item.nomPrenomExterne ? item.nomPrenomExterne : item.prenomPersonne+' '+item.nomPersonne,
+                        location: item.nomPrenomExterne
+                            ? item.nomPrenomExterne
+                            : item.prenomPersonne + ' ' + item.nomPersonne,
                         allDay: true,
-                        textForLink:'Accès aux affectations',
-                        linkTarget:'/tenuesAffectation'
-                    })
+                        textForLink: 'Accès aux affectations',
+                        linkTarget: '/tenuesAffectation',
+                    });
                 }
             }
-            if(tenuesRetours == true && HabilitationService.habilitations.tenues_lecture)
-            {
+            if (tenuesRetours == true && HabilitationService.habilitations.tenues_lecture) {
                 getData = await Axios.get('/calendrier/tenuesRetours');
-                for(const item of getData.data)
-                {
+                for (const item of getData.data) {
                     tempArray.push({
-                        id: 'tenuesRetours-'+item.idTenue,
-                        title: 'Retour d\'une tenue',
+                        id: 'tenuesRetours-' + item.idTenue,
+                        title: "Retour d'une tenue",
                         start: item.dateRetour,
                         description: item.libelleMateriel,
                         className: 'bg-soft-info',
-                        location: item.nomPrenomExterne ? item.nomPrenomExterne : item.prenomPersonne+' '+item.nomPersonne,
+                        location: item.nomPrenomExterne
+                            ? item.nomPrenomExterne
+                            : item.prenomPersonne + ' ' + item.nomPersonne,
                         allDay: true,
-                        textForLink:'Accès aux affectations',
-                        linkTarget:'/tenuesAffectation'
-                    })
+                        textForLink: 'Accès aux affectations',
+                        linkTarget: '/tenuesAffectation',
+                    });
                 }
             }
-            if(cautionsEmissions == true && HabilitationService.habilitations.cautions_lecture)
-            {
+            if (cautionsEmissions == true && HabilitationService.habilitations.cautions_lecture) {
                 getData = await Axios.get('/calendrier/cautionsEmissions');
-                for(const item of getData.data)
-                {
+                for (const item of getData.data) {
                     tempArray.push({
-                        id: 'cautionsEmissions-'+item.idCaution,
-                        title: 'Versement d\'une caution',
+                        id: 'cautionsEmissions-' + item.idCaution,
+                        title: "Versement d'une caution",
                         start: item.dateEmissionCaution,
                         description: item.detailsMoyenPaiement,
                         className: 'bg-soft-info',
-                        location: item.nomPrenomExterne != null ? item.nomPrenomExterne : item.prenomPersonne != null ? item.prenomPersonne+' '+item.nomPersonne : "Aucune personne renseignée",
+                        location:
+                            item.nomPrenomExterne != null
+                                ? item.nomPrenomExterne
+                                : item.prenomPersonne != null
+                                  ? item.prenomPersonne + ' ' + item.nomPersonne
+                                  : 'Aucune personne renseignée',
                         allDay: true,
-                        textForLink:'Accès aux cautions',
-                        linkTarget:'/tenuesCautions'
-                    })
+                        textForLink: 'Accès aux cautions',
+                        linkTarget: '/tenuesCautions',
+                    });
                 }
             }
-            if(cautionsExpirations == true && HabilitationService.habilitations.cautions_lecture)
-            {
+            if (cautionsExpirations == true && HabilitationService.habilitations.cautions_lecture) {
                 getData = await Axios.get('/calendrier/cautionsExpirations');
-                for(const item of getData.data)
-                {
+                for (const item of getData.data) {
                     tempArray.push({
-                        id: 'cautionsExpirations-'+item.idCaution,
-                        title: 'Fin de validité d\'une caution',
+                        id: 'cautionsExpirations-' + item.idCaution,
+                        title: "Fin de validité d'une caution",
                         start: item.dateExpirationCaution,
                         description: item.detailsMoyenPaiement,
                         className: 'bg-soft-info',
-                        location: item.nomPrenomExterne != null ? item.nomPrenomExterne : item.prenomPersonne != null ? item.prenomPersonne+' '+item.nomPersonne : "Aucune personne renseignée",
+                        location:
+                            item.nomPrenomExterne != null
+                                ? item.nomPrenomExterne
+                                : item.prenomPersonne != null
+                                  ? item.prenomPersonne + ' ' + item.nomPersonne
+                                  : 'Aucune personne renseignée',
                         allDay: true,
-                        textForLink:'Accès aux cautions',
-                        linkTarget:'/tenuesCautions'
-                    })
+                        textForLink: 'Accès aux cautions',
+                        linkTarget: '/tenuesCautions',
+                    });
                 }
             }
-            if(toDoListOwn == true && HabilitationService.habilitations.connexion_connexion)
-            {
+            if (toDoListOwn == true && HabilitationService.habilitations.connexion_connexion) {
                 getData = await Axios.get('/calendrier/toDoListOwn');
-                for(const item of getData.data)
-                {
+                for (const item of getData.data) {
                     tempArray.push({
-                        id: 'toDoListOwn-'+item.idTache,
+                        id: 'toDoListOwn-' + item.idTache,
                         title: item.titre,
                         start: item.dateExecution,
                         description: item.details,
                         className: 'bg-soft-dark',
-                        organizer: item.prenomPersonne+' '+item.nomPersonne,
+                        organizer: item.prenomPersonne + ' ' + item.nomPersonne,
                         allDay: true,
-                        textForLink:'Accéder aux ToDoList',
-                        linkTarget:'/teamToDoList'
-                    })
+                        textForLink: 'Accéder aux ToDoList',
+                        linkTarget: '/teamToDoList',
+                    });
                 }
             }
-            if(toDoListAll == true && HabilitationService.habilitations.todolist_lecture)
-            {
+            if (toDoListAll == true && HabilitationService.habilitations.todolist_lecture) {
                 getData = await Axios.get('/calendrier/toDoListAll');
-                for(const item of getData.data)
-                {
+                for (const item of getData.data) {
                     tempArray.push({
-                        id: 'toDoListAll-'+item.idTache,
+                        id: 'toDoListAll-' + item.idTache,
                         title: item.titre,
                         start: item.dateExecution,
                         description: item.details,
                         className: 'bg-soft-dark',
-                        organizer: item.prenomPersonne+' '+item.nomPersonne,
+                        organizer: item.prenomPersonne + ' ' + item.nomPersonne,
                         allDay: true,
-                        textForLink:'Accéder aux ToDoList',
-                        linkTarget:'/teamToDoList'
-                    })
+                        textForLink: 'Accéder aux ToDoList',
+                        linkTarget: '/teamToDoList',
+                    });
                 }
             }
 
             setEvents(tempArray);
         } catch (error) {
-            console.log(error)
+            console.log(error);
         }
-    }
-    useEffect(()=>{
+    };
+    useEffect(() => {
         getCalendarEvents();
-    },[])
-    useEffect(()=>{
-        if(pageNeedsRefresh == true){getCalendarEvents();}
-    },[pageNeedsRefresh])
+    }, []);
+    useEffect(() => {
+        if (pageNeedsRefresh == true) {
+            getCalendarEvents();
+        }
+    }, [pageNeedsRefresh]);
 
     const eventTimeFormat = {
         hour: 'numeric',
         minute: '2-digit',
         omitZeroMinute: true,
-        meridiem: true
+        meridiem: true,
     };
 
-    const handleEventClick = info => {
-        if (info.event.url)
-        {
+    const handleEventClick = (info) => {
+        if (info.event.url) {
             window.open(info.event.url);
             info.jsEvent.preventDefault();
         } else {
@@ -521,31 +540,31 @@ const CalendrierGeneral = ({
         'Vue hebdomadaire',
         'Vue journalière',
         'Vue liste',
-        'Vue annuelle'
+        'Vue annuelle',
     ];
 
-    const handleFilter = filter => {
+    const handleFilter = (filter) => {
         setCurrentFilter(filter);
         switch (filter) {
             case 'Vue mensuelle':
                 calendarApi.changeView('dayGridMonth');
                 setTitle(calendarApi.getCurrentData().viewTitle);
-            break;
+                break;
 
             case 'Vue hebdomadaire':
                 calendarApi.changeView('timeGridWeek');
                 setTitle(calendarApi.getCurrentData().viewTitle);
-            break;
+                break;
 
             case 'Vue journalière':
                 calendarApi.changeView('timeGridDay');
                 setTitle(calendarApi.getCurrentData().viewTitle);
-            break;
+                break;
 
             case 'Vue liste':
                 calendarApi.changeView('listWeek');
                 setTitle(calendarApi.getCurrentData().viewTitle);
-            break;
+                break;
 
             default:
                 calendarApi.changeView('listYear');
@@ -562,11 +581,17 @@ const CalendrierGeneral = ({
             <Card>
                 <Card.Header>
                     <Row className="align-items-center gx-0">
-                        <Col xs="auto" className="d-flex justify-content-end order-md-1">
+                        <Col
+                            xs="auto"
+                            className="d-flex justify-content-end order-md-1"
+                        >
                             <OverlayTrigger
                                 placement="bottom"
                                 overlay={
-                                    <Tooltip style={{ position: 'fixed' }} id="nextTooltip">
+                                    <Tooltip
+                                        style={{ position: 'fixed' }}
+                                        id="nextTooltip"
+                                    >
                                         Précédent
                                     </Tooltip>
                                 }
@@ -585,7 +610,10 @@ const CalendrierGeneral = ({
                             <OverlayTrigger
                                 placement="bottom"
                                 overlay={
-                                    <Tooltip style={{ position: 'fixed' }} id="previousTooltip">
+                                    <Tooltip
+                                        style={{ position: 'fixed' }}
+                                        id="previousTooltip"
+                                    >
                                         Suivant
                                     </Tooltip>
                                 }
@@ -602,12 +630,19 @@ const CalendrierGeneral = ({
                                 </Button>
                             </OverlayTrigger>
                         </Col>
-                        <Col xs="auto" className="d-flex justify-content-end order-md-2">
+                        <Col
+                            xs="auto"
+                            className="d-flex justify-content-end order-md-2"
+                        >
                             <h4 className="mb-0 fs-0 fs-sm-1 fs-lg-2">
                                 {title || `${calendarApi.currentDataManager?.data?.viewTitle}`}
                             </h4>
                         </Col>
-                        <Col xs md="auto" className="d-flex justify-content-end order-md-3">
+                        <Col
+                            xs
+                            md="auto"
+                            className="d-flex justify-content-end order-md-3"
+                        >
                             <Button
                                 size="sm"
                                 variant="falcon-primary"
@@ -619,10 +654,13 @@ const CalendrierGeneral = ({
                                 Aujourd'hui
                             </Button>
                         </Col>
-                        <Col md="auto" className="d-md-none">
+                        <Col
+                            md="auto"
+                            className="d-md-none"
+                        >
                             <hr />
                         </Col>
-                        
+
                         <Col className="d-flex justify-content-end order-md-2">
                             <DropdownFilter
                                 className="me-2"
@@ -640,18 +678,13 @@ const CalendrierGeneral = ({
                     <FullCalendar
                         ref={calendarRef}
                         headerToolbar={false}
-                        plugins={[
-                            dayGridPlugin,
-                            timeGridPlugin,
-                            interactionPlugin,
-                            listPlugin
-                        ]}
+                        plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin, listPlugin]}
                         initialView="dayGridMonth"
                         locales={allLocales}
                         locale={'fr'}
                         themeSystem="bootstrap"
                         dayMaxEvents={2}
-                        direction='ltr'
+                        direction="ltr"
                         height={800}
                         stickyHeaderDates={false}
                         eventTimeFormat={eventTimeFormat}

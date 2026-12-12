@@ -1,4 +1,4 @@
-import  { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Offcanvas, Button, Form, Modal } from 'react-bootstrap';
 import FalconCloseButton from 'components/common/FalconCloseButton';
@@ -14,7 +14,7 @@ import HabilitationService from 'services/habilitationsService';
 
 import { Axios } from 'helpers/axios';
 
-import { useForm } from "react-hook-form";
+import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { fournisseurAddForm } from 'helpers/yupValidationSchema';
 
@@ -26,27 +26,35 @@ const Fournisseurs = () => {
         try {
             const getConfig = await Axios.get('/fournisseurs/getFournisseurs');
             setFournisseurs(getConfig.data);
-            
+
             setReadyToDisplay(true);
         } catch (error) {
-            console.log(error)
+            console.log(error);
         }
-    }
+    };
 
     const colonnes = [
         {
             accessorKey: 'nomFournisseur',
             header: 'Nom',
             cell: ({ row }) => {
-				return(<Link to={'/fournisseurs/'+row.original.idFournisseur}>{row.original.nomFournisseur}</Link>);
-			},
+                return (
+                    <Link to={'/fournisseurs/' + row.original.idFournisseur}>
+                        {row.original.nomFournisseur}
+                    </Link>
+                );
+            },
         },
         {
             accessorKey: 'siteWebFournisseur',
             header: 'Site',
             cell: ({ row }) => {
-				return(<Link to={row.original.siteWebFournisseur}>{row.original.siteWebFournisseur}</Link>);
-			},
+                return (
+                    <Link to={row.original.siteWebFournisseur}>
+                        {row.original.siteWebFournisseur}
+                    </Link>
+                );
+            },
         },
         {
             accessorKey: 'telephoneFournisseur',
@@ -56,64 +64,75 @@ const Fournisseurs = () => {
             accessorKey: 'actions',
             header: 'Actions',
             cell: ({ row }) => {
-				return(<>
-                    <IconButton
-                        icon='eye'
-                        size = 'sm'
-                        variant="outline-primary"
-                        className="me-1"
-                        onClick={()=>{navigate('/fournisseurs/'+row.original.idFournisseur)}}
-                    />
-                    {HabilitationService.habilitations['fournisseurs_suppression'] ? 
+                return (
+                    <>
                         <IconButton
-                            icon='trash'
-                            size = 'sm'
-                            variant="outline-danger"
+                            icon="eye"
+                            size="sm"
+                            variant="outline-primary"
                             className="me-1"
-                            onClick={()=>{handleShowDeleteModal(row.original.idFournisseur)}}
+                            onClick={() => {
+                                navigate('/fournisseurs/' + row.original.idFournisseur);
+                            }}
                         />
-                    : null}
-                </>);
-			},
+                        {HabilitationService.habilitations['fournisseurs_suppression'] ? (
+                            <IconButton
+                                icon="trash"
+                                size="sm"
+                                variant="outline-danger"
+                                className="me-1"
+                                onClick={() => {
+                                    handleShowDeleteModal(row.original.idFournisseur);
+                                }}
+                            />
+                        ) : null}
+                    </>
+                );
+            },
         },
     ];
 
     useEffect(() => {
         initPage();
-    }, [])
+    }, []);
 
     const navigate = useNavigate();
     //formulaire d'ajout
     const [showOffCanevas, setShowOffCanevas] = useState(false);
     const [isLoading, setLoading] = useState(false);
-    const { register, handleSubmit, formState: { errors }, reset } = useForm({
+    const {
+        register,
+        handleSubmit,
+        formState: { errors },
+        reset,
+    } = useForm({
         resolver: yupResolver(fournisseurAddForm),
     });
     const handleCloseOffCanevas = () => {
         setShowOffCanevas(false);
         reset();
         setLoading(false);
-    }
+    };
     const handleShowOffCanevas = () => {
         setShowOffCanevas(true);
-    }
+    };
     const ajouterEntree = async (data) => {
         try {
             setLoading(true);
 
-            const response = await Axios.post('/fournisseurs/addFournisseur',{
+            const response = await Axios.post('/fournisseurs/addFournisseur', {
                 nomFournisseur: data.nomFournisseur,
             });
 
             let idTarget = response.data.idFournisseur;
-            navigate('/fournisseurs/'+idTarget);
+            navigate('/fournisseurs/' + idTarget);
 
             handleCloseOffCanevas();
             setLoading(false);
         } catch (error) {
-            console.error(error)
+            console.error(error);
         }
-    }
+    };
 
     /* DELETE */
     const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -133,80 +152,119 @@ const Fournisseurs = () => {
         try {
             setLoading(true);
 
-            await Axios.post('/fournisseurs/deleteFournisseur',{
+            await Axios.post('/fournisseurs/deleteFournisseur', {
                 idFournisseur: deleteModalIdFournisseur,
             });
-            
+
             initPage();
             handleCloseDeleteModal();
             setLoading(false);
         } catch (e) {
             console.log(e);
         }
-    }
+    };
 
-    return (<>
-        <PageHeader
-            title="Fournisseurs"
-            className="mb-3"
-        />
+    return (
+        <>
+            <PageHeader
+                title="Fournisseurs"
+                className="mb-3"
+            />
 
-        <Offcanvas show={showOffCanevas} onHide={handleCloseOffCanevas} placement='end'>
-            <Offcanvas.Header closeButton >
-                <Offcanvas.Title>Nouveau fournisseur</Offcanvas.Title>
-            </Offcanvas.Header>
-            <Offcanvas.Body>
-                <Form onSubmit={handleSubmit(ajouterEntree)}>
+            <Offcanvas
+                show={showOffCanevas}
+                onHide={handleCloseOffCanevas}
+                placement="end"
+            >
+                <Offcanvas.Header closeButton>
+                    <Offcanvas.Title>Nouveau fournisseur</Offcanvas.Title>
+                </Offcanvas.Header>
+                <Offcanvas.Body>
+                    <Form onSubmit={handleSubmit(ajouterEntree)}>
                         <Form.Group className="mb-3">
                             <Form.Label>Libellé</Form.Label>
-                            <Form.Control size="sm" type="text" name='nomFournisseur' id='nomFournisseur' {...register('nomFournisseur')}/>
+                            <Form.Control
+                                size="sm"
+                                type="text"
+                                name="nomFournisseur"
+                                id="nomFournisseur"
+                                {...register('nomFournisseur')}
+                            />
                             <small className="text-danger">{errors.nomFournisseur?.message}</small>
                         </Form.Group>
-                    <Button variant='primary' className='me-2 mb-1' type="submit" disabled={isLoading}>{isLoading ? 'Patientez...' : 'Ajouter'}</Button>
-                </Form>
-            </Offcanvas.Body>
-        </Offcanvas>
+                        <Button
+                            variant="primary"
+                            className="me-2 mb-1"
+                            type="submit"
+                            disabled={isLoading}
+                        >
+                            {isLoading ? 'Patientez...' : 'Ajouter'}
+                        </Button>
+                    </Form>
+                </Offcanvas.Body>
+            </Offcanvas>
 
-        <Modal show={showDeleteModal} onHide={handleCloseDeleteModal} backdrop="static" keyboard={false}>
-            <Modal.Header>
-                <Modal.Title>Suppression</Modal.Title>
-                <FalconCloseButton onClick={handleCloseDeleteModal}/>
-            </Modal.Header>
-            <Modal.Body>{fournisseursDelete}</Modal.Body>
-            <Modal.Footer>
-                <Button variant="secondary" onClick={handleCloseDeleteModal}>
-                    Annuler
-                </Button>
-                <Button variant='danger' onClick={supprimerEntree} disabled={isLoading}>{isLoading ? 'Patientez...' : 'Supprimer'}</Button>
-            </Modal.Footer>
-        </Modal>
-
-        <FalconComponentCard noGuttersBottom className="mb-3">
-            <FalconComponentCard.Body
-                scope={{ ActionButton }}
-                noLight
+            <Modal
+                show={showDeleteModal}
+                onHide={handleCloseDeleteModal}
+                backdrop="static"
+                keyboard={false}
             >
-                {readyToDisplay ?
-                    <GPMtable
-                        columns={colonnes}
-                        data={fournisseurs}
-                        topButtonShow={true}
-                        topButton={
-                            HabilitationService.habilitations['fournisseurs_ajout'] ?
-                                <IconButton
-                                    icon='plus'
-                                    size = 'sm'
-                                    variant="outline-success"
-                                    onClick={handleShowOffCanevas}
-                                >Nouveau fournisseur</IconButton>
-                            : null
-                        }
-                        
-                    />
-                : <LoaderInfiniteLoop />}
-            </FalconComponentCard.Body>
-        </FalconComponentCard>
-    </>);
+                <Modal.Header>
+                    <Modal.Title>Suppression</Modal.Title>
+                    <FalconCloseButton onClick={handleCloseDeleteModal} />
+                </Modal.Header>
+                <Modal.Body>{fournisseursDelete}</Modal.Body>
+                <Modal.Footer>
+                    <Button
+                        variant="secondary"
+                        onClick={handleCloseDeleteModal}
+                    >
+                        Annuler
+                    </Button>
+                    <Button
+                        variant="danger"
+                        onClick={supprimerEntree}
+                        disabled={isLoading}
+                    >
+                        {isLoading ? 'Patientez...' : 'Supprimer'}
+                    </Button>
+                </Modal.Footer>
+            </Modal>
+
+            <FalconComponentCard
+                noGuttersBottom
+                className="mb-3"
+            >
+                <FalconComponentCard.Body
+                    scope={{ ActionButton }}
+                    noLight
+                >
+                    {readyToDisplay ? (
+                        <GPMtable
+                            columns={colonnes}
+                            data={fournisseurs}
+                            topButtonShow={true}
+                            topButton={
+                                HabilitationService.habilitations['fournisseurs_ajout'] ? (
+                                    <IconButton
+                                        icon="plus"
+                                        size="sm"
+                                        variant="outline-success"
+                                        onClick={handleShowOffCanevas}
+                                    >
+                                        Nouveau fournisseur
+                                    </IconButton>
+                                ) : null
+                            }
+                        />
+                    ) : (
+                        <LoaderInfiniteLoop />
+                    )}
+                </FalconComponentCard.Body>
+            </FalconComponentCard>
+        </>
+    );
 };
 
 export default Fournisseurs;

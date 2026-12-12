@@ -1,26 +1,48 @@
-<!DOCTYPE html>
-<html lang="fr" dir="ltr">
-  <head>
-    <!-- Configuration d'exécution (montée au déploiement), chargée avant l'application -->
-    <script src="/env.js"></script>
-    <meta charset="utf-8" />
-    <link rel="shortcut icon" href="/favicon.ico" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#2c7be5" />
+<!doctype html>
+<html
+    lang="fr"
+    dir="ltr"
+>
+    <head>
+        <!-- Configuration d'exécution (montée au déploiement), chargée avant l'application -->
+        <script src="/env.js"></script>
+        <meta charset="utf-8" />
+        <link
+            rel="shortcut icon"
+            href="/favicon.ico"
+        />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1"
+        />
+        <meta
+            name="theme-color"
+            content="#2c7be5"
+        />
 
-    <link rel="manifest" href="/manifest.json" crossorigin="use-credentials" />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,500,600,700|Poppins:100,200,300,400,500,600,700,800,900&display=swap"
-    />
+        <link
+            rel="manifest"
+            href="/manifest.json"
+            crossorigin="use-credentials"
+        />
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,500,600,700|Poppins:100,200,300,400,500,600,700,800,900&display=swap"
+        />
 
-    <!-- Titre posé par src/index.jsx (window.__ENV__.APP_NAME) : aucun script inline, pour la CSP -->
-    <title></title>
-  </head>
+        <!-- Titre posé par src/index.jsx (window.__ENV__.APP_NAME) : aucun script inline, pour la CSP -->
+        <title></title>
+    </head>
 
-  <body>
-    <noscript>JavaScript doit être activé pour utiliser l'application.</noscript>
-    <main class="main" id="main"></main>
-    <script type="module" src="/src/index.jsx"></script>
-  </body>
+    <body>
+        <noscript>JavaScript doit être activé pour utiliser l'application.</noscript>
+        <main
+            class="main"
+            id="main"
+        ></main>
+        <script
+            type="module"
+            src="/src/index.jsx"
+        ></script>
+    </body>
 </html>

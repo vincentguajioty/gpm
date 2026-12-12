@@ -1,4 +1,4 @@
-import  { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Offcanvas, Button, Form, Modal } from 'react-bootstrap';
 import FalconCloseButton from 'components/common/FalconCloseButton';
@@ -15,7 +15,7 @@ import HabilitationService from 'services/habilitationsService';
 
 import { Axios } from 'helpers/axios';
 
-import { useForm } from "react-hook-form";
+import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { vhfEquipementsAddForm } from 'helpers/yupValidationSchema';
 
@@ -28,25 +28,29 @@ const Equipements = () => {
     const initPage = async () => {
         try {
             const getData = await Axios.get('/vhf/getEquipementsVhf');
-            setEquipementsVhf(getData.data);  
-            
+            setEquipementsVhf(getData.data);
+
             setReadyToDisplay(true);
         } catch (error) {
-            console.log(error)
+            console.log(error);
         }
-    }
+    };
 
     useEffect(() => {
         initPage();
-    }, [])
+    }, []);
 
     const colonnes = [
         {
             accessorKey: 'vhfIndicatif',
             header: 'Indicatif',
             cell: ({ row }) => {
-				return(<Link to={'/vhfEquipements/'+row.original.idVhfEquipement}>{row.original.vhfIndicatif}</Link>);
-			},
+                return (
+                    <Link to={'/vhfEquipements/' + row.original.idVhfEquipement}>
+                        {row.original.vhfIndicatif}
+                    </Link>
+                );
+            },
         },
         {
             accessorKey: 'libelleType',
@@ -68,75 +72,90 @@ const Equipements = () => {
             accessorKey: 'nbAlertesEnCours',
             header: 'Alertes bénévoles',
             cell: ({ row }) => {
-                return(row.original.nbAlertesEnCours > 0 ? <SoftBadge>{row.original.nbAlertesEnCours}</SoftBadge> : null);
+                return row.original.nbAlertesEnCours > 0 ? (
+                    <SoftBadge>{row.original.nbAlertesEnCours}</SoftBadge>
+                ) : null;
             },
         },
         {
             accessorKey: 'libellePlan',
             header: 'Plan de fréquence',
             cell: ({ row }) => {
-				return(row.original.idVhfPlan > 0 ? <SoftBadge bg='info'>{row.original.libellePlan}</SoftBadge> : <SoftBadge bg='danger'>Non-Programmée</SoftBadge>);
-			},
+                return row.original.idVhfPlan > 0 ? (
+                    <SoftBadge bg="info">{row.original.libellePlan}</SoftBadge>
+                ) : (
+                    <SoftBadge bg="danger">Non-Programmée</SoftBadge>
+                );
+            },
         },
         {
             accessorKey: 'actions',
             header: 'Actions',
             cell: ({ row }) => {
-				return(
+                return (
                     <>
                         <IconButton
-                            icon='eye'
-                            size = 'sm'
+                            icon="eye"
+                            size="sm"
                             variant="outline-primary"
                             className="me-1"
-                            onClick={()=>{navigate('/vhfEquipements/'+row.original.idVhfEquipement)}}
+                            onClick={() => {
+                                navigate('/vhfEquipements/' + row.original.idVhfEquipement);
+                            }}
                         />
-                        {HabilitationService.habilitations['vhf_equipement_suppression'] ? 
+                        {HabilitationService.habilitations['vhf_equipement_suppression'] ? (
                             <IconButton
-                                icon='trash'
-                                size = 'sm'
+                                icon="trash"
+                                size="sm"
                                 variant="outline-danger"
                                 className="me-1"
-                                onClick={()=>{handleShowDeleteModal(row.original.idVhfEquipement)}}
+                                onClick={() => {
+                                    handleShowDeleteModal(row.original.idVhfEquipement);
+                                }}
                             />
-                        : null}
+                        ) : null}
                     </>
                 );
-			},
+            },
         },
     ];
 
     //formulaire d'ajout
     const [showOffCanevas, setShowOffCanevas] = useState(false);
     const [isLoading, setLoading] = useState(false);
-    const { register, handleSubmit, formState: { errors }, reset } = useForm({
+    const {
+        register,
+        handleSubmit,
+        formState: { errors },
+        reset,
+    } = useForm({
         resolver: yupResolver(vhfEquipementsAddForm),
     });
     const handleCloseOffCanevas = () => {
         setShowOffCanevas(false);
         reset();
         setLoading(false);
-    }
+    };
     const handleShowOffCanevas = () => {
         setShowOffCanevas(true);
-    }
+    };
     const ajouterEntree = async (data) => {
         try {
             setLoading(true);
 
-            const response = await Axios.post('/vhf/addEquipement',{
+            const response = await Axios.post('/vhf/addEquipement', {
                 vhfIndicatif: data.vhfIndicatif,
             });
 
             let idTarget = response.data.idVhfEquipement;
-            navigate('/vhfEquipements/'+idTarget);
+            navigate('/vhfEquipements/' + idTarget);
 
             handleCloseOffCanevas();
             setLoading(false);
         } catch (error) {
-            console.error(error)
+            console.error(error);
         }
-    }
+    };
 
     /* DELETE */
     const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -156,80 +175,120 @@ const Equipements = () => {
         try {
             setLoading(true);
 
-            await Axios.post('/vhf/deleteEquipement',{
+            await Axios.post('/vhf/deleteEquipement', {
                 idVhfEquipement: deleteModalIdVhfEquipement,
             });
-            
+
             initPage();
             handleCloseDeleteModal();
             setLoading(false);
         } catch (e) {
             console.log(e);
         }
-    }
+    };
 
-    return (<>
-        <PageHeader
-            preTitle="Transmissions"
-            title="Equipements radios et accessoires"
-            className="mb-3"
-        />
+    return (
+        <>
+            <PageHeader
+                preTitle="Transmissions"
+                title="Equipements radios et accessoires"
+                className="mb-3"
+            />
 
-        <Offcanvas show={showOffCanevas} onHide={handleCloseOffCanevas} placement='end'>
-            <Offcanvas.Header closeButton >
-                <Offcanvas.Title>Nouvel équipement radio</Offcanvas.Title>
-            </Offcanvas.Header>
-            <Offcanvas.Body>
-                <Form onSubmit={handleSubmit(ajouterEntree)}>
-                    <Form.Group className="mb-3">
-                        <Form.Label>Indicatif</Form.Label>
-                        <Form.Control size="sm" type="text" name='vhfIndicatif' id='vhfIndicatif' {...register('vhfIndicatif')}/>
-                        <small className="text-danger">{errors.vhfIndicatif?.message}</small>
-                    </Form.Group>
-                    <Button variant='primary' className='me-2 mb-1' type="submit" disabled={isLoading}>{isLoading ? 'Patientez...' : 'Ajouter'}</Button>
-                </Form>
-            </Offcanvas.Body>
-        </Offcanvas>
-
-        <Modal show={showDeleteModal} onHide={handleCloseDeleteModal} backdrop="static" keyboard={false}>
-            <Modal.Header>
-                <Modal.Title>Suppression</Modal.Title>
-                <FalconCloseButton onClick={handleCloseDeleteModal}/>
-            </Modal.Header>
-            <Modal.Body>{vhfEquipementsDelete}</Modal.Body>
-            <Modal.Footer>
-                <Button variant="secondary" onClick={handleCloseDeleteModal}>
-                    Annuler
-                </Button>
-                <Button variant='danger' onClick={supprimerEntree} disabled={isLoading}>{isLoading ? 'Patientez...' : 'Supprimer'}</Button>
-            </Modal.Footer>
-        </Modal>
-
-        <FalconComponentCard noGuttersBottom className="mb-3">
-            <FalconComponentCard.Body
-                scope={{ ActionButton }}
-                noLight
+            <Offcanvas
+                show={showOffCanevas}
+                onHide={handleCloseOffCanevas}
+                placement="end"
             >
-                {readyToDisplay ?
-                    <GPMtable
-                        columns={colonnes}
-                        data={equipementsVhf}
-                        topButtonShow={true}
-                        topButton={
-                            HabilitationService.habilitations['vhf_equipement_ajout'] ?
-                                <IconButton
-                                    icon='plus'
-                                    size = 'sm'
-                                    variant="outline-success"
-                                    onClick={handleShowOffCanevas}
-                                >Nouvel équipement</IconButton>
-                            : null
-                        }
-                    />
-                : <LoaderInfiniteLoop />}
-            </FalconComponentCard.Body>
-        </FalconComponentCard>
-    </>);
+                <Offcanvas.Header closeButton>
+                    <Offcanvas.Title>Nouvel équipement radio</Offcanvas.Title>
+                </Offcanvas.Header>
+                <Offcanvas.Body>
+                    <Form onSubmit={handleSubmit(ajouterEntree)}>
+                        <Form.Group className="mb-3">
+                            <Form.Label>Indicatif</Form.Label>
+                            <Form.Control
+                                size="sm"
+                                type="text"
+                                name="vhfIndicatif"
+                                id="vhfIndicatif"
+                                {...register('vhfIndicatif')}
+                            />
+                            <small className="text-danger">{errors.vhfIndicatif?.message}</small>
+                        </Form.Group>
+                        <Button
+                            variant="primary"
+                            className="me-2 mb-1"
+                            type="submit"
+                            disabled={isLoading}
+                        >
+                            {isLoading ? 'Patientez...' : 'Ajouter'}
+                        </Button>
+                    </Form>
+                </Offcanvas.Body>
+            </Offcanvas>
+
+            <Modal
+                show={showDeleteModal}
+                onHide={handleCloseDeleteModal}
+                backdrop="static"
+                keyboard={false}
+            >
+                <Modal.Header>
+                    <Modal.Title>Suppression</Modal.Title>
+                    <FalconCloseButton onClick={handleCloseDeleteModal} />
+                </Modal.Header>
+                <Modal.Body>{vhfEquipementsDelete}</Modal.Body>
+                <Modal.Footer>
+                    <Button
+                        variant="secondary"
+                        onClick={handleCloseDeleteModal}
+                    >
+                        Annuler
+                    </Button>
+                    <Button
+                        variant="danger"
+                        onClick={supprimerEntree}
+                        disabled={isLoading}
+                    >
+                        {isLoading ? 'Patientez...' : 'Supprimer'}
+                    </Button>
+                </Modal.Footer>
+            </Modal>
+
+            <FalconComponentCard
+                noGuttersBottom
+                className="mb-3"
+            >
+                <FalconComponentCard.Body
+                    scope={{ ActionButton }}
+                    noLight
+                >
+                    {readyToDisplay ? (
+                        <GPMtable
+                            columns={colonnes}
+                            data={equipementsVhf}
+                            topButtonShow={true}
+                            topButton={
+                                HabilitationService.habilitations['vhf_equipement_ajout'] ? (
+                                    <IconButton
+                                        icon="plus"
+                                        size="sm"
+                                        variant="outline-success"
+                                        onClick={handleShowOffCanevas}
+                                    >
+                                        Nouvel équipement
+                                    </IconButton>
+                                ) : null
+                            }
+                        />
+                    ) : (
+                        <LoaderInfiniteLoop />
+                    )}
+                </FalconComponentCard.Body>
+            </FalconComponentCard>
+        </>
+    );
 };
 
 export default Equipements;

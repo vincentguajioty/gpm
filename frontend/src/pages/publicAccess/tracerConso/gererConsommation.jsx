@@ -1,6 +1,6 @@
-import  {useState, useEffect} from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router';
-import { Row, Col, Alert, } from 'react-bootstrap';
+import { Row, Col, Alert } from 'react-bootstrap';
 import PageHeader from 'components/common/PageHeader';
 import dayjs from 'helpers/dates';
 import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
@@ -14,7 +14,7 @@ import GestionReappro from './gererReappro';
 import ConfigurationService from 'services/configurationService';
 
 const GererConsommation = () => {
-    let {idConsommation} = useParams();
+    let { idConsommation } = useParams();
 
     const [isLoading, setLoading] = useState(true);
     const [consommation, setConsommation] = useState([]);
@@ -23,65 +23,64 @@ const GererConsommation = () => {
 
     const initPage = async () => {
         try {
-            const tempSocket = socketIO.connect(window.__ENV__.APP_BACKEND_URL,{withCredentials: true, extraHeaders: {
-                "token": 'PUBLIC_ACCESS'
-            }});
-            await tempSocket.emit("consommation_join_evenement", 'consommation-'+idConsommation);
+            const tempSocket = socketIO.connect(window.__ENV__.APP_BACKEND_URL, {
+                withCredentials: true,
+                extraHeaders: {
+                    token: 'PUBLIC_ACCESS',
+                },
+            });
+            await tempSocket.emit('consommation_join_evenement', 'consommation-' + idConsommation);
             setSocket(tempSocket);
 
-            let getData = await Axios.post('/consommations/getOneConso',{
+            let getData = await Axios.post('/consommations/getOneConso', {
                 idConsommation: idConsommation,
             });
             setConsommation(getData.data);
-            
+
             setLoading(false);
         } catch (error) {
-            console.log(error)
+            console.log(error);
         }
-    }
+    };
 
-    useEffect(()=>{
+    useEffect(() => {
         initPage();
-    },[])
+    }, []);
 
     const getListeLotsImpactesFromElements = (elements) => {
         let lots = [];
-        for(const element of elements)
-        {
-            if(!lots.some(item => item.idLot == element.idLot))
-            {
+        for (const element of elements) {
+            if (!lots.some((item) => item.idLot == element.idLot)) {
                 lots.push({
                     idLot: element.idLot,
                     libelleLot: element.libelleLot,
                     value: element.idLot,
                     label: element.libelleLot,
-                })
+                });
             }
         }
         return lots;
-    }
+    };
 
-    useEffect(()=>{
-        if(socket)
-        {
+    useEffect(() => {
+        if (socket) {
             socket.removeAllListeners();
 
-            socket.on("consommation_addElement", (data)=>{
-                let elementExisting = consommation.elements.filter(elem => elem.idConsommationMateriel == data.idConsommationMateriel);
+            socket.on('consommation_addElement', (data) => {
+                let elementExisting = consommation.elements.filter(
+                    (elem) => elem.idConsommationMateriel == data.idConsommationMateriel,
+                );
 
                 let tempArray = [];
-                if(elementExisting.length == 1)
-                {
-                    for(const elem of consommation.elements)
-                    {
-                        if(elem.idConsommationMateriel == data.idConsommationMateriel)
-                        {
+                if (elementExisting.length == 1) {
+                    for (const elem of consommation.elements) {
+                        if (elem.idConsommationMateriel == data.idConsommationMateriel) {
                             tempArray.push(data);
-                        }else{
+                        } else {
                             tempArray.push(elem);
                         }
                     }
-                }else{
+                } else {
                     tempArray = consommation.elements;
                     tempArray.push(data);
                 }
@@ -90,24 +89,20 @@ const GererConsommation = () => {
                     consommation: consommation.consommation,
                     elements: tempArray,
                     lotsImpactes: getListeLotsImpactesFromElements(tempArray),
-                })
-            })
+                });
+            });
 
-            socket.on("consommation_updateElement", (data)=>{
+            socket.on('consommation_updateElement', (data) => {
                 let tempArray = [];
-                for(const elem of consommation.elements)
-                {
-                    if(elem.idConsommationMateriel == data.toUpdate.idConsommationMateriel)
-                    {
+                for (const elem of consommation.elements) {
+                    if (elem.idConsommationMateriel == data.toUpdate.idConsommationMateriel) {
                         tempArray.push(data.toUpdate);
-                    }else{
-                        if(data.toDelete != null)
-                        {
-                            if(elem.idConsommationMateriel != data.toDelete)
-                            {
+                    } else {
+                        if (data.toDelete != null) {
+                            if (elem.idConsommationMateriel != data.toDelete) {
                                 tempArray.push(elem);
                             }
-                        }else{
+                        } else {
                             tempArray.push(elem);
                         }
                     }
@@ -117,15 +112,13 @@ const GererConsommation = () => {
                     consommation: consommation.consommation,
                     elements: tempArray,
                     lotsImpactes: getListeLotsImpactesFromElements(tempArray),
-                })
-            })
+                });
+            });
 
-            socket.on("consommation_deleteElement", (data)=>{
+            socket.on('consommation_deleteElement', (data) => {
                 let tempArray = [];
-                for(const elem of consommation.elements)
-                {
-                    if(elem.idConsommationMateriel != data.idConsommationMateriel)
-                    {
+                for (const elem of consommation.elements) {
+                    if (elem.idConsommationMateriel != data.idConsommationMateriel) {
                         tempArray.push(elem);
                     }
                 }
@@ -133,36 +126,45 @@ const GererConsommation = () => {
                     consommation: consommation.consommation,
                     elements: tempArray,
                     lotsImpactes: getListeLotsImpactesFromElements(tempArray),
-                })
-            })
+                });
+            });
 
-            socket.on("consommation_reloadPage", ()=>{
+            socket.on('consommation_reloadPage', () => {
                 location.reload();
-            })
+            });
         }
-    },[socket, consommation])
-    
-    if(isLoading)
-    {
-        return(<LoaderInfiniteLoop/>);
-    }else{
-        return (<>
-            <PageHeader
-                preTitle="Espace public"
-                title="Tracer la consommation de matériel"
-                description={dayjs(consommation.consommation.dateConsommation).format('DD/MM/YYYY') + ' ' + consommation.consommation.evenementConsommation + ' géré par ' + consommation.consommation.nomDeclarantConsommation}
-                qrCodeURL={ConfigurationService.config?.urlsite ? ConfigurationService.config.urlsite+'/consoPublic/'+idConsommation : null}
-                className="mb-3"
-            />
+    }, [socket, consommation]);
 
-            {consommation.consommation.reapproEnCours == true ?
-                <GestionReappro
-                    socket={socket}
-                    idConsommation={idConsommation}
-                    consommation={consommation}
+    if (isLoading) {
+        return <LoaderInfiniteLoop />;
+    } else {
+        return (
+            <>
+                <PageHeader
+                    preTitle="Espace public"
+                    title="Tracer la consommation de matériel"
+                    description={
+                        dayjs(consommation.consommation.dateConsommation).format('DD/MM/YYYY') +
+                        ' ' +
+                        consommation.consommation.evenementConsommation +
+                        ' géré par ' +
+                        consommation.consommation.nomDeclarantConsommation
+                    }
+                    qrCodeURL={
+                        ConfigurationService.config?.urlsite
+                            ? ConfigurationService.config.urlsite + '/consoPublic/' + idConsommation
+                            : null
+                    }
+                    className="mb-3"
                 />
-            :
-                consommation.consommation.declarationEnCours == true ?
+
+                {consommation.consommation.reapproEnCours == true ? (
+                    <GestionReappro
+                        socket={socket}
+                        idConsommation={idConsommation}
+                        consommation={consommation}
+                    />
+                ) : consommation.consommation.declarationEnCours == true ? (
                     <Row>
                         <Col md={4}>
                             <AjouterConsommable
@@ -179,10 +181,14 @@ const GererConsommation = () => {
                             />
                         </Col>
                     </Row>
-                :
-                    <Alert variant='success'>Ce rapport de consommation est maintenant clos, <Link to='/'>revenir à l'accueil.</Link></Alert>
-            }
-        </>);
+                ) : (
+                    <Alert variant="success">
+                        Ce rapport de consommation est maintenant clos,{' '}
+                        <Link to="/">revenir à l'accueil.</Link>
+                    </Alert>
+                )}
+            </>
+        );
     }
 };
 

@@ -1,5 +1,5 @@
-import  {useState} from 'react';
-import {  Row, Col } from 'react-bootstrap';
+import { useState } from 'react';
+import { Row, Col } from 'react-bootstrap';
 
 import { Lottie } from 'lottie-react';
 import lottieClos from 'components/widgets/lottie-commandeClose';
@@ -8,9 +8,7 @@ import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
 
 import { Axios } from 'helpers/axios';
 
-const OneCentreExport = ({
-    idCentreDeCout,
-}) => {
+const OneCentreExport = ({ idCentreDeCout }) => {
     const [isLoading, setLoading] = useState(false);
     const [downloadGenerated, setDownloadGenerated] = useState(false);
 
@@ -18,21 +16,23 @@ const OneCentreExport = ({
         try {
             setLoading(true);
 
-            let fileRequest = await Axios.post('/centresCouts/genererExport',{
+            let fileRequest = await Axios.post('/centresCouts/genererExport', {
                 idCentreDeCout: idCentreDeCout,
             });
 
-            let documentData = await Axios.post('getSecureFile/temp',
-            {
-                fileName: fileRequest.data.fileName,
-            },
-            {
-                responseType: 'blob'
-            });
-            
+            let documentData = await Axios.post(
+                'getSecureFile/temp',
+                {
+                    fileName: fileRequest.data.fileName,
+                },
+                {
+                    responseType: 'blob',
+                },
+            );
+
             // create file link in browser's memory
             const href = URL.createObjectURL(documentData.data);
-            
+
             // create "a" HTML element with href to file & click
             const link = document.createElement('a');
             link.href = href;
@@ -43,41 +43,50 @@ const OneCentreExport = ({
             // clean up "a" element & remove ObjectURL
             document.body.removeChild(link);
             URL.revokeObjectURL(href);
-            
+
             setDownloadGenerated(true);
             setLoading(false);
         } catch (error) {
-            console.log(error)
+            console.log(error);
         }
-    }
+    };
 
-    if(isLoading)
-    {
-        return <LoaderInfiniteLoop/>
-    }else{
-        return(<>
-            {downloadGenerated ?
-                <Row className='mt-3'>
-                    <Col className="text-center">
-                        <center>
-                            <div className="wizard-lottie-wrapper w-25">
-                                <div className="wizard-lottie mx-auto">
-                                    <Lottie src={lottieClos} autoplay loop={true} />
+    if (isLoading) {
+        return <LoaderInfiniteLoop />;
+    } else {
+        return (
+            <>
+                {downloadGenerated ? (
+                    <Row className="mt-3">
+                        <Col className="text-center">
+                            <center>
+                                <div className="wizard-lottie-wrapper w-25">
+                                    <div className="wizard-lottie mx-auto">
+                                        <Lottie
+                                            src={lottieClos}
+                                            autoplay
+                                            loop={true}
+                                        />
+                                    </div>
                                 </div>
-                            </div>
-                            <h4 className="mb-1 mt-3">Fichier généré, le téléchargement va commencer</h4>
-                        </center>
-                    </Col>
-                </Row>
-            :
-                <center>
-                    <IconButton
-                        onClick={requestExport}
-                        icon='download'
-                    >Télécharger l'export des opérations</IconButton>
-                </center>
-            }
-        </>);
+                                <h4 className="mb-1 mt-3">
+                                    Fichier généré, le téléchargement va commencer
+                                </h4>
+                            </center>
+                        </Col>
+                    </Row>
+                ) : (
+                    <center>
+                        <IconButton
+                            onClick={requestExport}
+                            icon="download"
+                        >
+                            Télécharger l'export des opérations
+                        </IconButton>
+                    </center>
+                )}
+            </>
+        );
     }
 };
 

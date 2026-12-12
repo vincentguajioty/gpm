@@ -10,9 +10,16 @@ import halfCircle from 'assets/img/illustrations/half-circle.png';
 
 const AuthPwdForgotten = ({ leftSideContent, children }) => {
     return (
-        <Section fluid className="py-0">
+        <Section
+            fluid
+            className="py-0"
+        >
             <Row className="g-0 min-vh-100 flex-center">
-                <Col lg={8} xxl={5} className="py-3 position-relative">
+                <Col
+                    lg={8}
+                    xxl={5}
+                    className="py-3 position-relative"
+                >
                     <img
                         className="bg-auth-circle-shape"
                         src={bgShape}
@@ -28,7 +35,10 @@ const AuthPwdForgotten = ({ leftSideContent, children }) => {
                     <Card className="overflow-hidden z-index-1">
                         <Card.Body className="p-0">
                             <Row className="h-100 g-0">
-                                <Col md={5} className="text-white text-center bg-card-gradient">
+                                <Col
+                                    md={5}
+                                    className="text-white text-center bg-card-gradient"
+                                >
                                     <div className="position-relative p-4 pt-md-5 pb-md-7">
                                         <Background
                                             image={halfCircle}
@@ -42,7 +52,8 @@ const AuthPwdForgotten = ({ leftSideContent, children }) => {
                                                 {window.__ENV__.APP_NAME}
                                             </Link>
                                             <p className="opacity-75 text-white">
-                                                Mot de passe oublié, procédure de réinitialisation du mot de passe en autonomie
+                                                Mot de passe oublié, procédure de réinitialisation
+                                                du mot de passe en autonomie
                                             </p>
                                         </div>
                                     </div>

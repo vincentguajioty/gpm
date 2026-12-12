@@ -34,7 +34,11 @@ const AdvanceTable = ({ headerClassName, bodyClassName, rowClassName, tableProps
                                     {header.isPlaceholder
                                         ? null
                                         : flexRender(colonne.columnDef.header, header.getContext())}
-                                    {triable ? <span className={tri ? 'sort ' + tri : 'sort'} /> : ''}
+                                    {triable ? (
+                                        <span className={tri ? 'sort ' + tri : 'sort'} />
+                                    ) : (
+                                        ''
+                                    )}
                                 </th>
                             );
                         })}
@@ -42,7 +46,10 @@ const AdvanceTable = ({ headerClassName, bodyClassName, rowClassName, tableProps
                 </thead>
                 <tbody className={bodyClassName}>
                     {table.getRowModel().rows.map((row) => (
-                        <tr key={row.id} className={rowClassName}>
+                        <tr
+                            key={row.id}
+                            className={rowClassName}
+                        >
                             {row.getAllCells().map((cell) => (
                                 <td key={cell.id}>
                                     {flexRender(cell.column.columnDef.cell, cell.getContext())}

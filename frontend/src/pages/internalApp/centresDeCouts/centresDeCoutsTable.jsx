@@ -1,4 +1,4 @@
-import  {useState,} from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Offcanvas, Button, Form } from 'react-bootstrap';
 import GPMtable from 'components/gpmTable/gpmTable';
@@ -6,7 +6,7 @@ import dayjs from 'helpers/dates';
 import IconButton from 'components/common/IconButton';
 import SoftBadge from 'components/common/SoftBadge';
 
-import { useForm } from "react-hook-form";
+import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { centresCoutsAddForm } from 'helpers/yupValidationSchema';
 
@@ -14,91 +14,109 @@ import { Axios } from 'helpers/axios';
 import HabilitationService from 'services/habilitationsService';
 
 import DatePicker from 'react-datepicker';
-import { registerLocale, setDefaultLocale } from  "react-datepicker";
+import { registerLocale, setDefaultLocale } from 'react-datepicker';
 import fr from 'date-fns/locale/fr';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
-const CentresDeCoutsTable = ({
-    centresArrayFiltered
-}) => {
+const CentresDeCoutsTable = ({ centresArrayFiltered }) => {
     const colonnes = [
         {
             accessorKey: 'libelleCentreDecout',
             header: 'Libellé',
             cell: ({ row, getValue }) => {
-				const value = getValue();
-				return(<Link to={'/couts/'+row.original.idCentreDeCout}>{value}</Link>);
-			},
+                const value = getValue();
+                return <Link to={'/couts/' + row.original.idCentreDeCout}>{value}</Link>;
+            },
         },
         {
             accessorKey: 'statutOuverture',
             header: 'Etat',
-            cell: ({  getValue }) => {
+            cell: ({ getValue }) => {
                 const value = getValue();
                 switch (value) {
                     case '1 - Ouvert':
-                        return <SoftBadge bg='success'>{value}</SoftBadge>
+                        return <SoftBadge bg="success">{value}</SoftBadge>;
 
                     case '2 - Futur':
-                        return <SoftBadge bg='info'>{value}</SoftBadge>
+                        return <SoftBadge bg="info">{value}</SoftBadge>;
 
                     case '3 - Clos':
-                        return <SoftBadge bg='secondary'>{value}</SoftBadge>
-                
+                        return <SoftBadge bg="secondary">{value}</SoftBadge>;
+
                     default:
-                        return <SoftBadge bg='danger'>ERREUR</SoftBadge>
+                        return <SoftBadge bg="danger">ERREUR</SoftBadge>;
                 }
-			},
+            },
         },
         {
             accessorKey: 'dateOuverture',
             header: 'Dates',
             cell: ({ row }) => {
-				return(<>
-                    {row.original.dateOuverture && row.original.dateOuverture != null ? <SoftBadge className='me-1 mb-1'>Ouverture le: {dayjs(row.original.dateOuverture).format('DD/MM/YYYY')}</SoftBadge> : null}<br/>
-                    {row.original.dateFermeture && row.original.dateFermeture != null ? <SoftBadge className='me-1 mb-1'>Fermeture le: {dayjs(row.original.dateFermeture).format('DD/MM/YYYY')}</SoftBadge> : null}
-                </>);
-			},
+                return (
+                    <>
+                        {row.original.dateOuverture && row.original.dateOuverture != null ? (
+                            <SoftBadge className="me-1 mb-1">
+                                Ouverture le:{' '}
+                                {dayjs(row.original.dateOuverture).format('DD/MM/YYYY')}
+                            </SoftBadge>
+                        ) : null}
+                        <br />
+                        {row.original.dateFermeture && row.original.dateFermeture != null ? (
+                            <SoftBadge className="me-1 mb-1">
+                                Fermeture le:{' '}
+                                {dayjs(row.original.dateFermeture).format('DD/MM/YYYY')}
+                            </SoftBadge>
+                        ) : null}
+                    </>
+                );
+            },
         },
         {
             accessorKey: 'gestionnaires',
             header: 'Gestionnaires',
-            cell: ({  getValue }) => {
-				const value = getValue();
-				return(value.map((personne)=>{return(
-                    <><SoftBadge className='me-1 mb-1' bg={personne.actif ? 'success' : 'secondary'}>{personne.identifiant}</SoftBadge><br/></>
-                )}));
-			},
+            cell: ({ getValue }) => {
+                const value = getValue();
+                return value.map((personne) => {
+                    return (
+                        <>
+                            <SoftBadge
+                                className="me-1 mb-1"
+                                bg={personne.actif ? 'success' : 'secondary'}
+                            >
+                                {personne.identifiant}
+                            </SoftBadge>
+                            <br />
+                        </>
+                    );
+                });
+            },
         },
         {
             accessorKey: 'soldeActuel',
             header: 'Solde actuel',
-            cell: ({  getValue }) => {
-				const value = getValue();
-				if(value > 0)
-                {
-                    return <SoftBadge bg='success'>{value} €</SoftBadge>;
-                }else if(value == 0)
-                {
-                    return <SoftBadge bg='warning'>{value} €</SoftBadge>;
-                }else{
-                    return <SoftBadge bg='danger'>{value} €</SoftBadge>;
+            cell: ({ getValue }) => {
+                const value = getValue();
+                if (value > 0) {
+                    return <SoftBadge bg="success">{value} €</SoftBadge>;
+                } else if (value == 0) {
+                    return <SoftBadge bg="warning">{value} €</SoftBadge>;
+                } else {
+                    return <SoftBadge bg="danger">{value} €</SoftBadge>;
                 }
-			},
+            },
         },
         {
             accessorKey: 'commandesAintegrer',
             header: 'Commandes à intégrer',
-            cell: ({  getValue }) => {
-				const value = getValue();
-				if(value > 0)
-                {
-                    return <SoftBadge bg='warning'>{value}</SoftBadge>;
-                }else{
-                    return <SoftBadge bg='success'>{value}</SoftBadge>;
+            cell: ({ getValue }) => {
+                const value = getValue();
+                if (value > 0) {
+                    return <SoftBadge bg="warning">{value}</SoftBadge>;
+                } else {
+                    return <SoftBadge bg="success">{value}</SoftBadge>;
                 }
-			},
+            },
         },
         {
             accessorKey: 'actions',
@@ -109,23 +127,30 @@ const CentresDeCoutsTable = ({
     //Add offCanevas
     const [showOffCanevas, setShowOffCanevas] = useState(false);
     const [isLoading, setLoading] = useState(false);
-    const { register, handleSubmit, formState: { errors }, setValue, reset, watch } = useForm({
+    const {
+        register,
+        handleSubmit,
+        formState: { errors },
+        setValue,
+        reset,
+        watch,
+    } = useForm({
         resolver: yupResolver(centresCoutsAddForm),
     });
     const handleShowOffCanevas = () => {
         setShowOffCanevas(true);
-    }
+    };
     const handleCloseOffCanevas = () => {
         setShowOffCanevas(false);
         reset();
-    }
-    
+    };
+
     const navigate = useNavigate();
     const ajouterCentre = async (data) => {
         try {
             setLoading(true);
 
-            const response = await Axios.post('/centresCouts/addCentre',{
+            const response = await Axios.post('/centresCouts/addCentre', {
                 libelleCentreDecout: data.libelleCentreDecout,
                 commentairesCentreCout: data.commentairesCentreCout,
                 dateOuverture: data.dateOuverture,
@@ -133,74 +158,99 @@ const CentresDeCoutsTable = ({
             });
 
             let idTarget = response.data.idCentreDeCout;
-            navigate('/couts/'+idTarget);
+            navigate('/couts/' + idTarget);
 
             handleCloseOffCanevas();
             setLoading(false);
         } catch (error) {
-            console.log(error)
+            console.log(error);
         }
-    }
+    };
 
-    return (<>
-        <Offcanvas show={showOffCanevas} onHide={handleCloseOffCanevas} placement='end'>
-            <Offcanvas.Header closeButton >
-                <Offcanvas.Title>Nouveau centre de cout</Offcanvas.Title>
-            </Offcanvas.Header>
-            <Offcanvas.Body>
-                <Form onSubmit={handleSubmit(ajouterCentre)}>
-                    <Form.Group className="mb-3">
-                        <Form.Label>Titre du centre</Form.Label>
-                        <Form.Control size="sm" type="text" name='libelleCentreDecout' id='libelleCentreDecout' {...register('libelleCentreDecout')}/>
-                        <small className="text-danger">{errors.libelleCentreDecout?.message}</small>
-                    </Form.Group>
-                    <Form.Group className="mb-3">
-                        <Form.Label>Ouverture du centre</Form.Label>
-                        <DatePicker
-                            selected={watch("dateOuverture")}
-                            onChange={(date)=>setValue("dateOuverture", date)}
-                            formatWeekDay={day => day.slice(0, 3)}
-                            className='form-control'
-                            placeholderText="Choisir une date"
-                            dateFormat="dd/MM/yyyy"
-                            fixedHeight
-                            locale="fr"
-                        />
-                        <small className="text-danger">{errors.dateOuverture?.message}</small>
-                    </Form.Group>
-                    <Form.Group className="mb-3">
-                        <Form.Label>Fermeture du centre</Form.Label>
-                        <DatePicker
-                            selected={watch("dateFermeture")}
-                            onChange={(date)=>setValue("dateFermeture", date)}
-                            formatWeekDay={day => day.slice(0, 3)}
-                            className='form-control'
-                            placeholderText="Choisir une date"
-                            dateFormat="dd/MM/yyyy"
-                            fixedHeight
-                            locale="fr"
-                        />
-                        <small className="text-danger">{errors.dateFermeture?.message}</small>
-                    </Form.Group>
-                    <Button variant='primary' className='me-2 mb-1' type="submit" disabled={isLoading}>{isLoading ? 'Patientez...' : 'Ajouter'}</Button>
-                </Form>
-            </Offcanvas.Body>
-        </Offcanvas>
+    return (
+        <>
+            <Offcanvas
+                show={showOffCanevas}
+                onHide={handleCloseOffCanevas}
+                placement="end"
+            >
+                <Offcanvas.Header closeButton>
+                    <Offcanvas.Title>Nouveau centre de cout</Offcanvas.Title>
+                </Offcanvas.Header>
+                <Offcanvas.Body>
+                    <Form onSubmit={handleSubmit(ajouterCentre)}>
+                        <Form.Group className="mb-3">
+                            <Form.Label>Titre du centre</Form.Label>
+                            <Form.Control
+                                size="sm"
+                                type="text"
+                                name="libelleCentreDecout"
+                                id="libelleCentreDecout"
+                                {...register('libelleCentreDecout')}
+                            />
+                            <small className="text-danger">
+                                {errors.libelleCentreDecout?.message}
+                            </small>
+                        </Form.Group>
+                        <Form.Group className="mb-3">
+                            <Form.Label>Ouverture du centre</Form.Label>
+                            <DatePicker
+                                selected={watch('dateOuverture')}
+                                onChange={(date) => setValue('dateOuverture', date)}
+                                formatWeekDay={(day) => day.slice(0, 3)}
+                                className="form-control"
+                                placeholderText="Choisir une date"
+                                dateFormat="dd/MM/yyyy"
+                                fixedHeight
+                                locale="fr"
+                            />
+                            <small className="text-danger">{errors.dateOuverture?.message}</small>
+                        </Form.Group>
+                        <Form.Group className="mb-3">
+                            <Form.Label>Fermeture du centre</Form.Label>
+                            <DatePicker
+                                selected={watch('dateFermeture')}
+                                onChange={(date) => setValue('dateFermeture', date)}
+                                formatWeekDay={(day) => day.slice(0, 3)}
+                                className="form-control"
+                                placeholderText="Choisir une date"
+                                dateFormat="dd/MM/yyyy"
+                                fixedHeight
+                                locale="fr"
+                            />
+                            <small className="text-danger">{errors.dateFermeture?.message}</small>
+                        </Form.Group>
+                        <Button
+                            variant="primary"
+                            className="me-2 mb-1"
+                            type="submit"
+                            disabled={isLoading}
+                        >
+                            {isLoading ? 'Patientez...' : 'Ajouter'}
+                        </Button>
+                    </Form>
+                </Offcanvas.Body>
+            </Offcanvas>
 
-        <GPMtable
-            columns={colonnes}
-            data={centresArrayFiltered}
-            topButtonShow={true}
-            topButton={HabilitationService.habilitations.cout_ajout ?
-                <IconButton
-                    icon='plus'
-                    size = 'sm'
-                    variant="outline-success"
-                    onClick={handleShowOffCanevas}
-                >Nouveau Centre</IconButton>
-            : null}
-        />
-    </>);
+            <GPMtable
+                columns={colonnes}
+                data={centresArrayFiltered}
+                topButtonShow={true}
+                topButton={
+                    HabilitationService.habilitations.cout_ajout ? (
+                        <IconButton
+                            icon="plus"
+                            size="sm"
+                            variant="outline-success"
+                            onClick={handleShowOffCanevas}
+                        >
+                            Nouveau Centre
+                        </IconButton>
+                    ) : null
+                }
+            />
+        </>
+    );
 };
 
 export default CentresDeCoutsTable;

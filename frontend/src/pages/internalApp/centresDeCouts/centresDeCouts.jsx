@@ -1,4 +1,4 @@
-import  {useState, useEffect} from 'react';
+import { useState, useEffect } from 'react';
 import { Card, Row, Col, Accordion } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import FalconComponentCard from 'components/common/FalconComponentCard';
@@ -24,68 +24,79 @@ const CentresDeCouts = () => {
 
             setPageReady(true);
         } catch (error) {
-            console.log(error)
+            console.log(error);
         }
-    }
+    };
 
-    useEffect(()=>{
+    useEffect(() => {
         initPage();
-    },[])
+    }, []);
 
-    return (<>
-        <PageHeader
-            title="Centes de couts"
-            className="mb-3"
-        />
+    return (
+        <>
+            <PageHeader
+                title="Centes de couts"
+                className="mb-3"
+            />
 
-        {pageReady ?
-            <Row>
-                <Col md={3}>
-                    {grandEcran ? (
-                        <FalconComponentCard noGuttersBottom className="mb-3">
+            {pageReady ? (
+                <Row>
+                    <Col md={3}>
+                        {grandEcran ? (
+                            <FalconComponentCard
+                                noGuttersBottom
+                                className="mb-3"
+                            >
+                                <FalconComponentCard.Body
+                                    scope={{ ActionButton }}
+                                    noLight
+                                >
+                                    <CentresDeCoursFilter
+                                        centresArray={centresArray}
+                                        setCentresArrayFiltered={setCentresArrayFiltered}
+                                    />
+                                </FalconComponentCard.Body>
+                            </FalconComponentCard>
+                        ) : (
+                            <Card className="mb-3">
+                                <Accordion className="mb-3">
+                                    <Accordion.Item
+                                        eventKey="filtres"
+                                        flush="true"
+                                    >
+                                        <Accordion.Header>
+                                            <FontAwesomeIcon icon="filter" /> Filtres
+                                        </Accordion.Header>
+                                        <Accordion.Body>
+                                            <CentresDeCoursFilter
+                                                centresArray={centresArray}
+                                                setCentresArrayFiltered={setCentresArrayFiltered}
+                                            />
+                                        </Accordion.Body>
+                                    </Accordion.Item>
+                                </Accordion>
+                            </Card>
+                        )}
+                    </Col>
+                    <Col md={9}>
+                        <FalconComponentCard
+                            noGuttersBottom
+                            className="mb-3"
+                        >
                             <FalconComponentCard.Body
                                 scope={{ ActionButton }}
                                 noLight
                             >
-                                <CentresDeCoursFilter
-                                    centresArray={centresArray}
-                                    setCentresArrayFiltered={setCentresArrayFiltered}
-                                />
+                                <CentresDeCoutsTable centresArrayFiltered={centresArrayFiltered} />
                             </FalconComponentCard.Body>
                         </FalconComponentCard>
-                    ) : (
-                        <Card className="mb-3">
-                            <Accordion className="mb-3">
-                                <Accordion.Item eventKey="filtres" flush="true">
-                                    <Accordion.Header>
-                                        <FontAwesomeIcon icon="filter"/> Filtres
-                                    </Accordion.Header>
-                                    <Accordion.Body>
-                                        <CentresDeCoursFilter
-                                            centresArray={centresArray}
-                                            setCentresArrayFiltered={setCentresArrayFiltered}
-                                        />
-                                    </Accordion.Body>
-                                </Accordion.Item>
-                            </Accordion>
-                        </Card>
-                    )}
-                </Col>
-                <Col md={9}>
-                    <FalconComponentCard noGuttersBottom className="mb-3">
-                        <FalconComponentCard.Body
-                            scope={{ ActionButton }}
-                            noLight
-                        >
-                            <CentresDeCoutsTable
-                                centresArrayFiltered={centresArrayFiltered}
-                            />
-                        </FalconComponentCard.Body>
-                    </FalconComponentCard>
-                </Col>
-            </Row>
-        : <LoaderInfiniteLoop/>}
-    </>);
+                    </Col>
+                </Row>
+            ) : (
+                <LoaderInfiniteLoop />
+            )}
+        </>
+    );
 };
 
 export default CentresDeCouts;

@@ -1,4 +1,4 @@
-import  { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
 import SoftBadge from 'components/common/SoftBadge';
 import GPMtable from 'components/gpmTable/gpmTable';
@@ -18,33 +18,32 @@ const SacsTable = ({
     filterIdLot = null,
 }) => {
     const [pageNeedsRefresh, setPageNeedsRefresh] = useState(false);
-    
+
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [sacs, setSacs] = useState([]);
 
     const initPage = async () => {
         try {
-            const getData = await Axios.post('/sacs/getSacs',{
-                filterIdLot: filterIdLot
+            const getData = await Axios.post('/sacs/getSacs', {
+                filterIdLot: filterIdLot,
             });
-            setSacs(getData.data);  
-            
+            setSacs(getData.data);
+
             setReadyToDisplay(true);
         } catch (error) {
-            console.log(error)
+            console.log(error);
         }
-    }
+    };
 
     useEffect(() => {
         initPage();
-    }, [])
+    }, []);
     useEffect(() => {
-        if(pageNeedsRefresh)
-        {
+        if (pageNeedsRefresh) {
             setPageNeedsRefresh(false);
             initPage();
         }
-    }, [pageNeedsRefresh])
+    }, [pageNeedsRefresh]);
 
     const colonnes = [
         {
@@ -62,55 +61,65 @@ const SacsTable = ({
             header: 'Contenu',
             isHidden: !displayContenu,
             cell: ({ row }) => {
-				return(
+                return (
                     <SacsContentModal
                         idSac={row.original.idSac}
                         libelleSac={row.original.libelleSac}
                         inventaireEnCours={row.original.inventaireEnCours}
                     />
                 );
-			},
+            },
         },
         {
             accessorKey: 'actions',
             header: 'Actions',
             isHidden: !displayActions,
             cell: ({ row }) => {
-				return(
+                return (
                     <>
-                        {row.original.inventaireEnCours ?
-                            <SoftBadge bg='danger'>INVENTAIRE EN COURS</SoftBadge>    
-                        :
+                        {row.original.inventaireEnCours ? (
+                            <SoftBadge bg="danger">INVENTAIRE EN COURS</SoftBadge>
+                        ) : (
                             <>
-                                {HabilitationService.habilitations['sac_modification'] ? 
-                                    <SacsForm idSac={row.original.idSac} element={row.original} setPageNeedsRefresh={setPageNeedsRefresh} />
-                                : null}
-                                {HabilitationService.habilitations['sac_suppression'] ? 
-                                    <SacsDeleteModal idSac={row.original.idSac} setPageNeedsRefresh={setPageNeedsRefresh} />
-                                : null}
+                                {HabilitationService.habilitations['sac_modification'] ? (
+                                    <SacsForm
+                                        idSac={row.original.idSac}
+                                        element={row.original}
+                                        setPageNeedsRefresh={setPageNeedsRefresh}
+                                    />
+                                ) : null}
+                                {HabilitationService.habilitations['sac_suppression'] ? (
+                                    <SacsDeleteModal
+                                        idSac={row.original.idSac}
+                                        setPageNeedsRefresh={setPageNeedsRefresh}
+                                    />
+                                ) : null}
                             </>
-                        }
+                        )}
                     </>
                 );
-			},
+            },
         },
     ];
 
     return (
-    <>
-        {readyToDisplay ?
-            <GPMtable
-                columns={colonnes}
-                data={sacs}
-                topButtonShow={true}
-                topButton={
-                    HabilitationService.habilitations['sac_ajout'] ?
-                        <SacsForm setPageNeedsRefresh={setPageNeedsRefresh} />
-                    : null
-                }
-            />
-        : <LoaderInfiniteLoop />}
-    </>);
+        <>
+            {readyToDisplay ? (
+                <GPMtable
+                    columns={colonnes}
+                    data={sacs}
+                    topButtonShow={true}
+                    topButton={
+                        HabilitationService.habilitations['sac_ajout'] ? (
+                            <SacsForm setPageNeedsRefresh={setPageNeedsRefresh} />
+                        ) : null
+                    }
+                />
+            ) : (
+                <LoaderInfiniteLoop />
+            )}
+        </>
+    );
 };
 
 export default SacsTable;

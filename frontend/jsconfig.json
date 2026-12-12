@@ -1,7 +1,7 @@
 {
-  "compilerOptions": {
-    "baseUrl": "src",
-    "jsx": "react-jsx"
-  },
-  "exclude": ["node_modules", "build"]
+    "compilerOptions": {
+        "baseUrl": "src",
+        "jsx": "react-jsx"
+    },
+    "exclude": ["node_modules", "build"]
 }

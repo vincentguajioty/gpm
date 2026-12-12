@@ -1,4 +1,4 @@
-import  {useState, useEffect} from 'react';
+import { useState, useEffect } from 'react';
 import PageHeader from 'components/common/PageHeader';
 import { Card, Tabs, Tab } from 'react-bootstrap';
 import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
@@ -27,85 +27,115 @@ const ConfigGenerale = () => {
             setReadyToDisplay(true);
             setIsLoading(false);
         } catch (error) {
-            console.log(error)
+            console.log(error);
         }
-    }
+    };
 
-    useEffect(()=> {
+    useEffect(() => {
         initPage();
-    }, [])
-    useEffect(()=> {
-        if(pageNeedsRefresh)
-        {
+    }, []);
+    useEffect(() => {
+        if (pageNeedsRefresh) {
             setPageNeedsRefresh(false);
             location.reload();
         }
-    }, [pageNeedsRefresh])
+    }, [pageNeedsRefresh]);
 
-    return (<>
-        <PageHeader
-            preTitle="Attention - Zone de paramétrage"
-            title="Paramétrage technique"
-            className="mb-3"
-        />
+    return (
+        <>
+            <PageHeader
+                preTitle="Attention - Zone de paramétrage"
+                title="Paramétrage technique"
+                className="mb-3"
+            />
 
-        {readyToDisplay ? <>
-            <Card>
-                <Tabs defaultActiveKey="general" id="uncontrolled-tab-example">
-                    <Tab eventKey="general" title="Générale" className='border-bottom border-x p-3'>
-                        <ConfigGeneraleTabGeneral
-                            config={config.general}
-                            setPageNeedsRefresh={setPageNeedsRefresh}
-                            isLoading={isLoading}
-                            setIsLoading={setIsLoading}
-                        />
-                    </Tab>
-                    <Tab eventKey="cnil" title="CNIL" className='border-bottom border-x p-3'>
-                        <ConfigGeneraleTabCNIL
-                            config={config.cnil}
-                            setPageNeedsRefresh={setPageNeedsRefresh}
-                            isLoading={isLoading}
-                            setIsLoading={setIsLoading}
-                        />
-                    </Tab>
-                    <Tab eventKey="aes" title="Cryptage AES" className='border-bottom border-x p-3'>
-                        <ConfigGeneraleTabAES
-                            config={config.aes}
-                            setPageNeedsRefresh={setPageNeedsRefresh}
-                            isLoading={isLoading}
-                            setIsLoading={setIsLoading}
-                        />
-                    </Tab>
-                    <Tab eventKey="notifcmd" title="Notifications des commandes" className='border-bottom border-x p-3'>
-                        <ConfigGeneraleTabNotifs
-                            config={config.notifcmd}
-                            setPageNeedsRefresh={setPageNeedsRefresh}
-                            isLoading={isLoading}
-                            setIsLoading={setIsLoading}
-                        />
-                    </Tab>
-                    <Tab eventKey="reglesCmd" title="Règles métier des commandes" className='border-bottom border-x p-3'>
-                        <ConfigGeneraleTabReglesCmd
-                            reglesCmd={config.reglesCmd}
-                            setPageNeedsRefresh={setPageNeedsRefresh}
-                            isLoading={isLoading}
-                            setIsLoading={setIsLoading}
-                        />
-                    </Tab>
-                    <Tab eventKey="alertesbenevoles" title="Fonctionnalités bénévoles" className='border-bottom border-x p-3'>
-                        <ConfigGeneraleTabAlertes
-                            config={config.alertesbenevoles}
-                            setPageNeedsRefresh={setPageNeedsRefresh}
-                            isLoading={isLoading}
-                            setIsLoading={setIsLoading}
-                        />
-                    </Tab>
-                </Tabs>
-            </Card>
-
-        </>:<LoaderInfiniteLoop/>}
-        
-    </>);
+            {readyToDisplay ? (
+                <>
+                    <Card>
+                        <Tabs
+                            defaultActiveKey="general"
+                            id="uncontrolled-tab-example"
+                        >
+                            <Tab
+                                eventKey="general"
+                                title="Générale"
+                                className="border-bottom border-x p-3"
+                            >
+                                <ConfigGeneraleTabGeneral
+                                    config={config.general}
+                                    setPageNeedsRefresh={setPageNeedsRefresh}
+                                    isLoading={isLoading}
+                                    setIsLoading={setIsLoading}
+                                />
+                            </Tab>
+                            <Tab
+                                eventKey="cnil"
+                                title="CNIL"
+                                className="border-bottom border-x p-3"
+                            >
+                                <ConfigGeneraleTabCNIL
+                                    config={config.cnil}
+                                    setPageNeedsRefresh={setPageNeedsRefresh}
+                                    isLoading={isLoading}
+                                    setIsLoading={setIsLoading}
+                                />
+                            </Tab>
+                            <Tab
+                                eventKey="aes"
+                                title="Cryptage AES"
+                                className="border-bottom border-x p-3"
+                            >
+                                <ConfigGeneraleTabAES
+                                    config={config.aes}
+                                    setPageNeedsRefresh={setPageNeedsRefresh}
+                                    isLoading={isLoading}
+                                    setIsLoading={setIsLoading}
+                                />
+                            </Tab>
+                            <Tab
+                                eventKey="notifcmd"
+                                title="Notifications des commandes"
+                                className="border-bottom border-x p-3"
+                            >
+                                <ConfigGeneraleTabNotifs
+                                    config={config.notifcmd}
+                                    setPageNeedsRefresh={setPageNeedsRefresh}
+                                    isLoading={isLoading}
+                                    setIsLoading={setIsLoading}
+                                />
+                            </Tab>
+                            <Tab
+                                eventKey="reglesCmd"
+                                title="Règles métier des commandes"
+                                className="border-bottom border-x p-3"
+                            >
+                                <ConfigGeneraleTabReglesCmd
+                                    reglesCmd={config.reglesCmd}
+                                    setPageNeedsRefresh={setPageNeedsRefresh}
+                                    isLoading={isLoading}
+                                    setIsLoading={setIsLoading}
+                                />
+                            </Tab>
+                            <Tab
+                                eventKey="alertesbenevoles"
+                                title="Fonctionnalités bénévoles"
+                                className="border-bottom border-x p-3"
+                            >
+                                <ConfigGeneraleTabAlertes
+                                    config={config.alertesbenevoles}
+                                    setPageNeedsRefresh={setPageNeedsRefresh}
+                                    isLoading={isLoading}
+                                    setIsLoading={setIsLoading}
+                                />
+                            </Tab>
+                        </Tabs>
+                    </Card>
+                </>
+            ) : (
+                <LoaderInfiniteLoop />
+            )}
+        </>
+    );
 };
 
 export default ConfigGenerale;

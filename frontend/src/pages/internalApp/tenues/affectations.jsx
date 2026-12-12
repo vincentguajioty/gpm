@@ -1,4 +1,4 @@
-import  { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
 import PageHeader from 'components/common/PageHeader';
 
@@ -28,43 +28,45 @@ const AffectationsTenues = () => {
 
             getData = await Axios.get('/tenues/getPersonnesSuggested');
             setPersonnesExternes(getData.data);
-            
+
             setReadyToDisplay(true);
         } catch (error) {
-            console.log(error)
+            console.log(error);
         }
-    }
+    };
 
     useEffect(() => {
         initPage();
-    }, [])
+    }, []);
 
     useEffect(() => {
-        if(pageNeedsRefresh)
-        {
+        if (pageNeedsRefresh) {
             setPageNeedsRefresh(false);
             initPage();
         }
-    }, [pageNeedsRefresh])
-    
-    return (<>
-        <PageHeader
-            preTitle="Gestion des tenues"
-            title="Affectation des tenues"
-            className="mb-3"
-        />
+    }, [pageNeedsRefresh]);
 
-        {readyToDisplay ?
-            <AffectationDetails
-                affectations={affectations}
-                affectationsRow={affectationsRow}
-                catalogue={catalogue}
-                personnesExternes={personnesExternes}
-                setPageNeedsRefresh={setPageNeedsRefresh}
+    return (
+        <>
+            <PageHeader
+                preTitle="Gestion des tenues"
+                title="Affectation des tenues"
+                className="mb-3"
             />
-        : <LoaderInfiniteLoop />}
 
-    </>);
+            {readyToDisplay ? (
+                <AffectationDetails
+                    affectations={affectations}
+                    affectationsRow={affectationsRow}
+                    catalogue={catalogue}
+                    personnesExternes={personnesExternes}
+                    setPageNeedsRefresh={setPageNeedsRefresh}
+                />
+            ) : (
+                <LoaderInfiniteLoop />
+            )}
+        </>
+    );
 };
 
 export default AffectationsTenues;

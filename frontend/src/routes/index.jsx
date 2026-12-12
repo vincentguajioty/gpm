@@ -80,104 +80,296 @@ import ActionsMassives from 'pages/internalApp/settings/actionsMassives/actionsM
 import APropos from 'pages/internalApp/settings/aPropos/aPropos';
 
 const FalconRoutes = () => {
-  return (
-    <Routes>
-      <Route element={<AuthSimpleLayout />}>
-        <Route path="/logout" element={<Logout />} />
-      </Route>
-      
-      <Route element={<PublicLayout />}>
-        <Route path="/" element={<Landing />} />
-        <Route path="/incidentPublic" element={<DeclarationIncident />} />
-        <Route path="/consoPublic" element={<TracerConso />} />
-        <Route path="/consoPublic/:idConsommation" element={<GererConsommation />} />
-        <Route path="/tenuesPublic" element={<GestionTenues />} />
-      </Route>
+    return (
+        <Routes>
+            <Route element={<AuthSimpleLayout />}>
+                <Route
+                    path="/logout"
+                    element={<Logout />}
+                />
+            </Route>
 
-      <Route element={<AuthSimpleLayout />}>
-        <Route path="/login" element={<Login />} />
-      </Route>
+            <Route element={<PublicLayout />}>
+                <Route
+                    path="/"
+                    element={<Landing />}
+                />
+                <Route
+                    path="/incidentPublic"
+                    element={<DeclarationIncident />}
+                />
+                <Route
+                    path="/consoPublic"
+                    element={<TracerConso />}
+                />
+                <Route
+                    path="/consoPublic/:idConsommation"
+                    element={<GererConsommation />}
+                />
+                <Route
+                    path="/tenuesPublic"
+                    element={<GestionTenues />}
+                />
+            </Route>
 
-      <Route path="/mdpOublie" element={<LoginPwdForgotten />} />
-      <Route path="/mdpOublie/:token" element={<LoginPwdForgotten />} />
-      
+            <Route element={<AuthSimpleLayout />}>
+                <Route
+                    path="/login"
+                    element={<Login />}
+                />
+            </Route>
 
-      <Route element={<ProtectedRoutes />}>
-        <Route path="/cguAtLogin" element={<LoginCGU />} />
+            <Route
+                path="/mdpOublie"
+                element={<LoginPwdForgotten />}
+            />
+            <Route
+                path="/mdpOublie/:token"
+                element={<LoginPwdForgotten />}
+            />
 
-        <Route element={<MainLayout />}>
-          <Route path="/home" element={<Home />} />
+            <Route element={<ProtectedRoutes />}>
+                <Route
+                    path="/cguAtLogin"
+                    element={<LoginCGU />}
+                />
 
-          <Route path="/lots" element={<Lots />} />
-          <Route path="/lots/:idLot" element={<LotDetails />} />
-          <Route path="/sacs" element={<Sacs />} />
-          <Route path="/lotsMateriel" element={<Materiels />} />
-          <Route path="/lotsAlertesBenevoles" element={<AlertesBenevolesLots />} />
-          <Route path="/rapportsConso" element={<RapportsConso />} />
-          <Route path="/inventaireLotEnCours/:idInventaire" element={<LotInventaireEnCours />} />
+                <Route element={<MainLayout />}>
+                    <Route
+                        path="/home"
+                        element={<Home />}
+                    />
 
-          <Route path="/reservesConteneurs" element={<Reserves />} />
-          <Route path="/reservesConteneurs/:idConteneur" element={<ConteneurDetails />} />
-          <Route path="/reservesMateriels" element={<MaterielsReserve />} />
-          <Route path="/inventaireReserveEnCours/:idReserveInventaire" element={<ReserveInventaireEnCours />} />
+                    <Route
+                        path="/lots"
+                        element={<Lots />}
+                    />
+                    <Route
+                        path="/lots/:idLot"
+                        element={<LotDetails />}
+                    />
+                    <Route
+                        path="/sacs"
+                        element={<Sacs />}
+                    />
+                    <Route
+                        path="/lotsMateriel"
+                        element={<Materiels />}
+                    />
+                    <Route
+                        path="/lotsAlertesBenevoles"
+                        element={<AlertesBenevolesLots />}
+                    />
+                    <Route
+                        path="/rapportsConso"
+                        element={<RapportsConso />}
+                    />
+                    <Route
+                        path="/inventaireLotEnCours/:idInventaire"
+                        element={<LotInventaireEnCours />}
+                    />
 
-          <Route path="/commandes" element={<Commandes />} />
-          <Route path="/commandes/:idCommande" element={<OneCommande />} />
-          <Route path="/couts" element={<CentresDeCouts />} />
-          <Route path="/couts/:idCentreDeCout" element={<OneCentre />} />
-          <Route path="/fournisseurs" element={<Fournisseurs />} />
-          <Route path="/fournisseurs/:idFournisseur" element={<FournisseurDetails />} />
+                    <Route
+                        path="/reservesConteneurs"
+                        element={<Reserves />}
+                    />
+                    <Route
+                        path="/reservesConteneurs/:idConteneur"
+                        element={<ConteneurDetails />}
+                    />
+                    <Route
+                        path="/reservesMateriels"
+                        element={<MaterielsReserve />}
+                    />
+                    <Route
+                        path="/inventaireReserveEnCours/:idReserveInventaire"
+                        element={<ReserveInventaireEnCours />}
+                    />
 
-          <Route path="/vhfFrequences" element={<Frequences />} />
-          <Route path="/vhfPlans" element={<Plans />} />
-          <Route path="/vhfEquipements" element={<Equipements />} />
-          <Route path="/vhfEquipements/:idVhfEquipement" element={<EquipementVhfDetails />} />
-          <Route path="/vhfStock" element={<TransmissionsStock />} />
-          <Route path="/vhfAlertesBenevoles" element={<AlertesBenevolesVhf />} />
+                    <Route
+                        path="/commandes"
+                        element={<Commandes />}
+                    />
+                    <Route
+                        path="/commandes/:idCommande"
+                        element={<OneCommande />}
+                    />
+                    <Route
+                        path="/couts"
+                        element={<CentresDeCouts />}
+                    />
+                    <Route
+                        path="/couts/:idCentreDeCout"
+                        element={<OneCentre />}
+                    />
+                    <Route
+                        path="/fournisseurs"
+                        element={<Fournisseurs />}
+                    />
+                    <Route
+                        path="/fournisseurs/:idFournisseur"
+                        element={<FournisseurDetails />}
+                    />
 
-          <Route path="/vehicules" element={<Vehicules />} />
-          <Route path="/vehicules/:idVehicule" element={<VehiculeDetails />} />
-          <Route path="/vehiculesDesinfections" element={<SuiviDesinfections />} />
-          <Route path="/vehiculesMaintenances" element={<SuiviMaintenances />} />
-          <Route path="/vehiculesAlertesBenevoles" element={<AlertesBenevolesVehicules />} />
-          <Route path="/vehiculesStock" element={<VehiculesStock />} />
+                    <Route
+                        path="/vhfFrequences"
+                        element={<Frequences />}
+                    />
+                    <Route
+                        path="/vhfPlans"
+                        element={<Plans />}
+                    />
+                    <Route
+                        path="/vhfEquipements"
+                        element={<Equipements />}
+                    />
+                    <Route
+                        path="/vhfEquipements/:idVhfEquipement"
+                        element={<EquipementVhfDetails />}
+                    />
+                    <Route
+                        path="/vhfStock"
+                        element={<TransmissionsStock />}
+                    />
+                    <Route
+                        path="/vhfAlertesBenevoles"
+                        element={<AlertesBenevolesVhf />}
+                    />
 
-          <Route path="/tenuesCatalogue" element={<Tenues />} />
-          <Route path="/tenuesSuivi" element={<AffectationsSuivi />} />
-          <Route path="/tenuesAffectation" element={<AffectationsTenues />} />
-          <Route path="/tenuesCautions" element={<Cautions />} />
+                    <Route
+                        path="/vehicules"
+                        element={<Vehicules />}
+                    />
+                    <Route
+                        path="/vehicules/:idVehicule"
+                        element={<VehiculeDetails />}
+                    />
+                    <Route
+                        path="/vehiculesDesinfections"
+                        element={<SuiviDesinfections />}
+                    />
+                    <Route
+                        path="/vehiculesMaintenances"
+                        element={<SuiviMaintenances />}
+                    />
+                    <Route
+                        path="/vehiculesAlertesBenevoles"
+                        element={<AlertesBenevolesVehicules />}
+                    />
+                    <Route
+                        path="/vehiculesStock"
+                        element={<VehiculesStock />}
+                    />
 
-          <Route path="/settingsReferentiels" element={<ReferentielsSettings />} />
-          <Route path="/settingsReferentiels/:idTypeLot" element={<ReferentielDetails />} />
-          <Route path="/settingsLotsReserves" element={<LotsReservesSettings />} />
-          <Route path="/settingsLieux" element={<LieuxSettings />} />
-          <Route path="/settingsVehicules" element={<VehiculesSettings />} />
-          <Route path="/settingsTransmissions" element={<TransmissionsSettings />} />
+                    <Route
+                        path="/tenuesCatalogue"
+                        element={<Tenues />}
+                    />
+                    <Route
+                        path="/tenuesSuivi"
+                        element={<AffectationsSuivi />}
+                    />
+                    <Route
+                        path="/tenuesAffectation"
+                        element={<AffectationsTenues />}
+                    />
+                    <Route
+                        path="/tenuesCautions"
+                        element={<Cautions />}
+                    />
 
-          <Route path="/teamUtilisateurs" element={<Utilisateurs />} />
-          <Route path="/teamUtilisateurs/:idPersonne" element={<UtilisateurDetails />} />
-          <Route path="/teamProfils" element={<Profils />} />
-          <Route path="/monCompte" element={<Moncompte />} />
-          <Route path="/teamMessages" element={<MessagesGeneraux />} />
-          <Route path="/teamMail" element={<EnvoiMailEquipe />} />
-          <Route path="/teamToDoList" element={<ToDoList />} />
+                    <Route
+                        path="/settingsReferentiels"
+                        element={<ReferentielsSettings />}
+                    />
+                    <Route
+                        path="/settingsReferentiels/:idTypeLot"
+                        element={<ReferentielDetails />}
+                    />
+                    <Route
+                        path="/settingsLotsReserves"
+                        element={<LotsReservesSettings />}
+                    />
+                    <Route
+                        path="/settingsLieux"
+                        element={<LieuxSettings />}
+                    />
+                    <Route
+                        path="/settingsVehicules"
+                        element={<VehiculesSettings />}
+                    />
+                    <Route
+                        path="/settingsTransmissions"
+                        element={<TransmissionsSettings />}
+                    />
 
-          <Route path="/settingsGeneraux" element={<ConfigGenerale />} />
-          <Route path="/settingsActionsMassives" element={<ActionsMassives />} />
-          <Route path="/settingsFAQ" element={<APropos />} />
+                    <Route
+                        path="/teamUtilisateurs"
+                        element={<Utilisateurs />}
+                    />
+                    <Route
+                        path="/teamUtilisateurs/:idPersonne"
+                        element={<UtilisateurDetails />}
+                    />
+                    <Route
+                        path="/teamProfils"
+                        element={<Profils />}
+                    />
+                    <Route
+                        path="/monCompte"
+                        element={<Moncompte />}
+                    />
+                    <Route
+                        path="/teamMessages"
+                        element={<MessagesGeneraux />}
+                    />
+                    <Route
+                        path="/teamMail"
+                        element={<EnvoiMailEquipe />}
+                    />
+                    <Route
+                        path="/teamToDoList"
+                        element={<ToDoList />}
+                    />
 
-        </Route>
-      </Route>
+                    <Route
+                        path="/settingsGeneraux"
+                        element={<ConfigGenerale />}
+                    />
+                    <Route
+                        path="/settingsActionsMassives"
+                        element={<ActionsMassives />}
+                    />
+                    <Route
+                        path="/settingsFAQ"
+                        element={<APropos />}
+                    />
+                </Route>
+            </Route>
 
-      <Route element={<ErrorLayout />}>
-        <Route path="errors/404" element={<Error404 />} />
-        <Route path="errors/500" element={<Error500 />} />
-      </Route>
+            <Route element={<ErrorLayout />}>
+                <Route
+                    path="errors/404"
+                    element={<Error404 />}
+                />
+                <Route
+                    path="errors/500"
+                    element={<Error500 />}
+                />
+            </Route>
 
-      {/* <Navigate to="/errors/404" /> */}
-      <Route path="*" element={<Navigate to="/errors/404" replace />} />
-    </Routes>
-  );
+            {/* <Navigate to="/errors/404" /> */}
+            <Route
+                path="*"
+                element={
+                    <Navigate
+                        to="/errors/404"
+                        replace
+                    />
+                }
+            />
+        </Routes>
+    );
 };
 
 export default FalconRoutes;

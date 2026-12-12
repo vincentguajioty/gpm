@@ -1,8 +1,7 @@
-
 import SoftBadge from 'components/common/SoftBadge';
 import GPMtable from 'components/gpmTable/gpmTable';
 
-const ReferentielContenuTableau = ({contenu}) => {
+const ReferentielContenuTableau = ({ contenu }) => {
     const colonnes = [
         {
             accessorKey: 'libelleMateriel',
@@ -15,10 +14,14 @@ const ReferentielContenuTableau = ({contenu}) => {
         {
             accessorKey: 'obligatoire',
             header: 'Obligation',
-            cell: ({  getValue }) => {
-				const value = getValue();
-				return(value ? <SoftBadge bg="info">Obligatoire</SoftBadge> : <SoftBadge bg="success">Facultatif</SoftBadge>);
-			},
+            cell: ({ getValue }) => {
+                const value = getValue();
+                return value ? (
+                    <SoftBadge bg="info">Obligatoire</SoftBadge>
+                ) : (
+                    <SoftBadge bg="success">Facultatif</SoftBadge>
+                );
+            },
         },
         {
             accessorKey: 'libelleCategorie',

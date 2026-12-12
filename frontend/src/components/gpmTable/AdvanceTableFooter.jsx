@@ -1,6 +1,6 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import classNames from 'classnames';
-import  { useState } from 'react';
+import { useState } from 'react';
 import { Button, Form } from 'react-bootstrap';
 import Flex from 'components/common/Flex';
 import IconButton from 'components/common/IconButton';
@@ -36,12 +36,15 @@ const AdvanceTableFooter = ({
     const [isAllVisible, setIsAllVisible] = useState(false);
     return (
         <Flex className={classNames(className, 'align-items-center justify-content-between')}>
-            <Flex alignItems="center" className="fs--1">
+            <Flex
+                alignItems="center"
+                className="fs--1"
+            >
                 {rowInfo && (
                     <p className="mb-0">
                         <span className="d-none d-sm-inline-block me-2">
-                            {pageSize * pageIndex + 1} à {pageSize * pageIndex + lignesPage}{' '}
-                            sur {rowCount}
+                            {pageSize * pageIndex + 1} à {pageSize * pageIndex + lignesPage} sur{' '}
+                            {rowCount}
                         </span>
                         {viewAllBtn && (
                             <>
@@ -53,11 +56,16 @@ const AdvanceTableFooter = ({
                                     onClick={() => {
                                         setIsAllVisible(!isAllVisible);
                                         // « Voir moins » revient au nombre de lignes par défaut (TABLEAUX_LIGNES_DEFAUT)
-                                        table.setPageSize(isAllVisible ? perPage : Math.max(rowCount, 1));
+                                        table.setPageSize(
+                                            isAllVisible ? perPage : Math.max(rowCount, 1),
+                                        );
                                     }}
                                 >
                                     Voir {isAllVisible ? 'moins' : 'tout'}
-                                    <FontAwesomeIcon icon="chevron-right" className="ms-1 fs--2" />
+                                    <FontAwesomeIcon
+                                        icon="chevron-right"
+                                        className="ms-1 fs--2"
+                                    />
                                 </Button>
                             </>
                         )}
@@ -73,7 +81,10 @@ const AdvanceTableFooter = ({
                             defaultValue={pageSize}
                         >
                             {rowsPerPageOptions.map((value) => (
-                                <option value={value} key={value}>
+                                <option
+                                    value={value}
+                                    key={value}
+                                >
                                     {value}
                                 </option>
                             ))}

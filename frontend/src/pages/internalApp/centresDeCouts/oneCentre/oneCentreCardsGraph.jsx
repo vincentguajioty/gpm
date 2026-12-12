@@ -1,23 +1,23 @@
-import  { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ReactEChartsCore from 'echarts-for-react/lib/core';
 import { PieChart } from 'echarts/charts';
 import {
-  GridComponent,
-  LegendComponent,
-  TitleComponent,
-  TooltipComponent
+    GridComponent,
+    LegendComponent,
+    TitleComponent,
+    TooltipComponent,
 } from 'echarts/components';
 import * as echarts from 'echarts/core';
 import { CanvasRenderer } from 'echarts/renderers';
 import { getColor, rgbaColor } from 'helpers/utils';
 
 echarts.use([
-  TitleComponent,
-  TooltipComponent,
-  GridComponent,
-  PieChart,
-  CanvasRenderer,
-  LegendComponent
+    TitleComponent,
+    TooltipComponent,
+    GridComponent,
+    PieChart,
+    CanvasRenderer,
+    LegendComponent,
 ]);
 
 const OneCentreCardsGraph = ({ data, soldeActuel, budgetTotalPositif }) => {
@@ -33,8 +33,8 @@ const OneCentreCardsGraph = ({ data, soldeActuel, budgetTotalPositif }) => {
                 textStyle: { color: getColor('dark') },
             },
             legend: { show: false },
-            series:[],
-        }
+            series: [],
+        };
 
         //Serie1 - details:
         let serieDetails = {
@@ -44,23 +44,24 @@ const OneCentreCardsGraph = ({ data, soldeActuel, budgetTotalPositif }) => {
             selectedMode: 'single',
             itemStyle: {
                 borderWidth: 2,
-                borderColor: getColor('gray-100')
+                borderColor: getColor('gray-100'),
             },
             label: { show: false },
             labelLine: { show: false },
             data: [],
-        }
-        for(const section of data)
-        {
-            for(const sousSection of section.sousSections)
-            {
+        };
+        for (const section of data) {
+            for (const sousSection of section.sousSections) {
                 serieDetails.data.push({
                     value: sousSection.montant,
                     name: sousSection.sousSectionName,
                     itemStyle: {
-                        color: rgbaColor(getColor(sousSection.color), sousSection.colorOpacity/100),
-                    }
-                })
+                        color: rgbaColor(
+                            getColor(sousSection.color),
+                            sousSection.colorOpacity / 100,
+                        ),
+                    },
+                });
             }
         }
         initialOptions.series.push(serieDetails);
@@ -73,35 +74,36 @@ const OneCentreCardsGraph = ({ data, soldeActuel, budgetTotalPositif }) => {
             barWidth: 10,
             itemStyle: {
                 borderWidth: 2,
-                borderColor: getColor('gray-100')
+                borderColor: getColor('gray-100'),
             },
             label: { show: false },
             labelLine: { show: false },
             data: [],
-        }
-        for(const section of data)
-        {
+        };
+        for (const section of data) {
             serieGlobal.data.push({
                 value: section.montant,
                 name: section.sectionName,
-                itemStyle: { color: rgbaColor(getColor(section.color), section.colorOpacity/100) },
+                itemStyle: {
+                    color: rgbaColor(getColor(section.color), section.colorOpacity / 100),
+                },
                 label: {
                     rich: {
                         per: {
-                            color: '#1C4F93'
-                        }
-                    }
-                }
+                            color: '#1C4F93',
+                        },
+                    },
+                },
             });
         }
         initialOptions.series.push(serieGlobal);
 
         setOtpionsForGraph(initialOptions);
-    }
+    };
 
-    useEffect(()=>{
+    useEffect(() => {
         initGraph();
-    },[data, budgetTotalPositif])
+    }, [data, budgetTotalPositif]);
 
     return (
         <div className="position-relative py-2">

@@ -9,23 +9,23 @@ import AesFournisseursChangeKey from '../aesFournisseurs/aesFournisseursChangeKe
 import AesFournisseursDisable from '../aesFournisseurs/aesFournisseursDisable';
 import AesFournisseursInitKey from '../aesFournisseurs/aesFournisseursInitKey';
 
-const ConfigGeneraleTabAES = ({
-    config,
-    setPageNeedsRefresh,
-    isLoading,
-    setIsLoading,
-}) => {
-    return (<>
-        {config.aesFournisseurTemoin == null ?
-            <AesFournisseursInitKey
-                setPageNeedsRefresh={setPageNeedsRefresh}
-                isLoading={isLoading}
-                setIsLoading={setIsLoading}
-            />
-        :
-            AesFournisseursService.aesTokenValidUntil && dayjs(AesFournisseursService.aesTokenValidUntil) > new Date() ?
+const ConfigGeneraleTabAES = ({ config, setPageNeedsRefresh, isLoading, setIsLoading }) => {
+    return (
+        <>
+            {config.aesFournisseurTemoin == null ? (
+                <AesFournisseursInitKey
+                    setPageNeedsRefresh={setPageNeedsRefresh}
+                    isLoading={isLoading}
+                    setIsLoading={setIsLoading}
+                />
+            ) : AesFournisseursService.aesTokenValidUntil &&
+              dayjs(AesFournisseursService.aesTokenValidUntil) > new Date() ? (
                 <>
-                    <Alert variant='warning'>Avant toute manipulation, il est très fortement recommandé D'ACTIVER LE MODE DE MAINTENANCE et de s'assurer que PLUS PERSONNE N'EST CONNECTE SUR LA PLATEFORME.</Alert>
+                    <Alert variant="warning">
+                        Avant toute manipulation, il est très fortement recommandé D'ACTIVER LE MODE
+                        DE MAINTENANCE et de s'assurer que PLUS PERSONNE N'EST CONNECTE SUR LA
+                        PLATEFORME.
+                    </Alert>
                     <AesFournisseursChangeKey
                         setPageNeedsRefresh={setPageNeedsRefresh}
                         isLoading={isLoading}
@@ -38,14 +38,15 @@ const ConfigGeneraleTabAES = ({
                     />
                     <AesFournisseursLock setPageNeedsRefresh={setPageNeedsRefresh} />
                 </>
-            :
+            ) : (
                 <AesFournisseursUnlock
                     setPageNeedsRefresh={setPageNeedsRefresh}
                     isLoading={isLoading}
                     setIsLoading={setIsLoading}
                 />
-        }
-    </>);
+            )}
+        </>
+    );
 };
 
 export default ConfigGeneraleTabAES;

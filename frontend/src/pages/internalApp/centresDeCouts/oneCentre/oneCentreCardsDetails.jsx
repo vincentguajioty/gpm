@@ -1,15 +1,15 @@
-import {  Row } from 'react-bootstrap';
+import { Row } from 'react-bootstrap';
 
-const OneCentreCardsDetails = ({
-    data
-}) => {
+const OneCentreCardsDetails = ({ data }) => {
     return (
         <Row className="g-3 font-sans-serif">
-            {data.map((section)=>{
-                return(
+            {data.map((section) => {
+                return (
                     <div className="rounded-3 border p-3">
                         <div className="d-flex align-items-center mb-4">
-                            <span className={`dot bg-${section.color} bg-opacity-${section.colorOpacity}`} />
+                            <span
+                                className={`dot bg-${section.color} bg-opacity-${section.colorOpacity}`}
+                            />
                             <h6 className="mb-0 fw-bold">{section.sectionName}</h6>
                         </div>
                         <ul className="list-unstyled mb-0">
@@ -25,13 +25,15 @@ const OneCentreCardsDetails = ({
                                     />
                                     <p className="lh-sm mb-0 text-700">
                                         {sousSection.sousSectionName}
-                                        <span className="text-900 ps-2">{sousSection.montant} €</span>
+                                        <span className="text-900 ps-2">
+                                            {sousSection.montant} €
+                                        </span>
                                     </p>
                                 </li>
                             ))}
                         </ul>
                     </div>
-                )
+                );
             })}
         </Row>
     );

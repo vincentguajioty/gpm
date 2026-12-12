@@ -1,16 +1,11 @@
-import  { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Card } from 'react-bootstrap';
 
 import OneCentreCardsGraph from './oneCentreCardsGraph';
 import OneCentreCardsDetails from './oneCentreCardsDetails';
 import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
 
-const OneCentreCards = ({
-    
-    centre,
-}) => {
-    
-
+const OneCentreCards = ({ centre }) => {
     const [data, setData] = useState();
     const [budgetTotalPositif, setBudgetTotalPositif] = useState(0);
     const [readyToDisplay, setReadyToDisplay] = useState(false);
@@ -20,38 +15,44 @@ const OneCentreCards = ({
             let budgetPositifEntrant = 0;
             let commandesIntegrees = 0;
             let operationsHorsCommandes = 0;
-            for(const operation of centre.operations)
-            {
+            for (const operation of centre.operations) {
                 budgetPositifEntrant += operation.montantEntrant;
 
-                if(operation.idCommande != null)
-                {
+                if (operation.idCommande != null) {
                     commandesIntegrees = commandesIntegrees + operation.montantSortant;
-                }else{
+                } else {
                     operationsHorsCommandes = operationsHorsCommandes + operation.montantSortant;
                 }
             }
 
             let commandesValideesNonIntegrees = 0;
-            for(const cmd of centre.commandesValideesNonIntegrees)
-            {
+            for (const cmd of centre.commandesValideesNonIntegrees) {
                 commandesValideesNonIntegrees += cmd.montantTotal;
             }
 
             let commandesNonValidees = 0;
-            for(const cmd of centre.commandesNonValidees)
-            {
+            for (const cmd of centre.commandesNonValidees) {
                 commandesNonValidees += cmd.montantTotal;
             }
 
-            let budgetRestantLibre = Math.round((budgetPositifEntrant - commandesIntegrees - operationsHorsCommandes - commandesValideesNonIntegrees - commandesNonValidees)*100)/100;
-            if(budgetRestantLibre <0){budgetRestantLibre = 0;}
+            let budgetRestantLibre =
+                Math.round(
+                    (budgetPositifEntrant -
+                        commandesIntegrees -
+                        operationsHorsCommandes -
+                        commandesValideesNonIntegrees -
+                        commandesNonValidees) *
+                        100,
+                ) / 100;
+            if (budgetRestantLibre < 0) {
+                budgetRestantLibre = 0;
+            }
 
             let finalArray = [
                 {
                     sectionID: 1,
                     sectionName: 'Disponible',
-                    montant: budgetRestantLibre+commandesNonValidees,
+                    montant: budgetRestantLibre + commandesNonValidees,
                     colorOpacity: 100,
                     color: 'success',
                     sousSections: [
@@ -74,7 +75,10 @@ const OneCentreCards = ({
                 {
                     sectionID: 2,
                     sectionName: 'Dépensé',
-                    montant: commandesIntegrees+commandesValideesNonIntegrees+operationsHorsCommandes,
+                    montant:
+                        commandesIntegrees +
+                        commandesValideesNonIntegrees +
+                        operationsHorsCommandes,
                     colorOpacity: 100,
                     color: 'warning',
                     sousSections: [
@@ -102,27 +106,35 @@ const OneCentreCards = ({
                     ],
                 },
             ];
-            
+
             setData(finalArray);
             setBudgetTotalPositif(budgetPositifEntrant);
 
             setReadyToDisplay(true);
         } catch (error) {
-            console.log(error)
+            console.log(error);
         }
-    }
+    };
 
-    useEffect(()=>{
+    useEffect(() => {
         initData();
-    },[centre])
+    }, [centre]);
 
     return (
         <Card>
             <Card.Body className="d-flex flex-column justify-content-between">
-                {readyToDisplay ? <>
-                    <OneCentreCardsGraph data={data} soldeActuel={centre.centreDetails.soldeActuel} budgetTotalPositif={budgetTotalPositif} />
-                    <OneCentreCardsDetails data={data} />
-                </>:<LoaderInfiniteLoop/>}
+                {readyToDisplay ? (
+                    <>
+                        <OneCentreCardsGraph
+                            data={data}
+                            soldeActuel={centre.centreDetails.soldeActuel}
+                            budgetTotalPositif={budgetTotalPositif}
+                        />
+                        <OneCentreCardsDetails data={data} />
+                    </>
+                ) : (
+                    <LoaderInfiniteLoop />
+                )}
             </Card.Body>
         </Card>
     );

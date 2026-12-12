@@ -1,4 +1,4 @@
-import  { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
 import SoftBadge from 'components/common/SoftBadge';
 import GPMtable from 'components/gpmTable/gpmTable';
@@ -22,32 +22,31 @@ const TransmissionsStockTable = ({
     hideAddButton = false,
 }) => {
     const [pageNeedsRefresh, setPageNeedsRefresh] = useState(false);
-    
+
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [materiels, setMateriels] = useState([]);
 
     const initPage = async () => {
         try {
             const getData = await Axios.get('/vhf/getAllVhfStock');
-            setMateriels(getData.data);  
-            
+            setMateriels(getData.data);
+
             setReadyToDisplay(true);
         } catch (error) {
-            console.log(error)
+            console.log(error);
         }
-    }
+    };
 
     useEffect(() => {
         initPage();
-    }, [])
+    }, []);
     useEffect(() => {
-        if(pageNeedsRefresh)
-        {
+        if (pageNeedsRefresh) {
             setPageNeedsRefresh(false);
             setReadyToDisplay(false);
             initPage();
         }
-    }, [pageNeedsRefresh])
+    }, [pageNeedsRefresh]);
 
     const colonnes = [
         {
@@ -60,14 +59,12 @@ const TransmissionsStockTable = ({
             header: 'Quantité',
             isHidden: !displayQuantite,
             cell: ({ row }) => {
-                return(
-                    row.original.quantiteVhfStock < row.original.quantiteAlerteVhfStock ?
-                        <SoftBadge bg='danger'>{row.original.quantiteVhfStock}</SoftBadge>
-                    :
-                        row.original.quantiteVhfStock == row.original.quantiteAlerteVhfStock ?
-                            <SoftBadge bg='warning'>{row.original.quantiteVhfStock}</SoftBadge>
-                        :
-                            <SoftBadge bg='success'>{row.original.quantiteVhfStock}</SoftBadge>
+                return row.original.quantiteVhfStock < row.original.quantiteAlerteVhfStock ? (
+                    <SoftBadge bg="danger">{row.original.quantiteVhfStock}</SoftBadge>
+                ) : row.original.quantiteVhfStock == row.original.quantiteAlerteVhfStock ? (
+                    <SoftBadge bg="warning">{row.original.quantiteVhfStock}</SoftBadge>
+                ) : (
+                    <SoftBadge bg="success">{row.original.quantiteVhfStock}</SoftBadge>
                 );
             },
         },
@@ -76,27 +73,30 @@ const TransmissionsStockTable = ({
             header: 'Péremption',
             isHidden: !displayPeremption,
             cell: ({ row }) => {
-                return(
-                    row.original.peremptionVhfStock != null ?
-                        new Date(row.original.peremptionVhfStock) < new Date() ?
-                            <SoftBadge bg='danger'>{dayjs(row.original.peremptionVhfStock).format('DD/MM/YYYY')}</SoftBadge>
-                        :
-                            new Date(row.original.peremptionNotificationVhfStock) < new Date() ?
-                                <SoftBadge bg='warning'>{dayjs(row.original.peremptionVhfStock).format('DD/MM/YYYY')}</SoftBadge>
-                            :
-                                <SoftBadge bg='success'>{dayjs(row.original.peremptionVhfStock).format('DD/MM/YYYY')}</SoftBadge>
-                    :
-                        null
-                );
+                return row.original.peremptionVhfStock != null ? (
+                    new Date(row.original.peremptionVhfStock) < new Date() ? (
+                        <SoftBadge bg="danger">
+                            {dayjs(row.original.peremptionVhfStock).format('DD/MM/YYYY')}
+                        </SoftBadge>
+                    ) : new Date(row.original.peremptionNotificationVhfStock) < new Date() ? (
+                        <SoftBadge bg="warning">
+                            {dayjs(row.original.peremptionVhfStock).format('DD/MM/YYYY')}
+                        </SoftBadge>
+                    ) : (
+                        <SoftBadge bg="success">
+                            {dayjs(row.original.peremptionVhfStock).format('DD/MM/YYYY')}
+                        </SoftBadge>
+                    )
+                ) : null;
             },
         },
         {
             accessorKey: 'commentairesVhfStock',
             header: 'Remarques',
             isHidden: !displayRemarques,
-            cell: ({  getValue }) => {
+            cell: ({ getValue }) => {
                 const value = getValue();
-                return(nl2br(value));
+                return nl2br(value);
             },
         },
         {
@@ -104,14 +104,21 @@ const TransmissionsStockTable = ({
             header: 'Actions',
             isHidden: !displayActions,
             cell: ({ row }) => {
-                return(
+                return (
                     <>
-                        {HabilitationService.habilitations['vhf_equipement_modification'] ? 
-                            <TransmissionsStockForm idVhfStock={row.original.idVhfStock} element={row.original} setPageNeedsRefresh={setPageNeedsRefresh} />
-                        : null}
-                        {HabilitationService.habilitations['vhf_equipement_suppression'] ? 
-                            <TransmissionsStockDeleteModal idVhfStock={row.original.idVhfStock} setPageNeedsRefresh={setPageNeedsRefresh} />
-                        : null}
+                        {HabilitationService.habilitations['vhf_equipement_modification'] ? (
+                            <TransmissionsStockForm
+                                idVhfStock={row.original.idVhfStock}
+                                element={row.original}
+                                setPageNeedsRefresh={setPageNeedsRefresh}
+                            />
+                        ) : null}
+                        {HabilitationService.habilitations['vhf_equipement_suppression'] ? (
+                            <TransmissionsStockDeleteModal
+                                idVhfStock={row.original.idVhfStock}
+                                setPageNeedsRefresh={setPageNeedsRefresh}
+                            />
+                        ) : null}
                     </>
                 );
             },
@@ -119,22 +126,23 @@ const TransmissionsStockTable = ({
     ];
 
     return (
-    <>
-        {readyToDisplay ?
-            <GPMtable
-                columns={colonnes}
-                data={materiels}
-                topButtonShow={!hideAddButton}
-                topButton={
-                    HabilitationService.habilitations['vhf_equipement_ajout'] ?
-                        <TransmissionsStockForm
-                            setPageNeedsRefresh={setPageNeedsRefresh}
-                        />
-                    : null
-                }
-            />
-        : <LoaderInfiniteLoop />}
-    </>);
+        <>
+            {readyToDisplay ? (
+                <GPMtable
+                    columns={colonnes}
+                    data={materiels}
+                    topButtonShow={!hideAddButton}
+                    topButton={
+                        HabilitationService.habilitations['vhf_equipement_ajout'] ? (
+                            <TransmissionsStockForm setPageNeedsRefresh={setPageNeedsRefresh} />
+                        ) : null
+                    }
+                />
+            ) : (
+                <LoaderInfiniteLoop />
+            )}
+        </>
+    );
 };
 
 export default TransmissionsStockTable;

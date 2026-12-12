@@ -1,15 +1,11 @@
-import  { useState } from 'react';
+import { useState } from 'react';
 import { Modal, Button } from 'react-bootstrap';
 import IconButton from 'components/common/IconButton';
 import { materielsDelete } from 'helpers/deleteModalWarningContent';
 
 import { Axios } from 'helpers/axios';
 
-const MaterielsDeleteModal = ({
-    idElement,
-    setPageNeedsRefresh
-}) => {
-    
+const MaterielsDeleteModal = ({ idElement, setPageNeedsRefresh }) => {
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [isLoading, setLoading] = useState(false);
     const handleCloseDeleteModal = () => {
@@ -24,41 +20,56 @@ const MaterielsDeleteModal = ({
         try {
             setLoading(true);
 
-            await Axios.post('/materiels/materielsDelete',{
+            await Axios.post('/materiels/materielsDelete', {
                 idElement: idElement,
             });
-            
+
             setPageNeedsRefresh(true);
             handleCloseDeleteModal();
             setLoading(false);
         } catch (e) {
             console.log(e);
         }
-    }
+    };
 
     return (
-    <>
-        <IconButton
-            icon='trash'
-            size = 'sm'
-            variant="outline-danger"
-            className="me-1"
-            onClick={handleShowDeleteModal}
-        />
-        
-        <Modal show={showDeleteModal} onHide={handleCloseDeleteModal} backdrop="static" keyboard={false}>
-            <Modal.Header closeButton >
-                <Modal.Title>Suppression</Modal.Title>
-            </Modal.Header>
-            <Modal.Body>{materielsDelete}</Modal.Body>
-            <Modal.Footer>
-                <Button variant="secondary" onClick={handleCloseDeleteModal}>
-                    Annuler
-                </Button>
-                <Button variant='danger' onClick={supprimerEntree} disabled={isLoading}>{isLoading ? 'Patientez...' : 'Supprimer'}</Button>
-            </Modal.Footer>
-        </Modal>
-    </>);
+        <>
+            <IconButton
+                icon="trash"
+                size="sm"
+                variant="outline-danger"
+                className="me-1"
+                onClick={handleShowDeleteModal}
+            />
+
+            <Modal
+                show={showDeleteModal}
+                onHide={handleCloseDeleteModal}
+                backdrop="static"
+                keyboard={false}
+            >
+                <Modal.Header closeButton>
+                    <Modal.Title>Suppression</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>{materielsDelete}</Modal.Body>
+                <Modal.Footer>
+                    <Button
+                        variant="secondary"
+                        onClick={handleCloseDeleteModal}
+                    >
+                        Annuler
+                    </Button>
+                    <Button
+                        variant="danger"
+                        onClick={supprimerEntree}
+                        disabled={isLoading}
+                    >
+                        {isLoading ? 'Patientez...' : 'Supprimer'}
+                    </Button>
+                </Modal.Footer>
+            </Modal>
+        </>
+    );
 };
 
 export default MaterielsDeleteModal;
