@@ -6,10 +6,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 
 COPY . .
-# GENERATE_SOURCEMAP=false : les cartes .map publiaient tout le code source du front
-# INLINE_RUNTIME_CHUNK=false : le chargeur de CRA est un fichier de static/ et non un script inline (CSP script-src 'self')
-ENV GENERATE_SOURCEMAP=false \
-    INLINE_RUNTIME_CHUNK=false
+# Build Vite : pas de cartes des sources (build.sourcemap: false dans vite.config.mjs), aucun script inline
 RUN npm run build
 
 FROM nginx:1.30-alpine

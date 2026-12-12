@@ -1,7 +1,5 @@
-import dayjs from 'dayjs';
-import duration from 'dayjs/plugin/duration';
+import dayjs from 'helpers/dates';
 
-dayjs.extend(duration);
 
 export const isIterableArray = array => Array.isArray(array) && !!array.length;
 
@@ -399,11 +397,6 @@ export const addId = items =>
     id: index + 1,
     ...item
   }));
-
-//
-export const getTimeDuration = (startDate, endDate, format = '') => {
-  return dayjs.duration(endDate.diff(startDate)).format(format);
-};
 
 // Get Percentage
 export const getPercentage = (number, percent) => {

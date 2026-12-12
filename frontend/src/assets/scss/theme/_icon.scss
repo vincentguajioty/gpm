@@ -1,3 +1,9 @@
+// Font Awesome 7 donne par défaut à toutes les icônes une largeur fixe (1,25em) : on revient à leur largeur propre,
+// comme avec les versions 5 et 6 (les classes .fa-fw et les piles .fa-stack gardent leur largeur fixe).
+:root {
+  --fa-width: auto;
+}
+
 /*-----------------------------------------------
 |   Icons group
 -----------------------------------------------*/

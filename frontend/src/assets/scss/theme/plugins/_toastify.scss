@@ -1,11 +1,22 @@
+// Depuis react-toastify 11, la zone des notifications est une balise <section class="Toastify">, toujours présente en haut de la page :
+// elle ne doit pas recevoir l'espacement que le thème donne aux <section> (_reboot.scss), sinon tout le contenu est décalé vers le bas.
+.Toastify {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+// Depuis react-toastify 11, le texte n'est plus enveloppé dans un élément .Toastify__toast-body :
+// l'espacement vertical que lui donnait le thème (map_get($spacers, 2)) est reporté sur la notification,
+// et le bouton de fermeture remonte d'autant pour garder sa place en haut à droite.
 .Toastify__toast {
   min-height: 0 !important;
   border-radius: $border-radius !important;
-  padding: $btn-padding-y $btn-padding-x !important;
+  padding: calc(#{$btn-padding-y} + #{map_get($spacers, 2)}) $btn-padding-x !important;
   overflow: hidden;
   font-size: $font-size-sm;
   .Toastify__close-button {
     padding: $btn-padding-y 0 !important;
+    margin-top: -(map_get($spacers, 2));
   }
   .Toastify__progress-bar {
     height: 0.125rem !important;
@@ -27,10 +38,6 @@
   background-color: $card-bg !important;
   color: var(--#{$prefix}gray-800) !important;
 }
-.Toastify__toast-body {
-  padding: map_get($spacers, 2) 0 !important;
-}
-
 @keyframes fadeIn {
   from {
     opacity: 0;

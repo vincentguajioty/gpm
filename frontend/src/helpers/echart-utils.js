@@ -1,4 +1,4 @@
-import dayjs from 'dayjs';
+import dayjs from 'helpers/dates';
 
 export const getPosition = (pos, params, dom, rect, size) => ({
   top: pos[1] - size.contentSize[1] - 10,

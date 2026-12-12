@@ -1,0 +1,9 @@
+# Fichiers générés ou fournis tels quels : jamais reformatés
+/build/
+/node_modules/
+/public/
+/package-lock.json
+# Sources du thème Falcon (Sass), animations Lottie et polices : fournies par des tiers
+/src/assets/
+# Données JSON de src/ (animations Lottie) : générées par des outils, une seule ligne
+/src/**/*.json

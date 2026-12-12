@@ -1,13 +1,12 @@
 import axios from 'axios';
-import type { AxiosRequestTransformer } from 'axios';
-import moment from 'moment';
+import dayjs from 'helpers/dates';
 import { ajouterJeton } from 'helpers/renouvellementJeton';
 import { gererSucces, gererErreur } from 'helpers/intercepteursAxios';
 
-const dateTransformer: AxiosRequestTransformer = data => {
+const dateTransformer = data => {
     if (data instanceof Date) {
       // do your specific formatting here
-      return moment(data).format("YYYY-MM-DD HH:mm:ss")
+      return dayjs(data).format("YYYY-MM-DD HH:mm:ss")
     }
     if (Array.isArray(data)) {
       return data.map(val => dateTransformer(val))

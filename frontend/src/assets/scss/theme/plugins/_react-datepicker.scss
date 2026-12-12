@@ -29,6 +29,10 @@
       border: 0;
       color: var(--#{$prefix}dark);
       font-weight: $font-weight-normal;
+      // En-tête du calendrier des jours : son espacement bas est porté par les noms de jours, désormais placés dessous
+      &:not(.react-datepicker__header--time) {
+        padding-bottom: 0;
+      }
     }
     &__month-container {
       + .react-datepicker__time-container {
@@ -112,8 +116,12 @@
           width: 2.2rem;
         }
       }
+      // Depuis react-datepicker 8, les noms de jours sont placés sous l'en-tête et non plus dedans :
+      // ils reprennent le fond et l'espacement bas que l'en-tête leur donnait (voir &__header ci-dessus)
       &-names {
         margin-bottom: 0;
+        padding-bottom: 8px;
+        background-color: var(--#{$prefix}react-datepicker-bg);
       }
       &--outside-month {
         color: var(--#{$prefix}gray-300) !important;

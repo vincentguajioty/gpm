@@ -1,5 +1,5 @@
 import axios from 'axios';
-import moment from 'moment';
+import dayjs from 'helpers/dates';
 import HabilitationService from 'services/habilitationsService';
 
 // Renouvellement en cours dans cet onglet : les requêtes parallèles attendent le même résultat au lieu d'envoyer
@@ -8,7 +8,7 @@ import HabilitationService from 'services/habilitationsService';
 let renouvellementEnCours = null;
 
 const jetonExpire = () =>
-    moment(HabilitationService.tokenValidUntil).subtract(1, 'second') <= moment(new Date());
+    dayjs(HabilitationService.tokenValidUntil).subtract(1, 'second') <= dayjs(new Date());
 
 const renouveler = async () => {
     const response = await axios.post(window.__ENV__.APP_BACKEND_URL + '/refreshToken', {

@@ -1,8 +1,7 @@
 {
   "compilerOptions": {
-    "experimentalDecorators": true,
     "baseUrl": "src",
-    "jsx": "react"
+    "jsx": "react-jsx"
   },
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules", "build"]
 }
