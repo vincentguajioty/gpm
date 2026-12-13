@@ -30,8 +30,7 @@ setDefaultLocale('fr');
 /**
  * Page `/reservesConteneurs` : conteneurs de réserve (`reserves/getConteneurs`) avec inventaire en cours, ouverture
  * de la fiche, création (libellé, dernier inventaire, fréquence ; `reserve_ajout`), suppression après confirmation
- * (`reserves/reserveConteneurDelete` ; bouton affiché selon `lots_suppression`, alors que le backend exige
- * `reserve_suppression`) et export étendu des réserves.
+ * (`reserves/reserveConteneurDelete`, `reserve_suppression`) et export étendu des réserves.
  */
 const Reserves = () => {
     const [readyToDisplay, setReadyToDisplay] = useState(false);
@@ -104,7 +103,7 @@ const Reserves = () => {
                                 navigate('/reservesConteneurs/' + row.original.idConteneur);
                             }}
                         />
-                        {HabilitationService.habilitations['lots_suppression'] &&
+                        {HabilitationService.habilitations['reserve_suppression'] &&
                         row.original.inventaireEnCours != true ? (
                             <IconButton
                                 icon="trash"

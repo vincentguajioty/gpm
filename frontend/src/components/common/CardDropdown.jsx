@@ -6,8 +6,7 @@ import AppContext from 'context/Context';
 
 /**
  * Menu déroulant « … » d'une carte ou d'une ligne de tableau (bouton discret, menu aligné à droite, ou à gauche en
- * RTL). Sans `children`, le menu affiche les entrées de démonstration du thème (« View », « Export », « Remove ») :
- * toujours fournir les entrées.
+ * RTL).
  *
  * @param {object} props
  * @param {React.ReactNode} props.children Entrées du menu (`<Dropdown.Item>`).
@@ -52,17 +51,7 @@ const CardDropdown = ({ btnRevealClass, drop, children, icon = 'ellipsis-h' }) =
                     className="fs--2"
                 />
             </Dropdown.Toggle>
-            <Dropdown.Menu className="border py-0">
-                {children}
-                {!children && (
-                    <div className="py-2">
-                        <Dropdown.Item>View</Dropdown.Item>
-                        <Dropdown.Item>Export</Dropdown.Item>
-                        <Dropdown.Divider />
-                        <Dropdown.Item className="text-danger">Remove</Dropdown.Item>
-                    </div>
-                )}
-            </Dropdown.Menu>
+            <Dropdown.Menu className="border py-0">{children}</Dropdown.Menu>
         </Dropdown>
     );
 };

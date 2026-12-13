@@ -9,12 +9,12 @@ import useGrandEcran from 'hooks/useGrandEcran';
 import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
 
 import { Axios } from 'helpers/axios';
-import CentresDeCoursFilter from './centresDeCoutsFilter';
+import CentresDeCoutsFilter from './centresDeCoutsFilter';
 import CentresDeCoutsTable from './centresDeCoutsTable';
 
 /**
  * Page `/couts` : centres de coûts (`centresCouts/getCentres`), filtrés par état (ouvert, futur, clos ;
- * {@link CentresDeCoursFilter}) et listés dans {@link CentresDeCoutsTable}.
+ * {@link CentresDeCoutsFilter}) et listés dans {@link CentresDeCoutsTable}.
  */
 const CentresDeCouts = () => {
     const grandEcran = useGrandEcran();
@@ -57,7 +57,7 @@ const CentresDeCouts = () => {
                                     scope={{ ActionButton }}
                                     noLight
                                 >
-                                    <CentresDeCoursFilter
+                                    <CentresDeCoutsFilter
                                         centresArray={centresArray}
                                         setCentresArrayFiltered={setCentresArrayFiltered}
                                     />
@@ -74,7 +74,7 @@ const CentresDeCouts = () => {
                                             <FontAwesomeIcon icon="filter" /> Filtres
                                         </Accordion.Header>
                                         <Accordion.Body>
-                                            <CentresDeCoursFilter
+                                            <CentresDeCoutsFilter
                                                 centresArray={centresArray}
                                                 setCentresArrayFiltered={setCentresArrayFiltered}
                                             />

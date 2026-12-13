@@ -3,7 +3,6 @@ import { Navbar, Nav } from 'react-bootstrap';
 import classNames from 'classnames';
 import AppContext from 'context/Context';
 import Logo from 'components/common/Logo';
-import NavbarTopDropDownMenus from './NavbarTopDropDownMenus';
 import { navbarBreakPoint, topNavbarBreakpoint } from 'config';
 import TopNavRightSideNavItem from './TopNavRightSideNavItem';
 import { useLocation } from 'react-router';
@@ -76,9 +75,7 @@ const NavbarTop = () => {
                         in={navbarCollapsed}
                         className="scrollbar py-2"
                     >
-                        <Nav navbar>
-                            <NavbarTopDropDownMenus />
-                        </Nav>
+                        <Nav navbar />
                     </Navbar.Collapse>
                 </div>
             ) : (
@@ -94,8 +91,7 @@ const NavbarTop = () => {
 };
 
 /**
- * Contenu de la barre du haut : bouton du menu (mobile), logo, menus déroulants (si le menu est en haut) et partie
- * droite ({@link TopNavRightSideNavItem}).
+ * Contenu de la barre du haut : bouton du menu (mobile), logo et partie droite ({@link TopNavRightSideNavItem}).
  *
  * @param {object} props
  * @param {'vertical'|'top'|'combo'|'double-top'} props.navbarPosition Position du menu (réglage du thème).
@@ -137,9 +133,7 @@ const NavbarTopElements = ({ navbarPosition, handleBurgerMenu, navbarCollapsed }
                     in={navbarCollapsed}
                     className="scrollbar pb-3 pb-lg-0"
                 >
-                    <Nav navbar>
-                        <NavbarTopDropDownMenus />
-                    </Nav>
+                    <Nav navbar />
                 </Navbar.Collapse>
             ) : (
                 <Nav

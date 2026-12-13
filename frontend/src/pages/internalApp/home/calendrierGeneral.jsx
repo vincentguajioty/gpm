@@ -790,12 +790,10 @@ const CalendrierGeneral = ({
 
                         <Col className="d-flex justify-content-end order-md-2">
                             <DropdownFilter
-                                className="me-2"
                                 filters={viewName}
                                 currentFilter={currentFilter}
                                 handleFilter={handleFilter}
                                 icon="sort"
-                                right
                             />
                         </Col>
                     </Row>

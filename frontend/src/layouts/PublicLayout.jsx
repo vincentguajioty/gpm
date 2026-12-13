@@ -14,7 +14,7 @@ import Footer from 'components/footer/Footer';
  * chargée à la demande ({@link ChargementPage} pendant son téléchargement) et protégée par {@link LimiteErreurPage}. À
  * chaque changement de page : retour en haut ; une ancre (`#…`) dans l'adresse fait défiler jusqu'à l'élément visé.
  */
-const MainLayout = () => {
+const PublicLayout = () => {
     const { hash, pathname } = useLocation();
     const isKanban = pathname.includes('kanban');
     // const isChat = pathname.includes('chat');
@@ -58,4 +58,4 @@ const MainLayout = () => {
     );
 };
 
-export default MainLayout;
+export default PublicLayout;

@@ -15,9 +15,8 @@ import halfCircle from 'assets/img/illustrations/half-circle.png';
  *
  * @param {object} props
  * @param {React.ReactNode} props.children Contenu du volet droit (formulaire).
- * @param {React.ReactNode} [props.leftSideContent] Contenu ajouté sous l'intitulé, à gauche (aucune page ne s'en sert).
  */
-const AuthPwdForgotten = ({ leftSideContent, children }) => {
+const AuthPwdForgotten = ({ children }) => {
     return (
         <Section
             fluid
@@ -66,9 +65,7 @@ const AuthPwdForgotten = ({ leftSideContent, children }) => {
                                             </p>
                                         </div>
                                     </div>
-                                    <div className="mt-3 mb-4 mt-md-4 mb-md-5 light">
-                                        {leftSideContent}
-                                    </div>
+                                    <div className="mt-3 mb-4 mt-md-4 mb-md-5 light" />
                                 </Col>
                                 <Col
                                     md={7}

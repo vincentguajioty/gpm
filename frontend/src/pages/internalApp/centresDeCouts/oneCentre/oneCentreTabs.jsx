@@ -6,7 +6,7 @@ import OneCentreLivre from './oneCentreLivre';
 import OneCentreProprietes from './oneCentreProps';
 import OneCentreCommandesAIntegrer from './oneCentreCmdIntegration';
 import OneCentreCommandesRefusees from './oneCentreCmdRejet';
-import OneCommandePJ from './oneCentrePJ';
+import OneCentrePJ from './oneCentrePJ';
 import OneCentreExport from './oneCentreExport';
 import SoftBadge from 'components/common/SoftBadge';
 
@@ -100,7 +100,7 @@ const OneCentreTabs = ({ idCentreDeCout, centre, recharger }) => {
                 title="Pièces jointes"
                 className="border-bottom border-x p-3"
             >
-                <OneCommandePJ
+                <OneCentrePJ
                     idCentreDeCout={idCentreDeCout}
                     documents={centre.documents}
                     recharger={recharger}

@@ -27,7 +27,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
  * @param {Array<object>} props.documents Documents.
  * @param {Function} props.recharger Recharge la page après un enregistrement.
  */
-const OneCommandePJ = ({ idCentreDeCout, documents, recharger }) => {
+const OneCentrePJ = ({ idCentreDeCout, documents, recharger }) => {
     const colonnes = [
         {
             accessorKey: 'nomDocCouts',
@@ -477,4 +477,4 @@ const OneCommandePJ = ({ idCentreDeCout, documents, recharger }) => {
     );
 };
 
-export default OneCommandePJ;
+export default OneCentrePJ;

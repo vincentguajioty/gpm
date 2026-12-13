@@ -9,7 +9,7 @@ import { Form } from 'react-bootstrap';
  * @param {Array<object>} props.centresArray Centres de coûts.
  * @param {(centres: Array<object>) => void} props.setCentresArrayFiltered Reçoit les centres retenus.
  */
-const CentresDeCoursFilter = ({ centresArray, setCentresArrayFiltered }) => {
+const CentresDeCoutsFilter = ({ centresArray, setCentresArrayFiltered }) => {
     const [displayEnCours, setDisplayEnCours] = useState(true);
     const [displayFutur, setDisplayFutur] = useState(false);
     const [displayClos, setDisplayClos] = useState(false);
@@ -80,4 +80,4 @@ const CentresDeCoursFilter = ({ centresArray, setCentresArrayFiltered }) => {
     );
 };
 
-export default CentresDeCoursFilter;
+export default CentresDeCoutsFilter;
