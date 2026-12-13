@@ -1,7 +1,13 @@
 import { toast } from 'react-toastify';
 import HabilitationService from 'services/habilitationsService';
 
-// Intercepteur des réponses réussies de Axios et AxiosUpload : notification « Enregistré ! » sur un 201
+/**
+ * Intercepteur des réponses réussies de `Axios` et `AxiosUpload` : notification « Enregistré ! » sur un 201 (les
+ * routes d'enregistrement du backend répondent 201).
+ *
+ * @param {import('axios').AxiosResponse} response
+ * @returns {import('axios').AxiosResponse} La réponse, inchangée.
+ */
 export const gererSucces = (response) => {
     if (response.status === 201) {
         toast.success('Enregistré !');
@@ -9,9 +15,15 @@ export const gererSucces = (response) => {
     return response;
 };
 
-// Intercepteur des erreurs de Axios et AxiosUpload : notification adaptée, déconnexion sur un 401.
-// Une requête envoyée avec l'option gestionErreurGlobale: false traite elle-même ses erreurs (rien n'est affiché).
-// L'erreur est toujours transmise à l'appelant.
+/**
+ * Intercepteur des erreurs de `Axios` et `AxiosUpload` : notification adaptée (serveur injoignable, 403, 409 avec le
+ * message du serveur, 413, 415, 429 hors connexion, autre), déconnexion sur un 401. Une requête envoyée avec l'option
+ * `gestionErreurGlobale: false` traite elle-même ses erreurs (rien n'est affiché). L'erreur est toujours transmise à
+ * l'appelant.
+ *
+ * @param {import('axios').AxiosError} error
+ * @returns {Promise<never>}
+ */
 export const gererErreur = (error) => {
     // Requête qui traite elle-même ses erreurs, comme le chargement de la configuration au démarrage
     if (error.config && error.config.gestionErreurGlobale === false) {

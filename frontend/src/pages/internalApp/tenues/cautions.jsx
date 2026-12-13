@@ -27,6 +27,11 @@ import fr from 'date-fns/locale/fr';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
+/**
+ * Page `/tenuesCautions` : cautions financières des personnes équipées — émetteur (personne connue ou nom et mail),
+ * montant, dates d'émission et d'expiration, détails du paiement ; ajout, modification et suppression selon
+ * `tenues_ajout`, `cautions_modification`, `cautions_suppression`.
+ */
 const Cautions = () => {
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [cautions, setCautions] = useState([]);

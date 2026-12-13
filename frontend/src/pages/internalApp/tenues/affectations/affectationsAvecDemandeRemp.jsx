@@ -7,6 +7,14 @@ import HabilitationService from 'services/habilitationsService';
 
 import AffectationGestionRemplacement from './affectationGestRempl';
 
+/**
+ * Carte des demandes de remplacement en cours, à traiter ({@link AffectationGestionRemplacement},
+ * `tenues_modification`).
+ *
+ * @param {object} props
+ * @param {Array<object>} [props.affectationsFiltered=[]] Affectations concernées.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const AffectationsAvecDemandeRemplacement = ({ affectationsFiltered = [], recharger }) => {
     const colonnesForDetailedDisplay = [
         {

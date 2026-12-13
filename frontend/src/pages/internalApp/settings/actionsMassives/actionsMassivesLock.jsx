@@ -1,5 +1,11 @@
 import IconButton from 'components/common/IconButton';
 
+/**
+ * Bouton « Quitter la fonctionnalité d'actions massives » : efface le jeton d'accès.
+ *
+ * @param {object} props
+ * @param {Function} props.recharger Recharge la page.
+ */
 const ActionsMassivesLock = ({ recharger }) => {
     const lockAccess = async () => {
         try {

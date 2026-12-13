@@ -6,6 +6,18 @@ import dayjs from 'helpers/dates';
 import HabilitationService from 'services/habilitationsService';
 import filterArrayInArray from 'helpers/filterInArray';
 
+/**
+ * Méthode 1 de l'inventaire, scan à la volée : un champ où l'on scanne un emplacement puis son contenu ; chaque
+ * matériel reconnu est compté dans l'emplacement courant (`lot_inventaire_update`).
+ *
+ * @param {object} props
+ * @param {import('socket.io-client').Socket} props.socket Connexion temps réel au salon de l'inventaire : les saisies
+ *        des autres participants arrivent sans recharger.
+ * @param {Array<object>} props.inventaireElements Éléments saisis dans l'inventaire (matériel, emplacement,
+ *        quantité, péremption).
+ * @param {Array<object>} props.arborescenceSacs Sacs du lot et leurs emplacements.
+ * @param {Array<object>} props.catalogueCodesBarres Codes barres du catalogue (pour reconnaître un matériel scanné).
+ */
 const InventaireScanVolee = ({
     socket,
     inventaireElements,

@@ -14,6 +14,10 @@ import ReferentielContenuForm from './referentielContenuForm';
 
 import { Axios } from 'helpers/axios';
 
+/**
+ * Page `/settingsReferentiels/:idTypeLot` : contenu d'un référentiel, en lecture ({@link ReferentielContenuTableau}) ou
+ * en modification ({@link ReferentielContenuForm}) avec `typesLots_modification`.
+ */
 const ReferentielDetails = () => {
     let { idTypeLot } = useParams();
 

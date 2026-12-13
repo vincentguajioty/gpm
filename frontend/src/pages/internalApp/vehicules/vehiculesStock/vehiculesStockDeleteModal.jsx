@@ -5,6 +5,13 @@ import { vehiculesStockDelete } from 'helpers/deleteModalWarningContent';
 
 import { Axios } from 'helpers/axios';
 
+/**
+ * Bouton et confirmation de suppression d'un article du stock des véhicules (`vehicules/deleteVehiculeStock`).
+ *
+ * @param {object} props
+ * @param {number|string} props.idVehiculesStock Article.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const VehiculesStockDeleteModal = ({ idVehiculesStock, recharger }) => {
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [isLoading, setIsLoading] = useState(false);

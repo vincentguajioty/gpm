@@ -12,6 +12,15 @@ import fr from 'date-fns/locale/fr';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
+/**
+ * Import du référentiel dans un lot : pour chaque matériel du référentiel (obligatoire ou facultatif), quantité,
+ * quantité d'alerte, péremption et emplacement (`lots/importRef`).
+ *
+ * @param {object} props
+ * @param {number|string} props.idLot Lot.
+ * @param {number} props.idTypeLot Référentiel du lot.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const LotReferentielImport = ({ idLot, idTypeLot, recharger }) => {
     const [showImportModal, setShowImportModal] = useState(false);
     const [isLoading, setIsLoading] = useState(false);

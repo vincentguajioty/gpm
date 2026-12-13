@@ -7,6 +7,10 @@ import { Axios } from 'helpers/axios';
 
 import AffectationDetails from './affectations/affectationDetails';
 
+/**
+ * Page `/tenuesAffectation` : affectations des tenues (`tenues/getAffectations`, `getAffectationsRow`), avec le
+ * catalogue et les personnes connues, gérées dans {@link AffectationDetails}.
+ */
 const AffectationsTenues = () => {
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [affectations, setAffectations] = useState([]);

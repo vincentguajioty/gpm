@@ -14,6 +14,16 @@ import GPMtable from 'components/gpmTable/gpmTable';
 import IconButton from 'components/common/IconButton';
 import { nl2br } from 'helpers/nl2br';
 
+/**
+ * Un rapport de consommation (`consommations/getOneConso`) : évènement, lots impactés, consommables ; pour chacun
+ * « Décompter la réserve », « Décompter le lot » ou « Ne rien faire » (`consommations/decompterActionDefaut`), ou
+ * toutes les actions d'un coup ; annulation ; suppression du rapport (`consommationLots_affectation`,
+ * `consommationLots_supression`).
+ *
+ * @param {object} props
+ * @param {number|string} props.idConsommation Rapport.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const RapportsConsoOneAccordion = ({ idConsommation, recharger }) => {
     const [isLoading, setIsLoading] = useState(true);
     const [consommation, setConsommation] = useState();

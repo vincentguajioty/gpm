@@ -14,6 +14,15 @@ import HabilitationService from 'services/habilitationsService';
 import TransmissionsStockForm from './transmissionsStockForm';
 import TransmissionsStockDeleteModal from './transmissionsStockDeleteModal';
 
+/**
+ * Tableau du stock des transmissions (`vhf/getAllVhfStock`) : quantité, péremption, remarques ; ajout et modification
+ * ({@link TransmissionsStockForm}), suppression ({@link TransmissionsStockDeleteModal}).
+ *
+ * @param {object} props
+ * @param {boolean} [props.display…=true] Affichage de chaque colonne : matériel, quantité, péremption, remarques,
+ *        actions.
+ * @param {boolean} [props.hideAddButton=false] Sans bouton d'ajout.
+ */
 const TransmissionsStockTable = ({
     displayLibelleMateriel = true,
     displayQuantite = true,

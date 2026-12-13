@@ -4,6 +4,15 @@ import { Card } from 'react-bootstrap';
 import OneCentreCardsGraph from './oneCentreCardsGraph';
 import OneCentreCardsDetails from './oneCentreCardsDetails';
 
+/**
+ * Synthèse du budget d'un centre : répartition calculée à partir des opérations et des commandes (entrées,
+ * commandes intégrées, opérations hors commandes, commandes validées non intégrées, commandes non validées, reste
+ * libre), en graphique ({@link OneCentreCardsGraph}) et en détail ({@link OneCentreCardsDetails}).
+ *
+ * @param {object} props
+ * @param {object} props.centre Centre chargé (`centreDetails`, `operations`, `commandesValideesNonIntegrees`,
+ *        `commandesNonValidees`…).
+ */
 const OneCentreCards = ({ centre }) => {
     // Répartition du budget, calculée à partir du centre (avant : état recopié dans un effet, avec un chargeur)
     const { data, budgetTotalPositif } = useMemo(() => {

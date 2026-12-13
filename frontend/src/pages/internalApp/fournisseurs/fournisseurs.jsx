@@ -19,6 +19,10 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { fournisseurAddForm } from 'helpers/yupValidationSchema';
 
+/**
+ * Page `/fournisseurs` : liste des fournisseurs, avec ajout (nom ; `fournisseurs_ajout`), ouverture de la fiche et
+ * suppression après confirmation (`fournisseurs_suppression`).
+ */
 const Fournisseurs = () => {
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [fournisseurs, setFournisseurs] = useState([]);

@@ -37,6 +37,15 @@ const navItems = [
     },
 ];
 
+/**
+ * Bouton et assistant de transfert de matériel d'une réserve vers un lot, en étapes : source
+ * ({@link TransfertsMaterielsOpeStep1}), quantité ({@link TransfertsMaterielsOpeStep2}), récapitulatif
+ * ({@link TransfertsMaterielsOpeRecap}), succès (`transferts/opererTransfertReserveLot`).
+ *
+ * @param {object} props
+ * @param {number|string} props.idElement Matériel de lot à réapprovisionner.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const TransfertsMaterielsOpe = ({ idElement, recharger }) => {
     const [showModal, setShowModal] = useState(false);
     const [showNoRollbackModal, setShowNoRollbackModal] = useState(false);
@@ -243,6 +252,16 @@ const TransfertsMaterielsOpe = ({ idElement, recharger }) => {
     );
 };
 
+/**
+ * Onglet d'étape de l'assistant de transfert (fait, en cours ou à venir).
+ *
+ * @param {object} props
+ * @param {number} props.index Numéro de l'étape.
+ * @param {number} props.step Étape courante.
+ * @param {(index: number) => void} props.handleNavs Aller à l'étape.
+ * @param {import('@fortawesome/fontawesome-svg-core').IconProp} props.icon Icône.
+ * @param {string} props.label Libellé.
+ */
 const NavItemCustom = ({ index, step, handleNavs, icon, label }) => {
     return (
         <Nav.Item>

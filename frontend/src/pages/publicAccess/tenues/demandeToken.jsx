@@ -10,6 +10,11 @@ import { tenuesPublicFormDemande, tenuesPublicFormAuth } from 'helpers/yupValida
 import { Axios } from 'helpers/axios';
 import TenuesPublicService from 'services/tenuesPublicService';
 
+/**
+ * Authentification de l'espace « Ma tenue » en deux étapes : adresse mail (`tenuesPublic/requestAuthentification`,
+ * qui envoie un code à usage unique), puis saisie du code (`tenuesPublic/authenticateWithCode`). Le jeton obtenu est
+ * gardé par `TenuesPublicService`.
+ */
 const TenuesDemandeToken = () => {
     const [isLoading, setIsLoading] = useState(false);
 

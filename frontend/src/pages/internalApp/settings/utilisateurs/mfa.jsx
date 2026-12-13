@@ -14,6 +14,10 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { mfaInit } from 'helpers/yupValidationSchema';
 
+/**
+ * Carte « MFA » de l'utilisateur connecté : activation en trois étapes (application d'authentification, QR code,
+ * code de confirmation ; `settingsUtilisateurs/enableMfa`) ou désactivation ; ferme toutes ses sessions.
+ */
 const MFA = () => {
     const [loading, setLoading] = useState(true);
     const [utilisateur, setUtilisateur] = useState();

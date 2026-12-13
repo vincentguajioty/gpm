@@ -16,6 +16,17 @@ import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { commandeStep1InfosGeneralesCheck } from 'helpers/yupValidationSchema';
 
+/**
+ * Étape 1, informations générales : titre, fournisseur, état, demandeur, personnes affectées, observateurs,
+ * valideurs potentiels, centre de coûts, lieu de livraison, remarques (`commandes/updateInfoGenerales`) ; abandon
+ * (`commandes/abandonnerCommande`) ou suppression (`commandes/commandesDelete`, puis retour à `/commandes`).
+ *
+ * @param {object} props
+ * @param {number|string} props.idCommande Commande.
+ * @param {object} props.commande Commande chargée (`detailsCommande`, `materiels`, `documents`, `timeLine`…).
+ * @param {boolean} props.forceReadOnly Lecture seule (étape dépassée, ou utilisateur sans rôle à cette étape).
+ * @param {Function} props.recharger Recharge la page après un enregistrement.
+ */
 const OneCommandeStep1InfosGenerales = ({ idCommande, commande, forceReadOnly, recharger }) => {
     const {
         register,

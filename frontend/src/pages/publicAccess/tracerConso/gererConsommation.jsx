@@ -14,6 +14,12 @@ import AfficherConsommable from './afficherConsommation';
 import GestionReappro from './gererReappro';
 import ConfigurationService from 'services/configurationService';
 
+/**
+ * Page `/consoPublic/:idConsommation` : rapport de consommation d'un évènement, partagé en temps réel entre les
+ * participants (salon socket `consommation-<id>`). En-tête avec QR code de la page ; pendant la saisie : ajout ({@link
+ * AjouterConsommable}) et liste du matériel utilisé ({@link AfficherConsommable}) ; une fois la saisie validée :
+ * reconditionnement depuis les réserves ({@link GestionReappro}) ; rapport clos : lien de retour à l'accueil.
+ */
 const GererConsommation = () => {
     let { idConsommation } = useParams();
 

@@ -24,6 +24,16 @@ import { nl2br } from 'helpers/nl2br';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
+/**
+ * Inventaires d'un conteneur : détail d'un inventaire passé, suppression (`reserve_suppression`), rejoindre
+ * l'inventaire en cours, ou en démarrer un (responsable ; `reserves/startInventaire`, `reserve_modification`).
+ *
+ * @param {object} props
+ * @param {number|string} props.idConteneur Conteneur.
+ * @param {boolean} props.inventaireEnCours Un inventaire est en cours.
+ * @param {Array<object>} props.inventaires Inventaires du conteneur.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const ConteneurInventairesTable = ({ idConteneur, inventaireEnCours, inventaires, recharger }) => {
     const navigate = useNavigate();
 

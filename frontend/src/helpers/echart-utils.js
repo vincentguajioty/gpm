@@ -1,5 +1,13 @@
 import dayjs from 'helpers/dates';
 
+/**
+ * Mise en forme de l'infobulle des graphiques ECharts (option `tooltip.formatter`, déclenchement `axis`) : valeur de
+ * l'axe (date « Mois JJ » si c'en est une), puis une ligne par série (pastille de couleur, nom, valeur). Le HTML est
+ * composé tel quel : réservé à des noms de séries fixes (ex. relevés kilométriques d'un véhicule), jamais à une saisie.
+ *
+ * @param {Array<object>} params Points survolés, fournis par ECharts.
+ * @returns {string} HTML de l'infobulle.
+ */
 export const tooltipFormatter = (params) => {
     let tooltipItem = ``;
     if (Array.isArray(params)) {

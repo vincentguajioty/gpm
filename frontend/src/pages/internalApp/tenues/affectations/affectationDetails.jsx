@@ -20,6 +20,18 @@ import AffectationDelete from './affectationDelete';
 import AffectationGestionRemplacement from './affectationGestRempl';
 import AffectationGestionPret from './affectationGestPret';
 
+/**
+ * Affectations de tenues par personne : recherche d'une personne, puis ses éléments affectés (demandes de
+ * remplacement et de prêt à traiter, modification, réintégration au stock, suppression définitive) ; ajout
+ * ({@link AffectationForm}), export, et actions massives pour une personne (date de retour générale, tout rendu).
+ *
+ * @param {object} props
+ * @param {Array<object>} [props.affectations=[]] Affectations groupées par personne.
+ * @param {Array<object>} [props.affectationsRow=[]] Affectations, une ligne par élément.
+ * @param {Array<object>} [props.catalogue=[]] Catalogue des tenues.
+ * @param {Array<object>} [props.personnesExternes=[]] Personnes connues (suggestions).
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const AffectationDetails = ({
     affectations = [],
     affectationsRow = [],

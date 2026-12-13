@@ -16,6 +16,17 @@ import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { commandeStep2ContenuCheck } from 'helpers/yupValidationSchema';
 
+/**
+ * Étape 2, contenu : articles commandés (matériel du catalogue, référence fournisseur, quantité, prix HT, taxe,
+ * prix TTC, remise, remarque ; calculs automatiques au choix) et total ; ajout, modification et suppression
+ * (`commandes/addMateriels`, `updateMateriels`, `removeMateriels`).
+ *
+ * @param {object} props
+ * @param {number|string} props.idCommande Commande.
+ * @param {object} props.commande Commande chargée (`detailsCommande`, `materiels`, `documents`, `timeLine`…).
+ * @param {boolean} props.forceReadOnly Lecture seule (étape dépassée, ou utilisateur sans rôle à cette étape).
+ * @param {Function} props.recharger Recharge la page après un enregistrement.
+ */
 const OneCommandeStep2Contenu = ({ idCommande, commande, forceReadOnly, recharger }) => {
     const colonnes = [
         {

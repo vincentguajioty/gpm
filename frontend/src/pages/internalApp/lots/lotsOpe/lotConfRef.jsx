@@ -4,6 +4,13 @@ import dayjs from 'helpers/dates';
 
 import GPMtable from 'components/gpmTable/gpmTable';
 
+/**
+ * Conformité du lot à son référentiel : pour chaque matériel attendu, quantité présente et péremption comparées à
+ * l'attendu (colonnes : matériel, stérilité, quantité requise, quantité présente, péremption, analyse).
+ *
+ * @param {object} props
+ * @param {Array<object>} props.analyseRef Analyse calculée par le backend, une ligne par matériel du référentiel.
+ */
 const LotConformiteReferentiel = ({ analyseRef }) => {
     const analyseOneItem = (item) => {
         let analyse = [];

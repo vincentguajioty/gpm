@@ -15,6 +15,13 @@ import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { planAttachedForm } from 'helpers/yupValidationSchema';
 
+/**
+ * Bouton et modale des pièces jointes d'un plan de programmation : afficher, télécharger, ajouter (nom, type ;
+ * `vhf/uploadPlanAttached`), modifier le nom et le type, supprimer sans confirmation.
+ *
+ * @param {object} props
+ * @param {object} props.vhfPlan Plan.
+ */
 const PlansAttached = ({ vhfPlan }) => {
     const [tableReady, setTableReady] = useState(false);
     const [documents, setDocuments] = useState([]);

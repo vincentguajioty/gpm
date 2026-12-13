@@ -19,6 +19,14 @@ import fr from 'date-fns/locale/fr';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
+/**
+ * Tableau des centres de coûts (libellé, état, dates, gestionnaires, solde, commandes à intégrer) avec ouverture de la
+ * fiche, et création d'un centre (titre, dates d'ouverture et de fermeture ; `centresCouts/addCentre`), qui ouvre sa
+ * fiche.
+ *
+ * @param {object} props
+ * @param {Array<object>} props.centresArrayFiltered Centres à afficher.
+ */
 const CentresDeCoutsTable = ({ centresArrayFiltered }) => {
     const colonnes = [
         {

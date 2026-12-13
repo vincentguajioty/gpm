@@ -8,6 +8,15 @@ import bgShape from 'assets/img/illustrations/bg-shape.png';
 import shape1 from 'assets/img/illustrations/shape-1.png';
 import halfCircle from 'assets/img/illustrations/half-circle.png';
 
+/**
+ * Mise en page en carte à deux volets (thème Falcon), pour l'acceptation des conditions générales d'utilisation à la
+ * connexion (`/cguAtLogin`) : à gauche, sur fond dégradé, le nom de l'application (lien vers `/logout`, qui abandonne
+ * la connexion) et l'intitulé de la procédure ; à droite, le contenu.
+ *
+ * @param {object} props
+ * @param {React.ReactNode} props.children Contenu du volet droit (formulaire).
+ * @param {React.ReactNode} [props.leftSideContent] Contenu ajouté sous l'intitulé, à gauche (aucune page ne s'en sert).
+ */
 const AuthPwdChangeLayout = ({ leftSideContent, children }) => {
     return (
         <Section

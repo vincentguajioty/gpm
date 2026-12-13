@@ -6,6 +6,17 @@ import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
 
 import { Axios } from 'helpers/axios';
 
+/**
+ * Bouton « Gérer les récurrences » et modale des alertes de maintenance régulière : pour chaque type, alerte
+ * active ou non et récurrence en jours (`vehicules/updateMaintenanceReguliereAlertes`).
+ *
+ * @param {object} props
+ * @param {number|string} props.idVehicule Véhicule.
+ * @param {boolean} props.vehiculeNotification Notifications activées sur le véhicule (sinon un avertissement est
+ *        affiché dans la gestion des alertes).
+ * @param {Array<object>} props.maintenancesRegulieresAlertes Récurrences actuelles.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const VehiculeMaintenancesRegulieresAlertes = ({
     idVehicule,
     vehiculeNotification,

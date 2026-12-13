@@ -17,6 +17,16 @@ import { centreDeCoutsAttached } from 'helpers/yupValidationSchema';
 import SoftBadge from 'components/common/SoftBadge';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
+/**
+ * Onglet « Pièces jointes » d'un centre : documents du centre et de ses commandes (afficher, télécharger), ajout
+ * d'un document (nom, type ; `centresCouts/uploadCentreCoutsAttached`), modification de son nom et de son type, et
+ * suppression sans confirmation (`cout_etreEnCharge`).
+ *
+ * @param {object} props
+ * @param {number|string} props.idCentreDeCout Centre de coûts.
+ * @param {Array<object>} props.documents Documents.
+ * @param {Function} props.recharger Recharge la page après un enregistrement.
+ */
 const OneCommandePJ = ({ idCentreDeCout, documents, recharger }) => {
     const colonnes = [
         {

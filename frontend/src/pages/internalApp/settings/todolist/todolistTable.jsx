@@ -13,6 +13,19 @@ import ToDoListForm from './todoListForm';
 
 import { Axios } from 'helpers/axios';
 
+/**
+ * Carte d'une liste de tâches (titre, priorité, échéance, affectations), avec les actions de {@link ToDoListForm}.
+ *
+ * @param {object} props
+ * @param {'all'|'unaffected'|'finished'|'individual'} [props.filtre='all'] Tâches affichées : toutes, non affectées,
+ *        terminées, ou celles d'une personne.
+ * @param {number|string} [props.idPersonne] Personne (filtre `individual`).
+ * @param {string} [props.titreBox='Taches'] Titre de la carte.
+ * @param {boolean} [props.displayFullDescription=true] Affiche le descriptif complet.
+ * @param {boolean} [props.displayAllActions=true] Affiche toutes les actions.
+ * @param {number} props.versionTaches Numéro de version tenu par la page : chaque changement recharge la liste.
+ * @param {Function} props.rechargerTaches Recharge toutes les listes de la page.
+ */
 const ToDoListTable = ({
     filtre = 'all', //all unaffected finished individual
     idPersonne,

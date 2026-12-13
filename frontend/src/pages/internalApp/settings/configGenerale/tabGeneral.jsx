@@ -7,6 +7,17 @@ import { configGeneraleForm } from 'helpers/yupValidationSchema';
 
 import { Axios } from 'helpers/axios';
 
+/**
+ * Onglet « Générale » : adresse de l'application, adresse d'expédition des mails (et copie de tous les mails à cette
+ * adresse), mise en maintenance, réinitialisation du mot de passe par les utilisateurs locaux
+ * (`settingsTechniques/saveGlobalConfig`).
+ *
+ * @param {object} props
+ * @param {object} props.config Configuration complète (`settingsTechniques/getConfigForAdmin`).
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ * @param {boolean} props.isLoading Enregistrement en cours (boutons désactivés).
+ * @param {(enCours: boolean) => void} props.setIsLoading Signale un enregistrement en cours.
+ */
 const ConfigGeneraleTabGeneral = ({ config, recharger, isLoading, setIsLoading }) => {
     const {
         register,

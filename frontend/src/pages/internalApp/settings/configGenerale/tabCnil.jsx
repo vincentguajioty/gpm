@@ -7,6 +7,17 @@ import { configCnilForm } from 'helpers/yupValidationSchema';
 
 import { Axios } from 'helpers/axios';
 
+/**
+ * Onglet « CNIL » : adresse du référent CNIL et conditions générales d'utilisation
+ * (`settingsTechniques/saveCnilConfig`). Une modification remet à zéro l'acceptation des CGU et déconnecte tous les
+ * utilisateurs.
+ *
+ * @param {object} props
+ * @param {object} props.config Configuration complète (`settingsTechniques/getConfigForAdmin`).
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ * @param {boolean} props.isLoading Enregistrement en cours (boutons désactivés).
+ * @param {(enCours: boolean) => void} props.setIsLoading Signale un enregistrement en cours.
+ */
 const ConfigGeneraleTabCNIL = ({ config, recharger, isLoading, setIsLoading }) => {
     const {
         register,

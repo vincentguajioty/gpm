@@ -13,6 +13,18 @@ import { Axios } from 'helpers/axios';
 import VehiculeDesinfectionsAlertes from './vehiculeDesinfectionsAlertes';
 import VehiculeDesinfectionsForm from './vehiculeDesinfectionsForm';
 
+/**
+ * Désinfections d'un véhicule avec ajout et modification ({@link VehiculeDesinfectionsForm}), suppression, et
+ * gestion des récurrences ({@link VehiculeDesinfectionsAlertes}), selon `desinfections_*`.
+ *
+ * @param {object} props
+ * @param {number|string} props.idVehicule Véhicule.
+ * @param {boolean} props.vehiculeNotification Notifications activées sur le véhicule (sinon un avertissement est
+ *        affiché dans la gestion des alertes).
+ * @param {Array<object>} props.desinfections Désinfections.
+ * @param {Array<object>} props.desinfectionsAlertes Récurrences par type de désinfection.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const VehiculeDesinfections = ({
     idVehicule,
     vehiculeNotification,

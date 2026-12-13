@@ -8,6 +8,15 @@ import HabilitationService from 'services/habilitationsService';
 
 import { Axios } from 'helpers/axios';
 
+/**
+ * Bouton et modale de la programmation d'un plan : fréquence de chaque canal, modifiable avec
+ * `vhf_plan_modification` (`vhf/updateCanauxOnePlan`).
+ *
+ * @param {object} props
+ * @param {object} props.vhfPlan Plan.
+ * @param {boolean} [props.lockEdit=false] Consultation seule (depuis la fiche d'un équipement).
+ * @param {boolean} [props.displayNameInButton=false] Nom du plan sur le bouton (sinon « Voir la programmation »).
+ */
 const PlansCanaux = ({ vhfPlan, lockEdit = false, displayNameInButton = false }) => {
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [canauxOnePlan, setCanauxOnePlan] = useState([]);

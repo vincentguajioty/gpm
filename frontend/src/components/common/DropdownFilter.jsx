@@ -3,6 +3,16 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Flex from './Flex';
 import classNames from 'classnames';
 
+/**
+ * Entrée d'un {@link DropdownFilter}, cochée quand elle correspond au filtre courant.
+ *
+ * @param {object} props
+ * @param {string} props.filter Valeur de l'entrée.
+ * @param {string} props.currentFilter Filtre courant.
+ * @param {string} [props.className] Classes supplémentaires.
+ * @param {React.ReactNode} props.children Libellé.
+ * Autres props : transmises au `<Dropdown.Item>` (ex. `onClick`).
+ */
 const DropdownItemFilter = ({ filter, currentFilter, className, children, ...rest }) => {
     return (
         <Dropdown.Item
@@ -24,6 +34,20 @@ const DropdownItemFilter = ({ filter, currentFilter, className, children, ...res
     );
 };
 
+/**
+ * Menu déroulant de choix d'un filtre parmi une liste (ex. vue jour / semaine / mois d'un calendrier), avec le
+ * filtre courant affiché sur le bouton.
+ *
+ * @param {object} props
+ * @param {string[]} props.filters Valeurs proposées (affichées avec une majuscule initiale).
+ * @param {(filtre: string) => void} props.handleFilter Appelée avec la valeur choisie.
+ * @param {string} [props.currentFilter] Filtre courant (coché dans la liste).
+ * @param {import('@fortawesome/fontawesome-svg-core').IconProp} props.icon Icône du bouton.
+ *
+ * @example
+ * // Calendrier général de l'accueil (calendrierGeneral)
+ * <DropdownFilter filters={viewName} currentFilter={currentFilter} handleFilter={handleFilter} icon="sort" />
+ */
 const DropdownFilter = ({ filters, handleFilter, currentFilter, icon }) => {
     return (
         <Dropdown

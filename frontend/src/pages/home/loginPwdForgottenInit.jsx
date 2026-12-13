@@ -9,6 +9,11 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { utilisateurPasswordReinit } from 'helpers/yupValidationSchema';
 
+/**
+ * Demande de réinitialisation d'un mot de passe oublié : identifiant et adresse mail (`POST pwdReinitRequest`).
+ * La réponse est la même que le compte existe ou non (le serveur ne le révèle pas) ; messages dédiés pour une demande
+ * déjà en cours et pour un compte lié à l'annuaire (AD/LDAP), dont le mot de passe ne se gère pas dans GPM.
+ */
 const LoginPwdForgottenInit = () => {
     const [displayOption, setDisplayOption] = useState('formulaire');
     const [isLoading, setIsLoading] = useState(false);

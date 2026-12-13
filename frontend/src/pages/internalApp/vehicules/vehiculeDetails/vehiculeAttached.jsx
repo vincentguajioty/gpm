@@ -14,6 +14,16 @@ import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { vehiculeAttachedForm } from 'helpers/yupValidationSchema';
 
+/**
+ * Bouton et modale des pièces jointes d'un véhicule : afficher, télécharger, ajouter (nom, type ;
+ * `vehicules/uploadVehiculeAttached`), modifier le nom et le type, supprimer sans confirmation.
+ *
+ * @param {object} props
+ * @param {number|string} props.idVehicule Véhicule.
+ * @param {string} props.libelleVehicule Libellé, en titre.
+ * @param {Array<object>} props.documents Documents.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const VehiculeAttached = ({ idVehicule, libelleVehicule, documents, recharger }) => {
     const [tableReady, setTableReady] = useState(false);
     const [typesDocuments, setTypesDocuments] = useState([]);

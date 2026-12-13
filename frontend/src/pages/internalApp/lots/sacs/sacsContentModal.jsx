@@ -4,6 +4,14 @@ import IconButton from 'components/common/IconButton';
 
 import SacsContent from './sacsContent';
 
+/**
+ * Bouton « Voir la composition » et modale du contenu d'un sac ({@link SacsContent}, sans actions sur le matériel).
+ *
+ * @param {object} props
+ * @param {number|string} props.idSac Sac.
+ * @param {string} props.libelleSac Libellé, en titre.
+ * @param {boolean} [props.inventaireEnCours=false] Inventaire en cours.
+ */
 const SacsContentModal = ({ idSac, libelleSac, inventaireEnCours = false }) => {
     const [showContentModal, setShowContentModal] = useState(false);
     const handleCloseContentModal = () => {

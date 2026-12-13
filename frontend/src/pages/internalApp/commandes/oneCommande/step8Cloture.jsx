@@ -3,6 +3,12 @@ import { Lottie } from 'lottie-react';
 import lottieClos from 'components/widgets/lottie-commandeClose';
 import lottieAnnule from 'components/widgets/lottie-commandeAbandonnee';
 
+/**
+ * Étape 8 : « Cette commande est close » ou « Cette commande est abandonnée » (animation).
+ *
+ * @param {object} props
+ * @param {object} props.commande Commande chargée.
+ */
 const OneCommandeStep8Cloture = ({ commande }) => {
     if (commande.detailsCommande.idEtat == 7) {
         return (

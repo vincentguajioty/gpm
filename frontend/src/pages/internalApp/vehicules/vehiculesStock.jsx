@@ -4,6 +4,9 @@ import PageHeader from 'components/common/PageHeader';
 
 import VehiculesStockTable from './vehiculesStock/vehiculesStockTable';
 
+/**
+ * Page `/vehiculesStock` : stock de matériel des véhicules (pièces, consommables ; {@link VehiculesStockTable}).
+ */
 const VehiculesStock = () => {
     return (
         <>

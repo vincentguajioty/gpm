@@ -4,6 +4,7 @@ import PageHeader from 'components/common/PageHeader';
 
 import SacsTable from './sacs/sacsTable';
 
+/** Page `/sacs` : liste de tous les sacs des lots ({@link SacsTable}). */
 const Sacs = () => {
     return (
         <>

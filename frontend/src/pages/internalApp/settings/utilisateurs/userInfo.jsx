@@ -143,6 +143,14 @@ const indicateursDisponibles = [
     },
 ];
 
+/**
+ * Carte « Modifier mes informations » : nom, prénom, téléphone, fonction, adresse mail, indicateurs de la page
+ * d'accueil, notifications par mail et abonnement aux notifications journalières
+ * (`settingsUtilisateurs/updateMonCompte`).
+ *
+ * @param {object} props
+ * @param {number|string} props.idPersonne Utilisateur.
+ */
 const UserInfo = ({ idPersonne }) => {
     const [isLoading, setIsLoading] = useState(false);
     const [readyToDisplay, setReadyToDisplay] = useState(false);

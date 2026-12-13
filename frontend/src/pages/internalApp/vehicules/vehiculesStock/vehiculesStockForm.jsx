@@ -15,6 +15,16 @@ import fr from 'date-fns/locale/fr';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
+/**
+ * Bouton et panneau d'ajout ou de modification d'un article du stock des véhicules : article du catalogue (un
+ * article déjà en stock est grisé, « (déjà en stock) »), fournisseur, quantités, péremption, remarques
+ * (`vehicules/addVehiculesStock`, `vehicules/updateVehiculesStock`).
+ *
+ * @param {object} props
+ * @param {number} [props.idVehiculesStock=0] Article à modifier (0 : nouveau).
+ * @param {object|null} [props.element=null] Article déjà chargé.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const VehiculesStockForm = ({ idVehiculesStock = 0, element = null, recharger }) => {
     const [showOffCanevas, setShowOffCanevas] = useState(false);
     const [isLoading, setIsLoading] = useState(false);

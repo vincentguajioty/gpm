@@ -20,6 +20,11 @@ import { userAddForm } from 'helpers/yupValidationSchema';
 
 import UtilisateursFilter from './utilisateursFilter';
 
+/**
+ * Page `/teamUtilisateurs` : utilisateurs de l'application (filtrés par {@link UtilisateursFilter}), ouverture de
+ * la fiche, et création d'un compte (identifiant ; `annuaire_ajout`) : le mot de passe provisoire est affiché une seule
+ * fois, à communiquer, et devra être changé à la première connexion.
+ */
 const Utilisateurs = () => {
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [personnes, setPersonnes] = useState([]);

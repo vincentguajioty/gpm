@@ -1,3 +1,13 @@
+/**
+ * @file Entrées du menu latéral de l'application, en trois rubriques (Accueil, Modules, Paramètres). Chaque entrée :
+ * `{ name, to, icon, exact, active, badge?, children? }` (voir `NavbarVerticalMenu`). Les rubriques sont remplies selon
+ * les habilitations de l'utilisateur et les modules activés dans la configuration du backend (`ConfigurationService`).
+ *
+ * Le module est évalué une fois, au chargement de l'application : le menu reflète les droits enregistrés à ce
+ * moment-là. Après la connexion, l'accueil recharge la page une fois (drapeau `homeNeedRefresh`) pour le construire
+ * avec les droits de l'utilisateur. Les adresses des pages sont déclarées dans `routes/index.jsx`.
+ */
+
 import ConfigurationService from 'services/configurationService';
 import HabilitationService from 'services/habilitationsService';
 

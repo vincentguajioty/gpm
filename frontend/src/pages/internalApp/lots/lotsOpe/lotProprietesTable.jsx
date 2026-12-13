@@ -3,6 +3,13 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import SoftBadge from 'components/common/SoftBadge';
 import dayjs from 'helpers/dates';
 
+/**
+ * Propriétés d'un lot en lecture : état, référentiel, sacs, matériels, responsable, lieu, véhicule, inventaires,
+ * notifications, alertes, ouverture aux bénévoles.
+ *
+ * @param {object} props
+ * @param {object} props.lot Lot chargé.
+ */
 const LotProprietesTable = ({ lot }) => {
     return (
         <Table

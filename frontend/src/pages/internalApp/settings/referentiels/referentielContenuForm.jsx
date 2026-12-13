@@ -9,6 +9,14 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { referentielUpdateForm } from 'helpers/yupValidationSchema';
 
+/**
+ * Modification d'un référentiel : libellé, puis pour chaque matériel du catalogue (par catégorie) quantité,
+ * obligation et commentaires (`referentiels/updateReferentiel`).
+ *
+ * @param {object} props
+ * @param {object} props.referentiel Référentiel chargé.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const ReferentielContenuForm = ({ referentiel, recharger }) => {
     const [formReady, setFormReady] = useState(false);
     const [catalogue, setCatalogue] = useState([]);

@@ -24,6 +24,19 @@ import { nl2br } from 'helpers/nl2br';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
+/**
+ * Onglet « Livre de comptes » : opérations du centre (date, libellé, montants entrant et sortant, responsable,
+ * détails, commande liée), ajout et modification dans un panneau latéral (`centresCouts/addOperation`,
+ * `centresCouts/updateOperation`), suppression après confirmation (`centresCouts/centreCoutsOperationsDelete`).
+ *
+ * @param {object} props
+ * @param {number|string} props.idCentreDeCout Centre de coûts.
+ * @param {object} props.centre Centre chargé.
+ * @param {Function} props.recharger Recharge la page après un enregistrement.
+ * @param {boolean} props.tabInReadOnly Lecture seule : l'utilisateur n'est pas gérant actif du centre.
+ * @param {object|false} props.mesDroits Droits de l'utilisateur comme gérant du centre (montant maximal, dépassement
+ *        de budget, opérations sur centre clos), ou `false`.
+ */
 const OneCentreLivre = ({ idCentreDeCout, centre, recharger, tabInReadOnly, mesDroits }) => {
     const navigate = useNavigate();
     const colonnes = [

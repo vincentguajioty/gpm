@@ -10,6 +10,15 @@ import { affectationsTenuesRemplRep } from 'helpers/yupValidationSchema';
 import { Axios } from 'helpers/axios';
 import { nl2br } from 'helpers/nl2br';
 
+/**
+ * Bouton et modale de réponse à une demande de remplacement : accepter ou refuser, avec un message envoyé au
+ * demandeur (`tenues/reponseDemandeRemplacement`). Le retour au stock et la nouvelle affectation restent à faire.
+ *
+ * @param {object} props
+ * @param {number|string} props.idTenue Affectation.
+ * @param {object} props.tenue Affectation (demande, motif).
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const AffectationGestionRemplacement = ({ idTenue, tenue, recharger }) => {
     const [isLoading, setIsLoading] = useState(false);
     const [showRemplModal, setShowRemplModal] = useState(false);

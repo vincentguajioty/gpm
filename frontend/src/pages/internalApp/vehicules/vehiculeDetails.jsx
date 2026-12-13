@@ -16,6 +16,11 @@ import VehiculeRelevesKM from './vehiculeDetails/vehiculeRelevesKM';
 
 import AlertesBenevolesVehiculesTable from './alertesBenevolesTable';
 
+/**
+ * Page `/vehicules/:idVehicule` : fiche d'un véhicule (`vehicules/getOneVehicule`) — propriétés
+ * ({@link VehiculeProprietes}), maintenances ponctuelles et régulières, désinfections, relevés kilométriques et alertes
+ * des bénévoles.
+ */
 const VehiculeDetails = () => {
     let { idVehicule } = useParams();
     const [readyToDisplay, setReadyToDisplay] = useState(false);

@@ -20,6 +20,11 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { vhfEquipementsAddForm } from 'helpers/yupValidationSchema';
 
+/**
+ * Page `/vhfEquipements` : équipements radio (`vhf/getEquipementsVhf`) (type, état, technologie, accessoires, alertes
+ * des bénévoles, plan de fréquence) ; ouverture de la fiche, ajout (indicatif ; `vhf_equipement_ajout`), suppression
+ * après confirmation (`vhf_equipement_suppression`).
+ */
 const Equipements = () => {
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [equipementsVhf, setEquipementsVhf] = useState([]);

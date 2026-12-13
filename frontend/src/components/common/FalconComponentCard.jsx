@@ -6,6 +6,15 @@ import Flex from './Flex';
 import { camelize } from '../../helpers/utils';
 import AppContext from 'context/Context';
 
+/**
+ * En-tête d'une {@link FalconComponentCard} (`<FalconComponentCard.Header>`) : titre facultatif, puis contenu libre.
+ *
+ * @param {object} props
+ * @param {string} [props.title] Titre (sert aussi d'ancre `#titreEnCamelCase`).
+ * @param {React.ReactNode} [props.children] Contenu sous le titre (boutons, onglets…).
+ * @param {boolean} [props.light] Fond clair (`bg-light`).
+ * @param {string} [props.className] Classes supplémentaires.
+ */
 const FalconComponentCardHeader = ({ light, className, title, children }) => {
     const {
         config: { isRTL },
@@ -60,6 +69,25 @@ const FalconComponentCardHeader = ({ light, className, title, children }) => {
     );
 };
 
+/**
+ * Carte de contenu la plus utilisée de GPM : `<FalconComponentCard.Header>` (titre, boutons) puis
+ * `<FalconComponentCard.Body>` ({@link FalconCardBody}). Marge basse `mb-3` par défaut.
+ *
+ * @param {object} props
+ * @param {React.ReactNode} props.children `Header` et `Body` (ou plusieurs sections avec `multiSections`).
+ * @param {boolean} [props.multiSections] Enfants affichés tels quels (sinon placés dans un `Tab.Container`,
+ *        nécessaire à `Body`).
+ * @param {boolean} [props.noGuttersBottom] Sans la marge basse.
+ * Autres props : transmises à la `<Card>`.
+ *
+ * @example
+ * // Liste des fournisseurs
+ * <FalconComponentCard noGuttersBottom className="mb-3">
+ *     <FalconComponentCard.Body noLight>
+ *         {readyToDisplay ? <GPMtable … /> : <LoaderInfiniteLoop />}
+ *     </FalconComponentCard.Body>
+ * </FalconComponentCard>
+ */
 const FalconComponentCard = ({ children, multiSections, noGuttersBottom, ...rest }) => {
     return (
         <Card

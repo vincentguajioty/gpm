@@ -1,5 +1,11 @@
 import { Row } from 'react-bootstrap';
 
+/**
+ * Détail de la répartition du budget : une ligne par section (pastille de couleur, libellé, montant).
+ *
+ * @param {object} props
+ * @param {Array<object>} props.data Sections calculées par {@link OneCentreCards}.
+ */
 const OneCentreCardsDetails = ({ data }) => {
     return (
         <Row className="g-3 font-sans-serif">

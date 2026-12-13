@@ -15,6 +15,17 @@ import MaterielsForm from './materielsForm';
 import MaterielsDeleteModal from './materielsDeleteModal';
 import TransfertsMaterielsOpe from '../transferts/transfertsMaterielsOpe';
 
+/**
+ * Tableau du matériel des lots (`materiels/getMateriels`) : quantités, péremption, état, notifications ; transfert
+ * depuis une réserve ({@link TransfertsMaterielsOpe}, `reserve_ReserveVersLot`), ajout et modification ({@link
+ * MaterielsForm}), suppression ({@link MaterielsDeleteModal}).
+ *
+ * @param {object} props
+ * @param {boolean} [props.display…=true] Affichage de chaque colonne : matériel, emplacement, sac, lot, quantité,
+ *        péremption, état, notifications, remarques, actions.
+ * @param {number|null} [props.filterIdEmplacement=null] Seulement le matériel de cet emplacement.
+ * @param {boolean} [props.hideAddButton=false] Sans bouton d'ajout.
+ */
 const MaterielsTable = ({
     displayLibelleMateriel = true,
     displayLibelleEmplacement = true,

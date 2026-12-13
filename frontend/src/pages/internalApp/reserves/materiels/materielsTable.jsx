@@ -13,6 +13,16 @@ import HabilitationService from 'services/habilitationsService';
 import ReservesMaterielsForm from './materielsForm';
 import ReservesMaterielsDeleteModal from './materielsDeleteModal';
 
+/**
+ * Tableau du matériel des réserves (`reserves/getReservesMateriels`) : conteneur, quantité, péremption, remarques ;
+ * ajout et modification ({@link ReservesMaterielsForm}), suppression ({@link ReservesMaterielsDeleteModal}), selon
+ * `reserve_ajout`, `reserve_modification`, `reserve_suppression`.
+ *
+ * @param {object} props
+ * @param {boolean} [props.display…=true] Affichage de chaque colonne : matériel, conteneur, quantité, péremption,
+ *        remarques, actions.
+ * @param {number|null} [props.filterIdConteneur=null] Seulement le matériel de ce conteneur.
+ */
 const ReservesMaterielsTable = ({
     displayLibelleMateriel = true,
     displayLibelleConteneur = true,

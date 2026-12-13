@@ -15,6 +15,16 @@ import fr from 'date-fns/locale/fr';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
+/**
+ * Bouton et panneau d'ajout ou de modification d'un article du stock des transmissions : article du catalogue (un
+ * article déjà en stock est grisé, « (déjà en stock) »), fournisseur, quantités, péremption, remarques
+ * (`vhf/addVhfStock`, `vhf/updateVhfStock`).
+ *
+ * @param {object} props
+ * @param {number} [props.idVhfStock=0] Article à modifier (0 : nouveau).
+ * @param {object|null} [props.element=null] Article déjà chargé.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const TransmissionsStockForm = ({ idVhfStock = 0, element = null, recharger }) => {
     const [showOffCanevas, setShowOffCanevas] = useState(false);
     const [isLoading, setIsLoading] = useState(false);

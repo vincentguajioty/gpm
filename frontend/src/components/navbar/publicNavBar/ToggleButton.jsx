@@ -12,6 +12,10 @@ const renderTooltip = (props) => (
     </Tooltip>
 );
 
+/**
+ * Bouton de repli / dépli du menu latéral (réglage `isNavbarVerticalCollapsed` du thème, conservé d'une visite à
+ * l'autre), avec l'infobulle « Toggle Navigation ».
+ */
 const ToggleButton = () => {
     const {
         config: { isNavbarVerticalCollapsed, isFluid, isRTL },

@@ -6,6 +6,13 @@ import HabilitationService from 'services/habilitationsService';
 import { Axios } from 'helpers/axios';
 import ProfilDroits from './ProfilDroits';
 
+/**
+ * Habilitations effectives d'un utilisateur (cumul de ses profils), en lecture ({@link ProfilDroits}). Lisible pour
+ * son propre compte, ou avec `annuaire_lecture`.
+ *
+ * @param {object} props
+ * @param {number|string} props.idPersonne Utilisateur.
+ */
 const ProfilRecapDroitsUtilisateur = ({ idPersonne }) => {
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [displayForbiddenMessage, setDisplayForbiddenMessage] = useState(false);

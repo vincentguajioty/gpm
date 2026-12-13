@@ -1,6 +1,12 @@
 import SoftBadge from 'components/common/SoftBadge';
 import GPMtable from 'components/gpmTable/gpmTable';
 
+/**
+ * Contenu d'un référentiel en lecture : matériel, quantité, obligatoire ou facultatif, commentaires.
+ *
+ * @param {object} props
+ * @param {Array<object>} props.contenu Matériels du référentiel.
+ */
 const ReferentielContenuTableau = ({ contenu }) => {
     const colonnes = [
         {

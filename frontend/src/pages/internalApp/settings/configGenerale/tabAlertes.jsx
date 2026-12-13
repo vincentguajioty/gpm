@@ -7,6 +7,17 @@ import { configAlertesBenevolesForm } from 'helpers/yupValidationSchema';
 
 import { Axios } from 'helpers/axios';
 
+/**
+ * Onglet « Fonctionnalités bénévoles » : ce que l'espace public permet — alertes sur les lots, véhicules et
+ * transmissions, rapports de consommation (validés automatiquement ou non), gestion des tenues
+ * (`settingsTechniques/saveAlertesConfig`).
+ *
+ * @param {object} props
+ * @param {object} props.config Configuration complète (`settingsTechniques/getConfigForAdmin`).
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ * @param {boolean} props.isLoading Enregistrement en cours (boutons désactivés).
+ * @param {(enCours: boolean) => void} props.setIsLoading Signale un enregistrement en cours.
+ */
 const ConfigGeneraleTabAlertes = ({ config, recharger, isLoading, setIsLoading }) => {
     const {
         handleSubmit,

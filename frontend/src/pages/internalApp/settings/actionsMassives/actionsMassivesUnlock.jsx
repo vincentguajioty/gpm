@@ -11,6 +11,15 @@ import { Axios } from 'helpers/axios';
 
 import ActionsMassivesService from 'services/actionsMassivesAuthService';
 
+/**
+ * Bouton et modale de déverrouillage des actions massives : mot de passe de l'utilisateur
+ * (`actionsmassives/authenticateForAM`) ; le jeton obtenu est gardé par `ActionsMassivesService`.
+ *
+ * @param {object} props
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ * @param {boolean} props.isLoading Enregistrement en cours (boutons désactivés).
+ * @param {(enCours: boolean) => void} props.setIsLoading Signale un enregistrement en cours.
+ */
 const ActionsMassivesUnlock = ({ recharger, isLoading, setIsLoading }) => {
     const [showModal, setShowModal] = useState(false);
     const [showError, setShowError] = useState(false);

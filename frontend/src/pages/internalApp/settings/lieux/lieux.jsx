@@ -5,6 +5,10 @@ import { lieuxDelete } from 'helpers/deleteModalWarningContent';
 
 import HabilitationService from 'services/habilitationsService';
 
+/**
+ * Page `/settingsLieux` (paramétrage « Lieux de stockage ») : une carte {@link SettingsMetierCRUD} par liste lisible
+ * avec l'habilitation correspondante — lieux.
+ */
 const LieuxSettings = () => {
     const listeParametres = [
         {

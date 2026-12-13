@@ -12,6 +12,14 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { fournisseurUpdateForm } from 'helpers/yupValidationSchema';
 import { nl2br } from 'helpers/nl2br';
 
+/**
+ * Carte « Informations générales » d'un fournisseur (nom, adresse, téléphone, mail, site internet), modifiable avec
+ * `fournisseurs_modification` (`fournisseurs/updateFournisseur`).
+ *
+ * @param {object} props
+ * @param {object} props.fournisseur Fournisseur affiché.
+ * @param {Function} props.recharger Recharge la fiche après modification.
+ */
 const FournisseurInfosGenerales = ({ fournisseur, recharger }) => {
     const [modeEdition, setModeEdition] = useState(false);
     const handleEdition = () => {

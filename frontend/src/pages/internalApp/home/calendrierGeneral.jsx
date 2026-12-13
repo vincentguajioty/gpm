@@ -32,6 +32,15 @@ const getCircleStackIcon = (icon, transform) => (
     </span>
 );
 
+/**
+ * Ligne de la modale d'un évènement : icône dans une pastille, intitulé, puis texte (ou contenu libre).
+ *
+ * @param {object} props
+ * @param {import('@fortawesome/fontawesome-svg-core').IconProp} props.icon Icône.
+ * @param {string} props.heading Intitulé.
+ * @param {React.ReactNode} [props.content] Texte.
+ * @param {React.ReactNode} [props.children] Contenu à la place du texte.
+ */
 const EventModalMediaContent = ({ icon, heading, content, children }) => (
     <Flex className="mt-3">
         {getCircleStackIcon(icon)}
@@ -42,6 +51,14 @@ const EventModalMediaContent = ({ icon, heading, content, children }) => (
     </Flex>
 );
 
+/**
+ * Modale de détail d'un évènement du calendrier : titre, description, dates, lieu, et lien éventuel.
+ *
+ * @param {object} props
+ * @param {boolean} props.isOpenEventModal Modale ouverte.
+ * @param {Function} props.setIsOpenEventModal Ouvre ou ferme la modale.
+ * @param {object} props.modalEventContent Évènement cliqué (`info` de FullCalendar : `event` et `extendedProps`).
+ */
 const CalendarEventModal = ({ setIsOpenEventModal, isOpenEventModal, modalEventContent }) => {
     const {
         config: { isDark },
@@ -133,6 +150,27 @@ const CalendarEventModal = ({ setIsOpenEventModal, isOpenEventModal, modalEventC
     );
 };
 
+/**
+ * Calendrier (FullCalendar) des échéances de GPM : chaque prop active une source (`calendrier/<source>`). Vues
+ * mensuelle, hebdomadaire, journalière, liste et annuelle ({@link DropdownFilter}) ; un évènement avec une adresse
+ * s'ouvre dans un nouvel onglet, les autres dans {@link CalendarEventModal}.
+ *
+ * @param {object} props
+ * @param {boolean} [props.peremptionsLots=false] Péremptions dans les lots (de même : `peremptionsReserves`).
+ * @param {boolean} [props.inventairesPassesLots=false] Inventaires passés des lots (de même :
+ *        `inventairesPassesReserves`, `inventairesFutursLots`, `inventairesFutursReserves`).
+ * @param {boolean} [props.commandesLivraisons=false] Livraisons de commandes attendues.
+ * @param {boolean} [props.vehiculesMntPonctuelles=false] Maintenances ponctuelles des véhicules (de même :
+ *        `vehiculesMntRegPassees`, `vehiculesMntRegFutures`, `vehiculesDesinfectionsPassees`,
+ *        `vehiculesDesinfectionsFutures`).
+ * @param {boolean} [props.tenuesAffectations=false] Affectations de tenues (de même : `tenuesRetours`,
+ *        `cautionsEmissions`, `cautionsExpirations`).
+ * @param {boolean} [props.toDoListOwn=false] Tâches de l'utilisateur (`toDoListAll` : toutes les tâches).
+ *
+ * @example
+ * // Accueil : toutes les sources <CalendrierGeneral peremptionsLots={true} peremptionsReserves={true} …
+ * toDoListAll={true} />
+ */
 const CalendrierGeneral = ({
     peremptionsLots = false,
     peremptionsReserves = false,

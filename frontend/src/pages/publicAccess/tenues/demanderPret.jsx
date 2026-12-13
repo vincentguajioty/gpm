@@ -17,6 +17,14 @@ import fr from 'date-fns/locale/fr';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
+/**
+ * Bouton et modale « Demander un prêt » : éléments souhaités (catalogue public des tenues), dates de début et de
+ * fin souhaitées, motif (`tenuesPublic/demandePret`).
+ *
+ * @param {object} props
+ * @param {object} props.externe Personne concernée (`idExterne`, `nomPrenomExterne`…).
+ * @param {Function} props.recharger Recharge les tenues après la demande.
+ */
 const TenuesPretPublic = ({ recharger, externe }) => {
     const [isLoading, setIsLoading] = useState(false);
     const [showPretModal, setShowPretModal] = useState(false);

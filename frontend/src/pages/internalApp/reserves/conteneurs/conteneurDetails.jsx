@@ -11,6 +11,11 @@ import ConteneurProprietes from './conteneurProprietes';
 import ConteneurInventairesTable from './conteneurInventairesTable';
 import ReservesMaterielsTable from '../materiels/materielsTable';
 
+/**
+ * Page `/reservesConteneurs/:idConteneur` : fiche d'un conteneur de réserve (`reserves/getOneConteneur`) —
+ * propriétés ({@link ConteneurProprietes}), matériels ({@link ReservesMaterielsTable}) et inventaires
+ * ({@link ConteneurInventairesTable}). Bandeau pendant un inventaire (conteneur non modifiable).
+ */
 const ConteneurDetails = () => {
     let { idConteneur } = useParams();
     const [readyToDisplay, setReadyToDisplay] = useState(false);

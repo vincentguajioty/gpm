@@ -22,10 +22,20 @@ import { nl2br } from 'helpers/nl2br';
 import ProfilDroits from './ProfilDroits';
 import { CHAMPS_PROFIL } from './droitsProfil';
 
-// Valeurs du formulaire envoyées au backend (création, modification)
+/**
+ * Valeurs du formulaire envoyées au backend (création, modification), dans l'ordre de `CHAMPS_PROFIL`.
+ *
+ * @param {object} data Valeurs du formulaire.
+ * @returns {object}
+ */
 const champsProfil = (data) =>
     Object.fromEntries(CHAMPS_PROFIL.map((champ) => [champ, data[champ]]));
 
+/**
+ * Page `/teamProfils` : profils et leurs habilitations (libellé, Bind DN de l'AD, description, droits par module ;
+ * {@link ProfilDroits}) ; ajout, modification (mode édition) et suppression selon `profils_ajout`,
+ * `profils_modification`.
+ */
 const Profils = () => {
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [profils, setProfils] = useState([]);

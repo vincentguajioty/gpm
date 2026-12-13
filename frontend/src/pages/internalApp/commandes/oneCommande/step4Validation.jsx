@@ -10,6 +10,16 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { commandeStep4ValidationCheck } from 'helpers/yupValidationSchema';
 
+/**
+ * Validation, côté demandeur : critères à respecter, puis « Demander la validation »
+ * (`commandes/demandeValidation`).
+ *
+ * @param {object} props
+ * @param {number|string} props.idCommande Commande.
+ * @param {object} props.commande Commande chargée (`detailsCommande`, `materiels`, `documents`, `timeLine`…).
+ * @param {boolean} props.forceReadOnly Lecture seule (étape dépassée, ou utilisateur sans rôle à cette étape).
+ * @param {Function} props.recharger Recharge la page après un enregistrement.
+ */
 const Preparation = ({ idCommande, commande, forceReadOnly, recharger }) => {
     let ok =
         commande.verificationContraintes.possiblesMovesTo.filter((move) => move.idEtat == 2)[0]
@@ -79,6 +89,17 @@ const Preparation = ({ idCommande, commande, forceReadOnly, recharger }) => {
     );
 };
 
+/**
+ * Validation, côté valideur (commande en attente de validation) : remarques (`commandes/updateRemarquesValidation`),
+ * puis « Accepter » (`commandes/approuverCommande`) ou « Rejeter » (`commandes/rejeterCommande`), chacun avec ses
+ * critères à respecter.
+ *
+ * @param {object} props
+ * @param {number|string} props.idCommande Commande.
+ * @param {object} props.commande Commande chargée (`detailsCommande`, `materiels`, `documents`, `timeLine`…).
+ * @param {boolean} props.forceReadOnly Lecture seule (étape dépassée, ou utilisateur sans rôle à cette étape).
+ * @param {Function} props.recharger Recharge la page après un enregistrement.
+ */
 const Arbitrage = ({ idCommande, commande, forceReadOnly, recharger }) => {
     let okToAccept =
         commande.verificationContraintes.possiblesMovesTo.filter((move) => move.idEtat == 3)[0]
@@ -286,6 +307,15 @@ const Arbitrage = ({ idCommande, commande, forceReadOnly, recharger }) => {
     );
 };
 
+/**
+ * Étape 4, validation : {@link Preparation} pour une nouvelle commande, sinon {@link Arbitrage}.
+ *
+ * @param {object} props
+ * @param {number|string} props.idCommande Commande.
+ * @param {object} props.commande Commande chargée (`detailsCommande`, `materiels`, `documents`, `timeLine`…).
+ * @param {boolean} props.forceReadOnly Lecture seule (étape dépassée, ou utilisateur sans rôle à cette étape).
+ * @param {Function} props.recharger Recharge la page après un enregistrement.
+ */
 const OneCommandeStep4Validation = ({ idCommande, commande, forceReadOnly, recharger }) => {
     if (commande.detailsCommande.idEtat == 1) {
         return (

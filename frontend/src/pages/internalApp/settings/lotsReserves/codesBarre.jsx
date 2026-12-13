@@ -27,6 +27,11 @@ import { nl2br } from 'helpers/nl2br';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
+/**
+ * Référentiel des codes barres : références fournisseur (code barre du fabricant) et références internes (code généré
+ * par GPM, avec péremption), liées à un matériel du catalogue ; affichage ({@link CodesBarreModal}), ajout,
+ * modification et suppression selon `codeBarre_*`.
+ */
 const CodesBarre = () => {
     /*PAGE BASICS*/
     const [readyToDisplay, setReadyToDisplay] = useState(false);

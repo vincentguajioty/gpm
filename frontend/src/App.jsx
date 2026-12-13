@@ -7,6 +7,11 @@ import FalconRoutes from 'routes';
 
 import 'react-datepicker/dist/react-datepicker.css';
 
+/**
+ * Application : routeur et pages ({@link FalconRoutes}). Pose aussi sur `<html>` les classes du navigateur
+ * (`windows`, `chrome`, `firefox`, `safari`) et de la position du menu (`double-top-nav-layout`) utilisées par le
+ * thème.
+ */
 const App = () => {
     const HTMLClassList = document.getElementsByTagName('html')[0].classList;
     const {

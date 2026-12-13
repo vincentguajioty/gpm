@@ -4,6 +4,19 @@ import SacsContent from '../sacs/sacsContent';
 import SacsForm from '../sacs/sacsForm';
 import LotReferentielImport from './lotReferentielImport';
 
+/**
+ * Sacs d'un lot, chacun avec ses emplacements et son matériel ({@link SacsContent}) ; ajout d'un sac
+ * ({@link SacsForm}) et import du référentiel ({@link LotReferentielImport}). Messages d'aide pour un lot sans sac ou
+ * sans matériel.
+ *
+ * @param {object} props
+ * @param {number|string} props.idLot Lot.
+ * @param {number|null} [props.idTypeLot=null] Type (référentiel) du lot, pour l'import.
+ * @param {Array<object>} props.sacs Sacs du lot.
+ * @param {number} [props.qttMateriel=0] Nombre de matériels du lot.
+ * @param {boolean} props.inventaireEnCours Un inventaire est en cours (lot non modifiable).
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const LotSacs = ({
     idLot,
     idTypeLot = null,

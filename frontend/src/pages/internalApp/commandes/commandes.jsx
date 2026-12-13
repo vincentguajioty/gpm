@@ -13,6 +13,10 @@ import CommandesFilter from './commandesFilter';
 
 import { Axios } from 'helpers/axios';
 
+/**
+ * Page `/commandes` : commandes (`commandes/getCommandes`), filtrées par état ({@link CommandesFilter}) et listées
+ * dans {@link CommandesTable}.
+ */
 const Commandes = () => {
     const grandEcran = useGrandEcran();
     const [pageReady, setPageReady] = useState(false);

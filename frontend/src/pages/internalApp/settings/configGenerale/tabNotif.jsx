@@ -7,6 +7,17 @@ import { configNotifCommandesForm } from 'helpers/yupValidationSchema';
 
 import { Axios } from 'helpers/axios';
 
+/**
+ * Onglet « Notifications des commandes » : pour chaque évènement d'une commande (demande de validation, validation,
+ * passage, livraison, SAV…), les rôles notifiés par mail — demandeur, valideur, gérant, observateur
+ * (`settingsTechniques/saveNotifsCommandesConfig`).
+ *
+ * @param {object} props
+ * @param {object} props.config Configuration complète (`settingsTechniques/getConfigForAdmin`).
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ * @param {boolean} props.isLoading Enregistrement en cours (boutons désactivés).
+ * @param {(enCours: boolean) => void} props.setIsLoading Signale un enregistrement en cours.
+ */
 const ConfigGeneraleTabNotifs = ({ config, recharger, isLoading, setIsLoading }) => {
     const {
         register,

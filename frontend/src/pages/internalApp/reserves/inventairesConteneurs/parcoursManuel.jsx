@@ -9,6 +9,21 @@ import HabilitationService from 'services/habilitationsService';
 
 import InventaireParcoursManuelOneEmplacement from './parcoursManuelOneEmp';
 
+/**
+ * Saisie de l'inventaire d'un conteneur ({@link InventaireParcoursManuelOneEmplacement}) ; reprise des quantités de
+ * l'inventaire précédent, annulation (`reserves/reserveInventaireCancel`) et validation finale avec un commentaire.
+ *
+ * @param {object} props
+ * @param {number|string} props.idConteneur Conteneur.
+ * @param {import('socket.io-client').Socket} props.socket Connexion temps réel au salon de l'inventaire : les saisies
+ *        des autres participants arrivent sans recharger.
+ * @param {number|string} props.idReserveInventaire Inventaire.
+ * @param {Array<object>} props.inventaireElements Éléments saisis dans l'inventaire (matériel, quantité,
+ *        péremption).
+ * @param {Array<object>} props.catalogueCodesBarres Codes barres du catalogue (pour reconnaître un matériel scanné).
+ * @param {Function} props.manageDemandePopullationPrecedente Reprend les quantités de l'inventaire précédent.
+ * @param {(commentaire: string) => void} props.validerInventaire Valide l'inventaire.
+ */
 const InventaireParcoursManuel = ({
     idConteneur,
     socket,

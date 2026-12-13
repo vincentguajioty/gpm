@@ -12,6 +12,18 @@ setDefaultLocale('fr');
 
 import HabilitationService from 'services/habilitationsService';
 
+/**
+ * Contenu du conteneur dans l'inventaire : matériels attendus avec quantité, péremption, quantité précédente et
+ * stock d'alerte, modifiables, et champ de scan (`reserve_inventaire_update`).
+ *
+ * @param {object} props
+ * @param {import('socket.io-client').Socket} props.socket Connexion temps réel au salon de l'inventaire : les saisies
+ *        des autres participants arrivent sans recharger.
+ * @param {number|string} props.idConteneur Conteneur.
+ * @param {Array<object>} props.inventaireElements Éléments saisis dans l'inventaire (matériel, quantité,
+ *        péremption).
+ * @param {Array<object>} props.catalogueCodesBarres Codes barres du catalogue (pour reconnaître un matériel scanné).
+ */
 const InventaireParcoursManuelOneEmplacement = ({
     socket,
     idConteneur,

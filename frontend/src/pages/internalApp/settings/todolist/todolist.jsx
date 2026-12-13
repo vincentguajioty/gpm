@@ -8,6 +8,10 @@ import { Axios } from 'helpers/axios';
 
 import ToDoListTable from './todolistTable';
 
+/**
+ * Page `/teamToDoList` : tâches de l'équipe — une liste par personne, puis les tâches non affectées et les tâches
+ * terminées ({@link ToDoListTable}).
+ */
 const ToDoList = () => {
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     // Numéro relevé à chaque enregistrement : toutes les listes de la page se rechargent

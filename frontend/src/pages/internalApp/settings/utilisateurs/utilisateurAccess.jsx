@@ -12,10 +12,25 @@ import { fermerSessionDeleguee } from 'helpers/delegation';
 
 import { useForm, useWatch } from 'react-hook-form';
 
+/**
+ * Attente.
+ *
+ * @param {number} ms Durée, en millisecondes.
+ * @returns {Promise<void>}
+ */
 function sleep(ms) {
     return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+/**
+ * Carte des accès d'un utilisateur (`annuaire_modification`) : profils, liaison à l'annuaire (AD/LDAP) ou non,
+ * réinitialisation du mot de passe d'un compte local (mot de passe provisoire affiché une seule fois, sessions
+ * fermées), et délégation (`delegation` : connexion en tant que cet utilisateur, puis accueil).
+ *
+ * @param {object} props
+ * @param {object} props.personne Utilisateur chargé (`settingsUtilisateurs/getOneUser`).
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const UtilisateurAccess = ({ personne, recharger }) => {
     const { handleSubmit, setValue, control } = useForm();
     // Valeurs du formulaire, suivies pendant le rendu (remplace watch, que le compilateur React ne sait pas analyser)

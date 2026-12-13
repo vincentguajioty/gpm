@@ -21,6 +21,11 @@ import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { frequencesForm } from 'helpers/yupValidationSchema';
 
+/**
+ * Page `/vhfFrequences` : fréquences radio et canaux (`vhf/getFrequences`) — libellé, technologie, réception et
+ * émission (fréquence, CTCSS, puissance), appel sélectif, remarques, pièces jointes ({@link FrequencesAttached}) ;
+ * ajout, modification et suppression selon `vhf_canal_*`.
+ */
 const Frequences = () => {
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [canaux, setCanaux] = useState([]);

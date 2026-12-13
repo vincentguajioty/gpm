@@ -1,6 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Accordion, Form, Row, Col } from 'react-bootstrap';
 
+/**
+ * Filtres de la liste des utilisateurs : masquer ceux sans droit de connexion, masquer les comptes anonymisés.
+ *
+ * @param {object} props
+ * @param {Array<object>} props.personnes Utilisateurs.
+ * @param {(personnes: Array<object>) => void} props.setPersonnesFiltered Reçoit les utilisateurs retenus.
+ */
 const UtilisateursFilter = ({ personnes, setPersonnesFiltered }) => {
     const [displayFilter] = useState(true);
 

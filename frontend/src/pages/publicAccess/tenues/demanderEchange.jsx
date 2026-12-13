@@ -11,6 +11,14 @@ import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { tenuesPublicReplace } from 'helpers/yupValidationSchema';
 
+/**
+ * Bouton et modale « Remplacer un élément » : choix d'un élément de tenue affecté et motif
+ * (`tenuesPublic/demandeRemplacement`).
+ *
+ * @param {object} props
+ * @param {object} props.externe Personne concernée (`idExterne`, `nomPrenomExterne`, ses affectations…).
+ * @param {Function} props.recharger Recharge les tenues après la demande.
+ */
 const TenuesEchangePublic = ({ recharger, externe }) => {
     const [isLoading, setIsLoading] = useState(false);
     const [showReplaceModal, setShowReplaceModal] = useState(false);

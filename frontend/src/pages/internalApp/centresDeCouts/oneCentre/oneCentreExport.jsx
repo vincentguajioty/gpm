@@ -8,6 +8,12 @@ import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
 
 import { Axios } from 'helpers/axios';
 
+/**
+ * Onglet « Export » : génère le fichier des opérations du centre (`centresCouts/genererExport`) puis le télécharge.
+ *
+ * @param {object} props
+ * @param {number|string} props.idCentreDeCout Centre de coûts.
+ */
 const OneCentreExport = ({ idCentreDeCout }) => {
     const [isLoading, setIsLoading] = useState(false);
     const [downloadGenerated, setDownloadGenerated] = useState(false);

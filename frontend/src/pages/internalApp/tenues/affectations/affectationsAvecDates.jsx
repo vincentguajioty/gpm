@@ -5,6 +5,12 @@ import GPMtable from 'components/gpmTable/gpmTable';
 import dayjs from 'helpers/dates';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
+/**
+ * Carte « Vigilance » : éléments affectés avec une date de retour à surveiller.
+ *
+ * @param {object} props
+ * @param {Array<object>} [props.affectationsFiltered=[]] Affectations concernées.
+ */
 const AffectationsAvecDates = ({ affectationsFiltered = [] }) => {
     const colonnesForDetailedDisplay = [
         {

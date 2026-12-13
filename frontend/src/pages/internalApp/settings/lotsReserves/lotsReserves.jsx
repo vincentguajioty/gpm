@@ -12,6 +12,11 @@ import CodesBarre from './codesBarre';
 
 import HabilitationService from 'services/habilitationsService';
 
+/**
+ * Page `/settingsLotsReserves` (paramétrage « Catalogue commun ») : catalogue du matériel ({@link Catalogue},
+ * `catalogue_lecture`), codes barres ({@link CodesBarre}, `codeBarre_lecture`), puis catégories de matériels, états des
+ * lots et états des matériels ({@link SettingsMetierCRUD}).
+ */
 const LotsReservesSettings = () => {
     const listeParametres = [
         {

@@ -6,6 +6,14 @@ import { tenuesAffectationsDefinitiveDelete } from 'helpers/deleteModalWarningCo
 
 import { Axios } from 'helpers/axios';
 
+/**
+ * Bouton et confirmation de suppression définitive d'une affectation, sans retour au stock
+ * (`tenues/deleteAffectations`, `reintegration: false`).
+ *
+ * @param {object} props
+ * @param {number|string} props.idTenue Affectation.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const AffectationDelete = ({ idTenue, recharger }) => {
     const [isLoading, setIsLoading] = useState(false);
 

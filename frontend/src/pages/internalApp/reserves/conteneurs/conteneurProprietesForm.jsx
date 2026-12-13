@@ -16,6 +16,15 @@ import fr from 'date-fns/locale/fr';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
+/**
+ * Modification des propriétés d'un conteneur : libellé, lieu, date du dernier inventaire, fréquence d'inventaire,
+ * disponibilité aux bénévoles pour le réapprovisionnement de consommables (`reserves/updateConteneur`).
+ *
+ * @param {object} props
+ * @param {object} props.conteneur Conteneur chargé.
+ * @param {(edition: boolean) => void} props.setModeEdition Quitte le mode modification.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const ConteneurProprietesForm = ({ conteneur, setModeEdition, recharger }) => {
     //formulaire d'ajout
     const [isLoading, setIsLoading] = useState(false);

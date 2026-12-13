@@ -16,6 +16,17 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { emplacementsFormSchema } from 'helpers/yupValidationSchema';
 import CodesBarreModal from 'components/widgets/CodeBarreModal';
 
+/**
+ * Emplacements d'un sac et leur matériel ({@link MaterielsTable}) : choix d'un emplacement, création, modification
+ * (sac, libellé), suppression (`sac_ajout`, `sac_modification`), code barre de l'emplacement (`codeBarre_lecture`).
+ *
+ * @param {object} props
+ * @param {number|string} props.idSac Sac.
+ * @param {number|null} [props.lockIdSac=null] Sac imposé aux emplacements créés.
+ * @param {boolean} [props.inventaireEnCours=false] Inventaire en cours : pas de modification.
+ * @param {boolean} [props.fullDisplay=true] Affiche les intitulés des formulaires (`false` dans la fiche d'un lot).
+ * @param {boolean} [props.displayActionsForMateriels=true] Actions sur le matériel des emplacements.
+ */
 const SacsContent = ({
     idSac,
     lockIdSac = null,

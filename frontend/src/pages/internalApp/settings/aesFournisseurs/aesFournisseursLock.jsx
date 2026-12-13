@@ -1,5 +1,11 @@
 import IconButton from 'components/common/IconButton';
 
+/**
+ * Bouton « Quitter le mode de déchiffrement des données » : efface le jeton de déverrouillage.
+ *
+ * @param {object} props
+ * @param {Function} props.recharger Recharge la page.
+ */
 const AesFournisseursLock = ({ recharger }) => {
     const lockAccess = async () => {
         try {

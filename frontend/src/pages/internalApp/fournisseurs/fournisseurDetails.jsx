@@ -15,6 +15,11 @@ import { Axios } from 'helpers/axios';
 import dayjs from 'helpers/dates';
 import { nl2br } from 'helpers/nl2br';
 
+/**
+ * Page `/fournisseurs/:idFournisseur` : fiche d'un fournisseur — informations générales
+ * ({@link FournisseurInfosGenerales}), informations chiffrées ({@link FournisseurInfosAes}), produits du catalogue
+ * qu'il fournit et commandes passées auprès de lui.
+ */
 const FournisseurDetails = () => {
     let { idFournisseur } = useParams();
 

@@ -15,6 +15,17 @@ import fr from 'date-fns/locale/fr';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
+/**
+ * Bouton et panneau d'ajout ou de modification d'un matériel de lot : référence du catalogue, emplacement,
+ * fournisseur, quantités, péremption et anticipation de la notification, état, numéro de série, remarques
+ * (`materiels/addMateriels`, `materiels/updateMateriels`).
+ *
+ * @param {object} props
+ * @param {number} [props.idElement=0] Matériel à modifier (0 : nouveau).
+ * @param {number|null} [props.idEmplacement=null] Emplacement proposé pour un nouveau matériel.
+ * @param {object|null} [props.element=null] Matériel déjà chargé.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const MaterielsForm = ({ idElement = 0, idEmplacement = null, element = null, recharger }) => {
     const [showOffCanevas, setShowOffCanevas] = useState(false);
     const [isLoading, setIsLoading] = useState(false);

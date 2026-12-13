@@ -7,6 +7,14 @@ import HabilitationService from 'services/habilitationsService';
 import VehiculeProprietesTable from './vehiculeProprietesTable';
 import VehiculeProprietesForm from './vehiculeProprietesForm';
 
+/**
+ * Carte des propriétés d'un véhicule : en lecture ({@link VehiculeProprietesTable}), ou en modification
+ * ({@link VehiculeProprietesForm}) avec `vehicules_modification`.
+ *
+ * @param {object} props
+ * @param {object} props.vehicule Véhicule chargé.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const VehiculeProprietes = ({ vehicule, recharger }) => {
     const [modeEdition, setModeEdition] = useState(false);
     const handleEdition = () => {

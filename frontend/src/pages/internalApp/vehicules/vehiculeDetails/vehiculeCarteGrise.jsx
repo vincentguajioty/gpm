@@ -13,6 +13,16 @@ import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { vehiculeCarteGriseForm } from 'helpers/yupValidationSchema';
 
+/**
+ * Bouton et modale de la carte grise d'un véhicule : valeur de chaque champ (`vehicules/addCGdetails`,
+ * `vehicules/vehiculesDetailCGDelete`, `vehicules_modification`).
+ *
+ * @param {object} props
+ * @param {number|string} props.idVehicule Véhicule.
+ * @param {string} props.libelleVehicule Libellé, en titre.
+ * @param {Array<object>} props.carteGrise Champs renseignés.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const VehiculeCarteGrise = ({ idVehicule, libelleVehicule, carteGrise, recharger }) => {
     const [tableReady, setTableReady] = useState(false);
     const [champsCarteGrise, setChampsCarteGrise] = useState([]);

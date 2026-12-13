@@ -21,6 +21,16 @@ import { nl2br } from 'helpers/nl2br';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
+/**
+ * Maintenances ponctuelles d'un véhicule : date, relevé kilométrique et son auteur, maintenance
+ * effectuée, détails ; ajout, modification et
+ * suppression (`vehicules/addMaintenancePonctuelle`, `updateMaintenancePonctuelle`, `deleteMaintenancePonctuelle`).
+ *
+ * @param {object} props
+ * @param {number|string} props.idVehicule Véhicule.
+ * @param {Array<object>} props.maintenancesPonctuelles Maintenances.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const VehiculeMaintenancesPonctuelles = ({ idVehicule, maintenancesPonctuelles, recharger }) => {
     const colonnes = [
         {

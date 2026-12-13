@@ -13,6 +13,11 @@ import {
 
 import HabilitationService from 'services/habilitationsService';
 
+/**
+ * Page `/settingsVehicules` (paramétrage « Véhicules ») : une carte {@link SettingsMetierCRUD} par liste lisible avec
+ * l'habilitation correspondante — états et types de véhicules, types de désinfection, de maintenances régulières et
+ * ponctuelles, carburants, pneumatiques.
+ */
 const VehiculesSettings = () => {
     const listeParametres = [
         {

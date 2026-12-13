@@ -1,3 +1,14 @@
+/**
+ * @file Avertissements affichés dans la confirmation de suppression, un par type d'élément (`<nom>Delete`, ex.
+ * `annuaireDelete`, `commandesDelete`) : conséquences de la suppression sur les données liées (affectations retirées,
+ * éléments supprimés avec lui…). Texte fixe en JSX, rendu tel quel dans le corps de la modale.
+ *
+ * @example
+ * import { centreCoutsDelete } from 'helpers/deleteModalWarningContent';
+ * <Modal.Body>{centreCoutsDelete}</Modal.Body>
+ * // ou, pour un paramètre métier : deleteWarning: lieuxDelete (voir {@link SettingsMetierCRUD})
+ */
+
 export const annuaireDelete = (
     <>
         Attention, vous allez supprimer un utilisateur. Les impacts collatéraux à cette suppression

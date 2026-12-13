@@ -10,6 +10,10 @@ import { Axios } from 'helpers/axios';
 import OneCentreTabs from './oneCentreTabs';
 import OneCentreCards from './oneCentreCards';
 
+/**
+ * Page `/couts/:idCentreDeCout` : fiche d'un centre de coûts (`centresCouts/getOneCentre`) — synthèse du budget
+ * ({@link OneCentreCards}) et onglets ({@link OneCentreTabs}).
+ */
 const OneCentre = () => {
     let { idCentreDeCout } = useParams();
     const [centre, setCentre] = useState([]);

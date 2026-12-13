@@ -12,6 +12,11 @@ import dayjs from 'helpers/dates';
 import ActionsMassivesLock from './actionsMassivesLock';
 import ActionsMassivesUnlock from './actionsMassivesUnlock';
 
+/**
+ * Page `/settingsActionsMassives` : actions massives en base de données, par catégorie, avec leur estimation d'impact
+ * et un bouton de lancement après confirmation. Accès protégé par une nouvelle saisie du mot de passe ({@link
+ * ActionsMassivesUnlock}), à quitter par {@link ActionsMassivesLock}.
+ */
 const ActionsMassives = () => {
     const [isLoading, setIsLoading] = useState(false);
 

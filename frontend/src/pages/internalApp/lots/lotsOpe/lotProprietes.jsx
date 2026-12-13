@@ -7,6 +7,14 @@ import HabilitationService from 'services/habilitationsService';
 import LotProprietesTable from './lotProprietesTable';
 import LotProprietesForm from './lotProprietesForm';
 
+/**
+ * Carte « Détails du lot » : propriétés en lecture ({@link LotProprietesTable}), ou en modification
+ * ({@link LotProprietesForm}) avec `lots_modification`.
+ *
+ * @param {object} props
+ * @param {object} props.lot Lot chargé.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const LotProprietes = ({ lot, recharger }) => {
     const [modeEdition, setModeEdition] = useState(false);
     const handleEdition = () => {

@@ -5,6 +5,13 @@ import { vhfStockDelete } from 'helpers/deleteModalWarningContent';
 
 import { Axios } from 'helpers/axios';
 
+/**
+ * Bouton et confirmation de suppression d'un article du stock des transmissions (`vhf/deleteVhfStock`).
+ *
+ * @param {object} props
+ * @param {number|string} props.idVhfStock Article.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const TransmissionsStockDeleteModal = ({ idVhfStock, recharger }) => {
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [isLoading, setIsLoading] = useState(false);

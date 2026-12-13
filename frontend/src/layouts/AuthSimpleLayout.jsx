@@ -3,6 +3,10 @@ import Logo from 'components/common/Logo';
 import Section from 'components/common/Section';
 import { Outlet } from 'react-router';
 
+/**
+ * Mise en page de la connexion (`/login`) et de la déconnexion (`/logout`) : logo puis une carte avec la page
+ * (`<Outlet />`), centrés.
+ */
 const AuthSimpleLayout = () => {
     return (
         <Section className="py-0">

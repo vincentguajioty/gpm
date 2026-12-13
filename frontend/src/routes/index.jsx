@@ -117,6 +117,17 @@ const ActionsMassives = lazy(
 );
 const APropos = lazy(() => import('pages/internalApp/settings/aPropos/aPropos'));
 
+/**
+ * Déclaration des pages et de leurs adresses (react-router) :
+ * - espace public (`PublicLayout`) : `/`, `/incidentPublic`, `/consoPublic`, `/consoPublic/:idConsommation`,
+ *   `/tenuesPublic` ;
+ * - connexion et déconnexion (`AuthSimpleLayout`) : `/login`, `/logout` ; mot de passe oublié : `/mdpOublie`,
+ *   `/mdpOublie/:token` ;
+ * - réservées aux utilisateurs connectés ({@link ProtectedRoutes}) : `/cguAtLogin`, puis les pages de l'application
+ *   (`MainLayout`), dont l'accès est ensuite réglé par les habilitations (menus, boutons, contrôles du backend) ;
+ * - erreurs (`ErrorLayout`) : `errors/404`, `errors/500` ; toute autre adresse mène à `errors/404`.
+ * Les entrées des menus sont déclarées à part, dans `routes/siteMaps.js` et `routes/publicSiteMaps.js`.
+ */
 const FalconRoutes = () => {
     const { pathname } = useLocation();
     return (

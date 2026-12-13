@@ -20,6 +20,13 @@ echarts.use([
     LegendComponent,
 ]);
 
+/**
+ * Graphique en anneau (ECharts) de la répartition du budget, avec le solde actuel au centre.
+ *
+ * @param {object} props
+ * @param {Array<object>} props.data Sections calculées par {@link OneCentreCards} (et leurs sous-sections).
+ * @param {number} props.soldeActuel Solde du centre, en euros.
+ */
 const OneCentreCardsGraph = ({ data, soldeActuel }) => {
     const chartRef = useRef(null);
 

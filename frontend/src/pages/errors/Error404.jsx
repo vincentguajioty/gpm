@@ -5,6 +5,7 @@ import { faHome } from '@fortawesome/free-solid-svg-icons';
 import { Lottie } from 'lottie-react';
 import lottie404 from 'components/widgets/lottie-error400';
 
+/** Page `errors/404` : « La page demandée n'existe pas » (animation) et bouton de retour à l'accueil. */
 const Error404 = () => {
     return (
         <Card className="text-center">

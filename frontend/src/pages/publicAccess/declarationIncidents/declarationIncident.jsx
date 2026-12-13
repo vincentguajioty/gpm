@@ -17,6 +17,11 @@ import {
     alerteBenevoleVHF,
 } from 'helpers/yupValidationSchema';
 
+/**
+ * Page `/incidentPublic` : déclaration publique d'un incident sur un lot, un véhicule ou un équipement de
+ * transmission (selon les modules ouverts au public). Chaque choix ouvre une modale : nom, adresse mail, élément
+ * concerné, commentaire ; l'alerte est créée par `lots/createAlerte`, `vehicules/createAlerte` ou `vhf/createAlerte`.
+ */
 const DeclarationIncident = () => {
     const [incidentLotOk, setIncidentLotOk] = useState(false);
     const [incidentVehiculeOk, setIncidentVehiculeOk] = useState(false);

@@ -21,6 +21,11 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { planVHFForm } from 'helpers/yupValidationSchema';
 
+/**
+ * Page `/vhfPlans` : plans de fréquences et de programmation (`vhf/getPlans`) — libellé, remarques, canaux programmés
+ * ({@link PlansCanaux}), pièces jointes ({@link PlansAttached}) ; ajout, modification et suppression selon
+ * `vhf_plan_*`.
+ */
 const Plans = () => {
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [vhfPlans, setVhfPlans] = useState([]);

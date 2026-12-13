@@ -13,6 +13,18 @@ import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { settingsAddCommandeContraint } from 'helpers/yupValidationSchema';
 
+/**
+ * Onglet « Règles métier des commandes » : contraintes à respecter pour qu'une commande change d'état (nombre de
+ * documents d'un type, de demandeurs, de personnes affectées, d'observateurs, de valideurs, quantité de matériel,
+ * montants minimal et maximal), une contrainte par règle ; ajout (`settingsTechniques/addOneCmdContrainte`) et
+ * suppression.
+ *
+ * @param {object} props
+ * @param {Array<object>} props.reglesCmd Règles existantes.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ * @param {boolean} props.isLoading Enregistrement en cours (boutons désactivés).
+ * @param {(enCours: boolean) => void} props.setIsLoading Signale un enregistrement en cours.
+ */
 const ConfigGeneraleTabReglesCmd = ({ reglesCmd, recharger, isLoading, setIsLoading }) => {
     const colonnes = [
         {

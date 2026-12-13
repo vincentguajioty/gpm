@@ -4,6 +4,7 @@ import PageHeader from 'components/common/PageHeader';
 
 import MaterielsTable from './materiels/materielsTable';
 
+/** Page `/lotsMateriel` : matériels et consommables de tous les lots ({@link MaterielsTable}). */
 const Materiels = () => {
     return (
         <>

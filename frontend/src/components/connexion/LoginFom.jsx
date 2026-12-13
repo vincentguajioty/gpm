@@ -7,6 +7,19 @@ import ConfigurationService from 'services/configurationService';
 
 import { Axios } from 'helpers/axios';
 
+/**
+ * Formulaire de connexion : identifiant, mot de passe, « Se souvenir de moi » (valeur par défaut :
+ * `LOGIN_REMEMBER_DEFAULT` de `env.js`) et lien « Mot de passe oublié ». Selon la réponse du serveur (`POST login`) :
+ * - code MFA demandé : le champ du code apparaît, le formulaire est renvoyé avec le code ;
+ * - mot de passe provisoire : le formulaire demande un nouveau mot de passe, saisi deux fois, et le renvoie avec la
+ *   connexion ;
+ * - trop de tentatives (429) : message du serveur.
+ * Une fois connecté : jetons et habilitations enregistrés (`HabilitationService`), puis `/home`, ou `/cguAtLogin` si
+ * les conditions d'utilisation ne sont pas encore acceptées.
+ *
+ * @param {object} props
+ * @param {boolean} [props.hasLabel=false] Libellés au-dessus des champs (sinon seulement les textes d'invite).
+ */
 const LoginForm = ({ hasLabel = false }) => {
     // State
     const [identifiant, setIdentifiant] = useState('');

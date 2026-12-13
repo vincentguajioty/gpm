@@ -2,6 +2,12 @@ import { Table } from 'react-bootstrap';
 import SoftBadge from 'components/common/SoftBadge';
 import dayjs from 'helpers/dates';
 
+/**
+ * Propriétés d'un conteneur en lecture : matériels, lieu, inventaires, ouverture aux bénévoles.
+ *
+ * @param {object} props
+ * @param {object} props.conteneur Conteneur chargé.
+ */
 const ConteneurProprietesTable = ({ conteneur }) => {
     return (
         <Table

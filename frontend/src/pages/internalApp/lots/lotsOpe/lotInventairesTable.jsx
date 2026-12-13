@@ -24,6 +24,17 @@ import { nl2br } from 'helpers/nl2br';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
+/**
+ * Inventaires d'un lot : détail d'un inventaire passé (`lots/getOneInventaireForDisplay`), suppression
+ * (`lots_suppression`), rejoindre l'inventaire en cours, ou en démarrer un (responsable, inventaire le plus récent ou
+ * non ; `lots/startInventaire`, `lots_modification`).
+ *
+ * @param {object} props
+ * @param {number|string} props.idLot Lot.
+ * @param {boolean} props.inventaireEnCours Un inventaire est en cours.
+ * @param {Array<object>} props.inventaires Inventaires du lot.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const LotInventairesTable = ({ idLot, inventaireEnCours, inventaires, recharger }) => {
     const navigate = useNavigate();
 

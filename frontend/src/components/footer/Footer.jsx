@@ -1,6 +1,7 @@
 import { Col, Row } from 'react-bootstrap';
 import { version } from 'config';
 
+/** Pied de page : numéro de version de l'application (`version` de `config.js`). */
 const Footer = () => (
     <footer className="footer">
         <Row className="justify-content-between text-center fs--1 mt-4 mb-3">

@@ -8,6 +8,15 @@ import AesFournisseursService from 'services/aesFournisseursService';
 
 import { Axios } from 'helpers/axios';
 
+/**
+ * Bouton et confirmation de désactivation du chiffrement AES, avec suppression des informations chiffrées
+ * (`fournisseurs/disableAesAndDelete`).
+ *
+ * @param {object} props
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ * @param {boolean} props.isLoading Enregistrement en cours (boutons désactivés).
+ * @param {(enCours: boolean) => void} props.setIsLoading Signale un enregistrement en cours.
+ */
 const AesFournisseursDisable = ({ recharger, isLoading, setIsLoading }) => {
     const [showDeleteModal, setShowDeleteModal] = useState(false);
 

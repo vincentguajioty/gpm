@@ -7,6 +7,15 @@ import VehiculeLotsCharges from './vehiculeLotsCharges';
 import VehiculeAttached from './vehiculeAttached';
 import VehiculeCarteGrise from './vehiculeCarteGrise';
 
+/**
+ * Propriétés d'un véhicule en lecture : identification, carte grise ({@link VehiculeCarteGrise}), type, état,
+ * lieu, kilométrage, caractéristiques, équipements embarqués, pneumatiques, lots chargés ({@link VehiculeLotsCharges}),
+ * pièces jointes ({@link VehiculeAttached}), ouverture aux bénévoles.
+ *
+ * @param {object} props
+ * @param {object} props.vehicule Véhicule chargé.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const VehiculeProprietesTable = ({ vehicule, recharger }) => {
     return (
         <Table

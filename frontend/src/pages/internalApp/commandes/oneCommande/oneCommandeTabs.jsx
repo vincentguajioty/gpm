@@ -12,6 +12,16 @@ import OneCommandeStep6Livraison from './step6Livraison';
 import OneCommandeStep7Stock from './step7Stock';
 import OneCommandeStep8Cloture from './step8Cloture';
 
+/**
+ * Étapes d'une commande, une par onglet, ouvert d'office sur l'étape courante : informations générales, contenu,
+ * pièces jointes, validation, passage, livraison, intégration au stock, clôture. Une étape future est désactivée ; une
+ * étape est modifiable seulement à son tour et par les rôles prévus (personnes affectées, valideurs).
+ *
+ * @param {object} props
+ * @param {number|string} props.idCommande Commande.
+ * @param {object} props.commande Commande chargée.
+ * @param {Function} props.recharger Recharge la page après un enregistrement.
+ */
 const OneCommandeTabs = ({ idCommande, commande, recharger }) => {
     const checkUserInRole = (acceptedRolesPerStage) => {
         let accepted = false;

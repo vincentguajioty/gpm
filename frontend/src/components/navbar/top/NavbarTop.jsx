@@ -8,6 +8,10 @@ import { navbarBreakPoint, topNavbarBreakpoint } from 'config';
 import TopNavRightSideNavItem from './TopNavRightSideNavItem';
 import { useLocation } from 'react-router';
 
+/**
+ * Barre du haut de l'application : bouton du menu (mobile), logo (selon la position du menu choisie dans les réglages
+ * du thème), bascule jour / nuit et menu du profil. Ombre portée dès que la page défile.
+ */
 const NavbarTop = () => {
     const {
         config: { showBurgerMenu, navbarPosition, navbarCollapsed },
@@ -88,6 +92,15 @@ const NavbarTop = () => {
     );
 };
 
+/**
+ * Contenu de la barre du haut : bouton du menu (mobile), logo, menus déroulants (si le menu est en haut) et partie
+ * droite ({@link TopNavRightSideNavItem}).
+ *
+ * @param {object} props
+ * @param {'vertical'|'top'|'combo'|'double-top'} props.navbarPosition Position du menu (réglage du thème).
+ * @param {Function} props.handleBurgerMenu Ouvre ou ferme le menu (mobile).
+ * @param {boolean} props.navbarCollapsed Menu du haut replié.
+ */
 const NavbarTopElements = ({ navbarPosition, handleBurgerMenu, navbarCollapsed }) => {
     const burgerMenuRef = useRef();
     return (

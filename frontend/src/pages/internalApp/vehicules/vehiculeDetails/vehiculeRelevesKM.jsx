@@ -23,6 +23,15 @@ setDefaultLocale('fr');
 
 import VehiculeRelevesKMGraph from './vehiculeRelevesKMGraph';
 
+/**
+ * Relevés kilométriques d'un véhicule : graphique ({@link VehiculeRelevesKMGraph}) et tableau, avec ajout,
+ * modification et suppression (`vehicules/addReleveKM`, `updateReleveKM`, `deleteReleveKM`, `vehicules_modification`).
+ *
+ * @param {object} props
+ * @param {number|string} props.idVehicule Véhicule.
+ * @param {Array<object>} props.relevesKM Relevés.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const VehiculeRelevesKM = ({ idVehicule, relevesKM, recharger }) => {
     const colonnes = [
         {

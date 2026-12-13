@@ -7,6 +7,13 @@ import HabilitationService from 'services/habilitationsService';
 
 import AffectationGestionPret from './affectationGestPret';
 
+/**
+ * Carte des demandes de prêt en cours, à traiter ({@link AffectationGestionPret}, `tenues_modification`).
+ *
+ * @param {object} props
+ * @param {Array<object>} [props.affectationsFiltered=[]] Affectations concernées.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const AffectationsAvecDemandePret = ({ affectationsFiltered = [], recharger }) => {
     const colonnesForDetailedDisplay = [
         {

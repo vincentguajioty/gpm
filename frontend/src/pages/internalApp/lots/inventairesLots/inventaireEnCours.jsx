@@ -15,6 +15,12 @@ import InventaireScanVolee from './scanVolee';
 import InventaireParcoursManuel from './parcoursManuel';
 import { Link } from 'react-router';
 
+/**
+ * Page `/inventaireLotEnCours/:idInventaire` : inventaire d'un lot, partagé en temps réel (socket) entre les
+ * participants — scan à la volée ({@link InventaireScanVolee}) et parcours emplacement par emplacement
+ * ({@link InventaireParcoursManuel}). Sans `lots_modification` : consultation seule. Messages pour une connexion
+ * perdue et un inventaire clos.
+ */
 const LotInventaireEnCours = () => {
     let { idInventaire } = useParams();
     const [readyToDisplay, setReadyToDisplay] = useState(false);

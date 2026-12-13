@@ -18,6 +18,19 @@ import fr from 'date-fns/locale/fr';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
+/**
+ * Boutons d'action sur une tâche et leurs fenêtres : création ou modification (titre, descriptif, priorité,
+ * échéance), affectations, marquer faite ou à refaire, suppression (`todolist/*`).
+ *
+ * @param {object} props
+ * @param {number} [props.idTache=0] Tâche (0 : nouvelle).
+ * @param {boolean} [props.isOwnTDL=false] Liste de l'utilisateur lui-même.
+ * @param {boolean} [props.isCompleted=false] Tâche terminée.
+ * @param {boolean} [props.autoAffectWhenCreate=false] Affecte la nouvelle tâche à l'utilisateur.
+ * @param {boolean} [props.showResolvedButton=false] Bouton « faite / à refaire » (de même : `showAddButton`,
+ *        `showEditButton`, `showAffectationButton`, `showDeleteButton`).
+ * @param {Function} props.rechargerTaches Recharge les listes après un changement.
+ */
 const ToDoListForm = ({
     idTache = 0,
     isOwnTDL = false,

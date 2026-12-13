@@ -15,6 +15,17 @@ import fr from 'date-fns/locale/fr';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
+/**
+ * Bouton et panneau d'ajout ou de modification d'un matériel de réserve : référence du catalogue, conteneur,
+ * fournisseur, quantités, péremption et anticipation de la notification, numéro de série, remarques
+ * (`reserves/addReservesMateriels`, `reserves/updateReservesMateriels`).
+ *
+ * @param {object} props
+ * @param {number} [props.idReserveElement=0] Matériel à modifier (0 : nouveau).
+ * @param {number|null} [props.idConteneur=null] Conteneur proposé pour un nouveau matériel.
+ * @param {object|null} [props.element=null] Matériel déjà chargé.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const ReservesMaterielsForm = ({
     idReserveElement = 0,
     idConteneur = null,

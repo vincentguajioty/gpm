@@ -21,6 +21,15 @@ import { nl2br } from 'helpers/nl2br';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
+/**
+ * Carte « Détails de l'équipement » : indicatif, marque et modèle, numéro de série, état, type, technologie, plan de
+ * programmation (consultable, {@link PlansCanaux}), dernière programmation, responsable, remarques ; modification avec
+ * `vhf_equipement_modification` (`vhf/updateEquipement`).
+ *
+ * @param {object} props
+ * @param {object} props.equipement Équipement chargé.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const EquipementVhfProprietes = ({ equipement, recharger }) => {
     const [modeEdition, setModeEdition] = useState(false);
     const handleEdition = () => {

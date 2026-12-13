@@ -9,6 +9,16 @@ import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { sacsFormSchema } from 'helpers/yupValidationSchema';
 
+/**
+ * Bouton et panneau d'ajout ou de modification d'un sac : libellé, lot, fournisseur, taille, couleur
+ * (`sacs/addSacs`, `sacs/updateSacs`).
+ *
+ * @param {object} props
+ * @param {number} [props.idSac=0] Sac à modifier (0 : nouveau sac).
+ * @param {number|null} [props.idLot=null] Lot proposé pour un nouveau sac.
+ * @param {object|null} [props.element=null] Sac déjà chargé.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const SacsForm = ({ idSac = 0, idLot = null, element = null, recharger }) => {
     const [showOffCanevas, setShowOffCanevas] = useState(false);
     const [isLoading, setIsLoading] = useState(false);

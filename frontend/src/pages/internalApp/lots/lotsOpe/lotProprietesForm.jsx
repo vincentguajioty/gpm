@@ -16,6 +16,15 @@ import fr from 'date-fns/locale/fr';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
+/**
+ * Modification des propriétés d'un lot : libellé, type (référentiel), état, notifications, lieu, responsable, date du
+ * dernier inventaire, véhicule, fréquence d'inventaire, ouverture aux bénévoles (`lots/updateLot`).
+ *
+ * @param {object} props
+ * @param {object} props.lot Lot chargé.
+ * @param {(edition: boolean) => void} props.setModeEdition Quitte le mode modification.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const LotProprietesForm = ({ lot, setModeEdition, recharger }) => {
     //formulaire d'ajout
     const [isLoading, setIsLoading] = useState(false);

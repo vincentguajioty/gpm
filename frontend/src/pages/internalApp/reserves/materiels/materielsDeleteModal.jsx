@@ -5,6 +5,13 @@ import { reserveMaterielDelete } from 'helpers/deleteModalWarningContent';
 
 import { Axios } from 'helpers/axios';
 
+/**
+ * Bouton et confirmation de suppression d'un matériel de réserve (`reserves/materielsReservesDelete`).
+ *
+ * @param {object} props
+ * @param {number|string} props.idReserveElement Matériel.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const ReservesMaterielsDeleteModal = ({ idReserveElement, recharger }) => {
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [isLoading, setIsLoading] = useState(false);

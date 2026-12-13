@@ -20,6 +20,13 @@ import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
 import CheckList from './checkList';
 import { nl2br } from 'helpers/nl2br';
 
+/**
+ * Page `/home` : messages généraux, puis les blocs choisis pour l'utilisateur (`getIndividualHomePageDetails`,
+ * selon ses habilitations) : lots et véhicules dont il a la charge, alertes des bénévoles (lots, véhicules,
+ * transmissions), commandes à valider, sa ToDoList, calendrier général ({@link CalendrierGeneral}) et état du parc
+ * ({@link CheckList}). Au premier affichage après la connexion, la page est rechargée une fois (drapeau
+ * `homeNeedRefresh`) pour construire le menu avec les droits de l'utilisateur.
+ */
 const Home = () => {
     const [pageReadyToDisplay, setPageReadyToDisplay] = useState(false);
     const [modulesToDisplay, setModulesToDisplay] = useState([]);

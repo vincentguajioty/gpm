@@ -27,6 +27,12 @@ echarts.use([
     DataZoomComponent,
 ]);
 
+/**
+ * Courbe (ECharts) du kilométrage d'un véhicule dans le temps.
+ *
+ * @param {object} props
+ * @param {Array<object>} props.relevesKM Relevés (date, kilométrage).
+ */
 const VehiculeRelevesKMGraph = ({ relevesKM }) => {
     // Points du graphique, calculés à partir des relevés (avant : état recopié dans deux effets, avec un chargeur)
     const listeValues = useMemo(

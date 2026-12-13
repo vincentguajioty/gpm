@@ -5,6 +5,13 @@ import { materielsDelete } from 'helpers/deleteModalWarningContent';
 
 import { Axios } from 'helpers/axios';
 
+/**
+ * Bouton et confirmation de suppression d'un matériel de lot (`materiels/materielsDelete`).
+ *
+ * @param {object} props
+ * @param {number|string} props.idElement Matériel.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const MaterielsDeleteModal = ({ idElement, recharger }) => {
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [isLoading, setIsLoading] = useState(false);

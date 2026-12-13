@@ -11,6 +11,11 @@ import EquipementVhfProprietes from './equipementProprietes';
 import EquipementVhfAccessoires from './equipementAccessoires';
 import EquipementVhfPJ from './equipementPJ';
 
+/**
+ * Page `/vhfEquipements/:idVhfEquipement` : fiche d'un équipement radio (`vhf/getOneEquipement`) — propriétés
+ * ({@link EquipementVhfProprietes}), accessoires ({@link EquipementVhfAccessoires}) et pièces jointes
+ * ({@link EquipementVhfPJ}).
+ */
 const EquipementVhfDetails = () => {
     let { idVhfEquipement } = useParams();
 

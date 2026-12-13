@@ -3,6 +3,12 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Flex from 'components/common/Flex';
 import SoftBadge from 'components/common/SoftBadge';
 
+/**
+ * Contenu d'une entrée du menu latéral : icône, nom et badge facultatif ({@link SoftBadge}).
+ *
+ * @param {object} props
+ * @param {object} props.route Route (`name`, `icon`, `badge` : voir {@link NavbarVerticalMenu}).
+ */
 const NavbarVerticalMenuItem = ({ route }) => {
     return (
         <Flex alignItems="center">

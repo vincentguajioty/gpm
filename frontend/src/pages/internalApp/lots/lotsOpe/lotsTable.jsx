@@ -28,6 +28,17 @@ import fr from 'date-fns/locale/fr';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
+/**
+ * Tableau des lots (`lots/getLots`) : état, type, identifiant, matériels, prochain inventaire, alertes en cours,
+ * notifications. Avec `lots_ajout` : nouveau lot, à partir de zéro (`lots/addLot`) ou en dupliquant un lot
+ * (`lots/duplicateLot`) ; avec `lots_suppression` : suppression ; export étendu des lots (`lots/exporterLotsEtendus`).
+ *
+ * @param {object} props
+ * @param {boolean} [props.display…=true] Affichage de chaque colonne : libellé, état, type, identifiant, matériels,
+ *        prochain inventaire, alertes en cours, notifications, actions.
+ * @param {boolean} [props.filterUserAffected=false] Seulement les lots dont l'utilisateur est responsable (accueil).
+ * @param {string|null} [props.alternativeTitle=null] Titre de la carte à la place de « Lots ».
+ */
 const LotsTable = ({
     displayLibelleLot = true,
     displayLibelleLotsEtat = true,

@@ -16,6 +16,19 @@ import fr from 'date-fns/locale/fr';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
+/**
+ * Bouton et formulaire d'ajout ou de modification d'une maintenance régulière : date, intervenant, kilométrage,
+ * actes techniques réalisés (avec remarques) (`vehicules/addMaintenanceReguliere`,
+ * `vehicules/updateMaintenanceReguliere`).
+ *
+ * @param {object} props
+ * @param {number|string} props.idVehicule Véhicule.
+ * @param {object} [props.maintenance] Maintenance déjà chargée.
+ * @param {number} [props.idVehiculeHealth=0] Maintenance à modifier (0 : nouvelle).
+ * @param {Array<object>} [props.maintenancesRegulieresAlertes=[]] Récurrences du véhicule.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ * @param {'small'|'large'} props.buttonSize Bouton réduit à une icône (tableaux de bord) ou avec son texte (fiche).
+ */
 const VehiculeMaintenancesRegulieresForm = ({
     idVehicule,
     maintenance,

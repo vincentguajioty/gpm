@@ -3,6 +3,10 @@ import { Dropdown } from 'react-bootstrap';
 import Avatar from 'components/common/Avatar';
 import HabilitationService from 'services/habilitationsService';
 
+/**
+ * Menu du profil (avatar aux initiales de l'utilisateur connecté) : « Mon compte » (`/monCompte`) et « Se
+ * déconnecter » (`/logout`).
+ */
 const ProfileDropdown = () => {
     return (
         <Dropdown

@@ -9,6 +9,14 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { commandeAddComment } from 'helpers/yupValidationSchema';
 
+/**
+ * Historique d'une commande (frise d'{@link Activity}) et ajout d'une note (`commandes/addComment`).
+ *
+ * @param {object} props
+ * @param {number|string} props.idCommande Commande.
+ * @param {object} props.commande Commande chargée (`timeLine`).
+ * @param {Function} props.recharger Recharge la page après un enregistrement.
+ */
 const OneCommandeTimeLine = ({ idCommande, commande, recharger }) => {
     const [isLoading, setIsLoading] = useState(false);
     const {

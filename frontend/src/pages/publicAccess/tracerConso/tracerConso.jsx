@@ -20,6 +20,11 @@ setDefaultLocale('fr');
 
 import { Axios } from 'helpers/axios';
 
+/**
+ * Page `/consoPublic` : rejoindre un rapport de consommation en cours (`select/getConsommationsEnCours`) ou en
+ * créer un (nom du déclarant, date et nom de l'évènement ; `consommations/createConso`), puis ouverture de sa page
+ * (`/consoPublic/:idConsommation`).
+ */
 const TracerConso = () => {
     const [consommationsEnCours, setConsommationsEnCours] = useState([]);
 

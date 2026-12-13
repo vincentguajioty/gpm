@@ -1,3 +1,9 @@
+/**
+ * @file Entrées du menu latéral de l'espace public (même forme que `routes/siteMaps.js`) : accueil, puis selon la
+ * configuration du backend « Tracer une consommation », « Déclarer un incident », « Ma tenue », et enfin
+ * « Se connecter » (ou « Accéder à l'interface » pour un utilisateur déjà connecté). Évalué une fois, au chargement.
+ */
+
 import HabilitationService from 'services/habilitationsService';
 import ConfigurationService from 'services/configurationService';
 

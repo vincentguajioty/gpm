@@ -16,6 +16,19 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { alerteLotAffectation } from 'helpers/yupValidationSchema';
 import { nl2br } from 'helpers/nl2br';
 
+/**
+ * Tableau des alertes des bénévoles sur les lots (`lots/getLotsAlertes`), avec le traitement de chacune : me
+ * l'affecter, l'affecter à un tiers, mise en attente, reprise, doublon, clôture (`lots/autoAffect`,
+ * `lots/affectationTier`, `lots/udpateStatut`).
+ *
+ * @param {object} props
+ * @param {number} [props.idLot=0] Seulement les alertes de ce lot (0 : toutes).
+ * @param {Function|null} [props.recharger=null] Recharge aussi la page parente après un changement.
+ * @param {boolean} [props.filterForHomePage=false] Seulement les alertes nouvelles ou affectées à l'utilisateur
+ *        (accueil).
+ * @param {string|null} [props.boxTitle=null] Titre de la carte.
+ * @param {boolean} [props.display…=true] Affichage de chaque colonne : déclarant, date, lot, message, état, traitant.
+ */
 const AlertesBenevolesLotsTable = ({
     idLot = 0,
     recharger = null,

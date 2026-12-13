@@ -5,6 +5,13 @@ import { sacsDelete } from 'helpers/deleteModalWarningContent';
 
 import { Axios } from 'helpers/axios';
 
+/**
+ * Bouton et confirmation de suppression d'un sac (`sacs/sacDelete`).
+ *
+ * @param {object} props
+ * @param {number|string} props.idSac Sac.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const SacsDeleteModal = ({ idSac, recharger }) => {
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [isLoading, setIsLoading] = useState(false);

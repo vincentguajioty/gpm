@@ -12,6 +12,13 @@ import { Alert } from 'react-bootstrap';
 import HabilitationService from 'services/habilitationsService';
 import ConfigurationService from 'services/configurationService';
 
+/**
+ * Mise en page des pages de l'application (utilisateur connecté, sinon redirection vers `/login`) : menu latéral, barre
+ * du haut, bandeau « Application en maintenance » le cas échéant, bandeau d'avertissement pendant une délégation, page
+ * courante (`<Outlet />`) et pied de page. La page est chargée à la demande ({@link ChargementPage} pendant son
+ * téléchargement) et protégée par {@link LimiteErreurPage}. À chaque changement de page : retour en haut ; une ancre
+ * (`#…`) dans l'adresse fait défiler jusqu'à l'élément visé.
+ */
 const MainLayout = () => {
     const { hash, pathname } = useLocation();
     const isKanban = pathname.includes('kanban');

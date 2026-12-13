@@ -10,8 +10,13 @@ import ToggleButton from './ToggleButton';
 import routes from 'routes/siteMaps';
 import { capitalize } from 'helpers/utils';
 
-// Intitulé d'un groupe du menu latéral, suivi d'un trait. Défini hors de NavbarVertical : recréé à chaque rendu, il
-// était démonté puis remonté (repris de Neptune)
+/**
+ * Intitulé d'un groupe du menu latéral, suivi d'un trait. Défini hors de {@link NavbarVertical} : recréé à chaque
+ * rendu, il était démonté puis remonté (repris de Neptune).
+ *
+ * @param {object} props
+ * @param {string} props.label Intitulé.
+ */
 const NavbarLabel = ({ label }) => (
     <Nav.Item as="li">
         <Row className="mt-3 mb-2 navbar-vertical-label-wrapper">
@@ -28,6 +33,11 @@ const NavbarLabel = ({ label }) => (
     </Nav.Item>
 );
 
+/**
+ * Menu latéral de l'application : logo, bouton de repli, rubriques et pages de `routes/siteMaps.js` (filtrées
+ * selon les habilitations de l'utilisateur et la configuration). Replié, il se déplie au survol (après 100 ms) ; sur
+ * mobile, il s'ouvre par le bouton de la barre du haut.
+ */
 const NavbarVertical = () => {
     const {
         config: { navbarStyle, isNavbarVerticalCollapsed, showBurgerMenu },

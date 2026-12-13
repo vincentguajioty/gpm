@@ -16,6 +16,16 @@ import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { vehiculeUpdateForm } from 'helpers/yupValidationSchema';
 
+/**
+ * Modification des propriétés d'un véhicule : identification, type, état, notifications, lieu, responsable,
+ * caractéristiques, assurance, équipements embarqués, carburant, pneumatiques, ouverture aux bénévoles
+ * (`vehicules/updateVehicule`).
+ *
+ * @param {object} props
+ * @param {object} props.vehicule Véhicule chargé.
+ * @param {(edition: boolean) => void} props.setModeEdition Quitte le mode modification.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const VehiculeProprietesForm = ({ vehicule, setModeEdition, recharger }) => {
     //formulaire d'ajout
     const [isLoading, setIsLoading] = useState(false);

@@ -9,6 +9,11 @@ import ActionButton from 'components/common/ActionButton';
 
 import { Axios } from 'helpers/axios';
 
+/**
+ * Bloc « Commandes à valider » de l'accueil : commandes en attente de la validation de l'utilisateur
+ * (`commandes/getCommandesToApprouveOnePerson`), à accepter (`commandes/approuverCommande`) ou rejeter
+ * (`commandes/rejeterCommande`) directement.
+ */
 const CommandesTableHomePage = () => {
     const [commandes, setCommandes] = useState([]);
 

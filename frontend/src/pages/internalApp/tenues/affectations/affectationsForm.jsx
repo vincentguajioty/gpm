@@ -19,6 +19,20 @@ setDefaultLocale('fr');
 // Valeur par défaut stable (un tableau littéral changerait à chaque rendu et relancerait les effets qui en dépendent)
 const AUCUNE_PERSONNE_EXTERNE = [];
 
+/**
+ * Bouton et panneau d'ajout ou de modification d'une affectation : élément de tenue, personne (connue, ou nom et
+ * mail), date d'affectation, date prévisionnelle de retour, relance régulière par mail (`tenues/addAffectations`,
+ * `tenues/updateAffectations`).
+ *
+ * @param {object} props
+ * @param {Array<object>} [props.affectationsRow=[]] Affectations (pour la modification).
+ * @param {Array<object>} [props.catalogue=[]] Catalogue des tenues.
+ * @param {Array<object>} [props.personnesExternes=[]] Personnes connues.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ * @param {boolean} [props.showAddButton=false] Affiche le bouton d'ajout.
+ * @param {boolean} [props.showEditButton=false] Affiche le bouton de modification.
+ * @param {number|null} [props.editId=null] Affectation à modifier.
+ */
 const AffectationForm = ({
     affectationsRow = [],
     catalogue = [],

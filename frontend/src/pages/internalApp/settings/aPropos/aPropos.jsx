@@ -17,6 +17,10 @@ import dayjs from 'helpers/dates';
 import ContactDev from './contactDev';
 import { nl2br } from 'helpers/nl2br';
 
+/**
+ * Page `/settingsFAQ` (« A propos ») : version, liens vers le projet GitHub et sa documentation, formulaire de
+ * contact du développeur ({@link ContactDev}), et conditions générales d'utilisation acceptées par l'utilisateur.
+ */
 const APropos = () => {
     const [cgu, setCgu] = useState('');
 

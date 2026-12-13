@@ -18,6 +18,11 @@ import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { mailEquipeForm } from 'helpers/yupValidationSchema';
 
+/**
+ * Page `/teamMail` : rédaction d'un mail à l'équipe (destinataires unitaires ou par profil, sujet, message ;
+ * `messagesGeneraux/messageMail`) et file d'envoi des mails de l'application avec leur état
+ * (`settingsTechniques/getMailQueue`).
+ */
 const EnvoiMailEquipe = () => {
     const [pageReadyToDisplay, setPageReadyToDisplay] = useState(false);
     const [destinatairesIndividuels, setDestinatairesIndividuels] = useState([]);

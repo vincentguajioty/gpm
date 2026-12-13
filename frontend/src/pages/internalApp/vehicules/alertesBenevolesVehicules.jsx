@@ -4,6 +4,10 @@ import PageHeader from 'components/common/PageHeader';
 
 import AlertesBenevolesVehiculesTable from './alertesBenevolesTable';
 
+/**
+ * Page `/vehiculesAlertesBenevoles` : alertes remontées par les bénévoles sur les véhicules
+ * ({@link AlertesBenevolesVehiculesTable}).
+ */
 const AlertesBenevolesVehicules = () => {
     return (
         <>

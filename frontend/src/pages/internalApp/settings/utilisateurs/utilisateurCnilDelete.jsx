@@ -10,6 +10,15 @@ import { annuaireCnilAnonyme, annuaireDelete } from 'helpers/deleteModalWarningC
 import { Axios } from 'helpers/axios';
 import HabilitationService from 'services/habilitationsService';
 
+/**
+ * Carte « Anonymisation et Suppression » (`annuaire_suppression`) : anonymisation irréversible du compte (droit à
+ * l'oubli ; `settingsUtilisateurs/anonymiserUser`) ou suppression (`settingsUtilisateurs/deleteUser`, puis retour à la
+ * liste), après confirmation.
+ *
+ * @param {object} props
+ * @param {object} props.personne Utilisateur chargé (`settingsUtilisateurs/getOneUser`).
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const UtilisateurCnilDelete = ({ personne, recharger }) => {
     /* DELETE */
     const [isLoading, setIsLoading] = useState(false);

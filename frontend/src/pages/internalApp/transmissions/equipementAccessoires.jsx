@@ -23,6 +23,15 @@ import { nl2br } from 'helpers/nl2br';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
+/**
+ * Carte « Accessoires » d'un équipement radio : libellé, marque et modèle, numéro de série,
+ * type, dates d'achat et de mise en service, durée de vie estimée, remarques ; ajout, modification et suppression selon
+ * `vhf_equipement_*`.
+ *
+ * @param {object} props
+ * @param {object} props.equipement Équipement chargé (`accessoires`).
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const EquipementVhfAccessoires = ({ equipement, recharger }) => {
     const colonnes = [
         {

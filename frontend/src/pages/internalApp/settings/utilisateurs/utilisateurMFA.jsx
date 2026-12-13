@@ -4,6 +4,13 @@ import IconButton from 'components/common/IconButton';
 
 import { Axios } from 'helpers/axios';
 
+/**
+ * Carte « MFA » d'un utilisateur : état, et désactivation (`settingsUtilisateurs/disableMfa`).
+ *
+ * @param {object} props
+ * @param {object} props.personne Utilisateur chargé (`settingsUtilisateurs/getOneUser`).
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const UtilisateurMFA = ({ personne, recharger }) => {
     const disableMFA = async () => {
         try {

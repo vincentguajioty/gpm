@@ -14,6 +14,13 @@ import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { frequencesAttachedForm } from 'helpers/yupValidationSchema';
 
+/**
+ * Bouton et modale des pièces jointes d'un canal radio : afficher, télécharger, ajouter (nom, type ;
+ * `vhf/uploadCanalAttached`), modifier le nom et le type, supprimer sans confirmation.
+ *
+ * @param {object} props
+ * @param {object} props.vhfCanal Canal.
+ */
 const FrequencesAttached = ({ vhfCanal }) => {
     const [tableReady, setTableReady] = useState(false);
     const [documents, setDocuments] = useState([]);

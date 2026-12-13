@@ -5,6 +5,7 @@ import { faHome } from '@fortawesome/free-solid-svg-icons';
 import { Lottie } from 'lottie-react';
 import lottie500 from 'components/widgets/lottie-error500';
 
+/** Page `errors/500` : « Oups, erreur technique ! » (animation) et bouton de retour à l'accueil. */
 const Error500 = () => (
     <Card className="text-center">
         <Card.Body className="p-5">

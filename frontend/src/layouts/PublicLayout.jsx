@@ -8,6 +8,12 @@ import NavbarTop from 'components/navbar/publicTop/NavbarTop';
 import NavbarVertical from 'components/navbar/publicNavBar/NavbarVertical';
 import Footer from 'components/footer/Footer';
 
+/**
+ * Mise en page de l'espace public (sans connexion : accueil, traçage d'une consommation, déclaration d'un incident, «
+ * Ma tenue ») : menu latéral et barre du haut publics, page courante (`<Outlet />`) et pied de page. La page est
+ * chargée à la demande ({@link ChargementPage} pendant son téléchargement) et protégée par {@link LimiteErreurPage}. À
+ * chaque changement de page : retour en haut ; une ancre (`#…`) dans l'adresse fait défiler jusqu'à l'élément visé.
+ */
 const MainLayout = () => {
     const { hash, pathname } = useLocation();
     const isKanban = pathname.includes('kanban');

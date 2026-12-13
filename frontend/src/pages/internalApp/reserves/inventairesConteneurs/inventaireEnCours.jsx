@@ -13,6 +13,11 @@ import socketIO from 'socket.io-client';
 import InventaireParcoursManuel from './parcoursManuel';
 import { Link } from 'react-router';
 
+/**
+ * Page `/inventaireReserveEnCours/:idReserveInventaire` : inventaire d'un conteneur de réserve, partagé en temps
+ * réel (socket) entre les participants ({@link InventaireParcoursManuel}). Sans `reserve_modification` : consultation
+ * seule. Messages pour une connexion perdue et un inventaire clos.
+ */
 const ReserveInventaireEnCours = () => {
     let { idReserveInventaire } = useParams();
     const [readyToDisplay, setReadyToDisplay] = useState(false);

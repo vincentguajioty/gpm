@@ -12,6 +12,12 @@ import TenuesPublicService from 'services/tenuesPublicService';
 import TenuesPretPublic from './demanderPret';
 import TenuesEchangePublic from './demanderEchange';
 
+/**
+ * Tenues des personnes liées à l'adresse authentifiée (`tenuesPublic/getTenuesDetailsPublic`), une par personne :
+ * éléments à restituer, demandes de prêt en cours, prêts, affectations (remplacement demandé ou non) et cautions ;
+ * boutons de demande de prêt ({@link TenuesPretPublic}) et de remplacement ({@link TenuesEchangePublic}), et
+ * déconnexion (`tenuesPublic/seDeconnecterTenuesPublic`).
+ */
 const TenuesAfficherPublic = () => {
     const [pageReady, setPageReady] = useState(false);
     const [externesAvecDetails, setExternesAvecDetails] = useState([]);

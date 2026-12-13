@@ -7,6 +7,11 @@ import { useNavigate } from 'react-router';
 import { Axios } from 'helpers/axios';
 import { nl2br } from 'helpers/nl2br';
 
+/**
+ * Page `/cguAtLogin`, affichée après la connexion tant que l'utilisateur n'a pas accepté les conditions générales
+ * d'utilisation : texte des CGU (`GET getCGU`), « J'accepte les CGU » (`POST acceptCGU`, puis déconnexion : il faut se
+ * reconnecter) ou « Je refuse les CGU » (déconnexion).
+ */
 const LoginCGU = () => {
     const navigate = useNavigate();
 

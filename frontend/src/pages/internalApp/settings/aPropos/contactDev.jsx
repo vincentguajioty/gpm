@@ -11,6 +11,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { contactDeveloppeur } from 'helpers/yupValidationSchema';
 
+/** Bouton et modale « Contacter le développeur de GPM » : catégorie et message (`contactDeveloppeur`). */
 const ContactDev = () => {
     const topics = [
         {

@@ -14,6 +14,17 @@ import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { consommationPubliqueModificationMateriel } from 'helpers/yupValidationSchema';
 
+/**
+ * Carte « Ce qui a été utilisé » : matériel saisi dans le rapport, modifiable et supprimable
+ * (`consommation_updateElement`, `consommation_deleteElement`), puis « Valider la saisie » avec un commentaire
+ * (`consommation_terminerSaisie`), après quoi la saisie n'est plus modifiable.
+ *
+ * @param {object} props
+ * @param {import('socket.io-client').Socket} props.socket Connexion temps réel au salon de la consommation : les
+ *        modifications des autres participants arrivent sans recharger.
+ * @param {number|string} props.idConsommation Rapport de consommation.
+ * @param {object} props.consommation Rapport (`consommation`, `elements`…).
+ */
 const AfficherConsommable = ({ socket, idConsommation, consommation }) => {
     const colonnes = [
         {

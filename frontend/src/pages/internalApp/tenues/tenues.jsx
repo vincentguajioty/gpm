@@ -20,6 +20,11 @@ import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { catalogueTenuesForm } from 'helpers/yupValidationSchema';
 
+/**
+ * Page `/tenuesCatalogue` (stock des tenues) : article du catalogue (un article déjà en stock est grisé), stock
+ * actuel, stock d'alerte, fournisseur de prédilection ; ajout, modification et suppression selon
+ * `tenuesCatalogue_*` ; export du stock.
+ */
 const Tenues = () => {
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [catalogue, setCatalogue] = useState([]);

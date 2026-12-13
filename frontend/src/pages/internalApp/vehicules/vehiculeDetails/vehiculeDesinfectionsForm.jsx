@@ -17,6 +17,17 @@ import fr from 'date-fns/locale/fr';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
+/**
+ * Bouton et formulaire d'ajout ou de modification d'une désinfection : date, intervenant, type, remarques
+ * (`vehicules/addDesinfection`, `vehicules/updateDesinfection`).
+ *
+ * @param {object} props
+ * @param {number|string} props.idVehicule Véhicule.
+ * @param {object} [props.desinfection] Désinfection déjà chargée.
+ * @param {number} [props.idVehiculesDesinfection=0] Désinfection à modifier (0 : nouvelle).
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ * @param {'small'|'large'} props.buttonSize Bouton réduit à une icône (tableaux de bord) ou avec son texte (fiche).
+ */
 const VehiculeDesinfectionsForm = ({
     idVehicule,
     desinfection,

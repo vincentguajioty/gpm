@@ -3,6 +3,7 @@ import AppContext from 'context/Context';
 import { use } from 'react';
 import { Nav, OverlayTrigger, Tooltip } from 'react-bootstrap';
 
+/** Partie droite de la barre du haut de l'espace public : bascule mode jour / mode nuit. */
 const TopNavRightSideNavItem = () => {
     const {
         config: { isDark, isRTL },

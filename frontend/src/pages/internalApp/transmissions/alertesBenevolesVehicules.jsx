@@ -4,6 +4,10 @@ import PageHeader from 'components/common/PageHeader';
 
 import AlertesBenevolesVhfTable from './alertesBenevolesTable';
 
+/**
+ * Page `/vhfAlertesBenevoles` : alertes remontées par les bénévoles sur les équipements de transmission
+ * ({@link AlertesBenevolesVhfTable}).
+ */
 const AlertesBenevolesVhf = () => {
     return (
         <>

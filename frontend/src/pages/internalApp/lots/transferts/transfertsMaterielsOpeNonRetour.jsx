@@ -4,6 +4,13 @@ import { Lottie } from 'lottie-react';
 import { Modal } from 'react-bootstrap';
 import animationData from 'components/widgets/lottie-warning-light.json';
 
+/**
+ * Modale « Retour arrière impossible » de l'assistant de transfert (après l'enregistrement).
+ *
+ * @param {object} props
+ * @param {boolean} props.modal Modale ouverte.
+ * @param {(ouverte: boolean) => void} props.setModal Ouvre ou ferme la modale.
+ */
 const TransfertsMaterielsOpeNonRetour = ({ modal, setModal }) => {
     return (
         <Modal

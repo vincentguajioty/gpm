@@ -16,6 +16,39 @@ import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { nl2br } from 'helpers/nl2br';
 
+/**
+ * Carte de gestion d'une liste de paramètres métier (lieux, types de lots, fréquences de transmission…), décrite par
+ * `parametre` : tableau des entrées, ajout et modification dans un panneau latéral (formulaire validé par le schéma
+ * yup `schemasYup[parametre.yupSchema]`), suppression après confirmation. Chaque action n'est proposée qu'avec
+ * l'habilitation correspondante ; les données passent par les routes `parametre.bo*Route`.
+ *
+ * @param {object} props
+ * @param {object} props.parametre Description de la liste :
+ * @param {string} props.parametre.cardTitle Titre de la carte.
+ * @param {string} props.parametre.idAccessorForDb Colonne identifiant d'une entrée (ex. `'idLieu'`).
+ * @param {Array<{dbName: string, type: 'int'|'text'|'textLong'|'boolean', displayName: string,
+ *        showInTable: boolean, showInForm: boolean}>} props.parametre.fields Colonnes : nom en base, type de saisie,
+ *        libellé, affichage dans le tableau et dans le formulaire.
+ * @param {string} props.parametre.yupSchema Clé du schéma de validation dans `helpers/yupValidationSchema`.
+ * @param {string} props.parametre.boGetRoute Route de lecture (GET).
+ * @param {string} props.parametre.boAddRoute Route d'ajout (POST).
+ * @param {string} props.parametre.boUpdateRoute Route de modification (POST).
+ * @param {string} props.parametre.boDeleteRoute Route de suppression (POST).
+ * @param {string} props.parametre.profilAdd Habilitation d'ajout (ex. `'lieux_ajout'`).
+ * @param {string} props.parametre.profilUpdate Habilitation de modification.
+ * @param {string} props.parametre.profilDelete Habilitation de suppression.
+ * @param {React.ReactNode} props.parametre.deleteWarning Avertissement affiché dans la confirmation de suppression.
+ *
+ * @example
+ * // Lieux de stockage (settings/lieux) : une carte par paramètre lisible avec l'habilitation profilGet
+ * {listeParametres.map((param) =>
+ *     HabilitationService.habilitations[param.profilGet] ? (
+ *         <Col key={param.cardTitle} md={12}>
+ *             <SettingsMetierCRUD parametre={param} />
+ *         </Col>
+ *     ) : null,
+ * )}
+ */
 const SettingsMetierCRUD = ({ parametre }) => {
     /*PAGE BASICS*/
     const [readyToDisplay, setReadyToDisplay] = useState(false);

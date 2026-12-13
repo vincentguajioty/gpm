@@ -1,6 +1,14 @@
 import { useState, useEffect } from 'react';
 import { Form } from 'react-bootstrap';
 
+/**
+ * Cases à cocher des états de centre de coûts (ouvert, futur, clos, selon les dates d'ouverture et de fermeture) :
+ * la liste filtrée est renvoyée au parent.
+ *
+ * @param {object} props
+ * @param {Array<object>} props.centresArray Centres de coûts.
+ * @param {(centres: Array<object>) => void} props.setCentresArrayFiltered Reçoit les centres retenus.
+ */
 const CentresDeCoursFilter = ({ centresArray, setCentresArrayFiltered }) => {
     const [displayEnCours, setDisplayEnCours] = useState(true);
     const [displayFutur, setDisplayFutur] = useState(false);

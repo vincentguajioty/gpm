@@ -10,6 +10,11 @@ import { Axios } from 'helpers/axios';
 
 import RapportsConsoOneAccordion from './rapportsConso/oneRapportAccordion';
 
+/**
+ * Page `/rapportsConso` : rapports de consommation de matériel saisis dans l'espace public
+ * (`consommations/getAllConso`), un par accordéon ({@link RapportsConsoOneAccordion}). Messages dédiés si la saisie
+ * publique est désactivée, ou si la configuration valide automatiquement toutes les consommations.
+ */
 const RapportsConso = () => {
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [rapports, setRapports] = useState([]);

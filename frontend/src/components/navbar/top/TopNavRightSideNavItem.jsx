@@ -8,6 +8,11 @@ import { Nav, OverlayTrigger, Tooltip } from 'react-bootstrap';
 import HabilitationService from 'services/habilitationsService';
 import { fermerSessionDeleguee } from 'helpers/delegation';
 
+/**
+ * Partie droite de la barre du haut : bascule mode jour / mode nuit, puis {@link ProfileDropdown} ; pendant une
+ * délégation (connexion en tant qu'un autre utilisateur), le bouton « Retour à la session initiale » remplace le menu
+ * du profil.
+ */
 const TopNavRightSideNavItem = () => {
     const {
         config: { isDark, isRTL },

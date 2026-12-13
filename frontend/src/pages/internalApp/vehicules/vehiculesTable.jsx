@@ -20,6 +20,18 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { vehiculeAddForm } from 'helpers/yupValidationSchema';
 
+/**
+ * Tableau des véhicules (`vehicules/getAllVehicules`) : type, état, immatriculation, contrôles, alertes en cours,
+ * notifications ; ouverture de la fiche, ajout (libellé ; `vehicules_ajout`), suppression après confirmation
+ * (`vehicules_suppression`).
+ *
+ * @param {object} props
+ * @param {boolean} [props.display…=true] Affichage de chaque colonne : libellé, type, état, identifiant,
+ *        immatriculation, marque et modèle, contrôles, alertes en cours, notifications, actions.
+ * @param {boolean} [props.filterUserAffected=false] Seulement les véhicules dont l'utilisateur est responsable
+ *        (accueil).
+ * @param {string|null} [props.alternativeTitle=null] Titre de la carte à la place de « Véhicules ».
+ */
 const VehiculesTable = ({
     displayLibelleVehicule = true,
     displayLibelleType = true,

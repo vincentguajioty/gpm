@@ -7,6 +7,16 @@ import SoftBadge from 'components/common/SoftBadge';
 
 import { Axios } from 'helpers/axios';
 
+/**
+ * Onglet « Commandes refusées » : commandes refusées par le centre ; « Recycler la commande » la remet à intégrer
+ * (`centresCouts/recyclerCommande`).
+ *
+ * @param {object} props
+ * @param {number|string} props.idCentreDeCout Centre de coûts.
+ * @param {Array<object>} props.commandes Commandes refusées.
+ * @param {Function} props.recharger Recharge la page après un enregistrement.
+ * @param {boolean} props.tabInReadOnly Lecture seule : l'utilisateur n'est pas gérant actif du centre.
+ */
 const OneCentreCommandesRefusees = ({ idCentreDeCout, commandes, recharger, tabInReadOnly }) => {
     const colonnes = [
         {

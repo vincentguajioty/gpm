@@ -1,3 +1,15 @@
+/**
+ * Fonction de comparaison pour `Array.prototype.sort`, sur une propriété des objets ; préfixe `-` : ordre
+ * décroissant. Compare avec `<` et `>` : ordre numérique pour des nombres, ordre des codes de caractères pour du texte
+ * (majuscules avant minuscules, sans tenir compte des accents).
+ *
+ * @param {string} property Nom de la propriété, précédé de `-` pour l'ordre décroissant.
+ * @returns {(a: object, b: object) => number}
+ *
+ * @example
+ * // Consommables les plus utilisés en premier (ajouterConsommable)
+ * catalogue.sort(dynamicSort('-frequenceRapportConso'));
+ */
 function dynamicSort(property) {
     var sortOrder = 1;
     if (property[0] === '-') {

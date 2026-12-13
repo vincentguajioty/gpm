@@ -12,6 +12,10 @@ import { Axios } from 'helpers/axios';
 import OneCommandeTabs from './oneCommandeTabs';
 import OneCommandeTimeLine from './oneCommandeTimeLine';
 
+/**
+ * Page `/commandes/:idCommande` : fiche d'une commande (`commandes/getOneCommande`) — étapes
+ * ({@link OneCommandeTabs}) et historique avec notes ({@link OneCommandeTimeLine}).
+ */
 const OneCommande = () => {
     let { idCommande } = useParams();
     const [commande, setCommande] = useState([]);

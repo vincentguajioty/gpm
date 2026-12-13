@@ -11,6 +11,15 @@ import { Axios } from 'helpers/axios';
 
 import AesFournisseursService from 'services/aesFournisseursService';
 
+/**
+ * Bouton et modale de déverrouillage des informations chiffrées des fournisseurs : clé de chiffrement
+ * (`fournisseurs/authenticateForAES`) ; le jeton obtenu est gardé par `AesFournisseursService`.
+ *
+ * @param {object} props
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ * @param {boolean} props.isLoading Enregistrement en cours (boutons désactivés).
+ * @param {(enCours: boolean) => void} props.setIsLoading Signale un enregistrement en cours.
+ */
 const AesFournisseursUnlock = ({ recharger, isLoading, setIsLoading }) => {
     const [showModal, setShowModal] = useState(false);
     const [showError, setShowError] = useState(false);

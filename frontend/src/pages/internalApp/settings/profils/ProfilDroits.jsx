@@ -3,7 +3,12 @@ import { Table } from 'react-bootstrap';
 import DroitProfil from './DroitProfil';
 import { SECTIONS_DROITS } from './droitsProfil';
 
-// Clé d'un bloc : son premier droit (chaque droit n'apparaît que dans un bloc)
+/**
+ * Clé d'un bloc : son premier droit (chaque droit n'apparaît que dans un bloc).
+ *
+ * @param {object} bloc Bloc de `SECTIONS_DROITS`.
+ * @returns {string}
+ */
 const cleBloc = (bloc) =>
     bloc.droits?.[0].champ ?? bloc.lignes.find((ligne) => ligne.champs).champs.find(Boolean);
 

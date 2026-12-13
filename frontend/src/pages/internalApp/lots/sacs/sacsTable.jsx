@@ -11,6 +11,14 @@ import SacsDeleteModal from './sacsDeleteModal';
 import SacsForm from './sacsForm';
 import SacsContentModal from './sacsContentModal';
 
+/**
+ * Tableau des sacs (`sacs/getSacs`) : lot, contenu ({@link SacsContentModal}), ajout et modification
+ * ({@link SacsForm}), suppression ({@link SacsDeleteModal}), selon `sac_ajout`, `sac_modification`, `sac_suppression`.
+ *
+ * @param {object} props
+ * @param {boolean} [props.display…=true] Affichage de chaque colonne : libellé, lot, contenu, actions.
+ * @param {number|null} [props.filterIdLot=null] Seulement les sacs de ce lot.
+ */
 const SacsTable = ({
     displayLibelleSac = true,
     displayLibelleLot = true,

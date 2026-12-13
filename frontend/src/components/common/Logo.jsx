@@ -4,6 +4,20 @@ import logo from 'assets/img/logo.png';
 
 import HabilitationService from 'services/habilitationsService';
 
+/**
+ * Logo et nom de l'application (`APP_NAME` de `env.js`, `APP_NAME_SHORT` sur petit écran), lien vers l'accueil :
+ * `/home` pour un utilisateur connecté, `/` (espace public) sinon.
+ *
+ * @param {object} props
+ * @param {'auth'|'navbar-vertical'|'navbar-top'} [props.at='auth'] Emplacement, qui règle la mise en forme.
+ * @param {number} [props.width=58] Largeur de l'image, en pixels.
+ * @param {string} [props.className] Classes du bloc logo + nom.
+ * @param {string} [props.textClass] Classes du nom.
+ * Autres props : transmises au `<Link>`.
+ *
+ * @example
+ * <Logo at="navbar-vertical" width={40} />
+ */
 const Logo = ({ at = 'auth', width = 58, className, textClass, ...rest }) => {
     return (
         <Link

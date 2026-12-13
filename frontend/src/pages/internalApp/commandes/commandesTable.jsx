@@ -12,6 +12,13 @@ import { commandeAddForm } from 'helpers/yupValidationSchema';
 import { Axios } from 'helpers/axios';
 import HabilitationService from 'services/habilitationsService';
 
+/**
+ * Tableau des commandes avec ouverture de la fiche, et « Nouvelle demande d'achat » (titre ;
+ * `commandes/addCommande`), qui ouvre la fiche de la commande créée.
+ *
+ * @param {object} props
+ * @param {Array<object>} props.commandesArrayFiltered Commandes à afficher.
+ */
 const CommandesTable = ({ commandesArrayFiltered }) => {
     const colonnes = [
         {

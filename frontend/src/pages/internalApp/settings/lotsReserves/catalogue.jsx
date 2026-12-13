@@ -20,6 +20,10 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { catalogueForm, catalogueMergeForm } from 'helpers/yupValidationSchema';
 import { nl2br } from 'helpers/nl2br';
 
+/**
+ * Bouton d'export du catalogue du matériel : fichier généré (`settingsMetiers/genererExportCatalogueMateriel`) puis
+ * téléchargé.
+ */
 const CatalogueExport = () => {
     const [isLoading, setIsLoading] = useState(false);
 
@@ -73,6 +77,15 @@ const CatalogueExport = () => {
     );
 };
 
+/**
+ * Comparaison, champ par champ, des deux éléments du catalogue à fusionner (à supprimer / à garder) ; les différences
+ * à vérifier sont surlignées en jaune.
+ *
+ * @param {object} props
+ * @param {number|null} [props.idMaterielCatalogueDELETE=null] Élément qui sera supprimé.
+ * @param {number|null} [props.idMaterielCatalogueKEEP=null] Élément gardé.
+ * @param {Array<object>} [props.catalogueEnrichi=[]] Catalogue avec les usages de chaque élément.
+ */
 const ComparaisonDeuxItems = ({
     idMaterielCatalogueDELETE = null,
     idMaterielCatalogueKEEP = null,
@@ -306,6 +319,12 @@ const ComparaisonDeuxItems = ({
     }
 };
 
+/**
+ * Catalogue commun du matériel : libellé, catégorie, modules où il est utilisé (lots et réserves, véhicules, tenues,
+ * transmissions) avec les quantités en stock, fournisseur, stérilité, taille, conditionnement, anticipation des
+ * péremptions par module, commentaires ; ajout, modification et suppression selon `catalogue_*`, fusion de deux
+ * éléments ({@link ComparaisonDeuxItems}, `settingsMetiers/mergeCatalogueItems`) et export ({@link CatalogueExport}).
+ */
 const Catalogue = () => {
     /*PAGE BASICS*/
     const [readyToDisplay, setReadyToDisplay] = useState(false);

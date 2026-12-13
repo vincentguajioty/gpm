@@ -17,6 +17,15 @@ setDefaultLocale('fr');
 import { Axios } from 'helpers/axios';
 import { nl2br } from 'helpers/nl2br';
 
+/**
+ * Bouton et modale de réponse à une demande de prêt : accepter (dates de début et de fin confirmées, stock décompté
+ * ou non) ou refuser, avec un message envoyé au demandeur (`tenues/reponseDemandePret`).
+ *
+ * @param {object} props
+ * @param {number|string} props.idTenue Affectation.
+ * @param {object} props.tenue Affectation (demande, motif, dates souhaitées).
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const AffectationGestionPret = ({ idTenue, tenue, recharger }) => {
     const [isLoading, setIsLoading] = useState(false);
     const [showPretModal, setShowPretModal] = useState(false);

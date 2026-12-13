@@ -2,6 +2,15 @@ import axios from 'axios';
 import { ajouterJeton } from 'helpers/renouvellementJeton';
 import { gererSucces, gererErreur } from 'helpers/intercepteursAxios';
 
+/**
+ * Client HTTP d'envoi de fichiers (exporté sous le nom `AxiosUpload`) : comme `Axios`, mais en
+ * `multipart/form-data` et sans transformation des dates.
+ *
+ * @example
+ * const formulaire = new FormData();
+ * formulaire.append('file', fichier);
+ * await AxiosUpload.post('…', formulaire);
+ */
 const instance = axios.create({
     withCredentials: true,
     baseURL: window.__ENV__.APP_BACKEND_URL,

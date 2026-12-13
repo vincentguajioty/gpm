@@ -7,6 +7,17 @@ import GPMtable from 'components/gpmTable/gpmTable';
 import { Axios } from 'helpers/axios';
 import useChargement from 'hooks/useChargement';
 
+/**
+ * Carte « Je reconditionne » : pour chaque matériel utilisé, choix de la réserve d'où il est remplacé (ou
+ * « Reconditionnement impossible ») (`consommation_updateRecond`), puis validation avec un commentaire
+ * (`consommation_terminerReconditionnement`).
+ *
+ * @param {object} props
+ * @param {import('socket.io-client').Socket} props.socket Connexion temps réel au salon de la consommation : les
+ *        modifications des autres participants arrivent sans recharger.
+ * @param {number|string} props.idConsommation Rapport de consommation.
+ * @param {object} props.consommation Rapport (`consommation`, `elements`…).
+ */
 const GestionReappro = ({ socket, idConsommation, consommation }) => {
     const [isLoading, setIsLoading] = useState(false);
     const [conteneurs, setConteneurs] = useState([]);

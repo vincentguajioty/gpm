@@ -1,3 +1,17 @@
+/**
+ * @file Règles de validation des formulaires (yup), une par formulaire, nommées d'après lui (ex.
+ * `utilisateurPasswordChange`, `lieuxSettings`). Elles sont branchées sur react-hook-form par
+ * `resolver: yupResolver(<schéma>)` ; un champ en erreur reçoit le message (« Ce champ est obligatoire »…) dans
+ * `errors.<champ>.message`. {@link SettingsMetierCRUD} les choisit par leur nom (`parametre.yupSchema`). Elles ne
+ * servent qu'au confort de saisie : les entrées sont validées à nouveau par le backend (schémas zod de
+ * `backend/schemas/`).
+ *
+ * @example
+ * const { register, handleSubmit, formState: { errors } } = useForm({
+ *     resolver: yupResolver(actionsMassivesUnlockModalForm),
+ * });
+ */
+
 import * as Yup from 'yup';
 
 const champObligatoire = 'Ce champ est obligatoire';

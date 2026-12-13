@@ -7,6 +7,14 @@ import HabilitationService from 'services/habilitationsService';
 import ConteneurProprietesTable from './conteneurProprietesTable';
 import ConteneurProprietesForm from './conteneurProprietesForm';
 
+/**
+ * Carte « Détails du conteneur » : propriétés en lecture ({@link ConteneurProprietesTable}), ou en modification
+ * ({@link ConteneurProprietesForm}) avec `reserve_modification`.
+ *
+ * @param {object} props
+ * @param {object} props.conteneur Conteneur chargé.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const ConteneurProprietes = ({ conteneur, recharger }) => {
     const [modeEdition, setModeEdition] = useState(false);
     const handleEdition = () => {

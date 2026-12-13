@@ -11,6 +11,11 @@ import Calendar from '../home/calendrierGeneral';
 
 import { Axios } from 'helpers/axios';
 
+/**
+ * Page `/vehiculesMaintenances` (tableau de bord des maintenances régulières) : pour chaque véhicule et type de
+ * maintenance, dernière et prochaine échéance, ajout direct d'une maintenance
+ * ({@link VehiculeMaintenancesRegulieresForm}) et calendrier des trois derniers mois.
+ */
 const SuiviMaintenances = () => {
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [versionDonnees, setVersionDonnees] = useState(0);

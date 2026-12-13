@@ -7,6 +7,16 @@ import SoftBadge from 'components/common/SoftBadge';
 
 import { Axios } from 'helpers/axios';
 
+/**
+ * Onglet « Commandes à intégrer » : commandes imputées au centre et pas encore passées au livre de comptes ; « Intégrer
+ * la commande » (`centresCouts/integrerCommande`) ou « Refuser la commande » (`centresCouts/refuserCommande`).
+ *
+ * @param {object} props
+ * @param {number|string} props.idCentreDeCout Centre de coûts.
+ * @param {Array<object>} props.commandes Commandes à intégrer.
+ * @param {Function} props.recharger Recharge la page après un enregistrement.
+ * @param {boolean} props.tabInReadOnly Lecture seule : l'utilisateur n'est pas gérant actif du centre.
+ */
 const OneCentreCommandesAIntegrer = ({ idCentreDeCout, commandes, recharger, tabInReadOnly }) => {
     const colonnes = [
         {

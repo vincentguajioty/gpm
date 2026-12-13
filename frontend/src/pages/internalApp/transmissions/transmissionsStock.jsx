@@ -4,6 +4,7 @@ import PageHeader from 'components/common/PageHeader';
 
 import TransmissionsStockTable from './transmissionsStock/transmissionsStockTable';
 
+/** Page `/vhfStock` : stock de consommables des transmissions ({@link TransmissionsStockTable}). */
 const TransmissionsStock = () => {
     return (
         <>

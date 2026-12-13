@@ -5,6 +5,12 @@ import { Collapse, Nav } from 'react-bootstrap';
 import { NavLink, useLocation } from 'react-router';
 import NavbarVerticalMenuItem from './NavbarVerticalMenuItem';
 
+/**
+ * Entrée repliable du menu latéral (route avec des enfants), ouverte d'office si la page courante en fait partie.
+ *
+ * @param {object} props
+ * @param {object} props.route Route parente (voir {@link NavbarVerticalMenu}).
+ */
 const CollapseItems = ({ route }) => {
     const { pathname } = useLocation();
 
@@ -49,6 +55,16 @@ const CollapseItems = ({ route }) => {
     );
 };
 
+/**
+ * Entrées du menu latéral, récursivement : lien (`NavLink`, actif sur la page courante) ou groupe repliable
+ * ({@link CollapseItems}). Un clic sur un lien referme le menu sur mobile.
+ *
+ * @param {object} props
+ * @param {Array<{name: string, to?: string, icon?: import('@fortawesome/fontawesome-svg-core').IconProp,
+ *        exact?: boolean, active?: boolean, badge?: {type: string, text: string}, children?: Array<object>}>}
+ *        props.routes Routes du plan du site : nom affiché, adresse, icône, correspondance exacte de l'adresse, entrée
+ *        active (sinon grisée), badge, sous-routes.
+ */
 const NavbarVerticalMenu = ({ routes }) => {
     const {
         config: { showBurgerMenu },

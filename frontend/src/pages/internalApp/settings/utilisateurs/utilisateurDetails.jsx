@@ -14,6 +14,11 @@ import ProfilRecapDroitsUtilisateurBox from '../profils/profilRecapDroitsUtilisa
 
 import { Axios } from 'helpers/axios';
 
+/**
+ * Page `/teamUtilisateurs/:idPersonne` : fiche d'un utilisateur (`settingsUtilisateurs/getOneUser`) —
+ * informations ({@link UserInfo}), accès ({@link UtilisateurAccess}), MFA ({@link UtilisateurMFA}), anonymisation et
+ * suppression ({@link UtilisateurCnilDelete}), récapitulatif des habilitations.
+ */
 const UtilisateurDetails = () => {
     let { idPersonne } = useParams();
 

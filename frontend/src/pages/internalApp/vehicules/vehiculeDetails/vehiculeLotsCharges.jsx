@@ -6,6 +6,12 @@ import IconButton from 'components/common/IconButton';
 
 import HabilitationService from 'services/habilitationsService';
 
+/**
+ * Bouton « Voir les lots » et modale des lots chargés dans le véhicule, avec accès à leur fiche (`lots_lecture`).
+ *
+ * @param {object} props
+ * @param {Array<object>} props.lots Lots affectés au véhicule.
+ */
 const VehiculeLotsCharges = ({ lots }) => {
     const [showModal, setShowModal] = useState(false);
     const handleCloseModal = () => {

@@ -4,6 +4,18 @@ import FalconCloseButton from 'components/common/FalconCloseButton';
 import Barcode from 'react-barcode';
 import IconButton from 'components/common/IconButton';
 
+/**
+ * Bouton « code barre » qui ouvre une modale affichant le code barre d'une valeur (référence du catalogue,
+ * emplacement…), à scanner ou imprimer.
+ *
+ * @param {object} props
+ * @param {string} props.valeurCodeBarre Valeur encodée.
+ * @param {React.ReactNode} [props.title=null] Texte du bouton (sans texte : icône seule).
+ *
+ * @example
+ * // Contenu d'un sac (sacsContent) : code barre d'un emplacement
+ * <CodesBarreModal valeurCodeBarre={'GPMEMP' + idEmplacement} title={"Voir le code barre de l'emplacement"} />
+ */
 const CodesBarreModal = ({ valeurCodeBarre, title = null }) => {
     /* AFFICHAGE CB */
     const [showAffichageModal, setShowAffichageModal] = useState(false);

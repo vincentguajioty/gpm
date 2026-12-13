@@ -12,6 +12,11 @@ import Calendar from '../home/calendrierGeneral';
 
 import { Axios } from 'helpers/axios';
 
+/**
+ * Page `/vehiculesDesinfections` (tableau de bord des désinfections) : pour chaque véhicule et type de
+ * désinfection, dernière et prochaine échéance, ajout direct d'une désinfection ({@link VehiculeDesinfectionsForm}),
+ * calendrier des trois derniers mois, et export du carnet de désinfection.
+ */
 const SuiviDesinfections = () => {
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [versionDonnees, setVersionDonnees] = useState(0);

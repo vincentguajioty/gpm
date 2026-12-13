@@ -10,6 +10,10 @@ import lottieClos from 'components/widgets/lottie-commandeClose';
 
 import { Axios } from 'helpers/axios';
 
+/**
+ * État du parc (`getHomeCheckList`) : une ligne par contrôle (verte sans alerte, orange avec leur nombre) ; un clic
+ * ouvre le détail des alertes dans une modale.
+ */
 const CheckList = () => {
     const [checkListItems, setCheckListItems] = useState([]);
 

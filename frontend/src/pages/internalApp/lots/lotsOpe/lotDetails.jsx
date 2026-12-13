@@ -14,6 +14,12 @@ import LotConformiteReferentiel from './lotConfRef';
 import AlertesBenevolesLotsTable from '../alertesBenevolesTable';
 import LotInventairesTable from './lotInventairesTable';
 
+/**
+ * Page `/lots/:idLot` : fiche d'un lot (`lots/getOneLot`) — propriétés ({@link LotProprietes}), sacs et
+ * emplacements ({@link LotSacs}), conformité au référentiel ({@link LotConformiteReferentiel}), inventaires
+ * ({@link LotInventairesTable}) et alertes des bénévoles. Bandeaux d'avertissement pendant un inventaire (lot non
+ * modifiable) ou un rapport de consommation en cours.
+ */
 const LotDetails = () => {
     let { idLot } = useParams();
     const [readyToDisplay, setReadyToDisplay] = useState(false);

@@ -20,6 +20,10 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { referentielAddForm } from 'helpers/yupValidationSchema';
 
+/**
+ * Page `/settingsReferentiels` : référentiels des lots opérationnels (composition type d'un lot) ; ouverture du
+ * détail, ajout (libellé ; `typesLots_ajout`) et suppression (`typesLots_suppression`).
+ */
 const ReferentielsSettings = () => {
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [referentiels, setReferentiels] = useState([]);

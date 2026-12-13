@@ -15,6 +15,18 @@ import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { commandeStep3PJCheck } from 'helpers/yupValidationSchema';
 
+/**
+ * Étape 3, pièces jointes : documents de la commande (afficher, télécharger), ajout (nom, type ;
+ * `commandes/uploadCommandesAttached`), modification de son nom et de son type, suppression sans confirmation
+ * (`commande_etreEnCharge`).
+ *
+ * @param {object} props
+ * @param {number|string} props.idCommande Commande.
+ * @param {object} props.commande Commande chargée (`detailsCommande`, `materiels`, `documents`, `timeLine`…).
+ * @param {boolean} props.forceReadOnly Lecture seule (étape dépassée, ou utilisateur sans rôle à cette étape).
+ * @param {boolean} props.avoidDelete Suppression interdite (commande sortie de l'état « Nouveau »).
+ * @param {Function} props.recharger Recharge la page après un enregistrement.
+ */
 const OneCommandeStep3PJ = ({ idCommande, commande, forceReadOnly, avoidDelete, recharger }) => {
     const colonnes = [
         {

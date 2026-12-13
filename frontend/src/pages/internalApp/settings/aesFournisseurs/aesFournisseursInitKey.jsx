@@ -11,6 +11,15 @@ import { Axios } from 'helpers/axios';
 
 import AesFournisseursService from 'services/aesFournisseursService';
 
+/**
+ * Bouton et modale d'activation du chiffrement AES des informations des fournisseurs : clé saisie deux fois
+ * (`fournisseurs/initKey`).
+ *
+ * @param {object} props
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ * @param {boolean} props.isLoading Enregistrement en cours (boutons désactivés).
+ * @param {(enCours: boolean) => void} props.setIsLoading Signale un enregistrement en cours.
+ */
 const AesFournisseursInitKey = ({ recharger, isLoading, setIsLoading }) => {
     const [showModal, setShowModal] = useState(false);
     const handleCloseModal = () => {

@@ -6,6 +6,14 @@ import { tenuesAffectationsDelete } from 'helpers/deleteModalWarningContent';
 
 import { Axios } from 'helpers/axios';
 
+/**
+ * Bouton et confirmation de fin d'affectation avec réintégration de l'élément au stock
+ * (`tenues/deleteAffectations`, `reintegration: true`).
+ *
+ * @param {object} props
+ * @param {number|string} props.idTenue Affectation.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const AffectationReintegrer = ({ idTenue, recharger }) => {
     const [isLoading, setIsLoading] = useState(false);
 

@@ -11,6 +11,11 @@ import AffectationsAvecDates from './affectations/affectationsAvecDates';
 import AffectationsAvecDemandeRemplacement from './affectations/affectationsAvecDemandeRemp';
 import AffectationsAvecDemandePret from './affectations/affectationsAvecDemandePret';
 
+/**
+ * Page `/tenuesSuivi` : suivi des affectations — dates de retour à surveiller ({@link AffectationsAvecDates}), demandes
+ * de remplacement ({@link AffectationsAvecDemandeRemplacement}) et de prêt ({@link AffectationsAvecDemandePret}) faites
+ * par les bénévoles.
+ */
 const AffectationsSuivi = () => {
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [affectationsRow, setAffectationsRow] = useState([]);

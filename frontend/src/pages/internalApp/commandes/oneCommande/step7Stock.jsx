@@ -24,6 +24,18 @@ import fr from 'date-fns/locale/fr';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
+/**
+ * Étape 7, intégration au stock : chaque article reçu est transféré vers une réserve opérationnelle, une réserve
+ * véhicules, une réserve transmissions ou le stock des tenues (`transferts/enregistrerTransfert*`, avec péremption le
+ * cas échéant), ou marqué intégré manuellement (`commandes/transfertManuel`) ; puis « Clôturer la commande »
+ * (`commandes/cloreCommande`).
+ *
+ * @param {object} props
+ * @param {number|string} props.idCommande Commande.
+ * @param {object} props.commande Commande chargée (`detailsCommande`, `materiels`, `documents`, `timeLine`…).
+ * @param {boolean} props.forceReadOnly Lecture seule (étape dépassée, ou utilisateur sans rôle à cette étape).
+ * @param {Function} props.recharger Recharge la page après un enregistrement.
+ */
 const OneCommandeStep7Stock = ({ idCommande, commande, forceReadOnly, recharger }) => {
     let okToClose =
         commande.verificationContraintes.possiblesMovesTo.filter((move) => move.idEtat == 7)[0]

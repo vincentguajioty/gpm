@@ -14,6 +14,15 @@ import HabilitationService from 'services/habilitationsService';
 import VehiculesStockForm from './vehiculesStockForm';
 import VehiculesStockDeleteModal from './vehiculesStockDeleteModal';
 
+/**
+ * Tableau du stock des véhicules (`vehicules/getAllVehiculesStock`) : quantité, péremption, remarques ; ajout et
+ * modification ({@link VehiculesStockForm}), suppression ({@link VehiculesStockDeleteModal}).
+ *
+ * @param {object} props
+ * @param {boolean} [props.display…=true] Affichage de chaque colonne : matériel, quantité, péremption, remarques,
+ *        actions.
+ * @param {boolean} [props.hideAddButton=false] Sans bouton d'ajout.
+ */
 const VehiculesStockTable = ({
     displayLibelleMateriel = true,
     displayQuantite = true,

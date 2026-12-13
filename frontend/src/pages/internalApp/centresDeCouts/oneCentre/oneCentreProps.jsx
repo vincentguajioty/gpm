@@ -22,6 +22,16 @@ import fr from 'date-fns/locale/fr';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
+/**
+ * Propriétés générales d'un centre (titre, dates d'ouverture et de fermeture, commentaires ;
+ * `centresCouts/updateCentre`) et suppression du centre après confirmation (`centresCouts/centreCoutsDelete`, puis
+ * retour à `/couts`).
+ *
+ * @param {object} props
+ * @param {number|string} props.idCentreDeCout Centre de coûts.
+ * @param {object} props.centre Centre chargé.
+ * @param {Function} props.recharger Recharge la page après un enregistrement.
+ */
 const ProprietesDuCentre = ({ idCentreDeCout, centre, recharger }) => {
     const [isLoading, setIsLoading] = useState(false);
     const {
@@ -216,6 +226,16 @@ const ProprietesDuCentre = ({ idCentreDeCout, centre, recharger }) => {
     );
 };
 
+/**
+ * Gérants d'un centre : montant maximal d'opération et de validation des commandes (vide : sans limite ; 0 : bloque
+ * toute action), dépassement de budget autorisé, opérations sur le centre clos. Ajout, modification et suppression avec
+ * `cout_ajout` (`centresCouts/addGerant`, `updateGerant`, `centreCoutsGerantDelete`).
+ *
+ * @param {object} props
+ * @param {number|string} props.idCentreDeCout Centre de coûts.
+ * @param {Array<object>} props.gestionnaires Gérants.
+ * @param {Function} props.recharger Recharge la page après un enregistrement.
+ */
 const GestionnairesTable = ({ idCentreDeCout, gestionnaires, recharger }) => {
     const colonnes = [
         {
@@ -555,6 +575,14 @@ const GestionnairesTable = ({ idCentreDeCout, gestionnaires, recharger }) => {
     );
 };
 
+/**
+ * Onglet « Propriétés et gestionnaires » : {@link ProprietesDuCentre} et {@link GestionnairesTable}.
+ *
+ * @param {object} props
+ * @param {number|string} props.idCentreDeCout Centre de coûts.
+ * @param {object} props.centre Centre chargé.
+ * @param {Function} props.recharger Recharge la page après un enregistrement.
+ */
 const OneCentreProprietes = ({ idCentreDeCout, centre, recharger }) => {
     return (
         <>

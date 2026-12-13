@@ -14,6 +14,19 @@ import VehiculeMaintenancesRegulieresAlertes from './vehiculeMntRegulieresAlerte
 import VehiculeMaintenancesRegulieresForm from './vehiculeMntRegulieresForm';
 import { nl2br } from 'helpers/nl2br';
 
+/**
+ * Maintenances régulières d'un véhicule (vidange, contrôle…) avec ajout et modification
+ * ({@link VehiculeMaintenancesRegulieresForm}), suppression, et gestion des récurrences
+ * ({@link VehiculeMaintenancesRegulieresAlertes}), selon `vehiculeHealth_*`.
+ *
+ * @param {object} props
+ * @param {number|string} props.idVehicule Véhicule.
+ * @param {boolean} props.vehiculeNotification Notifications activées sur le véhicule (sinon un avertissement est
+ *        affiché dans la gestion des alertes).
+ * @param {Array<object>} props.maintenancesRegulieres Maintenances.
+ * @param {Array<object>} props.maintenancesRegulieresAlertes Récurrences par type de maintenance.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const VehiculeMaintenancesRegulieres = ({
     idVehicule,
     vehiculeNotification,

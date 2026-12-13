@@ -9,6 +9,17 @@ import AesFournisseursChangeKey from '../aesFournisseurs/aesFournisseursChangeKe
 import AesFournisseursDisable from '../aesFournisseurs/aesFournisseursDisable';
 import AesFournisseursInitKey from '../aesFournisseurs/aesFournisseursInitKey';
 
+/**
+ * Onglet « Cryptage AES » : activation, changement de clé, désactivation, déverrouillage et verrouillage du
+ * chiffrement des informations des fournisseurs (composants `AesFournisseurs*`). Mise en maintenance recommandée avant
+ * toute manipulation.
+ *
+ * @param {object} props
+ * @param {object} props.config Configuration complète (`settingsTechniques/getConfigForAdmin`).
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ * @param {boolean} props.isLoading Enregistrement en cours (boutons désactivés).
+ * @param {(enCours: boolean) => void} props.setIsLoading Signale un enregistrement en cours.
+ */
 const ConfigGeneraleTabAES = ({ config, recharger, isLoading, setIsLoading }) => {
     return (
         <>

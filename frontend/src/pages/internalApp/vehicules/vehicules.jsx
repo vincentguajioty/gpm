@@ -1,6 +1,7 @@
 import PageHeader from 'components/common/PageHeader';
 import VehiculesTable from './vehiculesTable';
 
+/** Page `/vehicules` : liste des véhicules ({@link VehiculesTable}). */
 const Vehicules = () => {
     return (
         <>

@@ -16,6 +16,15 @@ import AesFournisseursUnlock from '../settings/aesFournisseurs/aesFournisseursUn
 import AesFournisseursLock from '../settings/aesFournisseurs/aesFournisseursLock';
 import { nl2br } from 'helpers/nl2br';
 
+/**
+ * Carte « Informations chiffrées » d'un fournisseur (AES), lisible une fois la clé saisie (`AesFournisseursUnlock` /
+ * `AesFournisseursLock`), modifiable avec `fournisseurs_modification` (`fournisseurs/updateFournisseurAesData`).
+ *
+ * @param {object} props
+ * @param {object} props.fournisseur Fournisseur affiché (données chiffrées déjà déchiffrées par le backend si la clé
+ *        est fournie).
+ * @param {Function} props.recharger Recharge la fiche (après modification, verrouillage ou déverrouillage).
+ */
 const FournisseurInfosAes = ({ fournisseur, recharger }) => {
     const [modeEdition, setModeEdition] = useState(false);
     const handleEdition = () => {

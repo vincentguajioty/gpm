@@ -12,6 +12,10 @@ import { Axios } from 'helpers/axios';
 import CentresDeCoursFilter from './centresDeCoutsFilter';
 import CentresDeCoutsTable from './centresDeCoutsTable';
 
+/**
+ * Page `/couts` : centres de coûts (`centresCouts/getCentres`), filtrés par état (ouvert, futur, clos ;
+ * {@link CentresDeCoursFilter}) et listés dans {@link CentresDeCoutsTable}.
+ */
 const CentresDeCouts = () => {
     const grandEcran = useGrandEcran();
     const [pageReady, setPageReady] = useState(false);

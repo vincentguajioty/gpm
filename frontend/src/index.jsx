@@ -1,3 +1,9 @@
+/**
+ * @file Point d'entrée de l'application : contrôle de la configuration d'exécution (`env.js`), icônes,
+ * titre de l'onglet, rechargement après un déploiement, puis rendu de {@link Main} (réglages du thème, configuration du
+ * backend) autour de {@link App}, avec les notifications (react-toastify, en haut au centre, 3 secondes).
+ */
+
 // Contrôle de la configuration d'exécution (env.js), avant tout module qui lit window.__ENV__
 import 'helpers/verifierConfiguration';
 import React from 'react';

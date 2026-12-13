@@ -10,6 +10,16 @@ import OneCommandePJ from './oneCentrePJ';
 import OneCentreExport from './oneCentreExport';
 import SoftBadge from 'components/common/SoftBadge';
 
+/**
+ * Onglets de la fiche d'un centre : livre de comptes, commandes à intégrer, commandes refusées, pièces jointes,
+ * propriétés et gestionnaires, export. Les onglets sont en lecture seule si l'utilisateur n'est pas gérant actif du
+ * centre.
+ *
+ * @param {object} props
+ * @param {number|string} props.idCentreDeCout Centre de coûts.
+ * @param {object} props.centre Centre chargé.
+ * @param {Function} props.recharger Recharge la page après un enregistrement.
+ */
 const OneCentreTabs = ({ idCentreDeCout, centre, recharger }) => {
     // Droits de l'utilisateur connecté sur ce centre, déduits de la liste des gestionnaires (avant : états recopiés
     // dans deux effets)

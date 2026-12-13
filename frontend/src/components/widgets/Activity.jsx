@@ -5,6 +5,27 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import dayjs from 'helpers/dates';
 import { nl2br } from 'helpers/nl2br';
 
+/**
+ * Étape d'une frise chronologique (thème Falcon) : icône, titre (lien facultatif), texte (retours à la ligne
+ * conservés) et date.
+ *
+ * @param {object} props
+ * @param {object} props.activity Étape :
+ * @param {string} props.activity.title Titre.
+ * @param {string} [props.activity.text] Texte.
+ * @param {import('@fortawesome/fontawesome-svg-core').IconProp} props.activity.icon Icône.
+ * @param {string} [props.activity.iconColor] Classe de couleur de l'icône.
+ * @param {string} props.activity.time Date et heure (affichées `JJ-MM-AAAA HH:mm`).
+ * @param {'completed'|'current'} [props.activity.status] État : étape passée ou en cours.
+ * @param {string} [props.activity.link] Adresse du lien du titre.
+ * @param {boolean} [props.isLast] Dernière étape (sans trait ni marge en dessous).
+ *
+ * @example
+ * // Historique d'une commande (oneCommandeTimeLine)
+ * {commande.timeLine.map((activity, index) => (
+ *     <Activity key={activity.id} activity={activity} isLast={index === commande.timeLine.length - 1} />
+ * ))}
+ */
 const Activity = ({ activity: { title, text, icon, iconColor, time, status, link }, isLast }) => {
     return (
         <Row

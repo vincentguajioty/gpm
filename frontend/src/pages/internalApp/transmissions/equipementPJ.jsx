@@ -16,6 +16,14 @@ import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { vhfEquipementsAttachedForm } from 'helpers/yupValidationSchema';
 
+/**
+ * Carte « Pièces jointes » d'un équipement radio : afficher, télécharger, ajouter (nom, type ;
+ * `vhf/uploadEquipementsAttached`, `vhf_equipement_ajout`), modifier le nom et le type, supprimer sans confirmation.
+ *
+ * @param {object} props
+ * @param {object} props.equipement Équipement chargé (`documents`).
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const EquipementVhfPJ = ({ equipement, recharger }) => {
     const colonnes = [
         {

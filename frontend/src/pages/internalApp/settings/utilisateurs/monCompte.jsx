@@ -8,6 +8,10 @@ import MFA from './mfa';
 import UserInfo from './userInfo';
 import ProfilRecapDroitsUtilisateurBox from '../profils/profilRecapDroitsUtilisateurBox';
 
+/**
+ * Page `/monCompte` : informations de l'utilisateur ({@link UserInfo}), mot de passe ({@link Password}), MFA
+ * ({@link MFA}) et récapitulatif de ses habilitations.
+ */
 const Moncompte = () => {
     return (
         <>

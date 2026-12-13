@@ -10,6 +10,11 @@ import {
 
 import HabilitationService from 'services/habilitationsService';
 
+/**
+ * Page `/settingsTransmissions` (paramétrage « Transmissions ») : une carte {@link SettingsMetierCRUD} par liste
+ * lisible avec l'habilitation correspondante — types d'équipements, types d'accessoires, états des équipements,
+ * technologies radio.
+ */
 const TransmissionsSettings = () => {
     const listeParametres = [
         {

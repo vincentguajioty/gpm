@@ -11,6 +11,14 @@ import fr from 'date-fns/locale/fr';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
+/**
+ * Bouton et modale « Prévoir une date de retour générale » : la date est appliquée à tous les éléments de la
+ * personne, avec relance régulière par mail (`tenues/plannifierRetourMassifTenue`).
+ *
+ * @param {object} props
+ * @param {number|string} props.displayIdExterne Personne dont les affectations sont affichées.
+ * @param {Function} props.recharger Recharge les données après un enregistrement.
+ */
 const AffectationDateMassive = ({ displayIdExterne, recharger }) => {
     //Actions massives - Plannifier date de retour
     const [isLoading, setIsLoading] = useState(false);

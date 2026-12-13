@@ -13,6 +13,14 @@ import { utilisateurPasswordChange } from 'helpers/yupValidationSchema';
 
 // Changement de son propre mot de passe (le serveur prend le compte dans le jeton). Le changement d'un mot de passe
 // provisoire se fait à la connexion (formulaire de connexion), plus ici.
+/**
+ * Changement du mot de passe : ancien, nouveau (10 caractères au moins), confirmation (`updatePassword`) ; ferme
+ * toutes les sessions de l'utilisateur.
+ *
+ * @param {object} props
+ * @param {'box'|'flat'} props.layout Présentation : dans une carte, ou sans cadre.
+ * @param {string|false} [props.redirectTarget=false] Adresse ouverte après le changement.
+ */
 const Password = ({ layout, redirectTarget = false }) => {
     const [isLoading, setIsLoading] = useState(false);
     const [erreurServeur, setErreurServeur] = useState('');

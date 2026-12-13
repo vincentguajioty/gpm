@@ -2,6 +2,22 @@ import classNames from 'classnames';
 import Background from './Background';
 import { Container } from 'react-bootstrap';
 
+/**
+ * Section de page (`<section>`) avec un `<Container>`, une couleur ou une image de fond ({@link Background}).
+ *
+ * @param {object} props
+ * @param {React.ReactNode} props.children Contenu.
+ * @param {boolean} [props.fluid=false] Conteneur pleine largeur.
+ * @param {string} [props.bg] Couleur de fond (`bg-<valeur>`).
+ * @param {string} [props.image] Image de fond (et `overlay`, `position`, `video` : voir {@link Background}).
+ * @param {string} [props.bgClassName] Classes du fond.
+ * @param {string} [props.className] Classes de la section.
+ * Autres props : transmises à la `<section>`.
+ *
+ * @example
+ * // Pages de connexion (AuthSimpleLayout)
+ * <Section className="py-0">…</Section>
+ */
 const Section = ({
     fluid = false,
     bg,

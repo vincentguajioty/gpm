@@ -27,6 +27,12 @@ import fr from 'date-fns/locale/fr';
 registerLocale('fr', fr);
 setDefaultLocale('fr');
 
+/**
+ * Page `/reservesConteneurs` : conteneurs de réserve (`reserves/getConteneurs`) avec inventaire en cours, ouverture
+ * de la fiche, création (libellé, dernier inventaire, fréquence ; `reserve_ajout`), suppression après confirmation
+ * (`reserves/reserveConteneurDelete` ; bouton affiché selon `lots_suppression`, alors que le backend exige
+ * `reserve_suppression`) et export étendu des réserves.
+ */
 const Reserves = () => {
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [conteneursArray, setConteneursArray] = useState([]);

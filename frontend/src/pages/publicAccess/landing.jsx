@@ -17,6 +17,11 @@ import LoaderInfiniteLoop from 'components/loaderInfiniteLoop';
 import { Axios } from 'helpers/axios';
 import { nl2br } from 'helpers/nl2br';
 
+/**
+ * Page `/` (accueil de l'espace public) : messages publics (`messagesGeneraux/getMessagesPublics`) et tuiles vers
+ * les services ouverts au public selon la configuration (rapport de consommation, incident matériel, gestion des
+ * tenues) et vers la connexion de l'équipe logistique. En maintenance : seul un message est affiché.
+ */
 const Landing = () => {
     const navigate = useNavigate();
 

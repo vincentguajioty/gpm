@@ -3,6 +3,7 @@ import IconButton from 'components/common/IconButton';
 
 import { Axios } from 'helpers/axios';
 
+/** Bouton d'export des affectations de tenues : fichier généré (`tenues/exporterAffectations`) puis téléchargé. */
 const AffectationExport = () => {
     const [isLoading, setIsLoading] = useState(false);
 

@@ -13,6 +13,11 @@ import ConfigGeneraleTabReglesCmd from './tabReglesCmd';
 
 import { Axios } from 'helpers/axios';
 
+/**
+ * Page `/settingsGeneraux` (paramétrage technique) : configuration générale (`settingsTechniques/getConfigForAdmin`)
+ * en onglets — générale, CNIL, chiffrement AES, notifications des commandes, règles métier des commandes,
+ * fonctionnalités ouvertes aux bénévoles.
+ */
 const ConfigGenerale = () => {
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [isLoading, setIsLoading] = useState(false);

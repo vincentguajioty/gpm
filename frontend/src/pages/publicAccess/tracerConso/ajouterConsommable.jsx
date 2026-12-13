@@ -12,6 +12,17 @@ import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { consommationPubliqueAjoutMateriel } from 'helpers/yupValidationSchema';
 
+/**
+ * Carte « J'ai utilisé du matériel » : matériel (catalogue public, les plus utilisés en premier), lot d'où il
+ * vient (raccourcis vers les lots déjà cités dans le rapport), quantité ; envoyé aux participants
+ * (`consommation_addElement`).
+ *
+ * @param {object} props
+ * @param {import('socket.io-client').Socket} props.socket Connexion temps réel au salon de la consommation : les
+ *        modifications des autres participants arrivent sans recharger.
+ * @param {number|string} props.idConsommation Rapport de consommation.
+ * @param {Array<{value: number, label: string}>} [props.lotsImpactes=[]] Lots déjà cités dans le rapport.
+ */
 const AjouterConsommable = ({ socket, idConsommation, lotsImpactes = [] }) => {
     const [isLoading, setIsLoading] = useState(true);
     const [catalogue, setCatalogue] = useState([]);

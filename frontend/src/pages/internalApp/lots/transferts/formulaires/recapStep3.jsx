@@ -1,6 +1,15 @@
 import { Form, Row, Col } from 'react-bootstrap';
 import dayjs from 'helpers/dates';
 
+/**
+ * Étape 3 du transfert : récapitulatif de la source (réserve) et de la cible (lot, sac, emplacement), avec les
+ * quantités.
+ *
+ * @param {object} props
+ * @param {object} props.valeurs Valeurs du formulaire.
+ * @param {object} props.elementMateriel Matériel du lot (cible).
+ * @param {Array<object>} props.reserves Réserves (source).
+ */
 const TransfertsMaterielsOpeRecap = ({ valeurs, elementMateriel, reserves }) => {
     // Péremption retenue après le transfert : la plus proche des deux (avant : état recopié dans un effet)
     const calculerPeremptionCible = () => {

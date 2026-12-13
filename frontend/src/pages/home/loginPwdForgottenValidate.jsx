@@ -8,6 +8,13 @@ import useChargement from 'hooks/useChargement';
 
 // Fin de la réinitialisation par le lien reçu par mail : l'utilisateur choisit son nouveau mot de passe (avant : le
 // mot de passe devenait l'identifiant). Le lien ne sert qu'une fois.
+/**
+ * Choix du nouveau mot de passe à partir du lien reçu par mail (10 caractères au moins, saisi deux fois ;
+ * `POST pwdReinitValidate`). Lien expiré (30 minutes) ou déjà utilisé : message invitant à refaire une demande.
+ *
+ * @param {object} props
+ * @param {string} props.token Jeton de réinitialisation, lu dans l'adresse.
+ */
 const LoginPwdForgottenValidate = ({ token }) => {
     const [displayOption, setDisplayOption] = useState('loading');
     const [nouveauMotDePasse, setNouveauMotDePasse] = useState('');

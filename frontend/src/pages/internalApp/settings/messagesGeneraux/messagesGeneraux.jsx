@@ -22,6 +22,10 @@ import { useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { messagesGenerauxForm } from 'helpers/yupValidationSchema';
 
+/**
+ * Page `/teamMessages` : messages généraux affichés sur l'accueil (type, texte, et public ou non : affiché aussi
+ * dans l'espace public) ; ajout, modification et suppression selon `messages_ajout`, `messages_suppression`.
+ */
 const MessagesGeneraux = () => {
     const [readyToDisplay, setReadyToDisplay] = useState(false);
     const [messages, setMessages] = useState([]);

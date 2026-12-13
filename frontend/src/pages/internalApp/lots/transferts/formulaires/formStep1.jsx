@@ -3,6 +3,15 @@ import { Form } from 'react-bootstrap';
 import Select from 'react-select';
 import dayjs from 'helpers/dates';
 
+/**
+ * Étape 1 du transfert : réserve source, et détails de l'élément choisi.
+ *
+ * @param {object} props
+ * @param {Function} props.setValue `setValue` du formulaire de transfert (react-hook-form).
+ * @param {object} props.errors Erreurs du formulaire.
+ * @param {object} props.valeurs Valeurs courantes du formulaire.
+ * @param {Array<object>} props.reserves Réserves qui contiennent ce matériel.
+ */
 const TransfertsMaterielsOpeStep1 = ({ setValue, errors, valeurs, reserves }) => {
     useEffect(() => {
         setValue('step', 1);

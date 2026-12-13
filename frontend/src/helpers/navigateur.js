@@ -1,5 +1,7 @@
-// Détection du système et du navigateur, pour les classes posées sur <html> (windows, chrome, firefox, safari)
-// qu'utilise le thème. Mêmes règles que la bibliothèque is_js (0.9), qu'elles remplacent.
+/**
+ * @file Détection du système et du navigateur, pour les classes posées sur `<html>` (windows, chrome, firefox,
+ * safari) qu'utilise le thème. Mêmes règles que la bibliothèque is_js (0.9), qu'elles remplacent.
+ */
 const versionAppli = () => (navigator.appVersion || '').toLowerCase();
 const agent = () => (navigator.userAgent || '').toLowerCase();
 const editeur = () => (navigator.vendor || '').toLowerCase();

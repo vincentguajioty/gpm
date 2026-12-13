@@ -1,3 +1,9 @@
+/**
+ * @file Icônes FontAwesome utilisables par leur nom dans toute l'application (`<FontAwesomeIcon icon="plus" />`,
+ * prop `icon` des composants). Chargé une fois par `index.jsx`. Une icône désignée par un nom absent de cette liste
+ * n'est pas affichée (avertissement dans la console) : l'importer ici et l'ajouter à `library.add(…)`.
+ */
+
 import { library } from '@fortawesome/fontawesome-svg-core';
 import {
     faFacebook,

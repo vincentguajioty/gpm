@@ -3,6 +3,12 @@ import { Link } from 'react-router';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import logoutImg from 'assets/img/icons/45.png';
 
+/**
+ * Contenu de la page de déconnexion : illustration, « A bientôt ! » et lien « Espace public » (`/`).
+ *
+ * @param {object} props
+ * @param {string} [props.titleTag='h4'] Balise du titre.
+ */
 const LogoutContent = ({ titleTag: TitleTag = 'h4' }) => {
     return (
         <>

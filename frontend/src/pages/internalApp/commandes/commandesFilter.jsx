@@ -1,6 +1,14 @@
 import { useState, useEffect } from 'react';
 import { Form } from 'react-bootstrap';
 
+/**
+ * Cases à cocher des états de commande (nouveau, attente de validation, validation OK, attente de livraison,
+ * livraison OK, SAV, clos, abandonnée) : la liste filtrée est renvoyée au parent.
+ *
+ * @param {object} props
+ * @param {Array<object>} props.commandesArray Commandes.
+ * @param {(commandes: Array<object>) => void} props.setCommandesArrayFiltered Reçoit les commandes retenues.
+ */
 const CommandesFilter = ({ commandesArray, setCommandesArrayFiltered }) => {
     const [displayEtat1, setDisplayEtat1] = useState(true);
     const [displayEtat2, setDisplayEtat2] = useState(true);
