@@ -103,6 +103,7 @@ const VehiculesStockForm = ({ idVehiculesStock = 0, element = null, recharger })
             setIsLoading(false);
         } catch (error) {
             console.error(error);
+            setIsLoading(false);
         }
     };
 
@@ -119,6 +120,14 @@ const VehiculesStockForm = ({ idVehiculesStock = 0, element = null, recharger })
             setValue('peremptionAnticipationVehiculesStock', anticipationImposee);
         }
     }, [anticipationImposee, setValue]);
+
+    // Articles qui ont déjà leur ligne (clé unique en base), sauf celle en cours de modification : grisés, l'ajout finirait
+    // en refus
+    const optionsCatalogue = catalogue.map((option) =>
+        option.idVehiculesStock && option.idVehiculesStock != idVehiculesStock
+            ? { ...option, label: option.label + ' (déjà en stock)', isDisabled: true }
+            : option,
+    );
 
     return (
         <>
@@ -167,7 +176,7 @@ const VehiculesStockForm = ({ idVehiculesStock = 0, element = null, recharger })
                                 isSearchable={true}
                                 isDisabled={isLoading}
                                 placeholder="Aucun élément selectionné"
-                                options={catalogue}
+                                options={optionsCatalogue}
                                 value={catalogue.find(
                                     (c) => c.value === valeurs.idMaterielCatalogue,
                                 )}

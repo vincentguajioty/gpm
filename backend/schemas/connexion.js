@@ -4,7 +4,6 @@ const { z, id, texte, objet, facultatif } = require('../helpers/validation');
 exports.login = z.object({
     identifiant: facultatif(texte(100)),
     motDePasse: facultatif(texte()),
-    reCaptchaToken: facultatif(texte()),
     mfa: facultatif(texte()),
     nouveauMotDePasse: facultatif(texte()),
 });

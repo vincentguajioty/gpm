@@ -1,7 +1,6 @@
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { Link, Navigate } from 'react-router';
 import { Button, Form } from 'react-bootstrap';
-import ReCAPTCHA from 'react-google-recaptcha';
 
 import HabilitationService from 'services/habilitationsService';
 import ConfigurationService from 'services/configurationService';
@@ -13,7 +12,6 @@ const LoginForm = ({ hasLabel = false }) => {
     const [identifiant, setIdentifiant] = useState('');
     const [motDePasse, setMotDePasse] = useState('');
     const [mfa, setMfa] = useState('');
-    const [reCaptchaToken, setReCaptchaToken] = useState('');
 
     const [loginStatus, setLoginStatus] = useState(false);
     const [redirectToCGU, setRedirectToCGU] = useState(false);
@@ -25,7 +23,6 @@ const LoginForm = ({ hasLabel = false }) => {
     const [nouveauMotDePasse, setNouveauMotDePasse] = useState('');
     const [confirmationMotDePasse, setConfirmationMotDePasse] = useState('');
     const [messageServeur, setMessageServeur] = useState('');
-    const recaptchaRef = useRef(null);
 
     const [seSouvenir, setSeSouvenir] = useState(window.__ENV__.LOGIN_REMEMBER_DEFAULT);
 
@@ -46,15 +43,8 @@ const LoginForm = ({ hasLabel = false }) => {
                 identifiant: identifiant,
                 motDePasse: motDePasse,
                 mfa: mfa,
-                reCaptchaToken: reCaptchaToken,
                 nouveauMotDePasse: changementMotDePasse ? nouveauMotDePasse : undefined,
             });
-
-            // Un jeton reCAPTCHA ne sert qu'une fois : la case est à cocher de nouveau après chaque tentative
-            if (recaptchaRef.current) {
-                recaptchaRef.current.reset();
-            }
-            setReCaptchaToken('');
 
             if (response.data.auth !== true) {
                 setLoginStatus(false);
@@ -82,10 +72,6 @@ const LoginForm = ({ hasLabel = false }) => {
                 }
             }
         } catch (e) {
-            if (recaptchaRef.current) {
-                recaptchaRef.current.reset();
-            }
-            setReCaptchaToken('');
             if (e.response && e.response.status === 429) {
                 // Limitation de débit : trop de tentatives échouées depuis cette adresse
                 setMessageServeur(
@@ -185,15 +171,6 @@ const LoginForm = ({ hasLabel = false }) => {
                     />
                 </Form.Group>
 
-                {window.__ENV__.APP_RECAPTCHA_ENABLED ? (
-                    <ReCAPTCHA
-                        ref={recaptchaRef}
-                        sitekey={window.__ENV__.APP_RECAPTCHA_SITEKEY}
-                        onChange={(token) => setReCaptchaToken(token)}
-                        onExpired={() => setReCaptchaToken('')}
-                    />
-                ) : null}
-
                 <Form.Group>
                     {erreurDeConnexion && (
                         <>
@@ -214,8 +191,7 @@ const LoginForm = ({ hasLabel = false }) => {
                             !motDePasse ||
                             isLoading ||
                             (changementMotDePasse &&
-                                (!nouveauMotDePasse || !confirmationMotDePasse)) ||
-                            (window.__ENV__.APP_RECAPTCHA_ENABLED && !reCaptchaToken)
+                                (!nouveauMotDePasse || !confirmationMotDePasse))
                         }
                     >
                         {isLoading

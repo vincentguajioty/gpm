@@ -1042,6 +1042,14 @@ exports.addVhfStock = async (req, res) => {
 
         res.sendStatus(201);
     } catch (error) {
+        // Article du catalogue déjà utilisé (clé unique) : refus explicite au lieu d'une erreur 500
+        if (error.errno === 1062) {
+            logger.warn('addVhfStock : article du catalogue déjà utilisé');
+            return res.status(409).json({
+                message:
+                    'Cet article du catalogue a déjà sa ligne dans le stock des transmissions.',
+            });
+        }
         logger.error(error);
         res.sendStatus(500);
     }
@@ -1080,6 +1088,14 @@ exports.updateVhfStock = async (req, res) => {
 
         res.sendStatus(201);
     } catch (error) {
+        // Article du catalogue déjà utilisé (clé unique) : refus explicite au lieu d'une erreur 500
+        if (error.errno === 1062) {
+            logger.warn('updateVhfStock : article du catalogue déjà utilisé');
+            return res.status(409).json({
+                message:
+                    'Cet article du catalogue a déjà sa ligne dans le stock des transmissions.',
+            });
+        }
         logger.error(error);
         res.sendStatus(500);
     }

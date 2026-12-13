@@ -1,6 +1,5 @@
 const brcypt = require('bcryptjs');
 const logger = require('../winstonLogger');
-const axios = require('axios');
 const fonctionsLDAP = require('../helpers/fonctionsLDAP');
 
 // Authentification par l'annuaire (helpers/annuaire.js) : mot de passe vide, identifiant invalide (dont « @ »),
@@ -36,30 +35,8 @@ const hacherMotDePasse = async (motDePasse) => {
     return await brcypt.hash(mdpAvecSels, parseInt(process.env.BCRYPT_SALTROUND));
 };
 
-// Vérification reCAPTCHA : secret et réponse dans le corps (avant : dans l'URL, donc dans les journaux des proxys, et
-// réponse du navigateur concaténée sans encodage)
-const checkCaptcha = async (reCaptchaToken) => {
-    if (typeof reCaptchaToken !== 'string') {
-        return false;
-    }
-    const corps = new URLSearchParams({
-        secret: process.env.RECAPTCHA_SECRET || '',
-        response: reCaptchaToken,
-    });
-    const checkGoogle = await axios.post(process.env.RECAPTCHA_CHECKURL, corps.toString(), {
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        timeout: 10000,
-    });
-
-    if (checkGoogle.data.success != true) {
-        return false;
-    }
-    return true;
-};
-
 module.exports = {
     ldapUserLogin,
     localUserLogin,
     hacherMotDePasse,
-    checkCaptcha,
 };

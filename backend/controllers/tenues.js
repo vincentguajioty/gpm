@@ -90,6 +90,13 @@ exports.addCatalogue = async (req, res) => {
 
         res.sendStatus(201);
     } catch (error) {
+        // Article du catalogue déjà utilisé (clé unique) : refus explicite au lieu d'une erreur 500
+        if (error.errno === 1062) {
+            logger.warn('addCatalogue : article du catalogue déjà utilisé');
+            return res.status(409).json({
+                message: 'Cet article du catalogue est déjà dans le catalogue des tenues.',
+            });
+        }
         logger.error(error);
         res.sendStatus(500);
     }
@@ -120,6 +127,13 @@ exports.updateCatalogue = async (req, res) => {
 
         res.sendStatus(201);
     } catch (error) {
+        // Article du catalogue déjà utilisé (clé unique) : refus explicite au lieu d'une erreur 500
+        if (error.errno === 1062) {
+            logger.warn('updateCatalogue : article du catalogue déjà utilisé');
+            return res.status(409).json({
+                message: 'Cet article du catalogue est déjà dans le catalogue des tenues.',
+            });
+        }
         logger.error(error);
         res.sendStatus(500);
     }

@@ -556,15 +556,17 @@ exports.getCatalogueMaterielVehicules = async (req, res) => {
 
 exports.getCatalogueMaterielVehiculesFull = async (req, res) => {
     try {
+        // idVehiculesStock : ligne de stock de l'article : le formulaire d'ajout grise les articles qui en ont déjà une (clé unique)
         let results = await db.query(`
             SELECT
                 idMaterielCatalogue as value,
                 libelleMateriel as label,
                 sterilite,
                 peremptionAnticipationVehicule,
-                idFournisseur
+                idFournisseur,
+                (SELECT s.idVehiculesStock FROM VEHICULES_STOCK s WHERE s.idMaterielCatalogue = c.idMaterielCatalogue) as idVehiculesStock
             FROM
-                VIEW_MATERIEL_CATALOGUE_VEHICULES
+                VIEW_MATERIEL_CATALOGUE_VEHICULES c
             ORDER BY
                 libelleMateriel
         ;`);
@@ -595,15 +597,17 @@ exports.getCatalogueMaterielVhf = async (req, res) => {
 
 exports.getCatalogueMaterielVhfFull = async (req, res) => {
     try {
+        // idVhfStock : ligne de stock de l'article : le formulaire d'ajout grise les articles qui en ont déjà une (clé unique)
         let results = await db.query(`
             SELECT
                 idMaterielCatalogue as value,
                 libelleMateriel as label,
                 sterilite,
                 peremptionAnticipationVHF,
-                idFournisseur
+                idFournisseur,
+                (SELECT s.idVhfStock FROM VHF_STOCK s WHERE s.idMaterielCatalogue = c.idMaterielCatalogue) as idVhfStock
             FROM
-                VIEW_MATERIEL_CATALOGUE_VHF
+                VIEW_MATERIEL_CATALOGUE_VHF c
             ORDER BY
                 libelleMateriel
         ;`);
@@ -616,12 +620,14 @@ exports.getCatalogueMaterielVhfFull = async (req, res) => {
 
 exports.getCatalogueMaterielTenues = async (req, res) => {
     try {
+        // idCatalogueTenue : ligne de l'article dans le catalogue des tenues : le formulaire d'ajout grise les articles qui en ont déjà une (clé unique)
         let results = await db.query(`
             SELECT
                 idMaterielCatalogue as value,
-                CONCAT_WS(' > ', libelleMateriel, taille) as label
+                CONCAT_WS(' > ', libelleMateriel, taille) as label,
+                (SELECT t.idCatalogueTenue FROM TENUES_CATALOGUE t WHERE t.idMaterielCatalogue = c.idMaterielCatalogue) as idCatalogueTenue
             FROM
-                VIEW_MATERIEL_CATALOGUE_TENUES
+                VIEW_MATERIEL_CATALOGUE_TENUES c
             ORDER BY
                 libelleMateriel
         ;`);

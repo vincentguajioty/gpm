@@ -56,7 +56,6 @@ exports.login = async (req, res) => {
     try {
         const identifiant = req.body.identifiant;
         const motDePasse = req.body.motDePasse;
-        const reCaptchaToken = req.body.reCaptchaToken;
 
         if (
             typeof identifiant !== 'string' ||
@@ -65,24 +64,6 @@ exports.login = async (req, res) => {
             motDePasse.length == 0
         ) {
             return res.json(ECHEC_IDENTIFIANTS);
-        }
-
-        //ETAPE 1 - On vérifie le recaptcha
-        logger.debug('ETAPE 1 - On vérifie le recaptcha');
-        if (process.env.RECAPTCHA_ENABLED == '1') {
-            if (!reCaptchaToken) {
-                logger.warn('Erreur de recaptcha: token manquant');
-                return res.json({ auth: false, message: 'reCaptcha manquant' });
-            }
-
-            let googleCheckResult = await fonctionsAuthentification.checkCaptcha(reCaptchaToken);
-
-            if (googleCheckResult === true) {
-                logger.info('Recaptcha validé');
-            } else {
-                logger.warn('Erreur de recaptcha: token invalide');
-                return res.json({ auth: false, message: 'reCaptcha invalide' });
-            }
         }
 
         //ETAPE 2 - On vérifie si l'utilisateur est déjà existant
@@ -736,7 +717,6 @@ exports.contactDeveloppeur = async (req, res) => {
         otherContent.CRON_MAIL_QUEUE = process.env.CRON_MAIL_QUEUE;
         otherContent.CRON_DAILY = process.env.CRON_DAILY;
         otherContent.CRON_CONSOMMATIONS_AUTO = process.env.CRON_CONSOMMATIONS_AUTO;
-        otherContent.RECAPTCHA_ENABLED = process.env.RECAPTCHA_ENABLED;
         otherContent.LOG_LEVEL = process.env.LOG_LEVEL;
 
         await fonctionsMail.registerToMailQueue({

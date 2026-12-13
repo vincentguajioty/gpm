@@ -32,6 +32,13 @@ export const gererErreur = (error) => {
             toast.warning("Vous n'êtes pas habilité à effectuer cette action.");
             break;
 
+        case 409:
+            // Conflit avec une donnée existante (ex. article du catalogue déjà en stock) : message du serveur
+            toast.warning(
+                (error.response.data && error.response.data.message) || 'Cet élément existe déjà.',
+            );
+            break;
+
         case 413:
             toast.error('Le fichier est trop volumineux.');
             break;

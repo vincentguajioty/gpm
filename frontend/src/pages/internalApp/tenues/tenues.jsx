@@ -165,6 +165,7 @@ const Tenues = () => {
             setIsLoading(false);
         } catch (error) {
             console.error(error);
+            setIsLoading(false);
         }
     };
 
@@ -235,6 +236,18 @@ const Tenues = () => {
         }
     };
 
+    // Articles qui ont déjà leur ligne (clé unique en base), sauf celle en cours de modification : grisés, l'ajout finirait
+    // en refus
+    const optionsCatalogue = catalogueMateriel.map((option) =>
+        option.idCatalogueTenue && option.idCatalogueTenue != offCanevasIdCatalogueTenue
+            ? {
+                  ...option,
+                  label: option.label + ' (déjà au catalogue des tenues)',
+                  isDisabled: true,
+              }
+            : option,
+    );
+
     return (
         <>
             <PageHeader
@@ -268,7 +281,7 @@ const Tenues = () => {
                                 isSearchable={true}
                                 isDisabled={isLoading}
                                 placeholder="Aucun élément selectionné"
-                                options={catalogueMateriel}
+                                options={optionsCatalogue}
                                 value={catalogueMateriel.find(
                                     (c) => c.value === valeurs.idMaterielCatalogue,
                                 )}
