@@ -206,6 +206,8 @@ const SacsContent = ({
                         <LoaderInfiniteLoop />
                     ) : (
                         <>
+                            {/* onClick et non onChange : sans type, l'input caché du ToggleButton est un champ texte qui ne
+                                déclenche jamais onChange au clic ; et un radio déjà coché ne permettrait pas de désélectionner. */}
                             <ButtonGroup className="me-2">
                                 {emplacements.map((empl, idx) => (
                                     <ToggleButton
@@ -219,7 +221,7 @@ const SacsContent = ({
                                         name="radio"
                                         value={idEmplacement}
                                         checked={idEmplacement === empl.idEmplacement}
-                                        onChange={() => {
+                                        onClick={() => {
                                             toggleButtonGroup(empl.idEmplacement);
                                         }}
                                         size="sm"
@@ -237,7 +239,7 @@ const SacsContent = ({
                                         name="radio"
                                         value="0"
                                         checked={idEmplacement === 0}
-                                        onChange={() => {
+                                        onClick={() => {
                                             toggleButtonGroup(0);
                                         }}
                                         size="sm"
@@ -257,7 +259,7 @@ const SacsContent = ({
                                         name="radio"
                                         value="0"
                                         checked={showEdit == true}
-                                        onChange={() => toggleShowEdit()}
+                                        onClick={() => toggleShowEdit()}
                                         size="sm"
                                         disabled={
                                             inventaireEnCours ||
